@@ -1,7 +1,7 @@
 {
   "name": "TailGuard Desa",
   "short_name": "TailGuard",
-  "description": "Sawah mana yang perlu dikunjungi dulu saat kemarau: peta satelit per desa, cuaca BMKG dan cek lapangan.",
+  "description": "Sawah mana yang perlu dikunjungi dulu saat kemarau: peta satelit per desa dan cek lapangan.",
   "lang": "id",
   "start_url": "./#beranda",
   "scope": "./",

@@ -754,7 +754,7 @@
         <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan): AUC 0,915 pada 925 petak, 33 gagal.</li>
         <li>Koordinat saja: 0,931. Elevasi saja: 0,925. Jadi model <b>tidak</b> lebih akurat dari lokasi di kotak ini. Nilainya hanya alasannya yang bisa dijelaskan ke PPL.</li>
         <li>Temuan utama: kegagalan 2023 terjadi di tanah tinggi dekat <b>hulu</b> saluran, bukan di hilir seperti yang biasanya diyakini.</li>
-        <li>Pola ini tidak berulang di 4 wilayah lain yang diuji. Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Rencana: cek lapangan di Tasikmalaya dan penilaian buta oleh 3 orang (alat <a href="nilai/">Nilai</a>).</li>
+        <li>Pola ini belum terbukti di wilayah lain (uji di wilayah lain sedang diperiksa ulang). Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Rencana: cek lapangan di Tasikmalaya dan penilaian buta oleh 3 orang (alat <a href="nilai/">Nilai</a>).</li>
       </ul>
       <h2>Data</h2>` : `
       <h2>What is computed</h2>
@@ -768,7 +768,7 @@
         <li>Spatial cross-validation (2 km blocks, 5 folds): AUC 0.915 on 925 fields, 33 failed.</li>
         <li>Coordinates alone: 0.931. Elevation alone: 0.925. So the model is <b>not</b> more accurate than location in this box. Its only added value is reasons a PPL can understand.</li>
         <li>Main finding: 2023 failures were on high ground near the canal <b>head</b>, not at the tail as commonly believed.</li>
-        <li>The pattern did not repeat in 4 other areas tested. An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. Planned: field checks in Tasikmalaya and blinded 3-rater scoring (<a href="nilai/">Nilai</a> tool).</li>
+        <li>This pattern has not yet been shown elsewhere (the test in other areas is being rechecked). An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. Planned: field checks in Tasikmalaya and blinded 3-rater scoring (<a href="nilai/">Nilai</a> tool).</li>
       </ul>
       <h2>Data</h2>`}
       <ul>${m.sources.map((s) => `<li>${esc(s)}</li>`).join('')}
