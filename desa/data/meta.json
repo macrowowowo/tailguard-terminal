@@ -1,0 +1,34 @@
+{
+ "built_utc": "2026-12-15T06:55:34+00:00",
+ "n_fields": 1600,
+ "n_in_desa": 1600,
+ "n_desa_with_fields": 32,
+ "data_dates": {
+  "sentinel1_last": "2023-12-27",
+  "sentinel2_last": "2023-12-22",
+  "sentinel1_last_2026": "2026-11-24",
+  "sentinel2_last_2026": "2026-11-21"
+ },
+ "aoi_bbox": [
+  108.22,
+  -6.6,
+  108.32,
+  -6.5
+ ],
+ "model": {
+  "auc": 0.9155,
+  "baseline_note": "Koordinat saja: AUC 0,931. Elevasi saja: 0,925. Model: 0,915.",
+  "validation_note": "Out-of-fold predictions from 33 spatial blocks of 2000 m grouped into 5 folds. All features are frozen at 2023-08-31; the outcome is measured afterwards. Confidence intervals are 1000-sample percentile bootstraps over fields. Two permutation tests are reported. The per-model p-value shuffles labels against the fixed held-out predictions (1000 shuffles), testing the ranking. For the best model a stricter test is also run - the entire cross-validation is refitted on each shuffled label vector, so the p-value accounts for the whole training procedure including any capacity to fit noise."
+ },
+ "transfer_2026": {
+  "last_optical": "2026-11-21",
+  "window_complete": false,
+  "transplanting_detected_2026": 1375
+ },
+ "sources": [
+  "Sentinel-1 RTC dan Sentinel-2 L2A (ESA Copernicus, lewat Microsoft Planetary Computer)",
+  "Copernicus DEM GLO-30 (ESA)",
+  "Saluran: OpenStreetMap contributors (ODbL)",
+  "Batas dan kode desa: cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025"
+ ]
+}

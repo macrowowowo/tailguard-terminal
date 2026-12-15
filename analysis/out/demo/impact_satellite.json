@@ -1,0 +1,37 @@
+{
+ "source": "satellite out23 (all modelled fields), n = 925 fields, 33 failures. ",
+ "failure_rate": 0.03567567567567568,
+ "study": {
+  "area_ha": 8000,
+  "failed_ha": 285.4054054054054,
+  "extra_found_ha": 267.99567567567567,
+  "rescued_ha": 133.99783783783784,
+  "tonnes_gabah": 736.9881081081081,
+  "rupiah": 4790422702.702703,
+  "water_m3_retargeted": 267995.6756756757,
+  "diesel_l_retargeted": 9677.621621621622,
+  "co2_t_retargeted": 25.93602594594595,
+  "autp_claim_value_rp": 1607974054.054054,
+  "autp_premium_farmers_rp": 288000000
+ },
+ "scheme": {
+  "area_ha": 87000,
+  "failed_ha": 3103.783783783784,
+  "extra_found_ha": 2914.4529729729734,
+  "rescued_ha": 1457.2264864864867,
+  "tonnes_gabah": 8014.7456756756765,
+  "rupiah": 52095846891.8919,
+  "water_m3_retargeted": 2914452.9729729732,
+  "diesel_l_retargeted": 105244.13513513516,
+  "co2_t_retargeted": 282.0542821621622,
+  "autp_claim_value_rp": 17486717837.83784,
+  "autp_premium_farmers_rp": 3132000000
+ },
+ "cost_per_desa": {
+  "data_rp": 0,
+  "compute_minutes": 10,
+  "electricity_rp": 15.650916666666667,
+  "phone_data_rp": 25,
+  "total_rp": 40.65091666666667
+ }
+}

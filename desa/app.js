@@ -1,0 +1,757 @@
+/* TailGuard Desa: the app.
+ *
+ * Screens (chosen by the #hash): beranda (pick a desa), desa (map + visit
+ * list + planting progress + BMKG + message for the PPL), lahan (one field:
+ * facts, reasons, satellite replay), cek (field-check records), tentang.
+ *
+ * Every number shown comes from a file in data/. A file that has not been
+ * made yet (BMKG, ONI, current-season radar) is reported as missing, never
+ * filled in.
+ */
+(function () {
+  'use strict';
+  const { t, reason, setLang } = window.I18N;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  const num = (v, d) => (v === null || v === undefined || !isFinite(v)) ? '—'
+    : Number(v).toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'id-ID', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+
+  const S = {
+    wil: [], byKode: {}, fields: [], byId: {}, meta: null, polys: null,
+    desa: null, field: null, sub: 'visit', series: {}, oni: null, rendeng: undefined,
+    bmkg: {}, checks: [], map: null, mapReady: false, showAll: false
+  };
+
+  async function getJSON(path, optional) {
+    try {
+      const r = await fetch(path, { cache: 'no-cache' });
+      if (!r.ok) { if (optional) return null; throw new Error(path + ' ' + r.status); }
+      return await r.json();
+    } catch (e) {
+      if (optional) return null;
+      throw e;
+    }
+  }
+
+  /* ---------- dates ---------- */
+  function doyToDate(year, d) {
+    if (d === null || d === undefined) return null;
+    return new Date(Date.UTC(year, 0, 1) + (d - 1) * 86400000);
+  }
+  function fmtDate(dt) {
+    if (!dt) return '—';
+    const mo = t('f.mo');
+    return dt.getUTCDate() + ' ' + mo[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
+  }
+  function fmtIso(iso) { return iso ? fmtDate(new Date(iso.slice(0, 10) + 'T00:00:00Z')) : '—'; }
+
+  /* ---------- risk colours ---------- */
+  const RC = ['#1f6f54', '#6fa86a', '#e0b000', '#ef7a1a', '#c2272d'];
+  function riskClass(f) {
+    if (f.risk === null || f.risk === undefined) return -1;
+    // quintiles of the modelled fields, computed once at load
+    let i = 0; while (i < 4 && f.risk > S.q[i]) i++;
+    return i;
+  }
+
+  /* ================================================================ LOAD */
+  async function load() {
+    const [wil, fields, meta] = await Promise.all([
+      getJSON('data/wilayah.json'), getJSON('data/fields.json'), getJSON('data/meta.json')]);
+    S.wil = wil; S.fields = fields; S.meta = meta;
+    wil.forEach((w) => { S.byKode[w.kode] = w; });
+    fields.forEach((f) => { S.byId[f.id] = f; });
+    const rs = fields.map((f) => f.risk).filter((v) => v !== null).sort((a, b) => a - b);
+    S.q = [0.2, 0.4, 0.6, 0.8].map((p) => rs[Math.floor(p * (rs.length - 1))]);
+    S.oni = await getJSON('data/live/oni.json', true);
+    S.rendeng = await getJSON('data/rendeng_2026.json', true);
+    S.checks = await Checks.all();
+    try { S.desa = localStorage.getItem('tgd-desa'); S.field = localStorage.getItem('tgd-field'); } catch (e) { /* */ }
+    if (S.desa && !S.byKode[S.desa]) S.desa = null;
+    if (S.field && !S.byId[S.field]) S.field = null;
+  }
+
+  /* ================================================================ ROUTER */
+  const VIEWS = ['beranda', 'desa', 'lahan', 'cek', 'tentang'];
+  function route() {
+    let v = (location.hash || '#beranda').slice(1);
+    if (VIEWS.indexOf(v) < 0) v = 'beranda';
+    if (v === 'desa' && !S.desa) v = 'beranda';
+    VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
+    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false'));
+    if (v === 'beranda') renderHome();
+    if (v === 'desa') renderDesa();
+    if (v === 'lahan') renderField();
+    if (v === 'cek') renderChecks();
+    if (v === 'tentang') renderAbout();
+    window.scrollTo(0, 0);
+  }
+
+  /* ================================================================ HOME */
+  function renderOni() {
+    const box = $('oni');
+    const o = S.oni;
+    if (!o || !o.latest) { box.innerHTML = `<b>${esc(t('oni.h'))}</b><p class="muted">${esc(t('oni.none'))}</p>`; return; }
+    const a = Number(o.latest.anom);
+    const phase = a >= 0.5 ? 'el' : (a <= -0.5 ? 'la' : 'neu');
+    const bars = (o.series || []).slice(-24).map((s) => {
+      const v = Number(s.anom), h = Math.min(100, Math.abs(v) / 2.5 * 100);
+      return `<i class="${v >= 0 ? 'p' : 'n'}" style="height:${h.toFixed(0)}%" title="${esc(s.season + ' ' + s.year + ': ' + v)}"></i>`;
+    }).join('');
+    box.innerHTML = `<b>${esc(t('oni.h'))}</b>
+      <div class="oni-row"><span class="oni-v ${phase}">${esc(t('oni.' + phase))} ${a > 0 ? '+' : ''}${esc(num(a, 1))}</span>
+      <span class="muted">${esc(o.latest.season)} ${esc(o.latest.year)}</span></div>
+      <div class="oni-bars" aria-hidden="true">${bars}</div>
+      <p>${esc(t('oni.' + phase + 'x'))}</p>
+      <p class="small muted">${esc(t('w.fetched', { d: fmtIso(o.fetched_utc) }))}</p>`;
+  }
+
+  function renderHome() {
+    renderOni();
+    const withData = S.wil.filter((w) => w.n > 0).length;
+    $('home-note').textContent = t('home.note', { n: withData });
+    search($('q').value);
+  }
+
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function search(q) {
+    const ul = $('results');
+    q = norm(q.trim());
+    let list;
+    if (!q) list = S.wil.filter((w) => w.n > 0);
+    else {
+      const words = q.split(/\s+/);
+      list = S.wil.filter((w) => {
+        const hay = norm(w.nama + ' ' + w.kec + ' ' + w.kab + ' ' + w.kode);
+        return words.every((x) => hay.indexOf(x) >= 0);
+      }).slice(0, 60);
+    }
+    ul.innerHTML = (q ? '' : `<li class="lh">${esc(t('home.withdata'))}</li>`) + list.map((w) => `
+      <li><button type="button" data-kode="${esc(w.kode)}" ${w.n ? '' : 'class="nd"'}>
+        <span><b>${esc(w.nama)}</b><br><span class="muted small">Kec. ${esc(w.kec)}, ${esc(w.kab)}</span></span>
+        <span class="small">${w.n ? `${num(w.n)} ${esc(t('home.fields'))}${w.gagal23 ? ` · <b class="bad">${num(w.gagal23)}</b> ${esc(t('home.failed'))}` : ''}`
+          : `<span class="muted">${esc(t('home.nodata'))}</span>`}</span>
+      </button></li>`).join('');
+  }
+
+  /* ================================================================ DESA */
+  function desaFields() { return S.fields.filter((f) => f.desa === S.desa); }
+
+  function openDesa(kode) {
+    S.desa = kode; S.showAll = false;
+    try { localStorage.setItem('tgd-desa', kode); } catch (e) { /* */ }
+    if (location.hash === '#desa') renderDesa(); else location.hash = '#desa';
+  }
+
+  function renderDesa() {
+    const w = S.byKode[S.desa];
+    const fl = desaFields();
+    $('d-name').textContent = w.nama;
+    $('d-sub').textContent = `Kec. ${w.kec}, ${w.kab} · ${w.kode}`;
+    const mod = fl.filter((f) => f.risk !== null).length;
+    const bad = fl.filter((f) => f.out23 === 'failed' || f.out23 === 'never_planted').length;
+    $('d-stats').innerHTML = `<div><b>${num(fl.length)}</b><span>${esc(t('d.fields'))}</span></div>
+      <div><b>${num(mod)}</b><span>${esc(t('d.modelled'))}</span></div>
+      <div><b class="${bad ? 'bad' : ''}">${num(bad)}</b><span>${esc(t('d.failed'))}</span></div>`;
+    $('legend').innerHTML = `<span>${esc(t('leg.risk'))}:</span>` +
+      RC.map((c, i) => `<i style="background:${c}"></i>`).join('') +
+      `<span class="small">${esc(t('leg.lo'))} → ${esc(t('leg.hi'))}</span>
+       <i style="background:#9aa3ad"></i><span class="small">${esc(t('leg.na'))}</span>
+       <i class="ring"></i><span class="small">${esc(t('leg.fail'))}</span>
+       <i class="chk"></i><span class="small">${esc(t('leg.check'))}</span>`;
+    setSub(S.sub);
+    drawMap();
+    loadBmkg(S.desa).then(() => { if (S.sub === 'wx' || S.sub === 'share') setSub(S.sub); });
+  }
+
+  function setSub(name) {
+    S.sub = name;
+    document.querySelectorAll('.subtabs button').forEach((b) => b.setAttribute('aria-selected', b.dataset.sub === name ? 'true' : 'false'));
+    ['visit', 'plant', 'wx', 'share'].forEach((n) => { $('sub-' + n).hidden = n !== name; });
+    if (name === 'visit') renderVisit();
+    if (name === 'plant') renderPlant();
+    if (name === 'wx') renderWx();
+    if (name === 'share') renderShare();
+  }
+
+  function ranked() {
+    return desaFields().filter((f) => f.risk !== null).sort((a, b) => b.risk - a.risk);
+  }
+
+  function reasonsHtml(f, n) {
+    const rs = (f.why || []).map(reason).filter((r) => r.up).slice(0, n || 3);
+    if (!rs.length) return '';
+    return '<ul class="why">' + rs.map((r) => `<li>${esc(r.text)}</li>`).join('') + '</ul>';
+  }
+
+  function checkedCount(id) { return S.checks.filter((c) => c.point_id === id).length; }
+
+  function renderVisit() {
+    const box = $('sub-visit');
+    const list = ranked();
+    const rest = desaFields().length - list.length;
+    if (!list.length) { box.innerHTML = `<p>${esc(t('v.none'))}</p>`; return; }
+    const show = S.showAll ? list : list.slice(0, 10);
+    box.innerHTML = `<p class="muted">${esc(t('v.intro'))}</p>
+      <ol class="visit">${show.map((f, i) => {
+        const rc = riskClass(f);
+        const out = f.out23 || 'null';
+        return `<li><button type="button" data-field="${esc(f.id)}">
+          <span class="rk" style="background:${RC[rc]}">${i + 1}</span>
+          <span class="vb"><b>${esc(f.id)}</b> <span class="muted small">${esc(t('v.risk'))} ${num(f.risk * 100)}% · ${esc(t('v.out'))}: <span class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span>${checkedCount(f.id) ? ' · ✓' : ''}</span>
+          ${reasonsHtml(f, 2)}</span></button></li>`;
+      }).join('')}</ol>
+      ${!S.showAll && list.length > 10 ? `<button class="btn ghost" id="v-more" type="button">${esc(t('v.more', { n: list.length }))}</button>` : ''}
+      ${rest ? `<p class="small muted">${esc(t('v.unmod', { n: rest }))}</p>` : ''}
+      <p class="note">${esc(t('v.caveat'))}</p>`;
+    const more = $('v-more');
+    if (more) more.onclick = () => { S.showAll = true; renderVisit(); };
+  }
+
+  function progressBlock(title, a, b, dates, srcLine) {
+    const pct = b ? Math.round(a / b * 100) : 0;
+    const med = dates.length ? dates.slice().sort((x, y) => x - y)[Math.floor(dates.length / 2)] : null;
+    return `<div class="card"><b>${esc(title)}</b>
+      <div class="bar" role="img" aria-label="${pct}%"><i style="width:${pct}%"></i></div>
+      <p>${esc(t('p.share', { a: num(a), b: num(b) }))} (${pct}%)</p>
+      ${med ? `<p class="small">${esc(t('p.median', { d: fmtDate(med) }))}</p>` : ''}
+      <p class="small muted">${esc(srcLine)}</p></div>`;
+  }
+
+  function renderPlant() {
+    const fl = desaFields();
+    const box = $('sub-plant');
+    let html = '';
+    const r = S.rendeng && S.rendeng.fields ? S.rendeng : null;
+    if (r) {
+      const rs = fl.map((f) => r.fields[f.id]).filter(Boolean);
+      const tan = rs.filter((x) => x.status === 'tanam');
+      const dates = tan.map((x) => x.plant_date && new Date(x.plant_date + 'T00:00:00Z')).filter(Boolean);
+      html += progressBlock(t('p.rendeng'), tan.length, rs.length, dates, t('p.src', { d: fmtIso(r.last_s1) }));
+      const belum = fl.filter((f) => r.fields[f.id] && r.fields[f.id].status === 'belum');
+      if (belum.length) {
+        html += `<div class="card"><b>${esc(t('p.belum'))}</b><p class="chips">${belum.slice(0, 60).map((f) =>
+          `<button type="button" class="chip" data-field="${esc(f.id)}">${esc(f.id)}</button>`).join('')}</p></div>`;
+      }
+    } else {
+      html += `<div class="card warn"><b>${esc(t('p.rendeng'))}</b><p>${esc(t('p.norend'))}</p></div>`;
+    }
+    const g = fl.filter((f) => f.plant26 !== null);
+    const gd = g.map((f) => doyToDate(2026, f.plant26));
+    const last = S.meta.data_dates && S.meta.data_dates.sentinel1_last_2026;
+    html += progressBlock(t('p.gadu'), g.length, fl.length, gd, t('p.src', { d: fmtIso(last) }));
+    html += `<p class="small muted">${esc(t('p.how'))}</p>`;
+    box.innerHTML = html;
+  }
+
+  /* ---------- BMKG ---------- */
+  async function loadBmkg(kode) {
+    if (S.bmkg[kode] !== undefined) return;
+    S.bmkg[kode] = await getJSON('data/live/bmkg/' + kode + '.json', true);
+  }
+
+  // Flatten the BMKG response into [{time, t, hu, rain, desc, ws}] whatever its nesting.
+  function bmkgSteps(doc) {
+    const out = [];
+    const walk = (x) => {
+      if (Array.isArray(x)) { x.forEach(walk); return; }
+      if (x && typeof x === 'object') {
+        if (x.local_datetime && (x.t !== undefined || x.weather_desc !== undefined)) {
+          out.push({ time: x.local_datetime, t: x.t, hu: x.hu, rain: x.tp, desc: x.weather_desc, ws: x.ws });
+          return;
+        }
+        Object.values(x).forEach(walk);
+      }
+    };
+    walk(doc);
+    return out.sort((a, b) => (a.time < b.time ? -1 : 1));
+  }
+
+  function wxSummary(steps) {
+    const days = {};
+    steps.forEach((s) => {
+      const d = s.time.slice(0, 10);
+      const x = days[d] || (days[d] = { rain: 0, tmax: -99, tmin: 99, desc: {} });
+      if (isFinite(s.rain)) x.rain += Number(s.rain);
+      if (isFinite(s.t)) { x.tmax = Math.max(x.tmax, s.t); x.tmin = Math.min(x.tmin, s.t); }
+      if (s.desc) x.desc[s.desc] = (x.desc[s.desc] || 0) + 1;
+    });
+    return Object.keys(days).sort().slice(0, 3).map((d) => {
+      const x = days[d];
+      const desc = Object.keys(x.desc).sort((a, b) => x.desc[b] - x.desc[a])[0] || '';
+      return { d, rain: x.rain, tmax: x.tmax, tmin: x.tmin, desc };
+    });
+  }
+
+  function renderWx() {
+    const box = $('sub-wx');
+    const b = S.bmkg[S.desa];
+    if (!b || !b.response) { box.innerHTML = `<div class="card warn"><p>${esc(t('w.none'))}</p></div><p class="src">${esc(t('w.src'))}</p>`; return; }
+    const days = wxSummary(bmkgSteps(b.response));
+    const total = days.reduce((a, d) => a + d.rain, 0);
+    const old = (Date.now() - new Date(b.fetched_utc)) / 3.6e6 > 24;
+    box.innerHTML = `<div class="wx">${days.map((d) => `<div class="card">
+        <b>${esc(fmtIso(d.d))}</b><p>${esc(d.desc)}</p>
+        <p class="big">${esc(num(d.tmin))}–${esc(num(d.tmax))}°C</p>
+        <p>${esc(t('w.rain'))}: <b>${esc(num(d.rain, 1))} mm</b></p></div>`).join('')}</div>
+      <p class="card ${total < 5 ? 'warn' : ''}">${esc(total < 5 ? t('w.dry3') : t('w.wet'))}</p>
+      ${old ? `<p class="bad small">${esc(t('w.stale'))}</p>` : ''}
+      <p class="src">${esc(t('w.src'))} · ${esc(t('w.fetched', { d: fmtIso(b.fetched_utc) }))}</p>`;
+  }
+
+  /* ---------- message for the PPL ---------- */
+  function message(n) {
+    const w = S.byKode[S.desa];
+    const list = ranked().slice(0, n);
+    const lines = [t('s.msg.h', { desa: w.nama, kec: w.kec }), '', t('s.msg.p')];
+    list.forEach((f, i) => {
+      const r = (f.why || []).map(reason).filter((x) => x.up)[0];
+      lines.push(`${i + 1}. ${f.id}: https://maps.google.com/?q=${f.lat},${f.lon}${r ? ' (' + r.text + ')' : ''}`);
+    });
+    const b = S.bmkg[S.desa];
+    if (b && b.response) {
+      const days = wxSummary(bmkgSteps(b.response));
+      lines.push('', t('s.msg.wx', { w: days.map((d) => `${fmtIso(d.d)} ${num(d.rain, 1)} mm`).join(', ') }) + ' (Sumber: BMKG)');
+    }
+    lines.push('', t('s.msg.f'));
+    return lines.join('\n');
+  }
+
+  function renderShare() {
+    const box = $('sub-share');
+    const max = ranked().length;
+    if (!max) { box.innerHTML = `<p>${esc(t('v.none'))}</p>`; return; }
+    const n = Math.min(Number(box.dataset.n || 5), max);
+    const msg = message(n);
+    box.innerHTML = `<p class="muted">${esc(t('s.intro'))}</p>
+      <label class="inl">${esc(t('s.n'))} <input id="s-n" type="number" min="1" max="${max}" value="${n}"></label>
+      <textarea id="s-msg" class="out" readonly rows="10">${esc(msg)}</textarea>
+      <div class="row">
+        <a class="btn" id="s-wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${esc(t('s.wa'))}</a>
+        <button class="btn ghost" id="s-copy" type="button">${esc(t('s.copy'))}</button>
+        <button class="btn ghost" id="s-print" type="button">${esc(t('s.print'))}</button>
+      </div>`;
+    $('s-n').onchange = (e) => { box.dataset.n = Math.max(1, Math.min(max, Number(e.target.value) || 5)); renderShare(); };
+    $('s-copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(msg); } catch (e) { $('s-msg').select(); document.execCommand('copy'); }
+      $('s-copy').textContent = t('s.copied');
+    };
+    $('s-print').onclick = printMap;
+  }
+
+  /* ---------- printable field map (no basemap needed) ---------- */
+  function printMap() {
+    const w = S.byKode[S.desa];
+    const fl = desaFields();
+    const order = {}; ranked().forEach((f, i) => { order[f.id] = i + 1; });
+    const feat = S.polys && S.polys.features.find((x) => x.properties.kode === S.desa);
+    const pts = fl.map((f) => [f.lon, f.lat]);
+    const ring = feat ? feat.geometry.coordinates.flat(2) : [];
+    const xs = pts.map((p) => p[0]).concat(ring.map((p) => p[0]));
+    const ys = pts.map((p) => p[1]).concat(ring.map((p) => p[1]));
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const kx = Math.cos((y0 + y1) / 2 * Math.PI / 180);
+    const Wd = 700, sc = Wd / ((x1 - x0) * kx || 1e-6), Hd = Math.min(900, (y1 - y0) * sc + 20);
+    const X = (x) => 10 + (x - x0) * kx * sc * (Wd - 20) / Wd, Y = (y) => 10 + (y1 - y) * sc * (Wd - 20) / Wd;
+    const path = feat ? feat.geometry.coordinates.map((poly) => poly.map((r) =>
+      'M' + r.map((p) => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('L') + 'Z').join('')).join('') : '';
+    const sorted = fl.slice().sort((a, b) => (order[a.id] || 9999) - (order[b.id] || 9999));
+    $('print').innerHTML = `<h1>${esc(w.nama)}, Kec. ${esc(w.kec)} (${esc(w.kode)})</h1>
+      <p>TailGuard Desa · ${esc(fmtDate(new Date()))} · ${esc(t('leg.risk'))}</p>
+      <svg viewBox="0 0 ${Wd} ${Hd.toFixed(0)}" width="100%"><path d="${path}" fill="none" stroke="#000" stroke-width="1.5"/>
+      ${sorted.map((f) => `<g><circle cx="${X(f.lon).toFixed(1)}" cy="${Y(f.lat).toFixed(1)}" r="${order[f.id] ? 6 : 3}" fill="${order[f.id] && order[f.id] <= 10 ? '#000' : '#fff'}" stroke="#000"/>
+        ${order[f.id] && order[f.id] <= 30 ? `<text x="${(X(f.lon) + 7).toFixed(1)}" y="${(Y(f.lat) + 4).toFixed(1)}" font-size="11">${order[f.id]}</text>` : ''}</g>`).join('')}
+      </svg>
+      <table><thead><tr><th>#</th><th>ID</th><th>Lat, Lon</th><th>${esc(t('v.out'))}</th><th>Gadu 2023 (petani)</th><th>Air</th><th>Yakin</th></tr></thead>
+      <tbody>${sorted.slice(0, 40).map((f) => `<tr><td>${order[f.id] || ''}</td><td>${esc(f.id)}</td><td>${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</td><td>${esc(t('out.' + (f.out23 || 'null')))}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>`;
+    window.print();
+  }
+
+  /* ---------- map ---------- */
+  function fieldGeo() {
+    const checked = new Set(S.checks.map((c) => c.point_id));
+    return {
+      type: 'FeatureCollection',
+      features: desaFields().map((f) => ({
+        type: 'Feature', geometry: { type: 'Point', coordinates: [f.lon, f.lat] },
+        properties: {
+          id: f.id, c: riskClass(f),
+          bad: (f.out23 === 'failed' || f.out23 === 'never_planted') ? 1 : 0,
+          chk: checked.has(f.id) ? 1 : 0
+        }
+      }))
+    };
+  }
+
+  function drawMap() {
+    const w = S.byKode[S.desa];
+    if (!window.maplibregl) { $('map').innerHTML = `<p class="muted pad">${esc(t('net.off'))}</p>`; return; }
+    const bounds = [[w.bbox[0], w.bbox[1]], [w.bbox[2], w.bbox[3]]];
+    if (!S.map) {
+      S.map = new maplibregl.Map({
+        container: 'map', bounds, fitBoundsOptions: { padding: 24 }, attributionControl: { compact: true },
+        style: {
+          version: 8,
+          sources: {
+            sat: { type: 'raster', tileSize: 256, maxzoom: 18, attribution: 'Esri, Maxar, Earthstar Geographics',
+              tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] }
+          },
+          layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe6df' } },
+            { id: 'sat', type: 'raster', source: 'sat' }]
+        }
+      });
+      S.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      S.map.on('load', () => {
+        S.mapReady = true;
+        S.map.addSource('desa', { type: 'geojson', data: S.polys || { type: 'FeatureCollection', features: [] } });
+        S.map.addLayer({ id: 'desa-line', type: 'line', source: 'desa',
+          paint: { 'line-color': '#ffffff', 'line-width': ['case', ['==', ['get', 'kode'], S.desa], 3, 1], 'line-opacity': 0.9 } });
+        S.map.addSource('f', { type: 'geojson', data: fieldGeo() });
+        S.map.addLayer({ id: 'f-ring', type: 'circle', source: 'f', filter: ['==', ['get', 'bad'], 1],
+          paint: { 'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
+        S.map.addLayer({ id: 'f-dot', type: 'circle', source: 'f',
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 8],
+            'circle-color': ['match', ['get', 'c'], 0, RC[0], 1, RC[1], 2, RC[2], 3, RC[3], 4, RC[4], '#9aa3ad'],
+            'circle-stroke-color': ['case', ['==', ['get', 'chk'], 1], '#2b6cff', '#111'],
+            'circle-stroke-width': ['case', ['==', ['get', 'chk'], 1], 3, 0.8]
+          } });
+        S.map.on('click', 'f-dot', (e) => openField(e.features[0].properties.id));
+        S.map.on('mouseenter', 'f-dot', () => { S.map.getCanvas().style.cursor = 'pointer'; });
+        S.map.on('mouseleave', 'f-dot', () => { S.map.getCanvas().style.cursor = ''; });
+      });
+    } else {
+      S.map.resize();
+      S.map.fitBounds(bounds, { padding: 24, duration: 0 });
+      if (S.mapReady) {
+        S.map.getSource('f').setData(fieldGeo());
+        S.map.setPaintProperty('desa-line', 'line-width', ['case', ['==', ['get', 'kode'], S.desa], 3, 1]);
+      }
+    }
+  }
+
+  /* ================================================================ FIELD */
+  function openField(id) {
+    S.field = id;
+    try { localStorage.setItem('tgd-field', id); } catch (e) { /* */ }
+    if (location.hash === '#lahan') renderField(); else location.hash = '#lahan';
+  }
+
+  async function seriesFor(f) {
+    const k = f.desa;
+    if (S.series[k] === undefined) {
+      const [a, b] = await Promise.all([getJSON('data/series/' + k + '.json', true), getJSON('data/series26/' + k + '.json', true)]);
+      S.series[k] = { old: a || {}, now: b || {} };
+    }
+    return { old: S.series[k].old[f.id] || {}, now: S.series[k].now[f.id] || {} };
+  }
+
+  function byYear(points, y) { return (points || []).filter((p) => p[0].slice(0, 4) === String(y)); }
+
+  async function renderField() {
+    const box = $('f-body');
+    const f = S.byId[S.field];
+    if (!f) { box.innerHTML = `<p>${esc(t('f.none'))}</p>`; return; }
+    const w = S.byKode[f.desa] || { nama: '—' };
+    const out = f.out23 || 'null';
+    const nck = checkedCount(f.id);
+    const posTxt = f.pos === null ? '—' : `${num(f.pos * 100)}% (${esc(t('f.head'))} 0 → ${esc(t('f.tail'))} 100)`;
+    const rows = [
+      [t('f.o23'), `<b class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</b>`],
+      [t('f.risk'), f.risk === null ? '—' : `${num(f.risk * 100)}% · ${esc(t('f.rank'))} ${num(f.rank)}`],
+      [t('f.p23'), esc(fmtDate(doyToDate(2023, f.plant23)))],
+      [t('f.p22'), esc(fmtDate(doyToDate(2022, f.plant22)))],
+      [t('f.p26'), esc(fmtDate(doyToDate(2026, f.plant26)))],
+      [t('f.ratio'), f.ratio === null ? '—' : `${num(f.ratio * 100)}%`],
+      [t('f.pos'), posTxt],
+      [t('f.hac'), f.hac === null ? '—' : `${f.hac > 0 ? '+' : ''}${num(f.hac, 1)} m`],
+      [t('f.dcan'), `${num(f.dcan)} m`],
+      [t('f.elev'), `${num(f.elev, 1)} m`]
+    ];
+    box.innerHTML = `<p><a href="#desa" class="back">${esc(t('back'))}</a></p>
+      <h1>${esc(t('f.h', { id: f.id }))}</h1>
+      <p class="muted">${esc(t('f.desa', { d: w.nama }))} · ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</p>
+      <div class="row">
+        <button class="btn" id="f-chk" type="button">${esc(t('f.check'))}</button>
+        <a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}" target="_blank" rel="noopener">${esc(t('f.nav'))}</a>
+      </div>
+      ${nck ? `<p class="small ok">${esc(t('f.checked', { n: nck }))}</p>` : ''}
+      <div class="grid2">
+        <div class="card"><b>${esc(t('f.facts'))}</b><table class="kv">${rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${r[1]}</td></tr>`).join('')}</table></div>
+        <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
+          `<li class="${r.up ? 'up' : 'dn'}">${r.up ? '▲' : '▼'} ${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">—</p>`}</div>
+      </div>
+      <div class="card"><b>${esc(t('f.chart1'))}</b><div id="c-vh" class="chart"></div></div>
+      <div class="card"><b>${esc(t('f.chart2'))}</b><div id="c-nd" class="chart"></div></div>
+      <p class="small muted">Sentinel-1 RTC, Sentinel-2 L2A (ESA Copernicus)</p>`;
+    $('f-chk').onclick = () => { location.hash = '#cek'; setTimeout(() => openForm(f.id), 0); };
+    const s = await seriesFor(f);
+    const months = t('f.mo');
+    const vhS = [
+      { label: t('f.y22'), color: '#6b7a8f', points: byYear(s.old.vh, 2022) },
+      { label: t('f.y23'), color: '#c2272d', points: byYear(s.old.vh, 2023) },
+      { label: t('f.y26'), color: '#2b6cff', dash: '5 3', points: byYear(s.now.vh, 2026) }];
+    const ndS = [
+      { label: t('f.y22'), color: '#6b7a8f', points: byYear(s.old.ndvi, 2022) },
+      { label: t('f.y23'), color: '#c2272d', points: byYear(s.old.ndvi, 2023) },
+      { label: t('f.y26'), color: '#2b6cff', dash: '5 3', points: byYear(s.now.ndvi, 2026) }];
+    const marks = [{ x: f.plant22, color: '#6b7a8f', label: t('f.p22') }, { x: f.plant23, color: '#c2272d', label: t('f.p23') }];
+    const band = [244, 334, I18N.lang === 'en' ? 'gadu peak' : 'puncak gadu'];
+    if (!MiniChart.draw($('c-vh'), { series: vhS, marks, months, yLabel: 'VH dB' })) $('c-vh').textContent = t('f.noseries');
+    if (!MiniChart.draw($('c-nd'), { series: ndS, marks, months, yLabel: 'NDVI', yMin: 0, yMax: 0.9, band })) $('c-nd').textContent = t('f.noseries');
+  }
+
+  /* ================================================================ CHECKS */
+  const OPTS = {
+    kondisi_sekarang: ['tanam', 'belum_tanam', 'bera', 'palawija', 'lainnya'],
+    gadu_2023: ['panen_normal', 'puso', 'tidak_tanam', 'palawija', 'tidak_tahu'],
+    sumber_air: ['irigasi', 'pompa', 'sumur', 'tadah_hujan', 'campuran', 'tidak_tahu'],
+    keyakinan: ['tinggi', 'sedang', 'rendah'],
+    cara: ['dikunjungi', 'peta_kelompok', 'telepon']
+  };
+  const COLS = ['record_id', 'point_id', 'desa', 'lat', 'lon', 'gps_lat', 'gps_lon', 'gps_acc_m', 'kondisi_sekarang',
+    'gadu_2023', 'sumber_air', 'golongan', 'keyakinan', 'cara', 'catatan', 'ada_foto', 'waktu_iso', 'pengamat'];
+
+  function radios(name, label, val) {
+    return `<fieldset><legend>${esc(label)}</legend>${OPTS[name].map((o) =>
+      `<label class="opt"><input type="radio" name="${name}" value="${o}" ${val === o ? 'checked' : ''}> ${esc(t('opt.' + o))}</label>`).join('')}</fieldset>`;
+  }
+
+  function nearestField(lat, lon) {
+    let best = null, bd = 1e9;
+    S.fields.forEach((f) => {
+      const d = Math.hypot((f.lat - lat) * 111000, (f.lon - lon) * 111000 * Math.cos(lat * Math.PI / 180));
+      if (d < bd) { bd = d; best = f; }
+    });
+    return bd < 60 ? best : null;
+  }
+
+  function openForm(pointId, existing) {
+    const form = $('c-form');
+    const f = pointId ? S.byId[pointId] : null;
+    const r = existing || {
+      record_id: 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      point_id: f ? f.id : '', desa: f ? f.desa : (S.desa || ''), lat: f ? f.lat : '', lon: f ? f.lon : '',
+      gps_lat: '', gps_lon: '', gps_acc_m: '', cara: 'dikunjungi', keyakinan: 'sedang',
+      pengamat: (localStorage.getItem('tgd-who') || '')
+    };
+    form.hidden = false;
+    form.innerHTML = `<h2>${esc(t('chk.for'))} <input name="point_id" value="${esc(r.point_id)}" placeholder="P0001 / BARU-1" size="10" aria-label="${esc(t('chk.for'))}"></h2>
+      <p class="row"><button class="btn ghost" type="button" id="c-gps">${esc(t('chk.gps'))}</button> <span id="c-gpsv" class="small">${r.gps_acc_m ? esc(t('chk.gpsok', { m: r.gps_acc_m })) : ''}</span></p>
+      ${radios('gadu_2023', t('chk.g23'), r.gadu_2023)}
+      ${radios('sumber_air', t('chk.water'), r.sumber_air)}
+      ${radios('kondisi_sekarang', t('chk.now'), r.kondisi_sekarang)}
+      ${radios('keyakinan', t('chk.conf'), r.keyakinan)}
+      ${radios('cara', t('chk.how'), r.cara)}
+      <label>${esc(t('chk.gol'))}<input name="golongan" value="${esc(r.golongan || '')}"></label>
+      <label>${esc(t('chk.note'))}<textarea name="catatan" rows="2">${esc(r.catatan || '')}</textarea></label>
+      <label>${esc(t('chk.photo'))}<input name="photo" type="file" accept="image/*" capture="environment"></label>
+      ${r.photo ? `<img class="thumb" src="${r.photo}" alt="">` : ''}
+      <label>${esc(t('chk.who'))}<input name="pengamat" value="${esc(r.pengamat || '')}" maxlength="6"></label>
+      <p class="row"><button class="btn" type="submit">${esc(t('chk.save'))}</button>
+      <button class="btn ghost" type="button" id="c-cancel">${esc(t('chk.cancel'))}</button></p>`;
+    let photo = r.photo || null;
+    form.photo.onchange = () => {
+      const file = form.photo.files[0]; if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 900 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        photo = c.toDataURL('image/jpeg', 0.7);
+        URL.revokeObjectURL(img.src);
+      };
+      img.src = URL.createObjectURL(file);
+    };
+    $('c-gps').onclick = () => {
+      if (!navigator.geolocation) { $('c-gpsv').textContent = t('chk.gpsno'); return; }
+      navigator.geolocation.getCurrentPosition((p) => {
+        r.gps_lat = p.coords.latitude.toFixed(6); r.gps_lon = p.coords.longitude.toFixed(6);
+        r.gps_acc_m = Math.round(p.coords.accuracy);
+        $('c-gpsv').textContent = t('chk.gpsok', { m: r.gps_acc_m });
+        if (!form.point_id.value) {
+          const nf = nearestField(p.coords.latitude, p.coords.longitude);
+          if (nf) form.point_id.value = nf.id;
+        }
+      }, () => { $('c-gpsv').textContent = t('chk.gpsno'); }, { enableHighAccuracy: true, timeout: 20000 });
+    };
+    $('c-cancel').onclick = () => { form.hidden = true; };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const pid = String(fd.get('point_id') || '').trim();
+      const pf = S.byId[pid];
+      const rec = Object.assign({}, r, {
+        point_id: pid, desa: pf ? pf.desa : r.desa, lat: pf ? pf.lat : (r.lat || r.gps_lat), lon: pf ? pf.lon : (r.lon || r.gps_lon),
+        kondisi_sekarang: fd.get('kondisi_sekarang') || '', gadu_2023: fd.get('gadu_2023') || '',
+        sumber_air: fd.get('sumber_air') || '', golongan: fd.get('golongan') || '', keyakinan: fd.get('keyakinan') || '',
+        cara: fd.get('cara') || '', catatan: String(fd.get('catatan') || '').replace(/[\r\n]+/g, ' '),
+        pengamat: fd.get('pengamat') || '', photo, ada_foto: photo ? 'ya' : 'tidak',
+        waktu_iso: r.waktu_iso || new Date().toISOString()
+      });
+      try { localStorage.setItem('tgd-who', rec.pengamat); } catch (err) { /* */ }
+      await Checks.put(rec);
+      S.checks = await Checks.all();
+      form.hidden = true;
+      renderChecks();
+    };
+    form.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function renderChecks() {
+    const list = $('c-list');
+    if (!S.checks.length) { list.innerHTML = `<p class="muted">${esc(t('chk.empty'))}</p>`; return; }
+    list.innerHTML = `<p class="small">${esc(t('chk.count', { n: S.checks.length }))}</p>` + S.checks.map((c) => `
+      <div class="card rec">
+        ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : ''}
+        <div><b>${esc(c.point_id || '—')}</b> <span class="muted small">${esc(fmtIso(c.waktu_iso))} · ${esc(c.pengamat)}</span><br>
+        2023: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(c.sumber_air ? t('opt.' + c.sumber_air) : '—')} · ${esc(c.keyakinan ? t('opt.' + c.keyakinan) : '')}
+        ${c.catatan ? `<br><span class="small">${esc(c.catatan)}</span>` : ''}</div>
+        <div class="col"><button class="btn ghost sm" data-edit="${esc(c.record_id)}" type="button">✎</button>
+        <button class="btn ghost sm" data-del="${esc(c.record_id)}" type="button" aria-label="${esc(t('chk.del'))}">✕</button></div>
+      </div>`).join('');
+  }
+
+  function csvCell(v) {
+    const s = String(v === null || v === undefined ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function download(name, text, type) {
+    const out = $('c-out');
+    out.hidden = false; out.value = text;
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type }));
+      a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { /* the textarea above still holds the text */ }
+  }
+
+  function exportCsv() {
+    const text = [COLS.join(',')].concat(S.checks.map((c) => COLS.map((k) => csvCell(c[k])).join(','))).join('\n') + '\n';
+    download('cek_lapangan_' + new Date().toISOString().slice(0, 10) + '.csv', text, 'text/csv');
+  }
+  function exportGeo() {
+    const fc = { type: 'FeatureCollection', features: S.checks.map((c) => ({
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [Number(c.gps_lon || c.lon), Number(c.gps_lat || c.lat)] },
+      properties: Object.fromEntries(COLS.map((k) => [k, c[k]]))
+    })) };
+    download('cek_lapangan_' + new Date().toISOString().slice(0, 10) + '.geojson', JSON.stringify(fc, null, 1), 'application/geo+json');
+  }
+
+  function parseCsv(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter((r) => r.some((c) => c !== ''));
+  }
+  async function importCsv(file) {
+    const rows = parseCsv(await file.text());
+    const head = rows.shift() || [];
+    for (const r of rows) {
+      const rec = {}; head.forEach((h, i) => { rec[h.trim()] = r[i]; });
+      if (!rec.record_id) rec.record_id = 'R' + Math.random().toString(36).slice(2, 10);
+      await Checks.put(rec);
+    }
+    S.checks = await Checks.all();
+    renderChecks();
+  }
+
+  /* ================================================================ ABOUT */
+  function renderAbout() {
+    const m = S.meta;
+    const id = I18N.lang !== 'en';
+    $('about').innerHTML = `<h1>${esc(t('a.h'))}</h1>
+      ${id ? `
+      <h2>Apa yang dihitung</h2>
+      <ol>
+        <li><b>Tanggal tanam</b> dari radar Sentinel-1 (VH): sawah yang digenangi untuk tanam pindah membuat sinyal turun tajam. Radar menembus awan, jadi bekerja di musim hujan.</li>
+        <li><b>Gagal atau tidak</b> dari Sentinel-2 (NDVI): puncak kehijauan musim kemarau 2023 dibandingkan 2022 di petak yang sama.</li>
+        <li><b>Risiko</b>: regresi logistik dengan 6 masukan (tanggal tanam, posisi di saluran, jarak ke saluran, ketinggian, tinggi dari saluran, bagian hulu yang tanam lebih dulu), semua dibekukan per 31 Agustus 2023, jadi tidak ada kebocoran data dari masa depan.</li>
+      </ol>
+      <h2>Seberapa bagus, dengan jujur</h2>
+      <ul>
+        <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan): AUC 0,915 pada 925 petak, 33 gagal.</li>
+        <li>Koordinat saja: 0,931. Elevasi saja: 0,925. Jadi model <b>tidak</b> lebih akurat dari lokasi di kotak ini. Nilainya: alasannya bisa dijelaskan ke PPL dan dibawa ke desa lain.</li>
+        <li>Temuan utama: kegagalan 2023 terjadi di tanah tinggi dekat <b>hulu</b> saluran, bukan di hilir seperti yang biasanya diyakini.</li>
+        <li>Pola ini tidak berulang di 4 wilayah lain yang diuji. Cek mata pada 60 petak cocok dengan label satelit 67% kali. Karena itu kami melakukan cek lapangan (Tasikmalaya) dan penilaian buta oleh 3 orang (alat <a href="nilai/">Nilai</a>).</li>
+      </ul>
+      <h2>Data</h2>` : `
+      <h2>What is computed</h2>
+      <ol>
+        <li><b>Planting date</b> from Sentinel-1 radar (VH): a paddy flooded for transplanting makes the signal drop sharply. Radar sees through cloud, so it works in the wet season.</li>
+        <li><b>Failed or not</b> from Sentinel-2 (NDVI): the 2023 dry-season greenness peak compared with 2022 on the same field.</li>
+        <li><b>Risk</b>: logistic regression on 6 inputs (planting date, canal position, distance to canal, elevation, height above canal, share of upstream fields planted earlier), all frozen at 31 August 2023, so nothing leaks from the future.</li>
+      </ol>
+      <h2>How good it is, honestly</h2>
+      <ul>
+        <li>Spatial cross-validation (2 km blocks, 5 folds): AUC 0.915 on 925 fields, 33 failed.</li>
+        <li>Coordinates alone: 0.931. Elevation alone: 0.925. So the model is <b>not</b> more accurate than location in this box. Its value: reasons a PPL can understand, which carry to other villages.</li>
+        <li>Main finding: 2023 failures were on high ground near the canal <b>head</b>, not at the tail as commonly believed.</li>
+        <li>The pattern did not repeat in 4 other areas tested. An eye-check of 60 fields agreed with the satellite labels 67% of the time. That is why we run field checks (Tasikmalaya) and blinded 3-rater scoring (<a href="nilai/">Nilai</a> tool).</li>
+      </ul>
+      <h2>Data</h2>`}
+      <ul>${m.sources.map((s) => `<li>${esc(s)}</li>`).join('')}
+        <li>${esc(t('w.src'))}</li><li>ONI: NOAA Climate Prediction Center</li></ul>
+      <p class="small muted">Sentinel-1: ${esc(fmtIso(m.data_dates.sentinel1_last_2026))} · Sentinel-2: ${esc(fmtIso(m.data_dates.sentinel2_last_2026))} · build ${esc(fmtIso(m.built_utc))}</p>
+      <p><a href="../">TailGuard Scheme Terminal (research view)</a> · <a href="nilai/">Nilai (blinded rating)</a></p>`;
+  }
+
+  /* ================================================================ WIRE */
+  function wire() {
+    $('lang').onclick = () => { setLang(I18N.lang === 'id' ? 'en' : 'id'); $('lang').textContent = I18N.lang === 'id' ? 'EN' : 'ID'; $('credits').textContent = t('cred'); route(); };
+    $('q').oninput = (e) => search(e.target.value);
+    document.addEventListener('click', (e) => {
+      const k = e.target.closest('[data-kode]'); if (k) { openDesa(k.dataset.kode); return; }
+      const f = e.target.closest('[data-field]'); if (f) { openField(f.dataset.field); return; }
+      const sb = e.target.closest('[data-sub]'); if (sb) { setSub(sb.dataset.sub); return; }
+      const ed = e.target.closest('[data-edit]');
+      if (ed) { const r = S.checks.find((c) => c.record_id === ed.dataset.edit); if (r) openForm(r.point_id, r); return; }
+      const dl = e.target.closest('[data-del]');
+      if (dl) {
+        if (dl.dataset.armed) { Checks.del(dl.dataset.del).then(async () => { S.checks = await Checks.all(); renderChecks(); }); }
+        else { dl.dataset.armed = '1'; dl.textContent = t('chk.delq'); setTimeout(() => { if (dl.isConnected) { delete dl.dataset.armed; dl.textContent = '✕'; } }, 3000); }
+      }
+    });
+    $('c-new').onclick = () => { openForm(null); setTimeout(() => $('c-gps') && $('c-gps').click(), 50); };
+    $('c-csv').onclick = exportCsv;
+    $('c-geo').onclick = exportGeo;
+    $('c-imp').onchange = (e) => { if (e.target.files[0]) importCsv(e.target.files[0]); };
+    window.addEventListener('hashchange', route);
+    const net = () => { $('net').hidden = navigator.onLine; $('net').textContent = t('net.off'); };
+    window.addEventListener('online', net); window.addEventListener('offline', net); net();
+  }
+
+  async function start() {
+    setLang(I18N.lang);
+    $('lang').textContent = I18N.lang === 'id' ? 'EN' : 'ID';
+    $('credits').textContent = t('cred');
+    try {
+      await load();
+    } catch (e) {
+      $('boot').textContent = 'Data tidak dapat dimuat: ' + e.message;
+      return;
+    }
+    $('boot').hidden = true;
+    wire();
+    route();
+    getJSON('data/desa_polys.geojson', true).then((p) => {
+      S.polys = p;
+      if (S.mapReady && p) S.map.getSource('desa').setData(p);
+    });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
+    }
+  }
+
+  start();
+})();

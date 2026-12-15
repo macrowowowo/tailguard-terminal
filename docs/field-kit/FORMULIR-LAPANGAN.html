@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>TailGuard - Formulir cek lapangan / Field-check form</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  /* Simple, black on white, A4. Print with margins "default" and scale 100%. */
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; margin: 0; font-size: 9.5pt; line-height: 1.3; }
+  .page { width: 186mm; min-height: 277mm; margin: 0 auto; padding: 0; page-break-after: always; break-after: page; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  h1 { font-size: 13pt; margin: 0 0 2mm; }
+  h2 { font-size: 11pt; margin: 3mm 0 1.5mm; }
+  p { margin: 0 0 1.5mm; }
+  .en { color: #000; font-style: italic; font-size: 8.5pt; }
+  .head { border: 1.5px solid #000; padding: 2mm; margin-bottom: 2mm; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1mm 3mm; }
+  .line { display: inline-block; border-bottom: 1px solid #000; min-width: 25mm; height: 4mm; vertical-align: bottom; }
+  .w10 { min-width: 10mm; } .w15 { min-width: 15mm; } .w40 { min-width: 40mm; } .w60 { min-width: 60mm; } .w150 { min-width: 150mm; }
+  .box { display: inline-block; width: 3.4mm; height: 3.4mm; border: 1px solid #000; vertical-align: -0.6mm; margin: 0 0.8mm 0 2mm; }
+  .field { border: 1.5px solid #000; height: 52mm; padding: 1.6mm 2.2mm; margin-bottom: 1.6mm; overflow: hidden; }
+  .field .row { margin: 0 0 1.9mm; white-space: nowrap; }
+  .field .en { display: none; }
+  .field .box { margin-left: 1.6mm; }
+  .field .lbl { font-weight: bold; }
+  .no { font-size: 11pt; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #000; padding: 1mm 1.2mm; text-align: left; vertical-align: top; }
+  th { font-size: 8.5pt; }
+  .tally td { height: 10.4mm; }
+  .legend td, .legend th { font-size: 8.5pt; }
+  ol, ul { margin: 0 0 1.5mm 5mm; padding-left: 3mm; }
+  li { margin-bottom: 1mm; }
+  .note { border: 1px dashed #000; padding: 1.5mm 2mm; margin: 2mm 0; }
+  @media screen { body { background: #eee; } .page { background: #fff; padding: 10mm; margin: 6mm auto; box-shadow: 0 0 2mm #999; width: 210mm; min-height: 297mm; } }
+  @media print { .noprint { display: none; } }
+</style>
+</head>
+<body>
+
+<p class="noprint" style="text-align:center;margin:4mm">Cetak di A4, skala 100%. Halaman 1: formulir per sawah (fotokopi sesuai kebutuhan). Halaman 2: rekap peta kelompok. Halaman 3-4: petunjuk sesi kelompok.<br><i>Print on A4 at 100% scale. Page 1: per-field form (photocopy as needed). Page 2: group map tally. Pages 3-4: group session instructions.</i></p>
+
+<!-- ===================================================== PAGE 1: per-field form -->
+<div class="page">
+  <h1>TailGuard - Formulir cek sawah <span class="en">/ Field-check form</span></h1>
+  <div class="head">
+    <div>Tanggal <span class="en">date</span><br><span class="line"></span></div>
+    <div>Desa / lokasi<br><span class="line"></span></div>
+    <div>Kode pengamat <span class="en">observer code</span><br><span class="line w15"></span> <span class="en">(bukan nama / not a name)</span></div>
+    <div>Setuju lisan <span class="en">verbal consent</span><br><span class="box"></span>ya / yes &nbsp; jam <span class="line w15"></span></div>
+  </div>
+  <p class="en" style="font-style:normal">Centang satu kotak per baris kecuali ditulis lain. Gadu 2023 = musim kemarau panjang El Ni&ntilde;o 2023 (tanam sekitar Juni-Agustus 2023). <i>Tick one box per row unless noted. Gadu 2023 = the long El Ni&ntilde;o dry season of 2023 (planted about June-August 2023). No. titik = point id (P0011, or BARU-1 for a field not on the list). Key: cara = method (dikunjungi visited, peta_kelompok group map, telepon phone); panen_normal normal harvest, puso failed, tidak_tanam not planted (fallow), tidak_tahu don't know; sumber air = water source (tadah_hujan rain-fed, campuran mixed); kondisi sekarang = condition now (lainnya other); keyakinan = confidence; yang menjawab = who answered (pemilik owner, penggarap cultivator, keduanya beda both but they differ); catatan = notes.</i></p>
+
+  <!-- Field block, repeated 4 times -->
+  <div class="field">
+    <div class="row"><span class="lbl no">No. titik</span> <span class="line w15"></span>
+      &nbsp; <span class="lbl">Cara</span> <span class="en">method</span>: <span class="box"></span>dikunjungi <span class="en">visited</span><span class="box"></span>peta_kelompok <span class="en">group map</span><span class="box"></span>telepon <span class="en">phone</span></div>
+    <div class="row"><span class="lbl">Gadu 2023:</span><span class="box"></span>panen_normal <span class="en">normal harvest</span><span class="box"></span>puso <span class="en">failed</span><span class="box"></span>tidak_tanam (bera) <span class="en">not planted</span><span class="box"></span>palawija<span class="box"></span>tidak_tahu <span class="en">don't know</span></div>
+    <div class="row"><span class="lbl">Sumber air</span> <span class="en">water</span>:<span class="box"></span>irigasi<span class="box"></span>pompa<span class="box"></span>sumur<span class="box"></span>tadah_hujan <span class="en">rain-fed</span><span class="box"></span>campuran <span class="en">mixed</span><span class="box"></span>tidak_tahu &nbsp; <span class="lbl">Golongan</span> <span class="line w10"></span></div>
+    <div class="row"><span class="lbl">Kondisi sekarang</span> <span class="en">now</span>:<span class="box"></span>tanam<span class="box"></span>belum_tanam<span class="box"></span>bera<span class="box"></span>palawija<span class="box"></span>lainnya <span class="en">other</span></div>
+    <div class="row"><span class="lbl">Keyakinan</span> <span class="en">confidence</span>:<span class="box"></span>tinggi<span class="box"></span>sedang<span class="box"></span>rendah &nbsp; <span class="lbl">Yang menjawab</span> <span class="en">who</span>:<span class="box"></span>pemilik <span class="en">owner</span><span class="box"></span>penggarap <span class="en">cultivator</span><span class="box"></span>keduanya, beda <span class="en">both, differ</span></div>
+    <div class="row"><span class="lbl">GPS</span> <span class="en">(jika dikunjungi / if visited)</span> lat <span class="line"></span> lon <span class="line"></span> akurasi <span class="line w10"></span> m &nbsp; <span class="lbl">Foto</span>:<span class="box"></span>ya<span class="box"></span>tidak</div>
+    <div class="row"><span class="lbl">Catatan</span> <span class="en">notes</span> <span class="line w150"></span></div>
+  </div>
+
+  <div class="field">
+    <div class="row"><span class="lbl no">No. titik</span> <span class="line w15"></span>
+      &nbsp; <span class="lbl">Cara</span> <span class="en">method</span>: <span class="box"></span>dikunjungi <span class="en">visited</span><span class="box"></span>peta_kelompok <span class="en">group map</span><span class="box"></span>telepon <span class="en">phone</span></div>
+    <div class="row"><span class="lbl">Gadu 2023:</span><span class="box"></span>panen_normal <span class="en">normal harvest</span><span class="box"></span>puso <span class="en">failed</span><span class="box"></span>tidak_tanam (bera) <span class="en">not planted</span><span class="box"></span>palawija<span class="box"></span>tidak_tahu <span class="en">don't know</span></div>
+    <div class="row"><span class="lbl">Sumber air</span> <span class="en">water</span>:<span class="box"></span>irigasi<span class="box"></span>pompa<span class="box"></span>sumur<span class="box"></span>tadah_hujan <span class="en">rain-fed</span><span class="box"></span>campuran <span class="en">mixed</span><span class="box"></span>tidak_tahu &nbsp; <span class="lbl">Golongan</span> <span class="line w10"></span></div>
+    <div class="row"><span class="lbl">Kondisi sekarang</span> <span class="en">now</span>:<span class="box"></span>tanam<span class="box"></span>belum_tanam<span class="box"></span>bera<span class="box"></span>palawija<span class="box"></span>lainnya <span class="en">other</span></div>
+    <div class="row"><span class="lbl">Keyakinan</span> <span class="en">confidence</span>:<span class="box"></span>tinggi<span class="box"></span>sedang<span class="box"></span>rendah &nbsp; <span class="lbl">Yang menjawab</span> <span class="en">who</span>:<span class="box"></span>pemilik <span class="en">owner</span><span class="box"></span>penggarap <span class="en">cultivator</span><span class="box"></span>keduanya, beda <span class="en">both, differ</span></div>
+    <div class="row"><span class="lbl">GPS</span> <span class="en">(jika dikunjungi / if visited)</span> lat <span class="line"></span> lon <span class="line"></span> akurasi <span class="line w10"></span> m &nbsp; <span class="lbl">Foto</span>:<span class="box"></span>ya<span class="box"></span>tidak</div>
+    <div class="row"><span class="lbl">Catatan</span> <span class="en">notes</span> <span class="line w150"></span></div>
+  </div>
+
+  <div class="field">
+    <div class="row"><span class="lbl no">No. titik</span> <span class="line w15"></span>
+      &nbsp; <span class="lbl">Cara</span> <span class="en">method</span>: <span class="box"></span>dikunjungi <span class="en">visited</span><span class="box"></span>peta_kelompok <span class="en">group map</span><span class="box"></span>telepon <span class="en">phone</span></div>
+    <div class="row"><span class="lbl">Gadu 2023:</span><span class="box"></span>panen_normal <span class="en">normal harvest</span><span class="box"></span>puso <span class="en">failed</span><span class="box"></span>tidak_tanam (bera) <span class="en">not planted</span><span class="box"></span>palawija<span class="box"></span>tidak_tahu <span class="en">don't know</span></div>
+    <div class="row"><span class="lbl">Sumber air</span> <span class="en">water</span>:<span class="box"></span>irigasi<span class="box"></span>pompa<span class="box"></span>sumur<span class="box"></span>tadah_hujan <span class="en">rain-fed</span><span class="box"></span>campuran <span class="en">mixed</span><span class="box"></span>tidak_tahu &nbsp; <span class="lbl">Golongan</span> <span class="line w10"></span></div>
+    <div class="row"><span class="lbl">Kondisi sekarang</span> <span class="en">now</span>:<span class="box"></span>tanam<span class="box"></span>belum_tanam<span class="box"></span>bera<span class="box"></span>palawija<span class="box"></span>lainnya <span class="en">other</span></div>
+    <div class="row"><span class="lbl">Keyakinan</span> <span class="en">confidence</span>:<span class="box"></span>tinggi<span class="box"></span>sedang<span class="box"></span>rendah &nbsp; <span class="lbl">Yang menjawab</span> <span class="en">who</span>:<span class="box"></span>pemilik <span class="en">owner</span><span class="box"></span>penggarap <span class="en">cultivator</span><span class="box"></span>keduanya, beda <span class="en">both, differ</span></div>
+    <div class="row"><span class="lbl">GPS</span> <span class="en">(jika dikunjungi / if visited)</span> lat <span class="line"></span> lon <span class="line"></span> akurasi <span class="line w10"></span> m &nbsp; <span class="lbl">Foto</span>:<span class="box"></span>ya<span class="box"></span>tidak</div>
+    <div class="row"><span class="lbl">Catatan</span> <span class="en">notes</span> <span class="line w150"></span></div>
+  </div>
+
+  <div class="field">
+    <div class="row"><span class="lbl no">No. titik</span> <span class="line w15"></span>
+      &nbsp; <span class="lbl">Cara</span> <span class="en">method</span>: <span class="box"></span>dikunjungi <span class="en">visited</span><span class="box"></span>peta_kelompok <span class="en">group map</span><span class="box"></span>telepon <span class="en">phone</span></div>
+    <div class="row"><span class="lbl">Gadu 2023:</span><span class="box"></span>panen_normal <span class="en">normal harvest</span><span class="box"></span>puso <span class="en">failed</span><span class="box"></span>tidak_tanam (bera) <span class="en">not planted</span><span class="box"></span>palawija<span class="box"></span>tidak_tahu <span class="en">don't know</span></div>
+    <div class="row"><span class="lbl">Sumber air</span> <span class="en">water</span>:<span class="box"></span>irigasi<span class="box"></span>pompa<span class="box"></span>sumur<span class="box"></span>tadah_hujan <span class="en">rain-fed</span><span class="box"></span>campuran <span class="en">mixed</span><span class="box"></span>tidak_tahu &nbsp; <span class="lbl">Golongan</span> <span class="line w10"></span></div>
+    <div class="row"><span class="lbl">Kondisi sekarang</span> <span class="en">now</span>:<span class="box"></span>tanam<span class="box"></span>belum_tanam<span class="box"></span>bera<span class="box"></span>palawija<span class="box"></span>lainnya <span class="en">other</span></div>
+    <div class="row"><span class="lbl">Keyakinan</span> <span class="en">confidence</span>:<span class="box"></span>tinggi<span class="box"></span>sedang<span class="box"></span>rendah &nbsp; <span class="lbl">Yang menjawab</span> <span class="en">who</span>:<span class="box"></span>pemilik <span class="en">owner</span><span class="box"></span>penggarap <span class="en">cultivator</span><span class="box"></span>keduanya, beda <span class="en">both, differ</span></div>
+    <div class="row"><span class="lbl">GPS</span> <span class="en">(jika dikunjungi / if visited)</span> lat <span class="line"></span> lon <span class="line"></span> akurasi <span class="line w10"></span> m &nbsp; <span class="lbl">Foto</span>:<span class="box"></span>ya<span class="box"></span>tidak</div>
+    <div class="row"><span class="lbl">Catatan</span> <span class="en">notes</span> <span class="line w150"></span></div>
+  </div>
+</div>
+
+<!-- ===================================================== PAGE 2: group tally -->
+<div class="page">
+  <h1>Rekap peta kelompok <span class="en">/ Group map tally</span> &nbsp; (cara = peta_kelompok)</h1>
+  <div class="head">
+    <div>Tanggal<br><span class="line"></span></div>
+    <div>Desa / lokasi<br><span class="line"></span></div>
+    <div>Jumlah petani <span class="en">no. of farmers</span><br><span class="line w15"></span></div>
+    <div>Setuju lisan semua <span class="en">all consented</span><br><span class="box"></span>ya &nbsp; kode pengamat <span class="line w10"></span></div>
+  </div>
+  <table class="legend">
+    <tr><th>Gadu 2023</th><td><b>N</b> panen_normal &nbsp; <b>P</b> puso &nbsp; <b>T</b> tidak_tanam (bera) &nbsp; <b>W</b> palawija &nbsp; <b>?</b> tidak_tahu</td></tr>
+    <tr><th>Sumber air</th><td><b>I</b> irigasi &nbsp; <b>Po</b> pompa &nbsp; <b>S</b> sumur &nbsp; <b>H</b> tadah_hujan &nbsp; <b>C</b> campuran &nbsp; <b>?</b> tidak_tahu</td></tr>
+    <tr><th>Keyakinan</th><td><b>Ti</b> tinggi &nbsp; <b>Se</b> sedang &nbsp; <b>Re</b> rendah &nbsp; &nbsp; <b>Yang menjawab:</b> <b>M</b> pemilik, <b>G</b> penggarap, <b>MG</b> keduanya</td></tr>
+    <tr><th>Sekarang</th><td><b>Tn</b> tanam &nbsp; <b>Bt</b> belum_tanam &nbsp; <b>B</b> bera &nbsp; <b>W</b> palawija &nbsp; <b>L</b> lainnya</td></tr>
+  </table>
+  <p class="en">Use the letter codes above. One row per numbered point on the map. If owner and cultivator disagree, write both answers in "Catatan".</p>
+  <table class="tally">
+    <tr><th style="width:15mm">No. titik</th><th style="width:16mm">Gadu 2023</th><th style="width:16mm">Sumber air</th><th style="width:14mm">Golongan</th><th style="width:15mm">Keyakinan</th><th style="width:13mm">Siapa</th><th style="width:15mm">Sekarang</th><th>Catatan <span class="en">notes</span></th></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+</div>
+
+<!-- ===================================================== PAGE 3: instructions (ID) -->
+<div class="page">
+  <h1>Petunjuk sesi peta kelompok (5-10 petani)</h1>
+  <p>Tujuan: petani menandai, untuk tiap <b>titik bernomor</b> di peta cetak, apa yang terjadi pada <b>musim gadu 2023</b>. Lama sesi sekitar 60-90 menit. Siang hari, di balai desa atau rumah ketua poktan.</p>
+
+  <h2>Sebelum mulai</h2>
+  <ol>
+    <li>Pastikan semua peserta <b>dewasa</b>. Bacakan <b>skrip persetujuan</b> untuk seluruh kelompok. Yang tidak mau, boleh pergi kapan saja; jangan dicatat siapa.</li>
+    <li>Bentangkan peta. Tunjukkan dulu tempat yang semua orang kenal: masjid, jalan desa, saluran, jembatan, balai desa. Tanyakan: "Sawah Bapak/Ibu kira-kira di mana?"</li>
+    <li>Jangan sebut apa kata satelit. Jangan bilang "kami kira titik ini gagal". Kami ingin jawaban mereka sendiri.</li>
+  </ol>
+
+  <h2>Mengingatkan waktunya</h2>
+  <p>Gunakan kata-kata yang petani pakai: "<b>kemarau panjang 2023</b>", "tahun El Ni&ntilde;o", "waktu air saluran kecil sekali", "musim gadu / musim kedua 2023, tanam sekitar Juni-Juli, panen sekitar September-Oktober". Bisa juga dikaitkan dengan peristiwa: "tahun sebelum pemilu 2024".</p>
+
+  <h2>Untuk setiap titik bernomor</h2>
+  <ol>
+    <li>Tunjuk titiknya. Tanyakan: "Siapa yang tahu sawah ini? Pemiliknya atau penggarapnya ada di sini?" Utamakan <b>penggarap</b> (yang mengolah sawah tahun 2023). Jika pemilik juga ada, tanyakan keduanya.</li>
+    <li>"Gadu 2023 sawah ini ditanami padi atau tidak?"
+      <ul>
+        <li>Ditanam dan panen biasa &rarr; <b>N</b> (panen_normal)</li>
+        <li>Ditanam tapi puso / kering / hasil hampir tidak ada &rarr; <b>P</b> (puso)</li>
+        <li>Tidak ditanam (bera, sengaja atau karena tidak ada air) &rarr; <b>T</b> (tidak_tanam). Tulis di catatan: "sengaja" atau "tidak ada air".</li>
+        <li>Ditanam palawija (jagung, kacang, dll.) &rarr; <b>W</b></li>
+        <li>Tidak ada yang tahu &rarr; <b>?</b>. Ini jawaban yang baik, jangan dipaksa.</li>
+      </ul></li>
+    <li>"Airnya dari mana waktu itu?" Irigasi saluran (I), pompa (Po), sumur (S), tadah hujan (H), campuran (C).</li>
+    <li>"Masuk golongan berapa?" (jika ada pembagian golongan air).</li>
+    <li><b>Keyakinan</b>: tanyakan "Seberapa yakin?" Tinggi = ingat jelas atau sawah sendiri; sedang = sawah tetangga dekat; rendah = kira-kira.</li>
+    <li>Tandai juga di peta dengan spidol: <b>lingkaran</b> = puso, <b>silang</b> = tidak tanam, <b>centang</b> = panen normal, <b>W</b> = palawija. Tulis nomor titik di rekap.</li>
+    <li>Jika petani menunjuk sawah gagal yang <b>tidak</b> ada nomornya, beri nomor baru <b>BARU-1, BARU-2, ...</b> dan tandai di peta.</li>
+  </ol>
+
+  <h2>Jika petani tidak setuju satu sama lain</h2>
+  <p>Catat jawaban yang paling banyak, beri keyakinan <b>rendah</b>, dan tulis "beda pendapat" di catatan. Jangan memutuskan sendiri.</p>
+
+  <h2>Setelah selesai</h2>
+  <ol>
+    <li>Ucapkan terima kasih. Foto <b>peta dan formulir</b> saja (bukan orang), terang dan tidak miring.</li>
+    <li>Kirim foto lewat WhatsApp ke tim, atau ekspor dari aplikasi. Lihat PANDUAN-TASIKMALAYA.</li>
+  </ol>
+</div>
+
+<!-- ===================================================== PAGE 4: instructions (EN) -->
+<div class="page">
+  <h1>Group map session instructions (5-10 farmers)</h1>
+  <p>Goal: for each <b>numbered point</b> on the printed map, farmers mark what happened in the <b>2023 gadu (dry) season</b>. About 60-90 minutes, in daytime, at the balai desa or a poktan leader's house.</p>
+
+  <h2>Before starting</h2>
+  <ol>
+    <li>Check everyone is an <b>adult</b>. Read the <b>consent script</b> to the whole group. Anyone may leave at any time; do not record who.</li>
+    <li>Lay out the map. First point out places everyone knows: mosque, village road, canal, bridge, balai desa. Ask: "Roughly where is your field?"</li>
+    <li>Do not say what the satellite says. Never say "we think this point failed". We want their own answer.</li>
+  </ol>
+
+  <h2>Helping people remember the season</h2>
+  <p>Use farmers' words: "<b>kemarau panjang 2023</b>" (the long dry season of 2023), "the El Ni&ntilde;o year", "when the canal had almost no water", "gadu / second season 2023, planted about June-July, harvested about September-October". You can also anchor it: "the year before the 2024 election".</p>
+
+  <h2>For each numbered point</h2>
+  <ol>
+    <li>Point to it. Ask: "Who knows this field? Is the owner or the cultivator (penggarap) here?" Prefer the <b>penggarap</b> (who worked it in 2023). If the owner is also there, ask both.</li>
+    <li>"In gadu 2023, was rice planted here?"
+      <ul>
+        <li>Planted and harvested normally &rarr; <b>N</b> (panen_normal)</li>
+        <li>Planted but failed / dried out / almost no harvest &rarr; <b>P</b> (puso)</li>
+        <li>Not planted (fallow, by choice or for lack of water) &rarr; <b>T</b> (tidak_tanam). Note "by choice" or "no water".</li>
+        <li>A dry-season crop (maize, beans, etc.) &rarr; <b>W</b> (palawija)</li>
+        <li>Nobody knows &rarr; <b>?</b>. This is a good answer; never push.</li>
+      </ul></li>
+    <li>"Where did the water come from then?" Canal irrigation (I), pump (Po), well (S), rain-fed (H), mixed (C).</li>
+    <li>"Which golongan (water rotation group)?" if there is one.</li>
+    <li><b>Confidence</b>: ask "How sure are you?" High = remembers clearly or own field; medium = a close neighbour's field; low = a guess.</li>
+    <li>Also mark the map with a marker: <b>circle</b> = puso, <b>cross</b> = not planted, <b>tick</b> = normal harvest, <b>W</b> = palawija. Write the point number on the tally.</li>
+    <li>If farmers point to a failed field with <b>no</b> number, give it a new number <b>BARU-1, BARU-2, ...</b> and mark it on the map.</li>
+  </ol>
+
+  <h2>If farmers disagree</h2>
+  <p>Record the majority answer, set confidence to <b>low</b>, and write "disagreement" in the notes. Do not decide yourself.</p>
+
+  <h2>Afterwards</h2>
+  <ol>
+    <li>Say thank you. Photograph <b>the map and forms</b> only (not people), well lit and straight.</li>
+    <li>Send the photos by WhatsApp to the team, or export from the app. See PANDUAN-TASIKMALAYA.</li>
+  </ol>
+  <div class="note">Kolom data / data columns (docs/DATA-CONTRACTS.md): point_id, kondisi_sekarang, gadu_2023, sumber_air, golongan, keyakinan, cara, catatan, ada_foto, waktu_iso, pengamat, gps_lat, gps_lon, gps_acc_m. The team types the paper forms into this CSV.</div>
+</div>
+
+</body>
+</html>

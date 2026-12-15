@@ -1,0 +1,776 @@
+{
+ "inputs": {
+  "checks": "analysis/out/demo/demo_checks.csv",
+  "raters": null,
+  "key": null,
+  "ppl_rank": null
+ },
+ "settings": {
+  "n_boot": 2000,
+  "seed": 2027,
+  "small_n": 30,
+  "budgets": [
+   0.1,
+   0.2,
+   0.3
+  ]
+ },
+ "join": {
+  "rows_in_file": 59,
+  "baru_points": 0,
+  "unknown_point_ids": [],
+  "duplicate_checks_dropped": 0,
+  "fields_checked": 59
+ },
+ "a": {
+  "all": {
+   "n": 55,
+   "warning": "",
+   "binary": {
+    "n": 55,
+    "tp": 16,
+    "fp": 10,
+    "fn": 8,
+    "tn": 21,
+    "accuracy": 0.673,
+    "precision": 0.615,
+    "recall": 0.667,
+    "specificity": 0.677,
+    "kappa": 0.341
+   },
+   "binary_ci95": {
+    "accuracy": [
+     0.545,
+     0.8
+    ],
+    "precision": [
+     0.409,
+     0.806
+    ],
+    "recall": [
+     0.454,
+     0.846
+    ],
+    "kappa": [
+     0.083,
+     0.569
+    ]
+   },
+   "three_class": {
+    "confusion_truth_rows_sat_cols": {
+     "failed": {
+      "failed": 10,
+      "not_planted": 6,
+      "healthy": 8
+     },
+     "not_planted": {
+      "failed": 0,
+      "not_planted": 0,
+      "healthy": 0
+     },
+     "healthy": {
+      "failed": 8,
+      "not_planted": 2,
+      "healthy": 21
+     }
+    },
+    "accuracy": 0.564,
+    "kappa": 0.221,
+    "accuracy_ci95": [
+     0.436,
+     0.691
+    ],
+    "kappa_ci95": [
+     0.009,
+     0.415
+    ],
+    "label_error_rate": 0.436,
+    "fallow_called_failed": 0
+   }
+  },
+  "by_keyakinan": {
+   "rendah": {
+    "n": 0,
+    "warning": "PERINGATAN/WARNING: n=0 < 30, hasil sangat tidak pasti / very uncertain"
+   },
+   "sedang": {
+    "n": 55,
+    "warning": "",
+    "binary": {
+     "n": 55,
+     "tp": 16,
+     "fp": 10,
+     "fn": 8,
+     "tn": 21,
+     "accuracy": 0.673,
+     "precision": 0.615,
+     "recall": 0.667,
+     "specificity": 0.677,
+     "kappa": 0.341
+    },
+    "binary_ci95": {
+     "accuracy": [
+      0.545,
+      0.8
+     ],
+     "precision": [
+      0.409,
+      0.806
+     ],
+     "recall": [
+      0.454,
+      0.846
+     ],
+     "kappa": [
+      0.083,
+      0.569
+     ]
+    },
+    "three_class": {
+     "confusion_truth_rows_sat_cols": {
+      "failed": {
+       "failed": 10,
+       "not_planted": 6,
+       "healthy": 8
+      },
+      "not_planted": {
+       "failed": 0,
+       "not_planted": 0,
+       "healthy": 0
+      },
+      "healthy": {
+       "failed": 8,
+       "not_planted": 2,
+       "healthy": 21
+      }
+     },
+     "accuracy": 0.564,
+     "kappa": 0.221,
+     "accuracy_ci95": [
+      0.436,
+      0.691
+     ],
+     "kappa_ci95": [
+      0.009,
+      0.415
+     ],
+     "label_error_rate": 0.436,
+     "fallow_called_failed": 0
+    }
+   }
+  },
+  "by_cara": {
+   "visual_check": {
+    "n": 55,
+    "warning": "",
+    "binary": {
+     "n": 55,
+     "tp": 16,
+     "fp": 10,
+     "fn": 8,
+     "tn": 21,
+     "accuracy": 0.673,
+     "precision": 0.615,
+     "recall": 0.667,
+     "specificity": 0.677,
+     "kappa": 0.341
+    },
+    "binary_ci95": {
+     "accuracy": [
+      0.545,
+      0.8
+     ],
+     "precision": [
+      0.409,
+      0.806
+     ],
+     "recall": [
+      0.454,
+      0.846
+     ],
+     "kappa": [
+      0.083,
+      0.569
+     ]
+    },
+    "three_class": {
+     "confusion_truth_rows_sat_cols": {
+      "failed": {
+       "failed": 10,
+       "not_planted": 6,
+       "healthy": 8
+      },
+      "not_planted": {
+       "failed": 0,
+       "not_planted": 0,
+       "healthy": 0
+      },
+      "healthy": {
+       "failed": 8,
+       "not_planted": 2,
+       "healthy": 21
+      }
+     },
+     "accuracy": 0.564,
+     "kappa": 0.221,
+     "accuracy_ci95": [
+      0.436,
+      0.691
+     ],
+     "kappa_ci95": [
+      0.009,
+      0.415
+     ],
+     "label_error_rate": 0.436,
+     "fallow_called_failed": 0
+    }
+   }
+  },
+  "palawija_sat_labels": {},
+  "excluded": {
+   "tidak_tahu": 4,
+   "palawija": 0,
+   "no_satellite_label": 0
+  },
+  "H1": {
+   "threshold": 0.75,
+   "accuracy": 0.673,
+   "ci95_low": 0.545,
+   "pass": false,
+   "strong_pass": false,
+   "kappa_ge_0_40": false,
+   "status": "GAGAL / FAIL"
+  }
+ },
+ "b": {
+  "field_truth_puso": {
+   "label_source": "field: puso",
+   "n_fields": 25,
+   "n_failures": 4,
+   "dropped_missing_score": 34,
+   "warning": "PERINGATAN/WARNING: n=25 < 30, hasil sangat tidak pasti / very uncertain",
+   "budgets": {
+    "10": {
+     "fields_visited": 3,
+     "tail_first": {
+      "caught": 0,
+      "share_of_failures": 0.0,
+      "share_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "tailguard_risk": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "height_above_canal_first": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "elevation_first": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "random_expected": {
+      "caught": 0.48,
+      "share_of_failures": 0.12
+     },
+     "tailguard_minus_tail_first": {
+      "caught": 1,
+      "ci95": [
+       0.0,
+       3.0
+      ]
+     }
+    },
+    "20": {
+     "fields_visited": 5,
+     "tail_first": {
+      "caught": 0,
+      "share_of_failures": 0.0,
+      "share_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "tailguard_risk": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "height_above_canal_first": {
+      "caught": 2,
+      "share_of_failures": 0.5,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "elevation_first": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "random_expected": {
+      "caught": 0.8,
+      "share_of_failures": 0.2
+     },
+     "tailguard_minus_tail_first": {
+      "caught": 1,
+      "ci95": [
+       0.0,
+       3.0
+      ]
+     }
+    },
+    "30": {
+     "fields_visited": 8,
+     "tail_first": {
+      "caught": 0,
+      "share_of_failures": 0.0,
+      "share_ci95": [
+       0.0,
+       0.25
+      ]
+     },
+     "tailguard_risk": {
+      "caught": 2,
+      "share_of_failures": 0.5,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "height_above_canal_first": {
+      "caught": 3,
+      "share_of_failures": 0.75,
+      "share_ci95": [
+       0.2,
+       1.0
+      ]
+     },
+     "elevation_first": {
+      "caught": 3,
+      "share_of_failures": 0.75,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "random_expected": {
+      "caught": 1.28,
+      "share_of_failures": 0.32
+     },
+     "tailguard_minus_tail_first": {
+      "caught": 2,
+      "ci95": [
+       0.0,
+       5.0
+      ]
+     }
+    }
+   }
+  },
+  "field_truth_puso_or_not_planted": {
+   "label_source": "field: puso + tidak_tanam",
+   "n_fields": 25,
+   "n_failures": 4,
+   "dropped_missing_score": 34,
+   "warning": "PERINGATAN/WARNING: n=25 < 30, hasil sangat tidak pasti / very uncertain",
+   "budgets": {
+    "10": {
+     "fields_visited": 3,
+     "tail_first": {
+      "caught": 0,
+      "share_of_failures": 0.0,
+      "share_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "tailguard_risk": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "height_above_canal_first": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "elevation_first": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "random_expected": {
+      "caught": 0.48,
+      "share_of_failures": 0.12
+     },
+     "tailguard_minus_tail_first": {
+      "caught": 1,
+      "ci95": [
+       0.0,
+       3.0
+      ]
+     }
+    },
+    "20": {
+     "fields_visited": 5,
+     "tail_first": {
+      "caught": 0,
+      "share_of_failures": 0.0,
+      "share_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "tailguard_risk": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "height_above_canal_first": {
+      "caught": 2,
+      "share_of_failures": 0.5,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "elevation_first": {
+      "caught": 1,
+      "share_of_failures": 0.25,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "random_expected": {
+      "caught": 0.8,
+      "share_of_failures": 0.2
+     },
+     "tailguard_minus_tail_first": {
+      "caught": 1,
+      "ci95": [
+       0.0,
+       3.0
+      ]
+     }
+    },
+    "30": {
+     "fields_visited": 8,
+     "tail_first": {
+      "caught": 0,
+      "share_of_failures": 0.0,
+      "share_ci95": [
+       0.0,
+       0.25
+      ]
+     },
+     "tailguard_risk": {
+      "caught": 2,
+      "share_of_failures": 0.5,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "height_above_canal_first": {
+      "caught": 3,
+      "share_of_failures": 0.75,
+      "share_ci95": [
+       0.2,
+       1.0
+      ]
+     },
+     "elevation_first": {
+      "caught": 3,
+      "share_of_failures": 0.75,
+      "share_ci95": [
+       0.0,
+       1.0
+      ]
+     },
+     "random_expected": {
+      "caught": 1.28,
+      "share_of_failures": 0.32
+     },
+     "tailguard_minus_tail_first": {
+      "caught": 2,
+      "ci95": [
+       0.0,
+       5.0
+      ]
+     }
+    }
+   }
+  },
+  "satellite_all_modelled": {
+   "label_source": "satellite out23 (all modelled fields)",
+   "n_fields": 925,
+   "n_failures": 33,
+   "dropped_missing_score": 0,
+   "warning": "",
+   "budgets": {
+    "10": {
+     "fields_visited": 93,
+     "tail_first": {
+      "caught": 0,
+      "share_of_failures": 0.0,
+      "share_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "tailguard_risk": {
+      "caught": 24,
+      "share_of_failures": 0.727,
+      "share_ci95": [
+       0.548,
+       0.857
+      ]
+     },
+     "height_above_canal_first": {
+      "caught": 21,
+      "share_of_failures": 0.636,
+      "share_ci95": [
+       0.486,
+       0.81
+      ]
+     },
+     "elevation_first": {
+      "caught": 24,
+      "share_of_failures": 0.727,
+      "share_ci95": [
+       0.593,
+       0.879
+      ]
+     },
+     "random_expected": {
+      "caught": 3.318,
+      "share_of_failures": 0.101
+     },
+     "tailguard_minus_tail_first": {
+      "caught": 24,
+      "ci95": [
+       15.0,
+       32.0
+      ]
+     }
+    },
+    "20": {
+     "fields_visited": 185,
+     "tail_first": {
+      "caught": 0,
+      "share_of_failures": 0.0,
+      "share_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "tailguard_risk": {
+      "caught": 31,
+      "share_of_failures": 0.939,
+      "share_ci95": [
+       0.812,
+       1.0
+      ]
+     },
+     "height_above_canal_first": {
+      "caught": 24,
+      "share_of_failures": 0.727,
+      "share_ci95": [
+       0.595,
+       0.893
+      ]
+     },
+     "elevation_first": {
+      "caught": 28,
+      "share_of_failures": 0.848,
+      "share_ci95": [
+       0.737,
+       0.973
+      ]
+     },
+     "random_expected": {
+      "caught": 6.6,
+      "share_of_failures": 0.2
+     },
+     "tailguard_minus_tail_first": {
+      "caught": 31,
+      "ci95": [
+       21.0,
+       41.0
+      ]
+     }
+    },
+    "30": {
+     "fields_visited": 278,
+     "tail_first": {
+      "caught": 0,
+      "share_of_failures": 0.0,
+      "share_ci95": [
+       0.0,
+       0.0
+      ]
+     },
+     "tailguard_risk": {
+      "caught": 32,
+      "share_of_failures": 0.97,
+      "share_ci95": [
+       0.9,
+       1.0
+      ]
+     },
+     "height_above_canal_first": {
+      "caught": 27,
+      "share_of_failures": 0.818,
+      "share_ci95": [
+       0.688,
+       0.943
+      ]
+     },
+     "elevation_first": {
+      "caught": 32,
+      "share_of_failures": 0.97,
+      "share_ci95": [
+       0.885,
+       1.0
+      ]
+     },
+     "random_expected": {
+      "caught": 9.918,
+      "share_of_failures": 0.301
+     },
+     "tailguard_minus_tail_first": {
+      "caught": 32,
+      "ci95": [
+       22.0,
+       44.0
+      ]
+     }
+    }
+   }
+  }
+ },
+ "c": {
+  "n": 55,
+  "warning": "",
+  "by_sumber_air_all": {
+   "tidak_diisi": {
+    "n": 55,
+    "failed": 24,
+    "rate": 0.436,
+    "ci95": [
+     0.314,
+     0.567
+    ],
+    "warning": ""
+   }
+  },
+  "by_sumber_air_high_ground_hac_gt_0": {
+   "tidak_diisi": {
+    "n": 31,
+    "failed": 19,
+    "rate": 0.613,
+    "ci95": [
+     0.438,
+     0.763
+    ],
+    "warning": ""
+   }
+  },
+  "H2": {
+   "high_ground_head": {
+    "n": 4,
+    "failed": 1,
+    "rate": 0.25
+   },
+   "tail": {
+    "n": 8,
+    "failed": 0,
+    "rate": 0.0
+   },
+   "warning": "PERINGATAN/WARNING: n=4 < 30, hasil sangat tidak pasti / very uncertain",
+   "difference": 0.25,
+   "difference_ci95": [
+    0.0,
+    0.777
+   ],
+   "fisher_p": 0.333,
+   "pass": false,
+   "strong_pass": false,
+   "status": "TIDAK DAPAT DISIMPULKAN / INCONCLUSIVE (sampel terlalu kecil / sample too small)"
+  },
+  "H2_satellite_reference": {
+   "high_ground_head": {
+    "n": 27,
+    "failed": 8,
+    "rate": 0.296
+   },
+   "tail": {
+    "n": 417,
+    "failed": 0,
+    "rate": 0.0
+   },
+   "warning": "PERINGATAN/WARNING: n=27 < 30, hasil sangat tidak pasti / very uncertain",
+   "difference": 0.296,
+   "difference_ci95": [
+    0.125,
+    0.474
+   ],
+   "fisher_p": 6.31e-11,
+   "pass": true,
+   "strong_pass": true,
+   "status": "LULUS / PASS"
+  },
+  "H3": {
+   "non_gravity": {
+    "n": 0,
+    "failed": 0,
+    "rate": null
+   },
+   "gravity_irigasi": {
+    "n": 0,
+    "failed": 0,
+    "rate": null
+   },
+   "warning": "PERINGATAN/WARNING: n=0 < 30, hasil sangat tidak pasti / very uncertain",
+   "note": "belum ada data sumber air / no water-source data yet",
+   "status": "TIDAK DAPAT DISIMPULKAN / INCONCLUSIVE (sampel terlalu kecil / sample too small)"
+  }
+ },
+ "demo_note": "Ini BUKAN data lapangan: 'kebenaran' di sini adalah cek visual tim atas 60 chip Sentinel-2 (labelcheck), yang dipilih sengaja banyak gagal. Hanya untuk menguji pipeline. / This is NOT field data: 'truth' here is the team's own visual check of 60 Sentinel-2 chips (labelcheck), deliberately enriched with failures. It only exercises the pipeline."
+}

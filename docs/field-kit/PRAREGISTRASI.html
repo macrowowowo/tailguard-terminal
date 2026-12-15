@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Praregistrasi TailGuard: hipotesis, ambang lulus/gagal, dan rencana analisis</title>
+<style>
+@page { size: A4; margin: 15mm; }
+body { font-family: Arial, Helvetica, sans-serif; color: #000; background: #fff; font-size: 10.5pt;
+       line-height: 1.4; max-width: 180mm; margin: 0 auto; }
+h1 { font-size: 15pt; margin: 0 0 3mm; } h2 { font-size: 12.5pt; margin: 6mm 0 2mm;
+     border-bottom: 1px solid #000; } h3 { font-size: 11pt; }
+h2, h3 { page-break-after: avoid; break-after: avoid; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0; page-break-inside: avoid; }
+th, td { border: 1px solid #000; padding: 1.2mm 1.6mm; text-align: left; vertical-align: top; font-size: 9.5pt; }
+blockquote { border-left: 2px solid #000; margin: 2mm 0; padding: 0 0 0 4mm; }
+code, pre { font-family: "Courier New", monospace; font-size: 9pt; }
+pre { border: 1px solid #000; padding: 2mm; white-space: pre-wrap; }
+hr { border: 0; border-top: 1px solid #000; }
+@media screen { body { padding: 10mm; } }
+</style>
+</head>
+<body>
+<h1>Praregistrasi TailGuard: hipotesis, ambang lulus/gagal, dan rencana analisis</h1>
+<h1>TailGuard pre-registration: hypotheses, pass/fail thresholds and analysis plan</h1>
+<p><b>Tanggal / Date:</b> 15 Desember 2026<br>
+<b>Status:</b> dikomit ke git <b>sebelum</b> data lapangan apa pun dikumpulkan. Hash commit dan tanggalnya adalah bukti waktu. Setelah commit ini, hipotesis, ambang, dan aturan analisis <b>tidak diubah</b>. Perubahan apa pun ditulis di bagian "Perubahan setelah praregistrasi" di bawah, dengan tanggal dan alasannya.<br>
+<b>Status:</b> committed to git <b>before</b> any field data is collected. The commit hash and date are the timestamp. After this commit the hypotheses, thresholds and analysis rules are <b>not changed</b>. Any change goes in "Changes after pre-registration" below, with its date and reason.</p>
+<p><b>Tim / Team:</b> dua siswa kelas 11, GENIUS Olympiad Indonesia 2027, kategori AI. / two grade-11 students, GENIUS Olympiad Indonesia 2027, AI category.</p>
+<hr>
+<h2>1. Latar belakang singkat</h2>
+<p>TailGuard memakai Sentinel-1 (radar) dan Sentinel-2 (optik) untuk memberi label gagal panen padi pada musim gadu 2023 (kemarau El Niño) di 1.600 titik sampel dalam kotak 11 x 11 km di Indramayu. Hasil label satelit: 1.502 sehat, 53 gagal (puso), 28 tidak ditanam. Model risiko (regresi logistik, 6 fitur) mencapai AUC 0,915, tetapi koordinat saja 0,931 dan elevasi saja 0,925, jadi model kami <b>tidak</b> lebih baik dari aturan sederhana itu. Kegagalan terjadi di dekat <b>hulu</b> saluran, di tanah tinggi, bukan di ekor seperti yang biasa dipercaya. Semua ini masih berdasarkan label satelit. Praregistrasi ini menetapkan cara kami mengujinya terhadap kenyataan di lapangan.</p>
+<p><b>English.</b> TailGuard used Sentinel-1 (radar) and Sentinel-2 (optical) to label rice failure in the 2023 El Niño dry season (gadu) for 1,600 sampled points in an 11 x 11 km box in Indramayu. Satellite labels: 1,502 healthy, 53 failed (puso), 28 never planted. The risk model (logistic regression, 6 features) has AUC 0.915, but coordinates alone give 0.931 and elevation alone 0.925, so our model is <b>not</b> better than those simple rules. Failures sat near the canal <b>head</b>, on high ground, not at the tail as commonly believed. All of this rests on satellite labels. This pre-registration fixes how we will test it against what really happened.</p>
+<h2>2. Hipotesis</h2>
+<p><b>H1 - Label satelit cocok dengan petani.</b> Label satelit gadu 2023 (bermasalah = gagal atau tidak ditanam, vs sehat) sama dengan jawaban petani/cek lapangan pada <b>sedikitnya 75%</b> sawah.</p>
+<p><b>H2 - Tanah tinggi dekat hulu lebih sering gagal daripada ekor.</b> Sawah di tanah tinggi dekat hulu (<code>hac</code> &gt; 0 m dan <code>pos</code> &lt;= 0,33) memiliki tingkat puso menurut petani yang <b>lebih tinggi</b> daripada sawah ekor (<code>pos</code> &gt;= 0,67).</p>
+<p><b>H3 - Sumber air menjelaskan kegagalan di hulu.</b> Di antara sawah tanah tinggi (<code>hac</code> &gt; 0), sawah tanpa irigasi gravitasi (pompa, sumur, tadah hujan, campuran) memiliki tingkat puso <b>lebih tinggi</b> daripada sawah dengan <code>irigasi</code> gravitasi.</p>
+<p><b>English.</b></p>
+<ul>
+<li><b>H1 - Satellite labels match farmers.</b> The 2023 gadu satellite label (problem = failed or not planted, vs healthy) agrees with the farmer / field check for <b>at least 75%</b> of fields.
+</li>
+<li><b>H2 - High ground near the head failed more than the tail.</b> Fields on high ground near the head (<code>hac</code> &gt; 0 m and <code>pos</code> &lt;= 0.33) have a <b>higher</b> farmer-reported puso rate than tail fields (<code>pos</code> &gt;= 0.67).
+</li>
+<li><b>H3 - Water source explains head failures.</b> Among high-ground fields (<code>hac</code> &gt; 0), fields without gravity irrigation (pompa, sumur, tadah hujan, campuran) have a <b>higher</b> puso rate than fields on gravity <code>irigasi</code>.
+</li></ul>
+<h2>3. Ambang lulus / gagal</h2>
+<table>
+<tr><th></th><th>Lulus</th><th>Lulus kuat</th><th>Gagal</th><th>Tidak dapat disimpulkan</th></tr>
+<tr><td>H1</td><td>kesepakatan &gt;= 75%</td><td>batas bawah 95% CI &gt;= 75%</td><td>kesepakatan &lt; 75%</td><td>&lt; 30 sawah terbanding, atau &lt; 10 sawah bermasalah</td></tr>
+<tr><td>H2</td><td>selisih &gt; 0 <b>dan</b> 95% CI bootstrap selisih tidak memuat 0</td><td>juga p Fisher &lt; 0,01</td><td>selisih &lt;= 0, atau CI memuat 0</td><td>&lt; 15 sawah di salah satu kelompok</td></tr>
+<tr><td>H3</td><td>selisih &gt; 0 <b>dan</b> p Fisher (dua sisi) &lt; 0,05</td><td>-</td><td>selisih &lt;= 0, atau p &gt;= 0,05</td><td>&lt; 10 sawah di salah satu kelompok</td></tr></table>
+<p>Ukuran tambahan untuk H1 (dilaporkan, bukan penentu): Cohen's kappa; kami menyebut kesepakatan "bermakna" bila kappa &gt;= 0,40. Plan B (penilai buta): data penilai dianggap andal bila Fleiss' kappa &gt;= 0,40.</p>
+<p><b>English.</b></p>
+<table>
+<tr><th></th><th>Pass</th><th>Strong pass</th><th>Fail</th><th>Inconclusive</th></tr>
+<tr><td>H1</td><td>agreement &gt;= 75%</td><td>lower 95% CI bound &gt;= 75%</td><td>agreement &lt; 75%</td><td>&lt; 30 compared fields, or &lt; 10 problem fields</td></tr>
+<tr><td>H2</td><td>difference &gt; 0 <b>and</b> its 95% bootstrap CI excludes 0</td><td>also Fisher p &lt; 0.01</td><td>difference &lt;= 0, or CI includes 0</td><td>&lt; 15 fields in either group</td></tr>
+<tr><td>H3</td><td>difference &gt; 0 <b>and</b> two-sided Fisher p &lt; 0.05</td><td>-</td><td>difference &lt;= 0, or p &gt;= 0.05</td><td>&lt; 10 fields in either group</td></tr></table>
+<p>Secondary for H1 (reported, not deciding): Cohen's kappa; we call agreement "meaningful" if kappa &gt;= 0.40. Plan B (blinded raters): rater data counts as reliable if Fleiss' kappa &gt;= 0.40.</p>
+<h2>4. Hasil utama produk (juga dipraregistrasi)</h2>
+<p><b>Perbandingan anggaran sama.</b> Dengan anggaran kunjungan 20% sawah, kami menghitung berapa sawah puso (menurut petani) yang tertangkap oleh: (1) "ekor dulu", (2) risiko TailGuard, (3) tinggi di atas saluran dulu, (4) elevasi dulu, (5) acak, (6) ranking buta PPL bila ada. Klaim kami: TailGuard menangkap <b>lebih banyak</b> daripada "ekor dulu" (95% CI selisih tidak memuat 0). Kami juga <b>wajib</b> melaporkan bila elevasi atau tinggi di atas saluran sama baik atau lebih baik dari TailGuard. Anggaran 10% dan 30% dilaporkan sebagai pelengkap.</p>
+<p><b>English. Same-budget comparison.</b> At a 20% visit budget we count how many farmer-confirmed puso fields are caught by: (1) tail first, (2) TailGuard risk, (3) height above canal first, (4) elevation first, (5) random, (6) the PPL's blind ranking if we get one. Our claim: TailGuard catches <b>more</b> than tail first (95% CI of the difference excludes 0). We <b>must</b> also report it if elevation or height above canal is as good as or better than TailGuard. The 10% and 30% budgets are reported as supporting results.</p>
+<h2>5. Rencana sampel</h2>
+<p>Ada dua lokasi. Tidak ada kunjungan ke Indramayu saat ini (tidak ada kontak), jadi Indramayu divalidasi lewat Plan B dan jalur jarak jauh; Tasikmalaya lewat sesi kelompok oleh keluarga.</p>
+<p><b>Indramayu (data <code>pos</code> dan <code>hac</code> sudah ada, jadi H1, H2, H3 bisa diuji).</b> Titik dipilih <b>sebelum</b> bertanya, dari <code>desa/data/fields.json</code>, secara berlapis (strata):</p>
+<table>
+<tr><th>Strata</th><th>Isi</th><th>Jumlah</th></tr>
+<tr><td>S1</td><td>label satelit <code>failed</code></td><td>semua yang terjangkau, maks. 53</td></tr>
+<tr><td>S2</td><td>label satelit <code>never_planted</code></td><td>semua yang terjangkau, maks. 28</td></tr>
+<tr><td>S3</td><td>tanah tinggi dekat hulu (<code>hac</code> &gt; 0, <code>pos</code> &lt;= 0,33) berlabel sehat</td><td>semua, 18</td></tr>
+<tr><td>S4</td><td>ekor (<code>pos</code> &gt;= 0,67) berlabel sehat</td><td>acak 30</td></tr>
+<tr><td>S5</td><td>sehat lainnya</td><td>acak 30</td></tr></table>
+<p>Target 60-150 titik, minimal 60. Pemilihan acak memakai seed 2027 dan dicatat. Sampel ini sengaja <b>diperkaya</b> dengan sawah bermasalah, jadi kesepakatan H1 diukur pada sampel yang lebih sulit daripada populasi (yang 95% sehat); kami melaporkan juga hasil per strata. Jalur: (a) grup WhatsApp dengan ketua poktan yang melingkari titik bernomor di peta, (b) kunjungan bila nanti ada kontak P3A, (c) Plan B: 3 penilai buta memberi label sekitar 300 chip Sentinel-2.</p>
+<p><b>Tasikmalaya (situs kedua, uji "apakah bisa dipindah").</b> Pipeline dijalankan dulu untuk satu area sawah irigasi. Titik dipilih dengan aturan yang sama: semua titik bermasalah menurut satelit di wilayah sesi, ditambah titik sehat acak dengan jumlah yang sama. Satu sesi kelompok 5-10 petani, target 40-80 titik. H1 diuji per lokasi dan gabungan. H2 dan H3 di Tasikmalaya hanya diuji bila <code>pos</code> dan <code>hac</code> sudah dihitung untuk lokasi itu; jika belum, dilaporkan sebagai "tidak diuji".</p>
+<p><b>Aturan data.</b> Hanya titik bernomor dari daftar yang dihitung; titik baru (<code>BARU-n</code>) dicatat terpisah. Jawaban <code>tidak_tahu</code> dikeluarkan. <code>palawija</code> dilaporkan terpisah. Jika satu sawah punya dua jawaban, dipakai jawaban dengan keyakinan tertinggi. Pemilik dan penggarap ditanya bila keduanya ada; jika berbeda, keduanya dicatat di <code>catatan</code> dan dipakai jawaban penggarap (yang mengolah sawah pada 2023).</p>
+<p><b>English.</b><br>
+There are two sites. There is no Indramayu trip for now (no contact), so Indramayu is validated through Plan B and remote routes; Tasikmalaya through group sessions run by family.</p>
+<p><b>Indramayu (<code>pos</code> and <code>hac</code> exist, so H1, H2, H3 can be tested).</b> Points are chosen <b>before</b> asking, from <code>desa/data/fields.json</code>, by strata: S1 satellite <code>failed</code> (all reachable, up to 53); S2 satellite <code>never_planted</code> (all reachable, up to 28); S3 high ground near the head (<code>hac</code> &gt; 0, <code>pos</code> &lt;= 0.33) labelled healthy (all 18); S4 tail (<code>pos</code> &gt;= 0.67) labelled healthy (random 30); S5 other healthy (random 30). Target 60-150 points, at least 60. Random picks use seed 2027 and are recorded. The sample is deliberately <b>enriched</b> with problem fields, so H1 agreement is measured on a harder sample than the population (95% healthy); we also report results per stratum. Routes: (a) WhatsApp with poktan leaders who circle numbered points on a map, (b) a visit if a P3A contact appears later, (c) Plan B: 3 blinded raters label about 300 Sentinel-2 chips.</p>
+<p><b>Tasikmalaya (second site, the "does it transfer?" test).</b> The pipeline is run first for one irrigated sawah area. Points follow the same rule: every satellite problem point inside the session area plus the same number of random healthy points. One group session of 5-10 farmers, target 40-80 points. H1 is tested per site and combined. H2 and H3 are tested in Tasikmalaya only if <code>pos</code> and <code>hac</code> have been computed there; otherwise they are reported as "not tested".</p>
+<p><b>Data rules.</b> Only numbered points from the list count; new points (<code>BARU-n</code>) are recorded separately. <code>tidak_tahu</code> answers are excluded. <code>palawija</code> is reported separately. If a field has two answers, the most confident one is used. Owner and penggarap (tenant / cultivator) are both asked when present; if they differ, both go in <code>catatan</code> and the penggarap's answer is used (they worked the field in 2023).</p>
+<h2>6. Rencana analisis</h2>
+<p>Semua analisis dijalankan dengan <code>analysis/validate.py</code> (versi pada commit ini), tanpa mengubah kode setelah melihat data, kecuali perbaikan bug yang dicatat di bawah:</p>
+<pre>python3 analysis/validate.py --checks &lt;ekspor_cek_lapangan.csv&gt; \
+    --raters &lt;folder_penilai&gt; --key desa/nilai/chips/key.json \
+    --ppl-rank &lt;ranking_ppl.csv&gt; --out analysis/out/</pre>
+<ul>
+<li>H1: bagian A (akurasi, presisi, recall, kappa, 95% CI bootstrap 2.000 kali, seed 2027), juga per <code>keyakinan</code> dan per <code>cara</code>, plus tampilan 3 kelas (gagal / bera / sehat).
+</li>
+<li>H2, H3: bagian C (tingkat puso per sumber air, uji Fisher, CI bootstrap).
+</li>
+<li>Hasil produk: bagian B (anggaran sama 10/20/30%).
+</li>
+<li>Plan B: bagian D (Fleiss' kappa, tiap penilai vs satelit).
+</li>
+<li>Dampak: <code>analysis/impact.py</code> memakai hasil 20%.
+</li>
+<li>Setiap angka dengan n &lt; 30 diberi peringatan dan tidak ditampilkan tanpa ukuran sampelnya.
+</li></ul>
+<p><b>English.</b> All analysis runs with <code>analysis/validate.py</code> (the version in this commit), with no code changes after seeing data except logged bug fixes. H1: section A (accuracy, precision, recall, kappa, 95% bootstrap CI with 2,000 resamples, seed 2027), also by <code>keyakinan</code> and <code>cara</code>, plus the 3-class view (failed / fallow / healthy). H2, H3: section C (puso rate by water source, Fisher test, bootstrap CI). Product result: section B (same budget at 10/20/30%). Plan B: section D (Fleiss' kappa, each rater vs satellite). Impact: <code>analysis/impact.py</code> with the 20% result. Any number with n &lt; 30 carries a warning and is never shown without its sample size.</p>
+<h2>7. Apa yang kami laporkan jika hipotesis gagal</h2>
+<ul>
+<li><b>H1 gagal</b> (kesepakatan &lt; 75%): kami melaporkan tingkat salah label dan dari mana asalnya (tabel 3 kelas). Jika kesalahan utama adalah "bera yang disengaja disebut gagal", ceritanya menjadi: <i>peta gagal panen dari satelit mencampuradukkan bera yang disengaja dengan gagal panen; kami mengukur seberapa sering, dan membangun detektor 3 kelas (gagal / bera / sehat)</i>. Klaim tentang hulu vs ekor ditarik atau ditandai "belum terbukti".
+</li>
+<li><b>H2 gagal</b>: kami menulis bahwa pola "hulu tanah tinggi" yang terlihat dari satelit <b>tidak</b> dikonfirmasi petani, dan bahwa daftar "Kunjungi Dulu" di aplikasi belum boleh diklaim lebih baik dari kebiasaan sekarang. Hasil anggaran sama tetap dilaporkan apa adanya.
+</li>
+<li><b>H3 gagal</b>: sumber air tidak menjelaskan kegagalan di hulu; kami mencantumkan penjelasan lain yang mungkin (jadwal golongan, tanam terlambat, tanah) sebagai pertanyaan terbuka, tanpa mengklaimnya.
+</li>
+<li><b>Tidak dapat disimpulkan</b> (sampel terlalu kecil): kami melaporkan angka mentah dengan CI lebar dan menyebut sampel tidak cukup. Kami tidak menggabungkan atau memilih subkelompok setelah melihat data agar terlihat lulus.
+</li>
+<li><b>TailGuard tidak lebih baik dari elevasi</b>: slide "di mana kami tidak lebih baik" tetap ada, dan kami menyarankan aturan elevasi sederhana bila itu memang yang terbaik.
+</li></ul>
+<p><b>English.</b></p>
+<ul>
+<li><b>H1 fails</b> (agreement &lt; 75%): we report the label error rate and where it comes from (3-class table). If the main error is "planned fallow called failed", the story becomes: <i>satellite crop-failure maps confuse planned fallow with failure; we measured how often, and built a 3-class detector (failed / fallow / healthy)</i>. Head-vs-tail claims are withdrawn or marked "not shown".
+</li>
+<li><b>H2 fails</b>: we write that the satellite "high-ground head" pattern was <b>not</b> confirmed by farmers, and that the app's "Kunjungi Dulu" list cannot be claimed better than current practice. The same-budget result is still reported as is.
+</li>
+<li><b>H3 fails</b>: water source does not explain head failures; we list other possible causes (golongan schedule, late planting, soil) as open questions, without claiming them.
+</li>
+<li><b>Inconclusive</b> (sample too small): we report raw counts with wide CIs and say the sample was not enough. We do not merge or pick subgroups after seeing the data to make something pass.
+</li>
+<li><b>TailGuard no better than elevation</b>: the "where we are not better" slide stays, and we recommend the simple elevation rule if that is what works best.
+</li></ul>
+<h2>8. Etika / Ethics</h2>
+<p>Hanya orang dewasa, persetujuan lisan dengan <code>SKRIP-PERSETUJUAN.md</code>, tanpa nama atau NIK, foto sawah saja dan wajah diburamkan (UU PDP No. 27/2022). Lihat <code>PANDUAN-TASIKMALAYA.md</code>.</p>
+<p><b>English.</b> Adults only, verbal consent using <code>SKRIP-PERSETUJUAN.md</code>, no names or NIK, photos of fields only with faces blurred (Personal Data Protection Law No. 27/2022). See <code>PANDUAN-TASIKMALAYA.md</code>.</p>
+<h2>Perubahan setelah praregistrasi / Changes after pre-registration</h2>
+<p><i>(kosong / empty)</i></p>
+</body>
+</html>

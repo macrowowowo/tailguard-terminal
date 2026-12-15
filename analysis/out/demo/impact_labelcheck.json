@@ -1,0 +1,37 @@
+{
+ "source": "field: puso, n = 25 fields, 4 failures. PERINGATAN/WARNING: n=25 < 30, hasil sangat tidak pasti / very uncertain",
+ "failure_rate": 0.036,
+ "study": {
+  "area_ha": 8000,
+  "failed_ha": 288.0,
+  "extra_found_ha": 72.0,
+  "rescued_ha": 36.0,
+  "tonnes_gabah": 198.0,
+  "rupiah": 1287000000.0,
+  "water_m3_retargeted": 72000.0,
+  "diesel_l_retargeted": 2600.0,
+  "co2_t_retargeted": 6.968,
+  "autp_claim_value_rp": 432000000.0,
+  "autp_premium_farmers_rp": 288000000
+ },
+ "scheme": {
+  "area_ha": 87000,
+  "failed_ha": 3131.9999999999995,
+  "extra_found_ha": 782.9999999999999,
+  "rescued_ha": 391.49999999999994,
+  "tonnes_gabah": 2153.2499999999995,
+  "rupiah": 13996124999.999996,
+  "water_m3_retargeted": 782999.9999999999,
+  "diesel_l_retargeted": 28275.0,
+  "co2_t_retargeted": 75.777,
+  "autp_claim_value_rp": 4697999999.999999,
+  "autp_premium_farmers_rp": 3132000000
+ },
+ "cost_per_desa": {
+  "data_rp": 0,
+  "compute_minutes": 10,
+  "electricity_rp": 15.650916666666667,
+  "phone_data_rp": 25,
+  "total_rp": 40.65091666666667
+ }
+}

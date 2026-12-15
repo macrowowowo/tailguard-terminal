@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TailGuard Desa - Nilai Chip</title>
+<link rel="stylesheet" href="nilai.css">
+</head>
+<body>
+<header class="top">
+  <h1>TailGuard <span>Desa</span> · <span data-i18n="title">Nilai Chip</span></h1>
+  <span class="badge" id="demoBadge" hidden data-i18n="demo_badge">MODE DEMO</span>
+  <span class="grow"></span>
+  <button class="btn" id="langBtn" type="button" aria-label="Switch language / Ganti bahasa">EN</button>
+</header>
+
+<main>
+  <!-- Start -->
+  <section id="s-start" aria-labelledby="h-start">
+    <h2 id="h-start" data-i18n="start_h">Penilaian buta chip satelit</h2>
+    <div class="notice" id="missing" hidden role="status">
+      <p><strong data-i18n="missing_h">Chip belum dibuat — jalankan tools/mac/make_rater_chips.py di Mac</strong></p>
+      <p class="small" data-i18n="missing_p">File chips/index.json tidak ditemukan. Untuk mencoba alat ini sekarang, pakai mode demo dengan 60 chip lama dari Label Check (2 panel: 2022 dan 2023). Hasil demo tidak dipakai untuk analisis.</p>
+      <button class="btn" id="demoBtn" type="button" data-i18n="demo_btn">Pakai mode demo</button>
+    </div>
+    <p id="loadInfo" class="muted" role="status" aria-live="polite" data-i18n="loading">Memuat…</p>
+    <p data-i18n-html="start_p">Anda akan melihat potongan citra Sentinel-2 warna asli dari satu sawah pada beberapa tanggal. Untuk tiap chip, pilih apa yang terjadi pada sawah di tengah tanda silang pada <b>musim gadu 2023</b>. Anda tidak diberi tahu label komputer — itulah tujuannya.</p>
+    <ul class="rules">
+      <li data-i18n="rule1">Kerjakan sendiri. Jangan berdiskusi dengan penilai lain sampai semua selesai.</li>
+      <li data-i18n="rule2">Jangan buka file lain di folder chips/ (terutama key.json) dan jangan cari lokasinya di peta.</li>
+      <li data-i18n="rule3">Nilai hanya sawah di tengah tanda silang, bukan sawah tetangga.</li>
+      <li data-i18n="rule4">Kalau ragu karena awan, bayangan, atau gambar hitam, pilih "tidak bisa dinilai". Jangan menebak.</li>
+    </ul>
+    <label class="field" for="raterName" data-i18n="name_label">Nama atau inisial Anda</label>
+    <input type="text" id="raterName" autocomplete="off" maxlength="40" spellcheck="false">
+    <p class="small muted" id="resumeInfo" aria-live="polite"></p>
+    <div class="row">
+      <button class="btn" id="trainBtn" type="button" data-i18n="train_btn">Latihan dulu (wajib pertama kali)</button>
+      <button class="btn primary" id="startBtn" type="button" disabled data-i18n="start_btn">Mulai menilai</button>
+    </div>
+  </section>
+
+  <!-- Training -->
+  <section id="s-train" hidden aria-labelledby="h-train">
+    <h2 id="h-train" data-i18n="train_h">Latihan: cara membaca chip</h2>
+    <div id="trainBody"></div>
+    <div class="row">
+      <button class="btn" id="trainBack" type="button" data-i18n="back_start">Kembali</button>
+      <button class="btn primary" id="trainDone" type="button" data-i18n="train_done">Saya paham, mulai menilai</button>
+    </div>
+  </section>
+
+  <!-- Rating -->
+  <section id="s-rate" hidden aria-labelledby="h-rate">
+    <h2 id="h-rate" hidden data-i18n="rate_h">Menilai</h2>
+    <div class="status">
+      <span><span data-i18n="chip">Chip</span> <span class="chipid" id="chipId">-</span></span>
+      <div class="bar" role="progressbar" id="bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progress"><div id="barFill"></div></div>
+      <span id="progText" aria-live="polite">0 / 0</span>
+      <span aria-label="timer" id="timer">0:00</span>
+    </div>
+    <div class="chipblock">
+      <div class="captions" id="captions"></div>
+      <div class="chipwrap" id="chipWrap">
+        <img id="chipImg" alt="" width="612" height="200">
+      </div>
+    </div>
+    <div class="choices" role="group" aria-labelledby="q-label">
+      <span id="q-label" hidden data-i18n="question">Sawah di tengah, gadu 2023:</span>
+      <button class="btn choice" type="button" data-label="gagal" aria-pressed="false"><kbd>1</kbd><span data-i18n="l_gagal">Gagal</span><small data-i18n="l_gagal_s">ditanam, lalu puso</small></button>
+      <button class="btn choice" type="button" data-label="bera" aria-pressed="false"><kbd>2</kbd><span data-i18n="l_bera">Bera</span><small data-i18n="l_bera_s">tidak ditanam</small></button>
+      <button class="btn choice" type="button" data-label="sehat" aria-pressed="false"><kbd>3</kbd><span data-i18n="l_sehat">Sehat</span><small data-i18n="l_sehat_s">tumbuh normal</small></button>
+      <button class="btn choice" type="button" data-label="tidak_bisa" aria-pressed="false"><kbd>4</kbd><span data-i18n="l_tb">Tidak bisa dinilai</span><small data-i18n="l_tb_s">awan / gelap / ragu</small></button>
+    </div>
+    <div class="nav">
+      <button class="btn" id="prevBtn" type="button" data-i18n="prev">← Sebelumnya</button>
+      <button class="btn" id="nextBtn" type="button" data-i18n="next">Berikutnya →</button>
+      <button class="btn" id="undoBtn" type="button" data-i18n="undo">Batalkan jawaban terakhir</button>
+      <span class="grow"></span>
+      <button class="btn" id="helpBtn" type="button" data-i18n="help">Lihat latihan</button>
+      <button class="btn" id="finishBtn" type="button" data-i18n="finish">Ekspor / selesai</button>
+    </div>
+    <p class="keys" data-i18n="keys">Tombol: 1 gagal · 2 bera · 3 sehat · 4 tidak bisa dinilai · ← / Backspace sebelumnya · → berikutnya · Z batalkan. Tersimpan otomatis di perangkat ini.</p>
+  </section>
+
+  <!-- Export -->
+  <section id="s-done" hidden aria-labelledby="h-done">
+    <h2 id="h-done" data-i18n="done_h">Ekspor hasil</h2>
+    <p id="doneInfo" aria-live="polite"></p>
+    <table class="counts" id="counts"></table>
+    <div class="row">
+      <button class="btn primary" id="dlBtn" type="button" data-i18n="download">Unduh CSV</button>
+      <button class="btn" id="copyBtn" type="button" data-i18n="copy">Salin ke clipboard</button>
+      <button class="btn" id="backRate" type="button" data-i18n="back_rate">Kembali menilai</button>
+      <button class="btn link" id="switchBtn" type="button" data-i18n="switch">Ganti penilai</button>
+    </div>
+    <p class="small muted" id="copyMsg" role="status" aria-live="polite"></p>
+    <label class="field" for="csvOut" data-i18n="csv_label">Isi CSV (bisa disalin manual bila unduhan tidak jalan)</label>
+    <textarea id="csvOut" readonly></textarea>
+    <p class="small muted" data-i18n="send">Kirim file CSV ini ke Akmal/Muba. Jangan buka key.json.</p>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="footer">Berisi data Copernicus Sentinel-2 (ESA) yang diolah. Jawaban disimpan hanya di peramban ini sampai diekspor. Halaman ini tidak pernah memuat label komputer atau key.json.</span>
+</footer>
+
+<script src="nilai.js"></script>
+</body>
+</html>
