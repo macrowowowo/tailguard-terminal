@@ -56,7 +56,7 @@
       'f.chart2': 'Kehijauan Sentinel-2 NDVI: puncak = padi paling hijau',
       'f.y22': '2022 (normal)', 'f.y23': '2023 (El Niño)', 'f.y26': '2026',
       'f.check': 'Catat cek lapangan untuk petak ini', 'f.checked': 'Sudah dicek: {n} catatan',
-      'f.nav': 'Arahkan ke petak (Google Maps)', 'f.noseries': 'Kurva satelit belum tersedia untuk petak ini.',
+      'f.nav': 'Arahkan ke petak (Google Maps)', 'f.noseries': 'Kurva satelit untuk desa ini belum diunduh. Buka sekali saat ada internet.',
       'f.mo': ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
       'chk.h': 'Cek lapangan',
       'chk.p': 'Catat apa yang dikatakan petani atau P3A tentang sawah ini. Data tersimpan di HP ini saja sampai Anda mengekspornya. Jangan catat nama atau NIK.',
@@ -72,6 +72,9 @@
       'opt.irigasi': 'Irigasi (saluran)', 'opt.pompa': 'Pompa', 'opt.sumur': 'Sumur', 'opt.tadah_hujan': 'Tadah hujan', 'opt.campuran': 'Campuran',
       'opt.tinggi': 'Yakin', 'opt.sedang': 'Agak yakin', 'opt.rendah': 'Kurang yakin',
       'opt.dikunjungi': 'Dikunjungi langsung', 'opt.peta_kelompok': 'Ditandai di peta bersama kelompok', 'opt.telepon': 'Lewat telepon/WA',
+      'v.hit': 'Cek dengan kejadian 2023: {a} dari {b} petak teratas di desa ini memang gagal atau tidak tanam.',
+      's.printh': 'Daftar kunjungan PPL (bukan lembar cek buta)',
+      'cred.live': ' Cuaca: BMKG. ONI: NOAA CPC.',
       'res.h': 'Pelajaran dari kemarau 2023 (El Niño)',
       'res.p': 'Jika PPL hanya sempat mengunjungi 1 dari 5 sawah (185 dari 925 petak), berapa dari 33 sawah yang gagal akan ditemukan?',
       'res.tail': 'Mulai dari hilir saluran (hipotesis awal kami)', 'res.rand': 'Acak', 'res.elev': 'Mulai dari tanah tertinggi',
@@ -82,9 +85,9 @@
       'v.prio': 'prioritas', 'v.tier1': 'tinggi', 'v.tier2': 'sedang', 'v.tier3': 'rendah', 'v.of': 'peringkat {r} dari {n}',
       'm.h': 'Cek lapangan dibanding satelit', 'm.yes': 'cocok', 'm.no': 'tidak cocok', 'm.na': 'tidak bisa dibandingkan',
       'm.farmer': 'Petani/P3A', 'm.sat': 'Satelit',
-      'm.tally': 'Cocok dengan label satelit: {a} dari {b} catatan yang bisa dibandingkan.',
+      'm.tally': 'Cocok dengan label satelit (bermasalah vs panen): {a} dari {b} catatan yang bisa dibandingkan.',
       'a.h': 'Metode dan kejujuran data',
-      'cred': 'Berisi data Copernicus Sentinel yang diolah (ESA). Saluran © kontributor OpenStreetMap (ODbL). Batas desa: cahyadsn/wilayah_boundaries (MIT). Cuaca: BMKG. ONI: NOAA CPC. Peta dasar: Esri.',
+      'cred': 'Berisi data Copernicus Sentinel yang diolah (ESA). Saluran © kontributor OpenStreetMap (ODbL). Batas desa: cahyadsn/wilayah_boundaries (MIT). Peta dasar: Esri.',
       'net.off': 'Offline: memakai data tersimpan',
       'back': '← Kembali'
     },
@@ -141,7 +144,7 @@
       'f.chart2': 'Sentinel-2 NDVI greenness: peak = rice at its greenest',
       'f.y22': '2022 (normal)', 'f.y23': '2023 (El Niño)', 'f.y26': '2026',
       'f.check': 'Record a field check for this field', 'f.checked': 'Checked: {n} records',
-      'f.nav': 'Navigate to field (Google Maps)', 'f.noseries': 'Satellite curves are not available for this field.',
+      'f.nav': 'Navigate to field (Google Maps)', 'f.noseries': 'Satellite curves for this village are not downloaded yet. Open it once while online.',
       'f.mo': ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
       'chk.h': 'Field check',
       'chk.p': 'Record what the farmer or water-user group says about this field. Records stay on this phone until you export them. Do not record names or ID numbers.',
@@ -157,6 +160,9 @@
       'opt.irigasi': 'Irrigation canal', 'opt.pompa': 'Pump', 'opt.sumur': 'Well', 'opt.tadah_hujan': 'Rain-fed', 'opt.campuran': 'Mixed',
       'opt.tinggi': 'Sure', 'opt.sedang': 'Fairly sure', 'opt.rendah': 'Not sure',
       'opt.dikunjungi': 'Visited in person', 'opt.peta_kelompok': 'Marked on a map with a group', 'opt.telepon': 'By phone/WhatsApp',
+      'v.hit': 'Checked against 2023: {a} of the top {b} fields in this village did fail or go unplanted.',
+      's.printh': 'Visit list for the extension officer (not a blind check sheet)',
+      'cred.live': ' Weather: BMKG. ONI: NOAA CPC.',
       'res.h': 'What the 2023 drought taught us',
       'res.p': 'If an extension officer can only visit 1 in 5 fields (185 of 925), how many of the 33 failed fields would they find?',
       'res.tail': 'Start at the canal tail (our starting hypothesis)', 'res.rand': 'Random', 'res.elev': 'Start with the highest ground',
@@ -167,9 +173,9 @@
       'v.prio': 'priority', 'v.tier1': 'high', 'v.tier2': 'medium', 'v.tier3': 'low', 'v.of': 'rank {r} of {n}',
       'm.h': 'Field check vs satellite', 'm.yes': 'match', 'm.no': 'no match', 'm.na': 'cannot compare',
       'm.farmer': 'Farmer/P3A', 'm.sat': 'Satellite',
-      'm.tally': 'Matches the satellite label: {a} of {b} comparable records.',
+      'm.tally': 'Matches the satellite label (problem vs harvested): {a} of {b} comparable records.',
       'a.h': 'Method and data honesty',
-      'cred': 'Contains modified Copernicus Sentinel data (ESA). Canals © OpenStreetMap contributors (ODbL). Village boundaries: cahyadsn/wilayah_boundaries (MIT). Weather: BMKG. ONI: NOAA CPC. Basemap: Esri.',
+      'cred': 'Contains modified Copernicus Sentinel data (ESA). Canals © OpenStreetMap contributors (ODbL). Village boundaries: cahyadsn/wilayah_boundaries (MIT). Basemap: Esri.',
       'net.off': 'Offline: using saved data',
       'back': '← Back'
     }
@@ -188,11 +194,11 @@
    * without changing any number. Unknown patterns are shown as they are. */
   const RX = [
     [/^Sits (\d+)% of the way down the canal network from the head \((raises|lowers) risk\)$/,
-      (m) => `Berada ${m[1]}% dari hulu ke hilir saluran`],
+      (m) => `${+m[1] <= 33 ? 'Dekat hulu saluran' : (+m[1] <= 66 ? 'Di bagian tengah saluran' : 'Dekat hilir saluran')} (${m[1]}% dari hulu ke hilir)`],
     [/^Sits ([\d.]+) m below its nearest supply canal(?:, so gravity can reach it| \(estimated from a 30 m elevation map\)) \((raises|lowers) risk\)$/,
-      (m) => `${m[1].replace('.', ',')} m di bawah saluran terdekat (perkiraan dari peta ketinggian 30 m)`],
+      (m) => `Tanahnya sekitar ${m[1].replace('.', ',')} m lebih rendah dari saluran terdekat (perkiraan peta ketinggian 30 m)`],
     [/^Sits ([\d.]+) m above its nearest supply canal(?:, so gravity cannot reach it| \(estimated from a 30 m elevation map\)) \((raises|lowers) risk\)$/,
-      (m) => `${m[1].replace('.', ',')} m di atas saluran terdekat (perkiraan dari peta ketinggian 30 m)`],
+      (m) => `Tanahnya sekitar ${m[1].replace('.', ',')} m lebih tinggi dari saluran terdekat (perkiraan peta ketinggian 30 m)`],
     [/^([\d,]+) m from the nearest mapped canal \((raises|lowers) risk\)$/,
       (m) => `${m[1].replace(',', '.')} m dari saluran terdekat`],
     [/^Ground elevation ([\d.]+) m \((raises|lowers) risk\)$/,
@@ -204,7 +210,11 @@
   ];
   function reason(s) {
     const up = /\(raises risk\)$/.test(s);
-    if (lang === 'en') return { text: s.replace(/ \((raises|lowers) risk\)$/, '').replace(/, so gravity (can|cannot) reach it$/, ' (estimated from a 30 m elevation map)'), up };
+    if (lang === 'en') {
+      const e = s.replace(/ \((raises|lowers) risk\)$/, '').replace(/, so gravity (can|cannot) reach it$/, ' (estimated from a 30 m elevation map)');
+      const pm = e.match(/^Sits (\d+)% of the way down the canal network from the head$/);
+      return { text: pm ? `${+pm[1] <= 33 ? 'Near the canal head' : (+pm[1] <= 66 ? 'In the middle of the canal network' : 'Near the canal tail')} (${pm[1]}% of the way from head to tail)` : e, up };
+    }
     for (const [rx, f] of RX) { const m = s.match(rx); if (m) return { text: f(m), up }; }
     return { text: s, up };
   }

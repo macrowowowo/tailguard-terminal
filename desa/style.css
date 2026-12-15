@@ -130,3 +130,5 @@ table.kv td { padding: .2rem 0; text-align: right; }
 .mb { display: inline-block; font-size: .75rem; padding: .05rem .45rem; border-radius: 10px; margin-left: .3rem; vertical-align: middle; }
 .mb.y { background: #dff0e6; color: #1f6f54; } .mb.n { background: #fbe3e3; color: #c2272d; } .mb.na { background: #eceff1; color: #5b6b63; }
 .card.match p { margin: .3rem 0; }
+
+@media (max-width: 600px) { .map { height: 36vh; min-height: 240px; } }

@@ -52,7 +52,7 @@
       const v = y0 + step * i;
       svg.appendChild(el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: 'cg' }));
       svg.appendChild(el('text', { x: m.l - 4, y: Y(v) + 4, 'text-anchor': 'end', class: 'ct' },
-        v.toFixed(dec)));
+        (window.I18N && window.I18N.lang === 'en') ? v.toFixed(dec) : v.toFixed(dec).replace('.', ',')));
     }
     // month ticks
     const starts = [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];

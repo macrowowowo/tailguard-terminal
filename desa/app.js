@@ -115,8 +115,17 @@
     const m = S.fields.filter((f) => f.risk !== null && f.out23);
     const k = Math.round(0.2 * m.length);
     const fails = m.filter((f) => f.out23 === 'failed').length;
-    const take = (key, desc) => m.slice().sort((a, b) => desc ? key(b) - key(a) : key(a) - key(b))
-      .slice(0, k).filter((f) => f.out23 === 'failed').length;
+    // Fields tied at the cut-off share the remaining visits equally, so the
+    // count does not depend on the order of the file.
+    const take = (key, desc) => {
+      const s = m.slice().sort((a, b) => desc ? key(b) - key(a) : key(a) - key(b));
+      const cut = key(s[k - 1]);
+      const sure = s.filter((f) => desc ? key(f) > cut : key(f) < cut);
+      const tied = s.filter((f) => key(f) === cut);
+      const isF = (f) => f.out23 === 'failed';
+      const v = sure.filter(isF).length + tied.filter(isF).length * (k - sure.length) / tied.length;
+      return Math.round(v * 10) / 10;
+    };
     return {
       k, n: m.length, fails,
       rows: [
@@ -200,11 +209,13 @@
     setSub(S.sub);
     drawMap();
     const wxBtn = document.querySelector('[data-sub=wx]');
+    if (S.bmkg[S.desa] === undefined) wxBtn.hidden = true;
     loadBmkg(S.desa).then(() => {
       const has = !!(S.bmkg[S.desa] && S.bmkg[S.desa].response);
       wxBtn.hidden = !has;
       if (!has && S.sub === 'wx') setSub('visit');
       else if (S.sub === 'wx' || S.sub === 'share') setSub(S.sub);
+      setCredits();
     });
   }
 
@@ -257,6 +268,7 @@
           ${reasonsHtml(f, 2)}</span></button></li>`;
       }).join('')}</ol>
       ${!S.showAll && list.length > 10 ? `<button class="btn ghost" id="v-more" type="button">${esc(t('v.more', { n: list.length }))}</button>` : ''}
+      <p class="small"><b>${esc(t('v.hit', { a: list.slice(0, 10).filter((f) => f.out23 && f.out23 !== 'healthy').length, b: Math.min(10, list.length) }))}</b></p>
       ${rest ? `<p class="small muted">${esc(t('v.unmod', { n: rest }))}</p>` : ''}
       <p class="note">${esc(t('v.caveat'))}</p>`;
     const more = $('v-more');
@@ -411,8 +423,8 @@
     const path = feat ? feat.geometry.coordinates.map((poly) => poly.map((r) =>
       'M' + r.map((p) => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('L') + 'Z').join('')).join('') : '';
     const sorted = fl.slice().sort((a, b) => (order[a.id] || 9999) - (order[b.id] || 9999));
-    $('print').innerHTML = `<h1>${esc(w.nama)}, Kec. ${esc(w.kec)} (${esc(w.kode)})</h1>
-      <p>TailGuard Desa · ${esc(fmtDate(new Date()))} · ${esc(t('leg.risk'))}</p>
+    $('print').innerHTML = `<h1>${esc(w.nama)}, Kec. ${esc(w.kec)}</h1>
+      <p>TailGuard Desa · ${esc(fmtDate(new Date()))} · ${esc(t('s.printh'))}</p>
       <svg viewBox="0 0 ${Wd} ${Hd.toFixed(0)}" width="100%"><path d="${path}" fill="none" stroke="#000" stroke-width="1.5"/>
       ${sorted.map((f) => `<g><circle cx="${X(f.lon).toFixed(1)}" cy="${Y(f.lat).toFixed(1)}" r="${order[f.id] ? 6 : 3}" fill="${order[f.id] && order[f.id] <= 10 ? '#000' : '#fff'}" stroke="#000"/>
         ${order[f.id] && order[f.id] <= 30 ? `<text x="${(X(f.lon) + 7).toFixed(1)}" y="${(Y(f.lat) + 4).toFixed(1)}" font-size="11">${order[f.id]}</text>` : ''}</g>`).join('')}
@@ -441,7 +453,12 @@
   function drawMap() {
     const w = S.byKode[S.desa];
     if (!window.maplibregl) { $('map').innerHTML = `<p class="muted pad">${esc(t('net.off'))}</p>`; return; }
-    const bounds = [[w.bbox[0], w.bbox[1]], [w.bbox[2], w.bbox[3]]];
+    // Frame the fields (plus a margin), not the whole village polygon.
+    const fl = desaFields();
+    const lons = fl.map((f) => f.lon), lats = fl.map((f) => f.lat);
+    const bounds = fl.length > 1
+      ? [[Math.min(...lons) - 0.003, Math.min(...lats) - 0.003], [Math.max(...lons) + 0.003, Math.max(...lats) + 0.003]]
+      : [[w.bbox[0], w.bbox[1]], [w.bbox[2], w.bbox[3]]];
     if (!S.map) {
       S.map = new maplibregl.Map({
         container: 'map', bounds, fitBoundsOptions: { padding: 24 }, attributionControl: { compact: true },
@@ -569,12 +586,13 @@
     'gadu_2023', 'sumber_air', 'golongan', 'keyakinan', 'cara', 'catatan', 'ada_foto', 'waktu_iso', 'pengamat'];
 
   // Compare what the farmer/P3A said about gadu 2023 with the satellite label.
-  const SAT_OF = { panen_normal: 'healthy', puso: 'failed', tidak_tanam: 'never_planted' };
+  // Two classes, as in the pre-registration: problem (failed or not planted) vs harvested.
+  const PROB_OF = { panen_normal: false, puso: true, tidak_tanam: true };
   function matchOf(c) {
     const f = S.byId[c.point_id];
-    const want = SAT_OF[c.gadu_2023];
-    if (!f || !f.out23 || !want) return null;
-    return want === f.out23;
+    const want = PROB_OF[c.gadu_2023];
+    if (!f || !f.out23 || want === undefined) return null;
+    return want === (f.out23 !== 'healthy');
   }
   function matchBadge(c) {
     const m = matchOf(c);
@@ -676,7 +694,7 @@
       ${comp.length ? `<p class="card note">${esc(t('m.tally', { a: comp.filter(Boolean).length, b: comp.length }))}</p>` : ''}` + S.checks.map((c) => `
       <div class="card rec">
         ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : ''}
-        <div class="ri"><b>${esc(c.point_id || '—')}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))} · ${esc(c.pengamat)}</span><br>
+        <div class="ri"><b>${esc(c.point_id || '—')}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))}${c.pengamat ? ' · ' + esc(c.pengamat) : ''}</span><br>
         2023: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(c.sumber_air ? t('opt.' + c.sumber_air) : '—')} · ${esc(c.keyakinan ? t('opt.' + c.keyakinan) : '')}
         ${c.catatan ? `<br><span class="small">${esc(c.catatan)}</span>` : ''}</div>
         <div class="col"><button class="btn ghost sm" data-edit="${esc(c.record_id)}" type="button">✎</button>
@@ -754,7 +772,7 @@
         <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan): AUC 0,915 pada 925 petak, 33 gagal.</li>
         <li>Koordinat saja: 0,931. Elevasi saja: 0,925. Jadi model <b>tidak</b> lebih akurat dari lokasi di kotak ini. Nilainya hanya alasannya yang bisa dijelaskan ke PPL.</li>
         <li>Temuan utama: kegagalan 2023 terjadi di tanah tinggi dekat <b>hulu</b> saluran, bukan di hilir seperti yang biasanya diyakini.</li>
-        <li>Pola ini belum terbukti di wilayah lain (uji di wilayah lain sedang diperiksa ulang). Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Rencana: cek lapangan di Tasikmalaya dan penilaian buta oleh 3 orang (alat <a href="nilai/">Nilai</a>).</li>
+        <li>Pola ini belum terbukti di wilayah lain (uji di wilayah lain sedang diperiksa ulang). Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Jika memungkinkan: cek lapangan di Tasikmalaya, dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
       </ul>
       <h2>Data</h2>` : `
       <h2>What is computed</h2>
@@ -768,18 +786,17 @@
         <li>Spatial cross-validation (2 km blocks, 5 folds): AUC 0.915 on 925 fields, 33 failed.</li>
         <li>Coordinates alone: 0.931. Elevation alone: 0.925. So the model is <b>not</b> more accurate than location in this box. Its only added value is reasons a PPL can understand.</li>
         <li>Main finding: 2023 failures were on high ground near the canal <b>head</b>, not at the tail as commonly believed.</li>
-        <li>This pattern has not yet been shown elsewhere (the test in other areas is being rechecked). An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. Planned: field checks in Tasikmalaya and blinded 3-rater scoring (<a href="nilai/">Nilai</a> tool).</li>
+        <li>This pattern has not yet been shown elsewhere (the test in other areas is being rechecked). An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. If possible: field checks in Tasikmalaya, and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
       </ul>
       <h2>Data</h2>`}
-      <ul>${m.sources.map((s) => `<li>${esc(s)}</li>`).join('')}
-        <li>${esc(t('w.src'))}</li><li>ONI: NOAA Climate Prediction Center</li></ul>
+      <ul>${(id ? m.sources : ['Sentinel-1 RTC and Sentinel-2 L2A (ESA Copernicus, via Microsoft Planetary Computer)', 'Copernicus DEM GLO-30 (ESA)', 'Canals: OpenStreetMap contributors (ODbL)', 'Village boundaries and codes: cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025']).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
       <p class="small muted">Sentinel-1: ${esc(fmtIso(m.data_dates.sentinel1_last_2026))} · Sentinel-2: ${esc(fmtIso(m.data_dates.sentinel2_last_2026))} · build ${esc(fmtIso(m.built_utc))}</p>
       <p><a href="../">TailGuard Scheme Terminal (research view)</a> · <a href="nilai/">Nilai (blinded rating)</a></p>`;
   }
 
   /* ================================================================ WIRE */
   function wire() {
-    $('lang').onclick = () => { setLang(I18N.lang === 'id' ? 'en' : 'id'); $('lang').textContent = I18N.lang === 'id' ? 'EN' : 'ID'; $('credits').textContent = t('cred'); route(); };
+    $('lang').onclick = () => { setLang(I18N.lang === 'id' ? 'en' : 'id'); $('lang').textContent = I18N.lang === 'id' ? 'EN' : 'ID'; setCredits(); route(); };
     $('q').oninput = (e) => search(e.target.value);
     document.addEventListener('click', (e) => {
       const k = e.target.closest('[data-kode]'); if (k) { openDesa(k.dataset.kode); return; }
@@ -802,10 +819,15 @@
     window.addEventListener('online', net); window.addEventListener('offline', net); net();
   }
 
+  function setCredits() {
+    const live = (S.oni && S.oni.latest) || Object.values(S.bmkg).some((b) => b && b.response);
+    $('credits').textContent = t('cred') + (live ? t('cred.live') : '');
+  }
+
   async function start() {
     setLang(I18N.lang);
     $('lang').textContent = I18N.lang === 'id' ? 'EN' : 'ID';
-    $('credits').textContent = t('cred');
+    setCredits();
     try {
       await load();
     } catch (e) {
