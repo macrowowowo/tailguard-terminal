@@ -41,7 +41,8 @@
       <h1 data-i="home.h">Sawah mana yang perlu dikunjungi dulu saat kemarau?</h1>
       <p data-i="home.p">TailGuard membaca radar dan citra satelit Sentinel untuk setiap petak contoh: kapan ditanam, apakah gagal pada El Niño 2023, dan seberapa jauh dari air irigasi. Pilih desa untuk melihat daftar kunjungan untuk PPL.</p>
     </div>
-    <div id="oni" class="card oni"></div>
+    <div id="res" class="card res"></div>
+    <div id="oni" class="card oni" hidden></div>
     <label class="search">
       <span data-i="home.search">Cari desa, kecamatan atau kabupaten</span>
       <input id="q" type="search" autocomplete="off" placeholder="mis. Sukamulya, Tukdana" data-iph="home.ph">
@@ -59,6 +60,7 @@
       </div>
       <div class="dstats" id="d-stats"></div>
     </div>
+    <p id="d-empty" class="card warn" hidden></p>
     <div id="map" class="map" role="region" aria-label="Peta desa"></div>
     <div class="legend" id="legend"></div>
     <div class="subtabs" role="tablist">

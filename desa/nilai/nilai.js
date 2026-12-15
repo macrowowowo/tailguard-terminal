@@ -19,7 +19,7 @@
     id: {
       title: 'Nilai Chip', demo_badge: 'MODE DEMO', loading: 'Memuat…',
       start_h: 'Penilaian buta chip satelit',
-      missing_h: 'Chip belum dibuat — jalankan tools/mac/make_rater_chips.py di Mac',
+      missing_h: 'Gambar penilaian belum tersedia. Coba lagi nanti.',
       missing_p: 'File chips/index.json tidak ditemukan. Untuk mencoba alat ini sekarang, pakai mode demo dengan 60 chip lama dari Label Check (2 panel: 2022 dan 2023). Hasil demo tidak dipakai untuk analisis.',
       demo_btn: 'Pakai mode demo',
       start_p: 'Anda akan melihat potongan citra Sentinel-2 warna asli dari satu sawah pada beberapa tanggal. Untuk tiap chip, pilih apa yang terjadi pada sawah di tengah tanda silang pada <b>musim gadu 2023</b>. Anda tidak diberi tahu label komputer — itulah tujuannya.',
@@ -79,7 +79,7 @@
     en: {
       title: 'Chip Rating', demo_badge: 'DEMO MODE', loading: 'Loading…',
       start_h: 'Blinded rating of satellite chips',
-      missing_h: 'Chips not made yet — run tools/mac/make_rater_chips.py on the Mac',
+      missing_h: 'Rating images are not available yet. Please check back later.',
       missing_p: 'chips/index.json was not found. To try the tool today, use demo mode with the 60 old Label Check chips (2 panels: 2022 and 2023). Demo results are not used in the analysis.',
       demo_btn: 'Use demo mode',
       start_p: 'You will see true-colour Sentinel-2 cut-outs of one rice field on several dates. For each chip, choose what happened to the field at the centre of the crosshair in the <b>2023 dry season (gadu)</b>. You are not told the computer\'s label — that is the point.',

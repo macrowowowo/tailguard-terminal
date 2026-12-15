@@ -33,21 +33,26 @@
     let y0 = opt.yMin !== undefined ? opt.yMin : Math.min(...all);
     let y1 = opt.yMax !== undefined ? opt.yMax : Math.max(...all);
     if (y1 - y0 < 1e-6) { y0 -= 1; y1 += 1; }
-    const pad = (y1 - y0) * 0.06; y0 -= pad; y1 += pad;
+    // round the axis to "nice" steps so every gridline label is exact
+    const raw = (y1 - y0) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((v) => v >= raw);
+    y0 = Math.floor(y0 / step) * step; y1 = Math.ceil(y1 / step) * step;
+    const nTicks = Math.round((y1 - y0) / step);
     const X = (d) => m.l + (d - 1) / 365 * (W - m.l - m.r);
     const Y = (v) => m.t + (1 - (v - y0) / (y1 - y0)) * (H - m.t - m.b);
 
     if (opt.band) {
       svg.appendChild(el('rect', { x: X(opt.band[0]), y: m.t, width: X(opt.band[1]) - X(opt.band[0]),
         height: H - m.t - m.b, fill: 'var(--band)' }));
-      svg.appendChild(el('text', { x: X(opt.band[0]) + 4, y: m.t + 12, class: 'ct' }, opt.band[2] || ''));
+      svg.appendChild(el('text', { x: X(opt.band[0]) + 4, y: H - m.b - 4, class: 'ct' }, opt.band[2] || ''));
     }
     // y grid: 4 lines
-    for (let i = 0; i <= 4; i++) {
-      const v = y0 + (y1 - y0) * i / 4;
+    const dec = step >= 1 ? 0 : (Math.abs(step * 10 - Math.round(step * 10)) < 1e-9 ? 1 : 2);
+    for (let i = 0; i <= nTicks; i++) {
+      const v = y0 + step * i;
       svg.appendChild(el('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), class: 'cg' }));
       svg.appendChild(el('text', { x: m.l - 4, y: Y(v) + 4, 'text-anchor': 'end', class: 'ct' },
-        Math.abs(y1 - y0) < 3 ? v.toFixed(1) : Math.round(v)));
+        v.toFixed(dec)));
     }
     // month ticks
     const starts = [1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335];
@@ -67,7 +72,8 @@
     (opt.marks || []).filter((mk) => mk.x).forEach((mk, k) => {
       svg.appendChild(el('line', { x1: X(mk.x), x2: X(mk.x), y1: m.t, y2: H - m.b, stroke: mk.color,
         'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
-      svg.appendChild(el('text', { x: X(mk.x) + 3, y: H - m.b - 4 - k * 13, class: 'ct', fill: mk.color }, mk.label || ''));
+      svg.appendChild(el('text', { x: X(mk.x) + (X(mk.x) > W * 0.7 ? -3 : 3), y: m.t + 11 + k * 13, class: 'ct', fill: mk.color,
+        'text-anchor': X(mk.x) > W * 0.7 ? 'end' : 'start' }, mk.label || ''));
     });
     box.appendChild(svg);
     const leg = document.createElement('div');

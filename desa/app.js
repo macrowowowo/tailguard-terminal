@@ -92,7 +92,8 @@
   function renderOni() {
     const box = $('oni');
     const o = S.oni;
-    if (!o || !o.latest) { box.innerHTML = `<b>${esc(t('oni.h'))}</b><p class="muted">${esc(t('oni.none'))}</p>`; return; }
+    if (!o || !o.latest) { box.hidden = true; return; }
+    box.hidden = false;
     const a = Number(o.latest.anom);
     const phase = a >= 0.5 ? 'el' : (a <= -0.5 ? 'la' : 'neu');
     const bars = (o.series || []).slice(-24).map((s) => {
@@ -107,7 +108,38 @@
       <p class="small muted">${esc(t('w.fetched', { d: fmtIso(o.fetched_utc) }))}</p>`;
   }
 
+  // Same-budget comparison from the 2023 drought: visit 20% of the 925 modelled
+  // fields and count how many of the 33 failed fields are found. Computed live
+  // from fields.json so the numbers can never drift from the data.
+  function sameBudget() {
+    const m = S.fields.filter((f) => f.risk !== null && f.out23);
+    const k = Math.round(0.2 * m.length);
+    const fails = m.filter((f) => f.out23 === 'failed').length;
+    const take = (key, desc) => m.slice().sort((a, b) => desc ? key(b) - key(a) : key(a) - key(b))
+      .slice(0, k).filter((f) => f.out23 === 'failed').length;
+    return {
+      k, n: m.length, fails,
+      rows: [
+        ['res.tail', take((f) => f.pos, true), '#9aa3ad'],
+        ['res.rand', Math.round(k * fails / m.length * 10) / 10, '#9aa3ad'],
+        ['res.elev', take((f) => f.elev, true), '#9aa3ad'],
+        ['res.head', take((f) => f.pos, false), '#6fa86a'],
+        ['res.tg', take((f) => f.risk, true), '#1f6f54']
+      ]
+    };
+  }
+
+  function renderResult() {
+    const r = sameBudget();
+    $('res').innerHTML = `<b>${esc(t('res.h'))}</b><p class="small">${esc(t('res.p'))}</p>
+      <div class="bars">${r.rows.map((x) => `<div class="brow"><span class="bl">${esc(t(x[0]))}</span>
+        <span class="bt"><i style="width:${(x[1] / r.fails * 100).toFixed(1)}%;background:${x[2]}"></i></span>
+        <b class="bv">${esc(num(x[1], x[1] % 1 ? 1 : 0))}/${r.fails}</b></div>`).join('')}</div>
+      <p class="small muted">${esc(t('res.note'))}</p>`;
+  }
+
   function renderHome() {
+    renderResult();
     renderOni();
     const withData = S.wil.filter((w) => w.n > 0).length;
     $('home-note').textContent = t('home.note', { n: withData });
@@ -127,6 +159,7 @@
         return words.every((x) => hay.indexOf(x) >= 0);
       }).slice(0, 60);
     }
+    if (q && !list.length) { ul.innerHTML = `<li class="lh">${esc(t('home.nores'))}</li>`; return; }
     ul.innerHTML = (q ? '' : `<li class="lh">${esc(t('home.withdata'))}</li>`) + list.map((w) => `
       <li><button type="button" data-kode="${esc(w.kode)}" ${w.n ? '' : 'class="nd"'}>
         <span><b>${esc(w.nama)}</b><br><span class="muted small">Kec. ${esc(w.kec)}, ${esc(w.kab)}</span></span>
@@ -148,7 +181,11 @@
     const w = S.byKode[S.desa];
     const fl = desaFields();
     $('d-name').textContent = w.nama;
-    $('d-sub').textContent = `Kec. ${w.kec}, ${w.kab} · ${w.kode}`;
+    $('d-sub').textContent = `Kec. ${w.kec}, ${w.kab}`;
+    const empty = !fl.length;
+    $('v-desa').classList.toggle('empty', empty);
+    $('d-empty').hidden = !empty;
+    if (empty) { $('d-empty').textContent = t('d.nodata'); $('d-stats').innerHTML = ''; return; }
     const mod = fl.filter((f) => f.risk !== null).length;
     const bad = fl.filter((f) => f.out23 === 'failed' || f.out23 === 'never_planted').length;
     $('d-stats').innerHTML = `<div><b>${num(fl.length)}</b><span>${esc(t('d.fields'))}</span></div>
@@ -162,7 +199,13 @@
        <i class="chk"></i><span class="small">${esc(t('leg.check'))}</span>`;
     setSub(S.sub);
     drawMap();
-    loadBmkg(S.desa).then(() => { if (S.sub === 'wx' || S.sub === 'share') setSub(S.sub); });
+    const wxBtn = document.querySelector('[data-sub=wx]');
+    loadBmkg(S.desa).then(() => {
+      const has = !!(S.bmkg[S.desa] && S.bmkg[S.desa].response);
+      wxBtn.hidden = !has;
+      if (!has && S.sub === 'wx') setSub('visit');
+      else if (S.sub === 'wx' || S.sub === 'share') setSub(S.sub);
+    });
   }
 
   function setSub(name) {
@@ -177,6 +220,17 @@
 
   function ranked() {
     return desaFields().filter((f) => f.risk !== null).sort((a, b) => b.risk - a.risk);
+  }
+
+  const N_MOD = () => S.nMod || (S.nMod = S.fields.filter((f) => f.risk !== null).length);
+  function tier(f) {
+    if (f.rank === null || f.rank === undefined) return null;
+    const q = f.rank / N_MOD();
+    return q <= 0.2 ? 1 : (q <= 0.5 ? 2 : 3);
+  }
+  function prioText(f) {
+    const tr = tier(f);
+    return tr ? `${t('v.prio')} ${t('v.tier' + tr)} · ${t('v.of', { r: num(f.rank), n: num(N_MOD()) })}` : '—';
   }
 
   function reasonsHtml(f, n) {
@@ -199,7 +253,7 @@
         const out = f.out23 || 'null';
         return `<li><button type="button" data-field="${esc(f.id)}">
           <span class="rk" style="background:${RC[rc]}">${i + 1}</span>
-          <span class="vb"><b>${esc(f.id)}</b> <span class="muted small">${esc(t('v.risk'))} ${num(f.risk * 100)}% · ${esc(t('v.out'))}: <span class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span>${checkedCount(f.id) ? ' · ✓' : ''}</span>
+          <span class="vb"><b>${esc(f.id)}</b> <span class="muted small">${esc(prioText(f))} · ${esc(t('v.out'))}: <span class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span>${checkedCount(f.id) ? ' · ✓' : ''}</span>
           ${reasonsHtml(f, 2)}</span></button></li>`;
       }).join('')}</ol>
       ${!S.showAll && list.length > 10 ? `<button class="btn ghost" id="v-more" type="button">${esc(t('v.more', { n: list.length }))}</button>` : ''}
@@ -235,7 +289,7 @@
           `<button type="button" class="chip" data-field="${esc(f.id)}">${esc(f.id)}</button>`).join('')}</p></div>`;
       }
     } else {
-      html += `<div class="card warn"><b>${esc(t('p.rendeng'))}</b><p>${esc(t('p.norend'))}</p></div>`;
+      html += `<p class="small muted">${esc(t('p.norend'))}</p>`;
     }
     const g = fl.filter((f) => f.plant26 !== null);
     const gd = g.map((f) => doyToDate(2026, f.plant26));
@@ -363,8 +417,8 @@
       ${sorted.map((f) => `<g><circle cx="${X(f.lon).toFixed(1)}" cy="${Y(f.lat).toFixed(1)}" r="${order[f.id] ? 6 : 3}" fill="${order[f.id] && order[f.id] <= 10 ? '#000' : '#fff'}" stroke="#000"/>
         ${order[f.id] && order[f.id] <= 30 ? `<text x="${(X(f.lon) + 7).toFixed(1)}" y="${(Y(f.lat) + 4).toFixed(1)}" font-size="11">${order[f.id]}</text>` : ''}</g>`).join('')}
       </svg>
-      <table><thead><tr><th>#</th><th>ID</th><th>Lat, Lon</th><th>${esc(t('v.out'))}</th><th>Gadu 2023 (petani)</th><th>Air</th><th>Yakin</th></tr></thead>
-      <tbody>${sorted.slice(0, 40).map((f) => `<tr><td>${order[f.id] || ''}</td><td>${esc(f.id)}</td><td>${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</td><td>${esc(t('out.' + (f.out23 || 'null')))}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>`;
+      <table><thead><tr><th>#</th><th>ID</th><th>Lat, Lon</th><th>Gadu 2023 (petani)</th><th>Air</th><th>Yakin</th></tr></thead>
+      <tbody>${sorted.slice(0, 40).map((f) => `<tr><td>${order[f.id] || ''}</td><td>${esc(f.id)}</td><td>${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>`;
     window.print();
   }
 
@@ -459,7 +513,7 @@
     const posTxt = f.pos === null ? '—' : `${num(f.pos * 100)}% (${esc(t('f.head'))} 0 → ${esc(t('f.tail'))} 100)`;
     const rows = [
       [t('f.o23'), `<b class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</b>`],
-      [t('f.risk'), f.risk === null ? '—' : `${num(f.risk * 100)}% · ${esc(t('f.rank'))} ${num(f.rank)}`],
+      [t('f.risk'), esc(prioText(f))],
       [t('f.p23'), esc(fmtDate(doyToDate(2023, f.plant23)))],
       [t('f.p22'), esc(fmtDate(doyToDate(2022, f.plant22)))],
       [t('f.p26'), esc(fmtDate(doyToDate(2026, f.plant26)))],
@@ -476,7 +530,8 @@
         <button class="btn" id="f-chk" type="button">${esc(t('f.check'))}</button>
         <a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}" target="_blank" rel="noopener">${esc(t('f.nav'))}</a>
       </div>
-      ${nck ? `<p class="small ok">${esc(t('f.checked', { n: nck }))}</p>` : ''}
+      ${nck ? `<div class="card match"><b>${esc(t('m.h'))}</b>${S.checks.filter((c) => c.point_id === f.id).map((c) =>
+        `<p>${esc(t('m.farmer'))}: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(t('m.sat'))}: <b>${esc(t('out.' + out))}</b> ${matchBadge(c)}</p>`).join('')}</div>` : ''}
       <div class="grid2">
         <div class="card"><b>${esc(t('f.facts'))}</b><table class="kv">${rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${r[1]}</td></tr>`).join('')}</table></div>
         <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
@@ -512,6 +567,20 @@
   };
   const COLS = ['record_id', 'point_id', 'desa', 'lat', 'lon', 'gps_lat', 'gps_lon', 'gps_acc_m', 'kondisi_sekarang',
     'gadu_2023', 'sumber_air', 'golongan', 'keyakinan', 'cara', 'catatan', 'ada_foto', 'waktu_iso', 'pengamat'];
+
+  // Compare what the farmer/P3A said about gadu 2023 with the satellite label.
+  const SAT_OF = { panen_normal: 'healthy', puso: 'failed', tidak_tanam: 'never_planted' };
+  function matchOf(c) {
+    const f = S.byId[c.point_id];
+    const want = SAT_OF[c.gadu_2023];
+    if (!f || !f.out23 || !want) return null;
+    return want === f.out23;
+  }
+  function matchBadge(c) {
+    const m = matchOf(c);
+    return m === null ? `<span class="mb na">${esc(t('m.na'))}</span>`
+      : `<span class="mb ${m ? 'y' : 'n'}">${esc(t(m ? 'm.yes' : 'm.no'))}</span>`;
+  }
 
   function radios(name, label, val) {
     return `<fieldset><legend>${esc(label)}</legend>${OPTS[name].map((o) =>
@@ -602,10 +671,12 @@
   function renderChecks() {
     const list = $('c-list');
     if (!S.checks.length) { list.innerHTML = `<p class="muted">${esc(t('chk.empty'))}</p>`; return; }
-    list.innerHTML = `<p class="small">${esc(t('chk.count', { n: S.checks.length }))}</p>` + S.checks.map((c) => `
+    const comp = S.checks.map(matchOf).filter((m) => m !== null);
+    list.innerHTML = `<p class="small">${esc(t('chk.count', { n: S.checks.length }))}</p>
+      ${comp.length ? `<p class="card note">${esc(t('m.tally', { a: comp.filter(Boolean).length, b: comp.length }))}</p>` : ''}` + S.checks.map((c) => `
       <div class="card rec">
         ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : ''}
-        <div><b>${esc(c.point_id || '—')}</b> <span class="muted small">${esc(fmtIso(c.waktu_iso))} · ${esc(c.pengamat)}</span><br>
+        <div class="ri"><b>${esc(c.point_id || '—')}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))} · ${esc(c.pengamat)}</span><br>
         2023: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(c.sumber_air ? t('opt.' + c.sumber_air) : '—')} · ${esc(c.keyakinan ? t('opt.' + c.keyakinan) : '')}
         ${c.catatan ? `<br><span class="small">${esc(c.catatan)}</span>` : ''}</div>
         <div class="col"><button class="btn ghost sm" data-edit="${esc(c.record_id)}" type="button">✎</button>
