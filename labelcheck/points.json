@@ -1,0 +1,508 @@
+{
+  "reference_year": 2022,
+  "study_year": 2023,
+  "reference_dates": [
+    "2022-07-05",
+    "2022-08-09",
+    "2022-08-19",
+    "2022-09-23",
+    "2022-09-28",
+    "2022-10-23",
+    "2022-11-22"
+  ],
+  "outcome_dates": [
+    "2023-07-20",
+    "2023-08-09",
+    "2023-08-14",
+    "2023-09-13",
+    "2023-09-28",
+    "2023-10-28",
+    "2023-11-02"
+  ],
+  "reference_date": "2022-09-23",
+  "outcome_date": "2023-09-13",
+  "per_field_dates": true,
+  "chip_metres": 400,
+  "points": [
+    {
+      "point_id": "P0011",
+      "chip": "chips/P0011.png",
+      "lon": 108.237042,
+      "lat": -6.567625,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-08-14"
+    },
+    {
+      "point_id": "P0058",
+      "chip": "chips/P0058.png",
+      "lon": 108.235125,
+      "lat": -6.552292,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0079",
+      "chip": "chips/P0079.png",
+      "lon": 108.234208,
+      "lat": -6.559208,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0110",
+      "chip": "chips/P0110.png",
+      "lon": 108.228875,
+      "lat": -6.540875,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-08-14"
+    },
+    {
+      "point_id": "P0121",
+      "chip": "chips/P0121.png",
+      "lon": 108.241125,
+      "lat": -6.572625,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0122",
+      "chip": "chips/P0122.png",
+      "lon": 108.261708,
+      "lat": -6.550708,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0176",
+      "chip": "chips/P0176.png",
+      "lon": 108.260542,
+      "lat": -6.519208,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0220",
+      "chip": "chips/P0220.png",
+      "lon": 108.281375,
+      "lat": -6.541792,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0227",
+      "chip": "chips/P0227.png",
+      "lon": 108.233542,
+      "lat": -6.525875,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0228",
+      "chip": "chips/P0228.png",
+      "lon": 108.258542,
+      "lat": -6.558375,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0230",
+      "chip": "chips/P0230.png",
+      "lon": 108.225875,
+      "lat": -6.595292,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0275",
+      "chip": "chips/P0275.png",
+      "lon": 108.258458,
+      "lat": -6.587625,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-13"
+    },
+    {
+      "point_id": "P0296",
+      "chip": "chips/P0296.png",
+      "lon": 108.261208,
+      "lat": -6.506208,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0335",
+      "chip": "chips/P0335.png",
+      "lon": 108.275875,
+      "lat": -6.585375,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0394",
+      "chip": "chips/P0394.png",
+      "lon": 108.220625,
+      "lat": -6.506375,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-13"
+    },
+    {
+      "point_id": "P0408",
+      "chip": "chips/P0408.png",
+      "lon": 108.249875,
+      "lat": -6.511625,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0420",
+      "chip": "chips/P0420.png",
+      "lon": 108.299875,
+      "lat": -6.504125,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-09-13"
+    },
+    {
+      "point_id": "P0439",
+      "chip": "chips/P0439.png",
+      "lon": 108.233625,
+      "lat": -6.587042,
+      "reference_date": "2022-10-23",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0500",
+      "chip": "chips/P0500.png",
+      "lon": 108.295875,
+      "lat": -6.560875,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0524",
+      "chip": "chips/P0524.png",
+      "lon": 108.256292,
+      "lat": -6.582542,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0545",
+      "chip": "chips/P0545.png",
+      "lon": 108.274625,
+      "lat": -6.512542,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0550",
+      "chip": "chips/P0550.png",
+      "lon": 108.256208,
+      "lat": -6.524708,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-13"
+    },
+    {
+      "point_id": "P0604",
+      "chip": "chips/P0604.png",
+      "lon": 108.222958,
+      "lat": -6.599042,
+      "reference_date": "2022-10-23",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0613",
+      "chip": "chips/P0613.png",
+      "lon": 108.269792,
+      "lat": -6.578208,
+      "reference_date": "2022-10-23",
+      "outcome_date": "2023-08-14"
+    },
+    {
+      "point_id": "P0649",
+      "chip": "chips/P0649.png",
+      "lon": 108.225542,
+      "lat": -6.532375,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-08-14"
+    },
+    {
+      "point_id": "P0650",
+      "chip": "chips/P0650.png",
+      "lon": 108.276375,
+      "lat": -6.586958,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-11-02"
+    },
+    {
+      "point_id": "P0747",
+      "chip": "chips/P0747.png",
+      "lon": 108.226792,
+      "lat": -6.519125,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0751",
+      "chip": "chips/P0751.png",
+      "lon": 108.220375,
+      "lat": -6.545875,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0771",
+      "chip": "chips/P0771.png",
+      "lon": 108.303958,
+      "lat": -6.524875,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0793",
+      "chip": "chips/P0793.png",
+      "lon": 108.241792,
+      "lat": -6.543208,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0839",
+      "chip": "chips/P0839.png",
+      "lon": 108.318792,
+      "lat": -6.596125,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-08-14"
+    },
+    {
+      "point_id": "P0843",
+      "chip": "chips/P0843.png",
+      "lon": 108.240208,
+      "lat": -6.519875,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-13"
+    },
+    {
+      "point_id": "P0847",
+      "chip": "chips/P0847.png",
+      "lon": 108.273208,
+      "lat": -6.532542,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P0976",
+      "chip": "chips/P0976.png",
+      "lon": 108.266625,
+      "lat": -6.589958,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P0985",
+      "chip": "chips/P0985.png",
+      "lon": 108.252042,
+      "lat": -6.574875,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-08-14"
+    },
+    {
+      "point_id": "P1006",
+      "chip": "chips/P1006.png",
+      "lon": 108.232625,
+      "lat": -6.549542,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1061",
+      "chip": "chips/P1061.png",
+      "lon": 108.275625,
+      "lat": -6.584208,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P1091",
+      "chip": "chips/P1091.png",
+      "lon": 108.262542,
+      "lat": -6.593208,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1153",
+      "chip": "chips/P1153.png",
+      "lon": 108.312958,
+      "lat": -6.531625,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P1202",
+      "chip": "chips/P1202.png",
+      "lon": 108.258042,
+      "lat": -6.580792,
+      "reference_date": "2022-10-23",
+      "outcome_date": "2023-08-14"
+    },
+    {
+      "point_id": "P1243",
+      "chip": "chips/P1243.png",
+      "lon": 108.250708,
+      "lat": -6.599542,
+      "reference_date": "2022-10-23",
+      "outcome_date": "2023-09-13"
+    },
+    {
+      "point_id": "P1254",
+      "chip": "chips/P1254.png",
+      "lon": 108.222958,
+      "lat": -6.548542,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1280",
+      "chip": "chips/P1280.png",
+      "lon": 108.224292,
+      "lat": -6.598458,
+      "reference_date": "2022-10-23",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P1317",
+      "chip": "chips/P1317.png",
+      "lon": 108.242292,
+      "lat": -6.558625,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1327",
+      "chip": "chips/P1327.png",
+      "lon": 108.259792,
+      "lat": -6.585708,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1336",
+      "chip": "chips/P1336.png",
+      "lon": 108.248542,
+      "lat": -6.574125,
+      "reference_date": "2022-10-23",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1343",
+      "chip": "chips/P1343.png",
+      "lon": 108.256792,
+      "lat": -6.575375,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1348",
+      "chip": "chips/P1348.png",
+      "lon": 108.224292,
+      "lat": -6.566625,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1363",
+      "chip": "chips/P1363.png",
+      "lon": 108.237792,
+      "lat": -6.568958,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1365",
+      "chip": "chips/P1365.png",
+      "lon": 108.235792,
+      "lat": -6.579625,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-10-28"
+    },
+    {
+      "point_id": "P1386",
+      "chip": "chips/P1386.png",
+      "lon": 108.241208,
+      "lat": -6.591792,
+      "reference_date": "2022-10-23",
+      "outcome_date": "2023-08-14"
+    },
+    {
+      "point_id": "P1489",
+      "chip": "chips/P1489.png",
+      "lon": 108.226208,
+      "lat": -6.543042,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1522",
+      "chip": "chips/P1522.png",
+      "lon": 108.230958,
+      "lat": -6.534125,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1533",
+      "chip": "chips/P1533.png",
+      "lon": 108.281875,
+      "lat": -6.528542,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P1540",
+      "chip": "chips/P1540.png",
+      "lon": 108.223458,
+      "lat": -6.555458,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1545",
+      "chip": "chips/P1545.png",
+      "lon": 108.223458,
+      "lat": -6.589125,
+      "reference_date": "2022-10-23",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1549",
+      "chip": "chips/P1549.png",
+      "lon": 108.221625,
+      "lat": -6.542208,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-07-20"
+    },
+    {
+      "point_id": "P1564",
+      "chip": "chips/P1564.png",
+      "lon": 108.232875,
+      "lat": -6.506792,
+      "reference_date": "2022-08-09",
+      "outcome_date": "2023-09-13"
+    },
+    {
+      "point_id": "P1565",
+      "chip": "chips/P1565.png",
+      "lon": 108.276375,
+      "lat": -6.595958,
+      "reference_date": "2022-08-19",
+      "outcome_date": "2023-09-28"
+    },
+    {
+      "point_id": "P1582",
+      "chip": "chips/P1582.png",
+      "lon": 108.245792,
+      "lat": -6.589375,
+      "reference_date": "2022-07-05",
+      "outcome_date": "2023-10-28"
+    }
+  ]
+}

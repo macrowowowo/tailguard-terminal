@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TailGuard label check</title>
+<style>
+  :root {
+    --bg:#0b0d10; --panel:#111418; --line:#23272e; --line2:#2f353e;
+    --text:#d7dce3; --dim:#8a929d; --faint:#5b626c; --amber:#ffb000;
+    --ok:#1f7a5c; --bad:#ff5a5f;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px}
+  header{position:sticky;top:0;z-index:5;background:#0e1115;border-bottom:1px solid var(--line);
+    padding:8px 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  h1{margin:0;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
+  .meta{font-family:var(--mono);font-size:11px;color:var(--faint)}
+  .btn{appearance:none;background:#151a20;color:var(--dim);border:1px solid var(--line2);
+    padding:4px 10px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;cursor:pointer}
+  .btn:hover{color:var(--text);border-color:var(--dim)}
+  .btn.primary{color:var(--amber);border-color:var(--amber)}
+  .count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  main{padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(348px,1fr));gap:12px}
+  .card{border:1px solid var(--line);background:var(--panel)}
+  .card .hd{display:flex;justify-content:space-between;align-items:baseline;
+    padding:5px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px}
+  .card .hd .id{color:var(--amber);font-weight:600}
+  .card .hd .co{color:var(--faint);font-size:10px}
+  .card img{display:block;width:100%;height:auto;image-rendering:pixelated;background:#000}
+  .labels{display:flex;justify-content:space-between;padding:3px 8px;
+    font-family:var(--mono);font-size:10px;color:var(--faint);border-bottom:1px solid var(--line)}
+  .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+  .choices label{display:flex;align-items:center;justify-content:center;gap:5px;
+    padding:6px 2px;font-family:var(--mono);font-size:11px;cursor:pointer;
+    border-right:1px solid var(--line);color:var(--dim)}
+  .choices label:last-child{border-right:none}
+  .choices input{accent-color:var(--amber);margin:0}
+  .choices label:has(input:checked){background:#1b1608;color:var(--amber)}
+  .choices label.ok:has(input:checked){background:#0f2a21;color:#49c39a}
+  .choices label.bad:has(input:checked){background:#2a1113;color:#ff8c90}
+  footer{padding:14px;font-family:var(--mono);font-size:11px;color:var(--faint);
+    border-top:1px solid var(--line);line-height:1.7}
+  .note{max-width:90ch;line-height:1.7;color:var(--dim);padding:0 14px}
+  :focus-visible{outline:1px solid var(--amber);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Label check</h1>
+  <span class="meta" id="meta">loading</span>
+  <span class="count" id="count"></span>
+  <span style="flex:1"></span>
+  <button class="btn" id="save">Save progress</button>
+  <button class="btn primary" id="export">Export labels_checked.csv</button>
+</header>
+
+<p class="note" id="instructions"></p>
+
+<main id="grid"></main>
+
+<footer>
+  Contains modified Copernicus Sentinel data (ESA). Verdicts are entered by the team; nothing on
+  this page is generated automatically. After exporting, move the file to
+  <b>web/labelcheck/labels_checked.csv</b> and re-run <b>python src/evidence.py</b> to compute
+  agreement with the automatic labels.
+</footer>
+
+<script>
+'use strict';
+const KEY = 'tailguard-labelcheck-v2';
+let STATE = {};
+try { STATE = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { STATE = {}; }
+
+const $ = (id) => document.getElementById(id);
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(STATE)); } catch (e) { /* private mode */ }
+  updateCount();
+}
+
+function updateCount() {
+  const n = Object.values(STATE).filter((v) => v).length;
+  $('count').textContent = n + ' of ' + (window.__N || 0) + ' marked';
+}
+
+function card(p, meta) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  const cur = STATE[p.point_id] || '';
+  const radio = (val, cls, text) =>
+    '<label class="' + cls + '"><input type="radio" name="' + p.point_id + '" value="' + val + '"'
+    + (cur === val ? ' checked' : '') + '>' + text + '</label>';
+  el.innerHTML =
+    '<div class="hd"><span class="id">' + p.point_id + '</span>'
+    + '<span class="co">' + p.lat.toFixed(4) + ', ' + p.lon.toFixed(4) + '</span></div>'
+    + '<div class="labels"><span>' + meta.reference_year + ' / ' + meta.reference_date
+    + '</span><span>' + meta.study_year + ' / ' + meta.outcome_date + '</span></div>'
+    + '<img src="' + p.chip + '" alt="Sentinel-2 true colour chips for ' + p.point_id + '"'
+    + ' width="326" height="160" loading="lazy">'
+    + '<div class="choices">'
+    + radio('healthy', 'ok', 'Healthy')
+    + radio('failed', 'bad', 'Failed')
+    + radio('unsure', '', 'Unsure')
+    + '</div>';
+  el.querySelectorAll('input').forEach((inp) =>
+    inp.addEventListener('change', () => { STATE[p.point_id] = inp.value; save(); }));
+  return el;
+}
+
+function toCSV() {
+  const lines = ['point_id,verdict'];
+  Object.keys(STATE).sort().forEach((k) => {
+    if (STATE[k]) lines.push(k + ',' + STATE[k]);
+  });
+  return lines.join('\n') + '\n';
+}
+
+function download() {
+  const blob = new Blob([toCSV()], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'labels_checked.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+(async function () {
+  let meta;
+  try {
+    const r = await fetch('points.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('points.json missing');
+    meta = await r.json();
+  } catch (e) {
+    $('meta').textContent = 'points.json not found - run: python src/labelcheck_chips.py';
+    return;
+  }
+  window.__N = meta.points.length;
+  $('meta').textContent = meta.points.length + ' fields   |   left = ' + meta.reference_year
+    + ' reference (' + meta.reference_date + ')   |   right = ' + meta.study_year
+    + ' outcome (' + meta.outcome_date + ')   |   ' + meta.chip_metres + ' m across';
+  $('instructions').textContent =
+    'Each pair shows the same field in the reference year (left) and the study year (right), '
+    + Math.round(meta.chip_metres) + ' m across, true colour. Mark FAILED if the study-year chip '
+    + 'shows bare, brown or dry ground where the reference year shows a green crop; HEALTHY if '
+    + 'both show a comparable green crop; UNSURE if cloud, haze or shadow makes it impossible to '
+    + 'tell. Your answers stay in this browser until you export them. '
+    + 'Judge ONLY the field inside the yellow box. The picture covers several '
+    + 'fields and the box marks the one this record is about.';
+  const grid = $('grid');
+  meta.points.forEach((p) => grid.appendChild(card(p, meta)));
+  updateCount();
+  $('save').addEventListener('click', save);
+  $('export').addEventListener('click', download);
+})();
+</script>
+</body>
+</html>

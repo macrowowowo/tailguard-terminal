@@ -1,0 +1,299 @@
+/* TailGuard Scheme Terminal - dense operations console.
+   Design rules: near-black ground, hairline borders, square corners, one amber
+   accent, monospaced tabular figures for every number. */
+
+:root {
+  --bg: #0b0d10;
+  --panel: #111418;
+  --panel-alt: #0e1115;
+  --line: #23272e;
+  --line-bright: #2f353e;
+  --text: #d7dce3;
+  --dim: #8a929d;
+  /* Lifted from #5b626c, which measured 3.00:1 against the panel and failed
+     WCAG AA for normal text. Captions and source notes use this colour, so the
+     failure covered a lot of the interface. Verified by web/contrast_check.mjs. */
+  --faint: #777e88;
+  --amber: #ffb000;
+  --amber-dim: #6b4a00;
+  /* Borders that delimit a control, as opposed to decorative panel hairlines,
+     have to carry 3:1 under WCAG 1.4.11 because the button fill is nearly the
+     same value as the panel behind it. */
+  --line-ctl: #5d6673;
+
+  /* Risk ramp, green through amber to red.
+     An earlier version of this file claimed the ramp rose monotonically in
+     lightness so it would read without colour vision. That was simply untrue:
+     amber is intrinsically the lightest hue here, measuring 0.52 relative
+     luminance against 0.29 for the red at the top of the scale. Rather than
+     keep a false claim, risk is now encoded twice, in colour AND in the size
+     of the marker, which is robust for any colour vision. Every step clears
+     the 3:1 non-text contrast threshold. */
+  --risk-1: #1f6f54;
+  --risk-2: #35997a;
+  --risk-3: #ffb000;
+  --risk-4: #f0701e;
+  --risk-5: #ff5a5f;
+
+  --ok: #2ea043;
+  --bad: #ff5a5f;
+  /* The machine's own fonts. No webfont request, nothing to load, and it
+     looks like the internal tools people actually build rather than a
+     template. Tabular figures still line the numbers up. */
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
+          "DejaVu Sans Mono", "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; height: 100%;
+  background: var(--bg); color: var(--text);
+  font-family: var(--sans); font-size: 13px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  display: grid;
+  grid-template-rows: 30px 32px 1fr 24px;
+  height: 100vh; overflow: hidden;
+}
+
+/* numbers always monospaced and tabular so columns align */
+.num, td.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------- status bar */
+#statusbar {
+  display: flex; align-items: stretch; gap: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-alt);
+  font-family: var(--mono); font-size: 11px;
+  overflow-x: auto; white-space: nowrap;
+}
+#statusbar .cell {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 12px; border-right: 1px solid var(--line);
+}
+#statusbar .brand {
+  color: var(--amber); font-weight: 600; letter-spacing: 0.14em;
+}
+#statusbar .k { color: var(--faint); text-transform: uppercase; letter-spacing: 0.08em; }
+#statusbar .v { color: var(--text); font-variant-numeric: tabular-nums; }
+#statusbar .v.missing { color: var(--faint); }
+#statusbar .spacer { flex: 1; border-right: none; }
+
+/* ---------------------------------------------------------------- tabs */
+#tabs {
+  display: flex; align-items: stretch;
+  border-bottom: 1px solid var(--line); background: var(--panel-alt);
+}
+#tabs button {
+  appearance: none; background: transparent; color: var(--dim);
+  border: none; border-right: 1px solid var(--line);
+  padding: 0 14px; height: 100%;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+}
+#tabs button .idx {
+  color: var(--faint); border: 1px solid var(--line-bright);
+  padding: 0 4px; font-size: 10px;
+}
+#tabs button { transition: color 160ms ease, background-color 160ms ease; }
+#tabs button:hover { color: var(--text); background: #14181d; }
+#tabs button[aria-selected="true"] {
+  color: var(--amber); box-shadow: inset 0 -2px 0 var(--amber); background: #13171c;
+}
+#tabs button[aria-selected="true"] .idx { color: var(--amber); border-color: var(--amber-dim); }
+#tabs .filterchip {
+  margin-left: auto; align-self: center; margin-right: 10px;
+  font-family: var(--mono); font-size: 11px; color: var(--amber);
+  border: 1px solid var(--amber-dim); padding: 1px 8px;
+}
+#tabs .filterchip[hidden] { display: none; }
+
+/* -------------------------------------------------------------- panels */
+main { position: relative; overflow: hidden; }
+.panel { position: absolute; inset: 0; display: none; overflow: hidden; }
+.panel[data-active="true"] { display: grid; }
+
+/* panel header */
+.ph {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 6px 10px; border-bottom: 1px solid var(--line);
+  background: var(--panel-alt);
+}
+.ph h2 {
+  margin: 0; font-family: var(--mono); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--text);
+}
+.ph .src {
+  font-family: var(--mono); font-size: 10px; color: var(--faint);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.ph .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+.box { border: 1px solid var(--line); background: var(--panel); min-width: 0; min-height: 0;
+       display: grid; grid-template-rows: auto 1fr; }
+.box > .body { overflow: auto; padding: 10px; min-height: 0; }
+.box > .body.nopad { padding: 0; }
+
+/* ------------------------------------------------------------- controls */
+.btn {
+  appearance: none; background: #151a20; color: var(--dim);
+  border: 1px solid var(--line-ctl); padding: 2px 8px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+.btn:hover:not(:disabled) { color: var(--text); border-color: var(--dim); }
+.btn[aria-pressed="true"] { color: var(--amber); border-color: var(--amber); background: #1b1608; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+:focus-visible { outline: 1px solid var(--amber); outline-offset: 1px; }
+
+/* ---------------------------------------------------------------- map */
+#map { width: 100%; height: 100%; background: #0a0c0f; }
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib a {
+  background: rgba(11,13,16,.85) !important; color: var(--faint) !important;
+  font-family: var(--mono) !important; font-size: 9px !important;
+}
+.maplibregl-popup-content {
+  background: var(--panel); border: 1px solid var(--line-bright); border-radius: 0;
+  color: var(--text); font-family: var(--mono); font-size: 11px; padding: 8px 10px;
+}
+.maplibregl-popup-tip { display: none; }
+
+/* legend */
+.legend { display: grid; gap: 4px; }
+.legend .row { display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 11px; color: var(--dim); }
+.legend .swwrap { display: inline-flex; align-items: center; gap: 5px; width: 34px; }
+.legend .sw { width: 14px; height: 10px; border: 1px solid #000; flex: none; }
+.legend .swdot { border-radius: 50%; border: 1px solid #05070a; flex: none; }
+
+/* ---------------------------------------------------------------- table */
+table.t { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.t th, table.t td {
+  text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+table.t th {
+  font-family: var(--mono); font-size: 10px; font-weight: 600; color: var(--faint);
+  letter-spacing: 0.08em; text-transform: uppercase; border-bottom-color: var(--line-bright);
+}
+table.t td.num, table.t th.num { text-align: right; padding-right: 14px; }
+table.t tbody tr { transition: background-color 120ms ease; }
+table.t tbody tr:hover { background: #151a20; }
+table.t tr.sel { background: #1b1608; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; font-size: 12px; }
+.kv dt { font-family: var(--mono); font-size: 10px; color: var(--faint);
+         text-transform: uppercase; letter-spacing: 0.08em; align-self: center; }
+.kv dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* -------------------------------------------------------- empty states */
+.empty {
+  height: 100%; display: flex; flex-direction: column; justify-content: center;
+  align-items: flex-start; gap: 6px; padding: 18px; color: var(--faint);
+}
+.empty .tag {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--amber); border: 1px solid var(--amber-dim);
+  padding: 1px 6px;
+}
+.empty p { margin: 0; max-width: 60ch; font-size: 12px; line-height: 1.6; }
+.missing { color: var(--faint); font-family: var(--mono); }
+.missing[title] { border-bottom: 1px dotted var(--faint); cursor: help; }
+
+/* ------------------------------------------------------------- command */
+#cmdwrap {
+  position: absolute; inset: 0; background: rgba(5,6,8,.72);
+  display: none; align-items: flex-start; justify-content: center; z-index: 50;
+}
+#cmdwrap[data-open="true"] { display: flex; }
+#cmdbox {
+  margin-top: 12vh; width: min(620px, 92vw);
+  background: var(--panel); border: 1px solid var(--amber);
+}
+#cmdbox .hd {
+  padding: 5px 10px; border-bottom: 1px solid var(--line);
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--amber);
+}
+#cmdinput {
+  width: 100%; background: transparent; border: none; color: var(--text);
+  font-family: var(--mono); font-size: 14px; padding: 10px;
+}
+#cmdinput:focus { outline: none; }
+#cmdhelp { padding: 0 10px 8px; font-family: var(--mono); font-size: 11px; color: var(--faint); }
+#cmdhelp b { color: var(--dim); font-weight: 500; }
+
+/* -------------------------------------------------------------- footer */
+footer {
+  display: flex; align-items: center; gap: 14px; padding: 0 12px;
+  border-top: 1px solid var(--line); background: var(--panel-alt);
+  font-family: var(--mono); font-size: 10px; color: var(--faint);
+  overflow-x: auto; white-space: nowrap;
+}
+footer a { color: var(--dim); text-decoration: none; }
+footer a:hover { color: var(--amber); }
+
+/* chart containers */
+.chart { width: 100%; height: 100%; min-height: 0; }
+.uplot { font-family: var(--mono) !important; }
+.u-legend { font-size: 11px !important; color: var(--dim) !important; }
+.u-title { display: none !important; }
+
+/* panel-specific grids */
+#panel-map { grid-template-columns: 1fr 290px; }
+#panel-book { grid-template-rows: 1fr 240px; }
+#panel-field { grid-template-columns: 300px 1fr; }
+#panel-model { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+#panel-evidence { grid-template-columns: 1fr 1fr; }
+@media (max-width: 1000px) {
+  #panel-map, #panel-field, #panel-model, #panel-evidence { grid-template-columns: 1fr; }
+}
+
+
+/* --------------------------------------------------------------------------
+   Motion preference.
+   Everything here is feedback rather than decoration, but a viewer who has
+   asked their system for reduced motion should still get none of it. Map
+   camera flights are disabled separately in app.js, because MapLibre animates
+   in JavaScript and a media query cannot reach it.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   Touch input.
+   The dense control strip is sized for a mouse, which is right for a desk
+   console, but the same page opens on tablets in a field office. Where the
+   primary pointer is coarse, every control grows to the 44 px minimum and the
+   rows gain breathing room. Nothing moves on a desktop.
+   -------------------------------------------------------------------------- */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px; min-width: 44px;
+    padding: 10px 14px; font-size: 12px;
+  }
+  .btn.lang { min-width: 52px; }
+  #tabs { height: auto; }
+  #tabs button { min-height: 44px; padding: 0 16px; font-size: 12px; }
+  .ph { padding: 10px; row-gap: 8px; flex-wrap: wrap; }
+  .ph .right { gap: 8px; flex-wrap: wrap; }
+  .choices label { min-height: 44px; }
+  table.t th, table.t td { padding: 10px 10px 10px 0; }
+  #cmdinput { font-size: 16px; padding: 14px; }   /* 16px stops iOS zooming on focus */
+  body { grid-template-rows: auto auto 1fr auto; }
+  #statusbar { flex-wrap: wrap; height: auto; }
+  #statusbar .cell { padding: 8px 12px; }
+}
