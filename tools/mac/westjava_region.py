@@ -23,7 +23,7 @@ read threads, its signature-refresh rule and its empty-read retry.
 
 It is NOT validated outside the two field sites. Every output says so
 ("belum divalidasi"); the app must mark only the Indramayu box (and Tasikmalaya,
-once checked) as "diuji di lapangan".
+once checked) as "diuji di lapangan". Until field checks exist it is labelled "situs kajian (label satelit, belum dicek lapangan)".
 
 RUN TIME (from REGION_TIMING in src/region_config.py: Sentinel-1 over
 rentang_wide, 865,136 px, took 1,884 s for 35 acquisition days = ~54 s/day).
@@ -480,7 +480,7 @@ def export(repo: Path, work: Path, grid: str, downscale: int):
                     "area_tanam_km2": round(totals[ST_TANAM] * (RES_DEG * 111_320.0 * math.cos(math.radians(-6.9)))
                                             * (RES_DEG * 111_132.0) / 1e6, 1),
                     "validated_sites": [{"name": "Indramayu (Rentang), kotak studi",
-                                         "bbox": [108.22, -6.60, 108.32, -6.50], "status": "diuji di lapangan"}]},
+                                         "bbox": [108.22, -6.60, 108.32, -6.50], "status": "situs kajian (label satelit, belum dicek lapangan)"}]},
         "layers": [layers[sp["id"]] for sp in specs],
         "provenance": {
             "detector": ("make_labels.detect_planting applied per 100 m pixel: VH dB centred per relative "

@@ -26,7 +26,7 @@
       'v.rank': 'Peringkat', 'v.risk': 'risiko', 'v.out': 'hasil 2023',
       'v.more': 'Tampilkan semua ({n})', 'v.none': 'Tidak ada petak di desa ini yang dinilai model (di luar jaringan saluran utama atau tanpa tanggal tanam). Lihat tab Kemajuan tanam.',
       'v.unmod': '{n} petak lain tidak dinilai model karena di luar jaringan saluran utama atau tanpa tanggal tanam.',
-      'v.caveat': 'Catatan jujur: di kotak kajian, koordinat saja (AUC 0,931) dan elevasi saja (0,925) memprediksi sedikit lebih baik dari model (0,915). Nilai tambah model adalah alasannya bisa dijelaskan dan dibawa ke desa lain.',
+      'v.caveat': 'Catatan jujur: di kotak kajian, koordinat saja (AUC 0,931) dan elevasi saja (0,925) memprediksi sedikit lebih baik dari model (0,915). Nilai tambah model hanya alasannya yang bisa dijelaskan. Pola ini tidak terulang di 4 wilayah lain yang diuji, jadi jangan dipakai di desa lain tanpa cek lapangan.',
       'out.healthy': 'panen', 'out.failed': 'gagal', 'out.never_planted': 'tidak tanam', 'out.null': 'tidak diketahui',
       'p.gadu': 'Musim gadu 2026 (kemarau)', 'p.rendeng': 'Musim rendeng 2026/27 (hujan, sekarang)',
       'p.planted': 'sudah tanam', 'p.notyet': 'belum terlihat tanam', 'p.unclear': 'belum jelas',
@@ -100,7 +100,7 @@
       'v.rank': 'Rank', 'v.risk': 'risk', 'v.out': '2023 outcome',
       'v.more': 'Show all ({n})', 'v.none': 'No field in this village is scored by the model (off the main canal network or no planting date). See Planting progress.',
       'v.unmod': '{n} other fields are not scored because they are off the main canal network or have no planting date.',
-      'v.caveat': 'Honest note: in the study box, coordinates alone (AUC 0.931) and elevation alone (0.925) predict slightly better than the model (0.915). The model adds reasons that can be explained and carried to other villages.',
+      'v.caveat': 'Honest note: in the study box, coordinates alone (AUC 0.931) and elevation alone (0.925) predict slightly better than the model (0.915). Its only added value is reasons that can be explained. The pattern did not repeat in 4 other areas tested, so do not use it in other villages without field checks.',
       'out.healthy': 'harvested', 'out.failed': 'failed', 'out.never_planted': 'not planted', 'out.null': 'unknown',
       'p.gadu': 'Dry season 2026 (gadu)', 'p.rendeng': 'Wet season 2026/27 (rendeng, now)',
       'p.planted': 'planted', 'p.notyet': 'no planting seen yet', 'p.unclear': 'unclear',
@@ -168,9 +168,9 @@
     [/^Sits (\d+)% of the way down the canal network from the head \((raises|lowers) risk\)$/,
       (m) => `Berada ${m[1]}% dari hulu ke hilir saluran`],
     [/^Sits ([\d.]+) m below its nearest supply canal, so gravity can reach it \((raises|lowers) risk\)$/,
-      (m) => `${m[1].replace('.', ',')} m di bawah saluran terdekat, air gravitasi bisa sampai`],
+      (m) => `${m[1].replace('.', ',')} m di bawah saluran terdekat (perkiraan dari peta ketinggian 30 m)`],
     [/^Sits ([\d.]+) m above its nearest supply canal, so gravity cannot reach it \((raises|lowers) risk\)$/,
-      (m) => `${m[1].replace('.', ',')} m di atas saluran terdekat, air gravitasi sulit sampai`],
+      (m) => `${m[1].replace('.', ',')} m di atas saluran terdekat (perkiraan dari peta ketinggian 30 m)`],
     [/^([\d,]+) m from the nearest mapped canal \((raises|lowers) risk\)$/,
       (m) => `${m[1].replace(',', '.')} m dari saluran terdekat`],
     [/^Ground elevation ([\d.]+) m \((raises|lowers) risk\)$/,
@@ -182,7 +182,7 @@
   ];
   function reason(s) {
     const up = /\(raises risk\)$/.test(s);
-    if (lang === 'en') return { text: s.replace(/ \((raises|lowers) risk\)$/, ''), up };
+    if (lang === 'en') return { text: s.replace(/ \((raises|lowers) risk\)$/, '').replace(/, so gravity (can|cannot) reach it$/, ' (estimated from a 30 m elevation map)'), up };
     for (const [rx, f] of RX) { const m = s.match(rx); if (m) return { text: f(m), up }; }
     return { text: s, up };
   }
