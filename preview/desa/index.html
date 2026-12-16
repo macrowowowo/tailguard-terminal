@@ -14,41 +14,43 @@
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#beranda" aria-label="TailGuard Desa, beranda">
-    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f6f54"/><path d="M6 22c4-1 6-5 10-5s6 4 10 5M6 16c4-1 6-5 10-5s6 4 10 5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
-    <span>TailGuard <b>Desa</b></span>
-  </a>
-  <div class="top-r">
-    <span id="net" class="net" hidden></span>
-    <button id="lang" class="btn ghost" type="button" aria-label="Ganti bahasa">EN</button>
+  <div class="top-in">
+    <a class="brand" href="#beranda" aria-label="TailGuard Desa, beranda">
+      <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#17553f"/><path d="M6 22c4-1 6-5 10-5s6 4 10 5M6 16c4-1 6-5 10-5s6 4 10 5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      <span>TailGuard <b>Desa</b></span>
+    </a>
+    <nav class="tabs" aria-label="Menu">
+      <a href="#beranda" data-tab="beranda" data-i="nav.home">Beranda</a>
+      <a href="#desa" data-tab="desa" data-i="nav.desa">Desa</a>
+      <a href="#cek" data-tab="cek" data-i="nav.check">Cek lapangan</a>
+      <a href="#tentang" data-tab="tentang" data-i="nav.about">Metode</a>
+    </nav>
+    <div class="top-r">
+      <span id="net" class="net" hidden></span>
+      <button id="lang" class="lang" type="button" aria-label="Ganti bahasa">EN</button>
+    </div>
   </div>
 </header>
-
-<nav class="tabs" aria-label="Menu">
-  <a href="#beranda" data-tab="beranda" data-i="nav.home">Beranda</a>
-  <a href="#desa" data-tab="desa" data-i="nav.desa">Desa</a>
-  <a href="#lahan" data-tab="lahan" data-i="nav.field">Lahan</a>
-  <a href="#cek" data-tab="cek" data-i="nav.check">Cek lapangan</a>
-  <a href="#tentang" data-tab="tentang" data-i="nav.about">Metode</a>
-</nav>
 
 <main id="main">
   <p class="loading" id="boot" data-i="boot">Memuat data…</p>
 
   <!-- BERANDA -->
-  <section id="v-beranda" class="view" hidden>
+  <section id="v-beranda" class="view home" hidden>
     <div class="hero">
       <h1 data-i="home.h">Sawah mana yang perlu dikunjungi dulu saat kemarau?</h1>
-      <p data-i="home.p">TailGuard membaca radar dan citra satelit Sentinel untuk setiap petak contoh: kapan ditanam, apakah gagal pada El Niño 2023, dan seberapa jauh dari air irigasi. Pilih desa untuk melihat daftar kunjungan untuk PPL.</p>
+      <p class="lede" data-i="home.p"></p>
     </div>
-    <div id="res" class="card res"></div>
+    <div class="find">
+      <label class="search">
+        <span data-i="home.search">Cari desa, kecamatan atau kabupaten</span>
+        <input id="q" type="search" autocomplete="off" placeholder="mis. Sukamulya, Tukdana" data-iph="home.ph">
+      </label>
+      <ul id="results" class="results" aria-live="polite"></ul>
+      <p class="small muted" id="home-note"></p>
+    </div>
+    <div id="res" class="res"></div>
     <div id="oni" class="card oni" hidden></div>
-    <label class="search">
-      <span data-i="home.search">Cari desa, kecamatan atau kabupaten</span>
-      <input id="q" type="search" autocomplete="off" placeholder="mis. Sukamulya, Tukdana" data-iph="home.ph">
-    </label>
-    <ul id="results" class="results" aria-live="polite"></ul>
-    <p class="small muted" id="home-note"></p>
   </section>
 
   <!-- DESA -->
@@ -61,8 +63,10 @@
       <div class="dstats" id="d-stats"></div>
     </div>
     <p id="d-empty" class="card warn" hidden></p>
+    <div class="dgrid"><div class="dmap">
     <div id="map" class="map" role="region" aria-label="Peta desa"></div>
     <div class="legend" id="legend"></div>
+    </div><div class="dlist">
     <div class="subtabs" role="tablist">
       <button role="tab" data-sub="visit" data-i="sub.visit">Kunjungi dulu</button>
       <button role="tab" data-sub="plant" data-i="sub.plant">Kemajuan tanam</button>
@@ -73,6 +77,7 @@
     <div id="sub-plant" class="sub" hidden></div>
     <div id="sub-wx" class="sub" hidden></div>
     <div id="sub-share" class="sub" hidden></div>
+    </div></div>
   </section>
 
   <!-- LAHAN -->
@@ -84,12 +89,12 @@
   <section id="v-cek" class="view" hidden>
     <h1 data-i="chk.h">Cek lapangan</h1>
     <p data-i="chk.p">Catat apa yang dikatakan petani atau P3A tentang sawah ini. Data tersimpan di HP ini saja sampai Anda mengekspornya. Jangan catat nama atau NIK.</p>
-    <div class="row">
-      <button class="btn" id="c-new" type="button" data-i="chk.new">+ Catatan baru di lokasi saya</button>
-      <button class="btn ghost" id="c-csv" type="button" data-i="chk.csv">Ekspor CSV</button>
-      <button class="btn ghost" id="c-geo" type="button" data-i="chk.geo">Ekspor GeoJSON</button>
-      <label class="btn ghost file"><span data-i="chk.imp">Impor CSV</span><input id="c-imp" type="file" accept=".csv,text/csv"></label>
-    </div>
+    <div class="row"><button class="btn" id="c-new" type="button" data-i="chk.new">Catatan baru di lokasi saya</button></div>
+    <ul class="links">
+      <li><button id="c-csv" type="button" data-i="chk.csv">Ekspor CSV</button></li>
+      <li><button id="c-geo" type="button" data-i="chk.geo">Ekspor GeoJSON</button></li>
+      <li><label><span data-i="chk.imp">Impor CSV</span><input id="c-imp" type="file" accept=".csv,text/csv"></label></li>
+    </ul>
     <form id="c-form" class="card form" hidden></form>
     <div id="c-list"></div>
     <textarea id="c-out" class="out" readonly hidden aria-label="Hasil ekspor"></textarea>
