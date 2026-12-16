@@ -83,7 +83,7 @@
     if (v === 'lahan' && parts[1] && S.byId[parts[1].toUpperCase()]) S.field = parts[1].toUpperCase();
     if (v === 'desa' && !S.desa) v = 'beranda';
     VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
-    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false'));
+    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === (v === 'lahan' ? 'desa' : v) ? 'page' : 'false'));
     if (v === 'beranda') renderHome();
     if (v === 'desa') renderDesa();
     if (v === 'lahan') renderField();
@@ -133,22 +133,22 @@
     return {
       k, n: m.length, fails,
       rows: [
-        ['res.tail', take((f) => f.pos, true), '#9aa3ad'],
-        ['res.rand', Math.round(k * fails / m.length * 10) / 10, '#9aa3ad'],
-        ['res.elev', take((f) => f.elev, true), '#9aa3ad'],
-        ['res.head', take((f) => f.pos, false), '#6fa86a'],
-        ['res.tg', take((f) => f.risk, true), '#1f6f54']
+        ['res.tail', take((f) => f.pos, true), '#a9b3ae'],
+        ['res.rand', Math.round(k * fails / m.length * 10) / 10, '#a9b3ae'],
+        ['res.elev', take((f) => f.elev, true), '#a9b3ae'],
+        ['res.head', take((f) => f.pos, false), '#7d9a8c'],
+        ['res.tg', take((f) => f.risk, true), '#17553f']
       ]
     };
   }
 
   function renderResult() {
     const r = sameBudget();
-    $('res').innerHTML = `<b>${esc(t('res.h'))}</b><p class="small">${esc(t('res.p'))}</p>
-      <div class="bars">${r.rows.map((x) => `<div class="brow"><span class="bl">${esc(t(x[0]))}</span>
+    $('res').innerHTML = `<h2>${esc(t('res.h'))}</h2><p class="muted">${esc(t('res.p'))}</p>
+      <div class="bars">${r.rows.map((x) => `<div class="brow${x[0] === 'res.tg' ? ' me' : ''}"><span class="bl">${esc(t(x[0]))}</span>
         <span class="bt"><i style="width:${(x[1] / r.fails * 100).toFixed(1)}%;background:${x[2]}"></i></span>
-        <b class="bv">${esc(num(x[1], x[1] % 1 ? 1 : 0))}/${r.fails}</b></div>`).join('')}</div>
-      <p class="small muted">${esc(t('res.note'))}</p>`;
+        <span class="bv">${esc(num(x[1], x[1] % 1 ? 1 : 0))}/${r.fails}</span></div>`).join('')}</div>
+      <p class="note">${esc(t('res.note'))}</p>`;
   }
 
   function renderHome() {
@@ -173,12 +173,19 @@
       }).slice(0, 60);
     }
     if (q && !list.length) { ul.innerHTML = `<li class="lh">${esc(t('home.nores'))}</li>`; return; }
-    ul.innerHTML = (q ? '' : `<li class="lh">${esc(t('home.withdata'))}</li>`) + list.map((w) => `
+    const total = list.length;
+    if (!q && !S.allV) list = list.slice().sort((a, b) => b.n - a.n).slice(0, 8);
+    ul.innerHTML = (q ? '' : `<li class="lh">${esc(t('home.withdata'))}</li>`)
+      + `<li class="colh" aria-hidden="true"><span></span><span>${esc(t('home.colf'))}</span><span>${esc(t('home.colg'))}</span></li>`
+      + list.map((w) => `
       <li><button type="button" data-kode="${esc(w.kode)}" ${w.n ? '' : 'class="nd"'}>
-        <span><b>${esc(w.nama)}</b><br><span class="muted small">Kec. ${esc(w.kec)}, ${esc(w.kab)}</span></span>
-        <span class="small">${w.n ? `${num(w.n)} ${esc(t('home.fields'))}${w.gagal23 ? ` · <b class="bad">${num(w.gagal23)}</b> ${esc(t('home.failed'))}` : ''}`
-          : `<span class="muted">${esc(t('home.nodata'))}</span>`}</span>
-      </button></li>`).join('');
+        <span class="nm"><b>${esc(w.nama)}</b><span>${esc(w.kec)}, ${esc(w.kab.replace(/^Kabupaten /, ''))}</span></span>
+        <span class="c">${w.n ? `<b>${num(w.n)}</b>` : esc(t('home.nodata'))}</span>
+        <span class="c f">${w.n ? `${w.gagal23 ? `<b>${num(w.gagal23)}</b>` : '<span class="zero">0</span>'}` : ''}</span>
+      </button></li>`).join('')
+      + (!q && !S.allV && total > list.length ? `<li class="more"><button type="button" class="btn ghost" id="all-v">${esc(t('home.all', { n: total }))}</button></li>` : '');
+    const av = $('all-v');
+    if (av) av.onclick = () => { S.allV = true; search(''); };
   }
 
   /* ================================================================ DESA */
@@ -201,15 +208,15 @@
     if (empty) { $('d-empty').textContent = t('d.nodata'); $('d-stats').innerHTML = ''; return; }
     const mod = fl.filter((f) => f.risk !== null).length;
     const bad = fl.filter((f) => f.out23 === 'failed' || f.out23 === 'never_planted').length;
-    $('d-stats').innerHTML = `<div><b>${num(fl.length)}</b><span>${esc(t('d.fields'))}</span></div>
-      <div><b>${num(mod)}</b><span>${esc(t('d.modelled'))}</span></div>
-      <div><b class="${bad ? 'bad' : ''}">${num(bad)}</b><span>${esc(t('d.failed'))}</span></div>`;
-    $('legend').innerHTML = `<span>${esc(t('leg.risk'))}:</span>` +
-      RC.map((c, i) => `<i style="background:${c}"></i>`).join('') +
-      `<span class="small">${esc(t('leg.lo'))} → ${esc(t('leg.hi'))}</span>
-       <i style="background:#9aa3ad"></i><span class="small">${esc(t('leg.na'))}</span>
-       <i class="ring"></i><span class="small">${esc(t('leg.fail'))}</span>
-       <i class="chk"></i><span class="small">${esc(t('leg.check'))}</span>`;
+    const dd = S.meta && S.meta.data_dates && S.meta.data_dates.sentinel1_last_2026;
+    $('d-stats').innerHTML = `<b>${num(fl.length)}</b> ${esc(t('d.fields'))} · <b>${num(mod)}</b> ${esc(t('d.modelled'))} · <b class="${bad ? 'bad' : ''}">${num(bad)}</b> ${esc(t('d.failed'))}`
+      + (dd ? `<span class="asof">${esc(t('d.asof', { d: fmtIso(dd) }))}</span>` : '');
+    $('legend').innerHTML = `<span class="lg">${esc(t('leg.risk'))}: ${esc(t('leg.lo'))} <span class="ramp">` +
+      RC.map((c) => `<i style="background:${c}"></i>`).join('') +
+      `</span> ${esc(t('leg.hi'))}</span>
+       <span class="lg"><span><i style="background:#9aa3ad"></i> ${esc(t('leg.na'))}</span>
+       <span><i class="ring"></i> ${esc(t('leg.fail'))}</span>
+       <span><i class="chk"></i> ${esc(t('leg.check'))}</span></span>`;
     setSub(S.sub);
     drawMap();
     const wxBtn = document.querySelector('[data-sub=wx]');
@@ -248,6 +255,40 @@
     return tr ? `${t('v.prio')} ${t('v.tier' + tr)} · ${t('v.of', { r: num(f.rank), n: num(N_MOD()) })}` : '—';
   }
 
+  function fromCentre(f) {
+    const w = S.byKode[f.desa]; if (!w) return '';
+    const dx = (f.lon - w.lng) * 111.32 * Math.cos(w.lat * Math.PI / 180), dy = (f.lat - w.lat) * 110.57;
+    const km = Math.hypot(dx, dy);
+    if (km < 0.25) return t('v.centre');
+    const dirs = t('v.dirs'); const i = Math.round(((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360 / 45) % 8;
+    return t('v.from', { k: num(km, 1), d: dirs[i] });
+  }
+
+  function locator(f) {
+    const feat = S.polys && S.polys.features.find((x) => x.properties.kode === f.desa);
+    const rings = feat ? (feat.geometry.type === 'Polygon' ? [feat.geometry.coordinates[0]] : feat.geometry.coordinates.map((p) => p[0])) : [];
+    const others = S.fields.filter((x) => x.desa === f.desa);
+    const pts = rings.flat().concat(others.map((x) => [x.lon, x.lat]));
+    if (!pts.length) return '';
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const k = Math.cos(f.lat * Math.PI / 180), W = 240, pad = 8;
+    const sc = Math.min((W - 2 * pad) / ((x1 - x0) * k || 1e-6), (W - 2 * pad) / ((y1 - y0) || 1e-6));
+    const H = Math.round((y1 - y0) * sc + 2 * pad);
+    const P = (lon, lat) => `${(pad + (lon - x0) * k * sc).toFixed(1)},${(pad + (y1 - lat) * sc).toFixed(1)}`;
+    const poly = rings.map((r) => `<polygon points="${r.map((c) => P(c[0], c[1])).join(' ')}" fill="#f1f4f2" stroke="#9aa3a0" stroke-width="1"/>`).join('');
+    const dots = others.filter((x) => x.id !== f.id).map((x) => { const [a, b] = P(x.lon, x.lat).split(','); return `<circle cx="${a}" cy="${b}" r="1.6" fill="#b8c0bc"/>`; }).join('');
+    const [cx, cy] = P(f.lon, f.lat).split(',');
+    return `<figure class="locator"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(t('f.loc'))}">${poly}${dots}
+      <circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#b3261e" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="#b3261e"/></svg>
+      <figcaption>${esc(t('f.loc'))} · ${esc(fromCentre(f))}</figcaption></figure>`;
+  }
+
+  function coord(f) {
+    const c = (v) => (I18N.lang === 'en' ? v.toFixed(5) : v.toFixed(5).replace('.', ','));
+    return `${c(f.lat)}; ${c(f.lon)}`;
+  }
+
   function reasonsHtml(f, n) {
     const rs = (f.why || []).map(reason).filter((r) => r.up).slice(0, n || 3);
     if (!rs.length) return '';
@@ -263,16 +304,22 @@
     if (!list.length) { box.innerHTML = `<p>${esc(t('v.none'))}</p>`; return; }
     const show = S.showAll ? list : list.slice(0, 10);
     box.innerHTML = `<p class="muted">${esc(t('v.intro'))}</p>
+      <p class="small"><b>${esc(t('v.hit', { a: list.slice(0, 10).filter((f) => f.out23 && f.out23 !== 'healthy').length, b: Math.min(10, list.length) }))}</b></p>
+      <div class="colh vh" aria-hidden="true"><span>${esc(t('v.rank'))}</span><span>${esc(t('v.out'))}</span></div>
       <ol class="visit">${show.map((f, i) => {
         const rc = riskClass(f);
         const out = f.out23 || 'null';
+        const tr = tier(f) || 3;
+        const chips = [];
+        if (f.hac !== null && f.hac !== undefined) chips.push(t('v.chac', { m: `${f.hac > 0 ? '+' : ''}${num(f.hac, 1)}` }));
+        const loc = fromCentre(f); if (loc) chips.unshift(loc);
         return `<li><button type="button" data-field="${esc(f.id)}">
-          <span class="rk" style="background:${RC[rc]}">${i + 1}</span>
-          <span class="vb"><b>${esc(f.id)}</b> <span class="muted small">${esc(prioText(f))} · ${esc(t('v.out'))}: <span class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span>${checkedCount(f.id) ? ' · ✓' : ''}</span>
-          ${reasonsHtml(f, 2)}</span></button></li>`;
+          <span class="rk" style="background:${RC[riskClass(f)]}">${i + 1}</span>
+          <span class="vb"><b>${esc(f.id)}</b>${checkedCount(f.id) ? ' <span class="ck">✓ ' + esc(t('v.checked')) + '</span>' : ''}
+            <span class="meta">${chips.map(esc).join(' · ')}</span></span>
+          <span class="tag ${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span></button></li>`;
       }).join('')}</ol>
       ${!S.showAll && list.length > 10 ? `<button class="btn ghost" id="v-more" type="button">${esc(t('v.more', { n: list.length }))}</button>` : ''}
-      <p class="small"><b>${esc(t('v.hit', { a: list.slice(0, 10).filter((f) => f.out23 && f.out23 !== 'healthy').length, b: Math.min(10, list.length) }))}</b></p>
       ${rest ? `<p class="small muted">${esc(t('v.unmod', { n: rest }))}</p>` : ''}
       <p class="note">${esc(t('v.caveat'))}</p>`;
     const more = $('v-more');
@@ -476,9 +523,10 @@
     const bounds = fl.length > 1
       ? [[Math.min(...lons) - 0.003, Math.min(...lats) - 0.003], [Math.max(...lons) + 0.003, Math.max(...lats) + 0.003]]
       : [[w.bbox[0], w.bbox[1]], [w.bbox[2], w.bbox[3]]];
+    S.mapBounds = bounds;
     if (!S.map) {
       S.map = new maplibregl.Map({
-        container: 'map', bounds, fitBoundsOptions: { padding: 24 }, attributionControl: { compact: true },
+        container: 'map', bounds, fitBoundsOptions: { padding: 24 }, attributionControl: false,
         style: {
           version: 8,
           sources: {
@@ -490,6 +538,8 @@
         }
       });
       S.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      const refit = () => { S.map.resize(); S.map.fitBounds(S.mapBounds, { padding: 24, duration: 0 }); };
+      requestAnimationFrame(refit); S.map.once('load', () => { refit(); const at = $('map').querySelector('.maplibregl-ctrl-attrib'); if (at) at.classList.remove('maplibregl-compact-show'); });
       S.map.on('load', () => {
         S.mapReady = true;
         S.map.addSource('desa', { type: 'geojson', data: S.polys || { type: 'FeatureCollection', features: [] } });
@@ -500,10 +550,11 @@
           paint: { 'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
         S.map.addLayer({ id: 'f-dot', type: 'circle', source: 'f',
           paint: {
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 8],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, ['match', ['get', 'c'], [0, 1, 2, 3, 4], 4.5, 2.5], 16, ['match', ['get', 'c'], [0, 1, 2, 3, 4], 8, 5]],
+            'circle-opacity': ['match', ['get', 'c'], [0, 1, 2, 3, 4], 1, 0.7],
             'circle-color': ['match', ['get', 'c'], 0, RC[0], 1, RC[1], 2, RC[2], 3, RC[3], 4, RC[4], '#9aa3ad'],
             'circle-stroke-color': ['case', ['==', ['get', 'chk'], 1], '#2b6cff', '#111'],
-            'circle-stroke-width': ['case', ['==', ['get', 'chk'], 1], 3, 0.8]
+            'circle-stroke-width': ['case', ['==', ['get', 'chk'], 1], 3, ['match', ['get', 'c'], [0, 1, 2, 3, 4], 0.8, 0]]
           } });
         S.map.on('click', 'f-dot', (e) => openField(e.features[0].properties.id));
         S.map.on('mouseenter', 'f-dot', () => { S.map.getCanvas().style.cursor = 'pointer'; });
@@ -577,7 +628,8 @@
       <tr><th>${esc(t('e.peak', { y: yRef }))}</th><td>${esc(num(peakRef, 2))}</td></tr>
       <tr><th>${esc(t('e.peak', { y: yNow }))}</th><td><b class="bad">${esc(num(peakNow, 2))}</b></td></tr>
       <tr><th>${esc(t('e.drop'))}</th><td><b>${drop === null ? '—' : esc(num(drop * 100)) + '%'}</b></td></tr>
-      <tr><th>${esc(t('e.rules'))}</th><td>${rules.length ? rules.map(esc).join('<br>') : '—'}</td></tr></table>`;
+</table>
+      <p class="rl">${esc(t('e.rules'))}</p>${rules.length ? '<ul class="ticks">' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ul>' : '<p>—</p>'}`;
   }
 
   function evidenceCard(f) {
@@ -637,30 +689,37 @@
       [t('f.dcan'), `${num(f.dcan)} m`],
       [t('f.elev'), `${num(f.elev, 1)} m`]
     ];
-    box.innerHTML = `<p><a href="#desa/${esc(f.desa)}" class="back">${esc(t('back'))}</a></p>
-      <h1>${esc(t('f.h', { id: f.id }))}</h1>
-      <p class="muted">${esc(t('f.desa', { d: w.nama }))} · ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</p>
-      <div class="row">
-        <button class="btn" id="f-chk" type="button">${esc(t('f.check'))}</button>
-        <a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}" target="_blank" rel="noopener">${esc(t('f.nav'))}</a>
+    const failedNow = out === 'failed' || out === 'never_planted';
+    box.innerHTML = `<a href="#desa/${esc(f.desa)}" class="back">${esc(t('back'))}</a>
+      <div class="fhead">
+        <div><h1>${esc(t('f.h', { id: f.id }))}</h1>
+          <p class="muted">${esc(t('f.desa', { d: w.nama }))}<span class="coord">${esc(coord(f))}</span></p></div>
       </div>
-      <div class="row">
-        <a class="btn ghost" id="f-wa" href="https://wa.me/?text=${encodeURIComponent(fieldMessage(f))}" target="_blank" rel="noopener">${esc(t('f.share'))}</a>
-        <button class="btn ghost" id="f-qr" type="button" aria-expanded="false">${esc(t('f.qr'))}</button>
-        <button class="btn ghost" id="f-print" type="button">${esc(t('f.print'))}</button>
-      </div>
+      <div class="ftop"><div>
+      <dl class="strip">
+        <div><dt>${esc(t('f.prio'))}</dt><dd>${esc(tier(f) ? t('v.tier' + tier(f)) : '—')}</dd></div>
+        <div><dt>${esc(t('f.rankl'))}</dt><dd>${f.rank ? esc(num(f.rank)) + ' <small>/ ' + esc(num(N_MOD())) + '</small>' : '—'}</dd></div>
+        <div><dt>${esc(t('f.o23'))}</dt><dd class="${failedNow ? 'bad' : ''}">${esc(t('out.' + out))}</dd></div>
+      </dl>
+      <div class="row"><button class="btn" id="f-chk" type="button">${esc(t('f.check'))}</button></div>
+      <ul class="links">
+        <li><a href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z" fill="currentColor"/></svg>${esc(t('f.l.nav'))}</a></li>
+        <li><a id="f-wa" href="https://wa.me/?text=${encodeURIComponent(fieldMessage(f))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${esc(t('f.l.wa'))}</a></li>
+        <li><button id="f-qr" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>${esc(t('f.l.qr'))}</button></li>
+        <li><button id="f-print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${esc(t('f.l.print'))}</button></li>
+      </ul></div>${locator(f)}</div>
       <div id="f-qrbox" class="card qrbox" hidden></div>
       ${nck ? `<div class="card match"><b>${esc(t('m.h'))}</b>${S.checks.filter((c) => c.point_id === f.id).map((c) =>
         `<p>${esc(t('m.farmer'))}: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(t('m.sat'))}: <b>${esc(t('out.' + out))}</b> ${matchBadge(c)}</p>`).join('')}</div>` : ''}
       <div class="grid2">
-        <div class="card"><b>${esc(t('f.facts'))}</b><table class="kv">${rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${r[1]}</td></tr>`).join('')}</table></div>
-        <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
-          `<li class="${r.up ? 'up' : 'dn'}">${r.up ? '▲' : '▼'} ${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">—</p>`}</div>
+        <div class="card"><b>${esc(t('f.facts'))}</b><dl class="kv">${rows.slice(2).filter((r) => !/^(—|NaN.*| m)$/.test(String(r[1]).trim())).map((r) => `<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+          <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
+          `<li class="${r.up ? 'up' : 'dn'}">${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">—</p>`}</div></div>
+        <div>${evidenceCard(f)}</div>
       </div>
-      ${evidenceCard(f)}
-      <div class="card"><b>${esc(t('f.chart1'))}</b><div id="c-vh" class="chart"></div></div>
-      <div class="card"><b>${esc(t('f.chart2'))}</b><div id="c-nd" class="chart"></div></div>
-      <p class="small muted">Sentinel-1 RTC, Sentinel-2 L2A (ESA Copernicus)</p>`;
+      <div class="card"><b>${esc(t('f.chart1'))}</b><p class="small muted">${esc(t('f.c1n'))}</p><div id="c-vh" class="chart"></div></div>
+      <div class="card"><b>${esc(t('f.chart2'))}</b><p class="small muted">${esc(t('f.c2n'))}</p><div id="c-nd" class="chart"></div></div>
+      <p class="src">Sentinel-1 RTC, Sentinel-2 L2A (ESA Copernicus)</p>`;
     $('f-chk').onclick = () => { location.hash = '#cek'; setTimeout(() => openForm(f.id), 0); };
     $('f-qr').onclick = () => {
       const qb = $('f-qrbox'); const open = qb.hidden;
@@ -672,18 +731,19 @@
     const months = t('f.mo');
     const vhS = [
       { label: t('f.y22'), color: '#6b7a8f', points: byYear(s.old.vh, 2022) },
-      { label: t('f.y23'), color: '#c2272d', points: byYear(s.old.vh, 2023) },
+      { label: t('f.y23'), color: '#b3261e', points: byYear(s.old.vh, 2023) },
       { label: t('f.y26'), color: '#2b6cff', dash: '5 3', points: byYear(s.now.vh, 2026) }];
     const ndS = [
       { label: t('f.y22'), color: '#6b7a8f', points: byYear(s.old.ndvi, 2022) },
-      { label: t('f.y23'), color: '#c2272d', points: byYear(s.old.ndvi, 2023) },
+      { label: t('f.y23'), color: '#b3261e', points: byYear(s.old.ndvi, 2023) },
       { label: t('f.y26'), color: '#2b6cff', dash: '5 3', points: byYear(s.now.ndvi, 2026) }];
     // The official 2023 gadu schedule (golongan I from 1 June, II from 16 June)
     // next to the planting the radar actually saw.
-    const marks = [{ x: GOL23[0], color: '#8a6d00', label: t('f.gol1') }, { x: GOL23[1], color: '#8a6d00', label: t('f.gol2') },
-      { x: f.plant22, color: '#6b7a8f', label: t('f.p22') }, { x: f.plant23, color: '#c2272d', label: t('f.p23') }];
+    const plantMarks = [{ x: f.plant22, color: '#6b7a8f', label: t('f.p22') }, { x: f.plant23, color: '#b3261e', label: t('f.p23') }];
+    const marks = [{ x: GOL23[0], color: '#a08020', label: t('f.gol1'), group: t('f.golg') }, { x: GOL23[1], color: '#a08020', label: t('f.gol2'), group: t('f.golg') },
+      { x: f.plant22, color: '#6b7a8f', label: t('f.p22') }, { x: f.plant23, color: '#b3261e', label: t('f.p23') }];
     const band = [244, 334, I18N.lang === 'en' ? 'gadu peak' : 'puncak gadu'];
-    if (!MiniChart.draw($('c-vh'), { series: vhS, marks, months, yLabel: 'VH dB' })) $('c-vh').textContent = t('f.noseries');
+    if (!MiniChart.draw($('c-vh'), { series: vhS, marks: plantMarks, months, yLabel: 'VH dB' })) $('c-vh').textContent = t('f.noseries');
     if (!MiniChart.draw($('c-nd'), { series: ndS, marks, months, yLabel: 'NDVI', yMin: 0, yMax: 0.9, band })) $('c-nd').textContent = t('f.noseries');
   }
 
@@ -801,11 +861,11 @@
 
   function renderChecks() {
     const list = $('c-list');
-    if (!S.checks.length) { list.innerHTML = `<p class="muted">${esc(t('chk.empty'))}</p>`; return; }
+    if (!S.checks.length) { list.innerHTML = `<div class="empty"><p>${esc(t("chk.empty"))}</p><ol class="steps"><li>${esc(t('chk.s1'))}</li><li>${esc(t('chk.s2'))}</li><li>${esc(t('chk.s3'))}</li></ol></div>`; return; }
     const comp = S.checks.map(matchOf).filter((m) => m !== null);
     list.innerHTML = `<p class="small">${esc(t('chk.count', { n: S.checks.length }))}</p>
       ${comp.length ? `<p class="card note">${esc(t('m.tally', { a: comp.filter(Boolean).length, b: comp.length }))}</p>` : ''}` + S.checks.map((c) => `
-      <div class="card rec">
+      <div class="rec">
         ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : ''}
         <div class="ri"><b>${esc(c.point_id || '—')}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))}${c.pengamat ? ' · ' + esc(c.pengamat) : ''}</span><br>
         2023: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(c.sumber_air ? t('opt.' + c.sumber_air) : '—')} · ${esc(c.keyakinan ? t('opt.' + c.keyakinan) : '')}
@@ -880,7 +940,7 @@
         <li><b>Gagal atau tidak</b> dari Sentinel-2 (NDVI): puncak kehijauan musim kemarau 2023 dibandingkan 2022 di petak yang sama.</li>
         <li><b>Risiko</b>: regresi logistik dengan 6 masukan (tanggal tanam, posisi di saluran, jarak ke saluran, ketinggian, tinggi dari saluran, bagian hulu yang tanam lebih dulu), semua diukur sampai 31 Agustus 2023, sebelum panen gadu. Tetapi 74% sawah yang gagal sudah mencapai puncak hijaunya pada tanggal itu, jadi untuk banyak petak ini lebih mirip konfirmasi daripada peringatan dini.</li>
       </ol>
-      <h2>Seberapa bagus, dengan jujur</h2>
+      <h2>Akurasi dan keterbatasan</h2>
       <ul>
         <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan): AUC 0,915 pada 925 petak, 33 gagal.</li>
         <li>Koordinat saja: 0,931. Elevasi saja: 0,925. Jadi model <b>tidak</b> lebih akurat dari lokasi di kotak ini. Nilainya hanya alasannya yang bisa dijelaskan ke PPL.</li>
@@ -894,7 +954,7 @@
         <li><b>Failed or not</b> from Sentinel-2 (NDVI): the 2023 dry-season greenness peak compared with 2022 on the same field.</li>
         <li><b>Risk</b>: logistic regression on 6 inputs (planting date, canal position, distance to canal, elevation, height above canal, share of upstream fields planted earlier), all measured by 31 August 2023, before the gadu harvest. But 74% of failed fields had already reached their greenness peak by that date, so for many fields this is closer to a confirmation than an early warning.</li>
       </ol>
-      <h2>How good it is, honestly</h2>
+      <h2>Accuracy and limitations</h2>
       <ul>
         <li>Spatial cross-validation (2 km blocks, 5 folds): AUC 0.915 on 925 fields, 33 failed.</li>
         <li>Coordinates alone: 0.931. Elevation alone: 0.925. So the model is <b>not</b> more accurate than location in this box. Its only added value is reasons a PPL can understand.</li>
@@ -913,7 +973,7 @@
       <p>${esc(t('r.p'))}</p>
       <ul>${(id ? ROADMAP_ID : ROADMAP_EN).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <p class="small muted">Sentinel-1: ${esc(fmtIso(m.data_dates.sentinel1_last_2026))} · Sentinel-2: ${esc(fmtIso(m.data_dates.sentinel2_last_2026))} · build ${esc(fmtIso(m.built_utc))}</p>
-      <p><a href="../">TailGuard Scheme Terminal (research view)</a> · <a href="nilai/">Nilai (blinded rating)</a></p>`;
+      <p><a href="../">${esc(id ? 'Tampilan riset (TailGuard Scheme Terminal)' : 'Research view (TailGuard Scheme Terminal)')}</a> · <a href="nilai/">${esc(id ? 'Alat penilaian buta' : 'Blinded rating tool')}</a></p>`;
     $('a-csv').onclick = () => {
       const cols = DICT.map((r) => r[0]);
       const text = [cols.join(',')].concat(S.fields.map((f) => cols.map((k) => csvCell(f[k])).join(','))).join('\n') + '\n';
