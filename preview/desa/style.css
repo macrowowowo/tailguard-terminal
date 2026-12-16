@@ -71,11 +71,11 @@ main { max-width: 980px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
 
 /* ---------- home ---------- */
 .home { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 2.5rem; }
-.home .res { order: 3; }
+.home .side { order: 3; }
 @media (min-width: 860px) {
   .home { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .home .hero { grid-column: 1 / -1; }
-  .home .res { order: 0; grid-column: 2; grid-row: 2 / span 3; margin-top: 0; }
+  .home .side { order: 0; grid-column: 2; grid-row: 2 / span 3; margin-top: 0; }
   .home .find { grid-column: 1; }
 }
 .search { display: block; margin: .5rem 0; }
@@ -225,7 +225,7 @@ details summary { cursor: pointer; min-height: 44px; display: flex; align-items:
 
 /* design pass 2 */
 .results .zero { display: block; font-size: var(--f-body); color: var(--faint); }
-@media (min-width: 860px) { .home .res { border-top: 0; padding-top: 0; } .home .res h2 { margin-top: .2rem; } }
+@media (min-width: 860px) { .home .side > .res:first-child { border-top: 0; padding-top: 0; margin-top: 0; } .home .side > .res:first-child h2 { margin-top: .2rem; } }
 .visit button { align-items: center; }
 .rk { background: var(--faint); text-shadow: none; }
 .rk.t1 { background: var(--bad); } .rk.t2 { background: #b7791f; }
@@ -292,3 +292,13 @@ main p, main li, .note { max-width: 680px; }
 .locator figcaption { text-align: left; }
 @media (min-width: 760px) { .locator { margin-top: 0; } }
 @media (max-width: 640px) { #v-lahan .links { justify-items: start; } .locator svg { max-width: 200px; } }
+
+/* Java test */
+.jt { margin: .5rem 0 .25rem; font-size: 14px; }
+.jt .colh, .jt .jr { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 6rem; gap: .5rem; }
+.jt .colh span:not(:first-child), .jt .jr span:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.jt .jr { padding: .35rem .1rem; border-bottom: 1px solid var(--rule); }
+.jt .jr span:nth-child(2) { font-weight: 600; }
+.jt .jr span:nth-child(3) { color: var(--muted); }
+.jt .jr.lose span { color: var(--muted); font-weight: 400; }
+.jt .jr.tot { border-bottom: 0; border-top: 1px solid var(--rule2); font-weight: 600; }

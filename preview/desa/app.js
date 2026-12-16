@@ -151,7 +151,30 @@
       <p class="note">${esc(t('res.note'))}</p>`;
   }
 
+  // Java-wide test (pre-registered, one run, 16 Dec 2026). Numbers from the
+  // project's REPORT.md; wording fixed by the review (no "early warning",
+  // no "drought damage", label is satellite-only).
+  const JAVA = [
+    ['Rentang (luar area kajian)', 0.907, 0.885], ['Tasikmalaya', 0.892, 0.798], ['Banten pantura', 0.891, 0.840],
+    ['Cirebon-Brebes-Tegal', 0.879, 0.851], ['Kebumen-Cilacap', 0.873, 0.795], ['Sragen-Ngawi-Madiun', 0.868, 0.846],
+    ['Bojonegoro-Lamongan', 0.841, 0.836], ['Karawang-Subang', 0.800, 0.739], ['Demak-Kudus-Pati', 0.795, 0.754],
+    ['Jember-Lumajang (2023 saja)', 0.507, 0.575]];
+  function renderJava() {
+    const en = I18N.lang === 'en';
+    const nm = (x) => en ? x.replace('(luar area kajian)', '(outside the study area)').replace('Banten pantura', 'Banten north coast').replace('(2023 saja)', '(2023 only)') : x;
+    $('java').innerHTML = `<h2>${esc(t('j.h'))}</h2>
+      <p>${esc(t('j.claim'))}</p>
+      <div class="jt" role="table">
+        <div class="colh" role="row"><span>${esc(t('j.site'))}</span><span>${esc(t('j.model'))}</span><span>${esc(t('j.rule'))}</span></div>
+        ${JAVA.map((r) => `<div class="jr${r[1] < r[2] ? ' lose' : ''}" role="row"><span>${esc(nm(r[0]))}</span><span>${esc(num(r[1], 2))}</span><span>${esc(num(r[2], 2))}</span></div>`).join('')}
+        <div class="jr tot" role="row"><span>${esc(t('j.mean'))}</span><span>${esc(num(0.825, 2))}</span><span>${esc(num(0.792, 2))}</span></div>
+      </div>
+      <p class="small muted">${esc(t('j.axis'))}</p>
+      <ul class="why">${['j.c1', 'j.c2', 'j.c3', 'j.c4'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul>`;
+  }
+
   function renderHome() {
+    renderJava();
     renderResult();
     renderOni();
     const withData = S.wil.filter((w) => w.n > 0).length;
