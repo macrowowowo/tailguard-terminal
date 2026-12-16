@@ -302,3 +302,5 @@ main p, main li, .note { max-width: 680px; }
 .jt .jr span:nth-child(3) { color: var(--muted); }
 .jt .jr.lose span { color: var(--muted); font-weight: 400; }
 .jt .jr.tot { border-bottom: 0; border-top: 1px solid var(--rule2); font-weight: 600; }
+.more-link { font-weight: 600; color: var(--acc); text-decoration: none; }
+.more-link:hover { text-decoration: underline; }

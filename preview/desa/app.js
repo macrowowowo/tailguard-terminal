@@ -73,7 +73,7 @@
   }
 
   /* ================================================================ ROUTER */
-  const VIEWS = ['beranda', 'desa', 'lahan', 'cek', 'tentang'];
+  const VIEWS = ['beranda', 'desa', 'lahan', 'cek', 'tentang', 'jawa'];
   function route() {
     // A shared link can carry the place: #desa/32.12.06.2008 or #lahan/P1484.
     const parts = (location.hash || '#beranda').slice(1).split('/');
@@ -83,12 +83,13 @@
     if (v === 'lahan' && parts[1] && S.byId[parts[1].toUpperCase()]) S.field = parts[1].toUpperCase();
     if (v === 'desa' && !S.desa) v = 'beranda';
     VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
-    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === (v === 'lahan' ? 'desa' : v) ? 'page' : 'false'));
+    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === (v === 'lahan' ? 'desa' : (v === 'jawa' ? 'beranda' : v)) ? 'page' : 'false'));
     if (v === 'beranda') renderHome();
     if (v === 'desa') renderDesa();
     if (v === 'lahan') renderField();
     if (v === 'cek') renderChecks();
     if (v === 'tentang') renderAbout();
+    if (v === 'jawa') renderJawa();
     window.scrollTo(0, 0);
   }
 
@@ -170,7 +171,55 @@
         <div class="jr tot" role="row"><span>${esc(t('j.mean'))}</span><span>${esc(num(0.825, 2))}</span><span>${esc(num(0.792, 2))}</span></div>
       </div>
       <p class="small muted">${esc(t('j.axis'))}</p>
-      <ul class="why">${['j.c1', 'j.c3', 'j.c4'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul>`;
+      <ul class="why">${['j.c1', 'j.c3', 'j.c4'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul>
+      <p><a href="#jawa" class="more-link">${esc(t('j.open'))} →</a></p>`;
+  }
+
+  async function renderJawa() {
+    const box = $('j-body');
+    box.innerHTML = `<a href="#beranda" class="back">${esc(t('back'))}</a>
+      <h1>${esc(t('k.h'))}</h1>
+      <p class="muted">${esc(t('k.sub'))}</p>
+      <dl class="strip">
+        <div><dt>${esc(t('k.s1'))}</dt><dd>${esc(num(0.925, 2))} <small>/ ${esc(num(0.886, 2))}</small></dd></div>
+        <div><dt>${esc(t('k.s2'))}</dt><dd>${esc(num(0.954, 2))} <small>/ ${esc(num(0.836, 2))}</small></dd></div>
+        <div><dt>${esc(t('k.s3'))}</dt><dd>${esc(num(0.83, 2))} <small>/ ${esc(num(0.79, 2))}</small></dd></div>
+      </dl>
+      <p class="small muted">${esc(t('k.strip'))}</p>
+      <div id="jmap" class="map" role="region" aria-label="${esc(t('k.h'))}"></div>
+      <div class="legend"><span class="lg"><span><i style="background:#7a3e06"></i> ${esc(t('k.l5'))}</span>
+        <span><i style="background:#e0a73c"></i> ${esc(t('k.l20'))}</span>
+        <span><i style="background:#b9c1bd"></i> ${esc(t('k.lr'))}</span></span></div>
+      <div class="grid2">
+        <div class="card"><b>${esc(t('k.is'))}</b><ul class="why">${['k.i1', 'k.i2', 'k.i3'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>
+        <div class="card"><b>${esc(t('k.not'))}</b><ul class="why">${['k.n1', 'k.n2', 'k.n3'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>
+      </div>
+      <p class="src">${esc(t('k.src'))}</p>`;
+    if (!window.maplibregl) { $('jmap').innerHTML = `<p class="muted pad">${esc(t('net.off'))}</p>`; return; }
+    if (!S.tasik) {
+      try { S.tasik = await (await fetch('data/tasik2026.json')).json(); } catch (e) { $('jmap').innerHTML = `<p class="muted pad">${esc(t('net.off'))}</p>`; return; }
+    }
+    const cells = S.tasik.cells.slice().sort((a, b) => a[2] - b[2]);
+    const geo = { type: 'FeatureCollection', features: cells.map((c) => ({ type: 'Feature', properties: { t: c[2] }, geometry: { type: 'Point', coordinates: [c[0], c[1]] } })) };
+    const lons = cells.map((c) => c[0]), lats = cells.map((c) => c[1]);
+    const bounds = [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]];
+    if (S.jmap) { S.jmap.remove(); S.jmap = null; }
+    S.jmap = new maplibregl.Map({
+      container: 'jmap', bounds, fitBoundsOptions: { padding: 16 }, attributionControl: false,
+      style: { version: 8,
+        sources: { sat: { type: 'raster', tileSize: 256, maxzoom: 18,
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] } },
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe6df' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-opacity': 0.75 } }] }
+    });
+    S.jmap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    S.jmap.on('load', () => {
+      S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 });
+      S.jmap.addSource('c', { type: 'geojson', data: geo });
+      S.jmap.addLayer({ id: 'c', type: 'circle', source: 'c', paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['match', ['get', 't'], 2, 2.2, 1, 1.6, 0.9], 13, ['match', ['get', 't'], 2, 6, 1, 5, 3]],
+        'circle-color': ['match', ['get', 't'], 2, '#7a3e06', 1, '#e0a73c', '#b9c1bd'],
+        'circle-opacity': ['match', ['get', 't'], 0, 0.55, 0.95] } });
+    });
   }
 
   function renderHome() {
