@@ -1,0 +1,529 @@
+{
+ "format": "tailguard-region-png-v1",
+ "generated_utc": "2026-11-29T13:30:01+00:00",
+ "region": {
+  "name": "rentang_wide",
+  "crs": "EPSG:4326",
+  "west": 107.8,
+  "south": -6.9002,
+  "east": 108.8008,
+  "north": -6.2,
+  "rows": 778,
+  "cols": 1112,
+  "n_pixels": 865136,
+  "resolution_deg": 0.0009,
+  "pixel_width_m": 99.5,
+  "pixel_height_m": 100.0,
+  "downscaled_from": null,
+  "about": {
+   "en": "Each pixel is one measured value, not an interpolation.",
+   "id": "Setiap piksel adalah satu nilai terukur, bukan hasil interpolasi."
+  }
+ },
+ "summary": {
+  "reference_year": 2023,
+  "study_year": 2026,
+  "dry_season_dates": {
+   "2023": [
+    "2023-07-01",
+    "2023-11-30"
+   ],
+   "2026": [
+    "2026-07-01",
+    "2026-11-30"
+   ]
+  },
+  "farmland_pixels": 287475,
+  "farmland_pct_of_region": 33.23,
+  "pixels_judged": 242918,
+  "pixels_failed": 5258,
+  "failure_rate": 0.0216,
+  "area_judged_km2": 2417.0,
+  "area_failed_km2": 52.3
+ },
+ "layers": [
+  {
+   "id": "status",
+   "label": {
+    "en": "2026 crop verdict",
+    "id": "Hasil panen 2026"
+   },
+   "about": {
+    "en": "What happened to the 2026 dry season crop in this pixel, judged against the same pixel in 2023.",
+    "id": "Apa yang terjadi pada tanaman musim kemarau 2026 di piksel ini, dibandingkan piksel yang sama pada 2023."
+   },
+   "kind": "class",
+   "units": "",
+   "nodata": 0,
+   "classes": [
+    {
+     "code": 0,
+     "label": {
+      "en": "no data",
+      "id": "tidak ada data"
+     },
+     "colour": "#2a3340"
+    },
+    {
+     "code": 1,
+     "label": {
+      "en": "not farmland",
+      "id": "bukan lahan pertanian"
+     },
+     "colour": "#3d4a57"
+    },
+    {
+     "code": 2,
+     "label": {
+      "en": "no 2023 baseline",
+      "id": "tidak ada pembanding 2023"
+     },
+     "colour": "#6b7785"
+    },
+    {
+     "code": 3,
+     "label": {
+      "en": "crop held up",
+      "id": "tanaman bertahan"
+     },
+     "colour": "#49c17a"
+    },
+    {
+     "code": 4,
+     "label": {
+      "en": "crop failed",
+      "id": "tanaman gagal"
+     },
+     "colour": "#e4574c"
+    }
+   ],
+   "note": "the pixel value IS the class code; colour it from 'classes', do not display it raw",
+   "stats": {
+    "class_pixel_counts": {
+     "0": 68,
+     "1": 577593,
+     "2": 44557,
+     "3": 237660,
+     "4": 5258
+    }
+   },
+   "bytes": 88130,
+   "tiles": [
+    {
+     "file": "status.png",
+     "west": 107.8,
+     "south": -6.9002,
+     "east": 108.8008,
+     "north": -6.2,
+     "cols": 1112,
+     "rows": 778,
+     "col_offset": 0,
+     "row_offset": 0
+    }
+   ]
+  },
+  {
+   "id": "ndvi_ratio",
+   "label": {
+    "en": "2026 against 2023",
+    "id": "2026 dibanding 2023"
+   },
+   "about": {
+    "en": "Greenness this dry season divided by greenness in the 2023 dry season. Below 0.60 counts as a failed crop.",
+    "id": "Kehijauan musim kemarau ini dibagi kehijauan musim kemarau 2023. Di bawah 0,60 dihitung gagal panen."
+   },
+   "kind": "continuous",
+   "units": "ratio",
+   "nodata": 0,
+   "scale": {
+    "vmin": 0.0,
+    "vmax": 1.5,
+    "step": 0.005906,
+    "formula": "value = vmin + (pixel - 1) * (vmax - vmin) / 254",
+    "clipped": true
+   },
+   "stats": {
+    "min": -0.6188,
+    "p50": 0.984,
+    "max": 2.4136,
+    "n_values": 518724
+   },
+   "bytes": 471825,
+   "tiles": [
+    {
+     "file": "ndvi_ratio.png",
+     "west": 107.8,
+     "south": -6.9002,
+     "east": 108.8008,
+     "north": -6.2,
+     "cols": 1112,
+     "rows": 778,
+     "col_offset": 0,
+     "row_offset": 0
+    }
+   ]
+  },
+  {
+   "id": "peak_ndvi_2026",
+   "label": {
+    "en": "Peak greenness 2026",
+    "id": "Kehijauan puncak 2026"
+   },
+   "about": {
+    "en": "The greenest the crop got between 1 July and 30 November 2026, on a scale where bare soil is near 0.1 and a full rice canopy is near 0.8.",
+    "id": "Kehijauan tertinggi antara 1 Juli dan 30 November 2026. Tanah kosong sekitar 0,1 dan padi penuh sekitar 0,8."
+   },
+   "kind": "continuous",
+   "units": "NDVI",
+   "nodata": 0,
+   "scale": {
+    "vmin": 0.0,
+    "vmax": 1.0,
+    "step": 0.003937,
+    "formula": "value = vmin + (pixel - 1) * (vmax - vmin) / 254",
+    "clipped": true
+   },
+   "stats": {
+    "min": -0.4192,
+    "p50": 0.5514,
+    "max": 1.0,
+    "n_values": 865087
+   },
+   "bytes": 531454,
+   "tiles": [
+    {
+     "file": "peak_ndvi_2026.png",
+     "west": 107.8,
+     "south": -6.9002,
+     "east": 108.8008,
+     "north": -6.2,
+     "cols": 1112,
+     "rows": 778,
+     "col_offset": 0,
+     "row_offset": 0
+    }
+   ]
+  },
+  {
+   "id": "peak_ndvi_2023",
+   "label": {
+    "en": "Peak greenness 2023",
+    "id": "Kehijauan puncak 2023"
+   },
+   "about": {
+    "en": "The same measure for the 2023 dry season, the El Nino year this map compares against.",
+    "id": "Ukuran yang sama untuk musim kemarau 2023, tahun El Nino yang menjadi pembanding peta ini."
+   },
+   "kind": "continuous",
+   "units": "NDVI",
+   "nodata": 0,
+   "scale": {
+    "vmin": 0.0,
+    "vmax": 1.0,
+    "step": 0.003937,
+    "formula": "value = vmin + (pixel - 1) * (vmax - vmin) / 254",
+    "clipped": true
+   },
+   "stats": {
+    "min": -0.7502,
+    "p50": 0.5625,
+    "max": 1.0,
+    "n_values": 865096
+   },
+   "bytes": 523861,
+   "tiles": [
+    {
+     "file": "peak_ndvi_2023.png",
+     "west": 107.8,
+     "south": -6.9002,
+     "east": 108.8008,
+     "north": -6.2,
+     "cols": 1112,
+     "rows": 778,
+     "col_offset": 0,
+     "row_offset": 0
+    }
+   ]
+  },
+  {
+   "id": "cropland_frac",
+   "label": {
+    "en": "Share that is farmland",
+    "id": "Bagian lahan pertanian"
+   },
+   "about": {
+    "en": "How much of the pixel is cropland according to ESA WorldCover. Half or more counts as farmland here.",
+    "id": "Seberapa besar bagian piksel yang berupa lahan pertanian menurut ESA WorldCover. Setengah atau lebih dihitung lahan pertanian."
+   },
+   "kind": "continuous",
+   "units": "share",
+   "nodata": 0,
+   "scale": {
+    "vmin": 0.0,
+    "vmax": 1.0,
+    "step": 0.003937,
+    "formula": "value = vmin + (pixel - 1) * (vmax - vmin) / 254",
+    "clipped": true
+   },
+   "stats": {
+    "min": 0.0,
+    "p50": 0.0,
+    "max": 1.0,
+    "n_values": 865136
+   },
+   "bytes": 273684,
+   "tiles": [
+    {
+     "file": "cropland_frac.png",
+     "west": 107.8,
+     "south": -6.9002,
+     "east": 108.8008,
+     "north": -6.2,
+     "cols": 1112,
+     "rows": 778,
+     "col_offset": 0,
+     "row_offset": 0
+    }
+   ]
+  },
+  {
+   "id": "elevation_m",
+   "label": {
+    "en": "Height above sea level",
+    "id": "Ketinggian dari laut"
+   },
+   "about": {
+    "en": "Copernicus 30 m elevation, averaged over the pixel. Water runs downhill, so height helps explain who gets it last.",
+    "id": "Ketinggian Copernicus 30 m, dirata-ratakan per piksel. Air mengalir ke bawah, jadi ketinggian membantu menjelaskan siapa yang menerima air paling akhir."
+   },
+   "kind": "continuous",
+   "units": "m",
+   "nodata": 0,
+   "scale": {
+    "vmin": 0.0,
+    "vmax": 3100.0,
+    "step": 12.204724,
+    "formula": "value = vmin + (pixel - 1) * (vmax - vmin) / 254",
+    "clipped": true
+   },
+   "stats": {
+    "min": 0.0,
+    "p50": 7.9539,
+    "max": 3040.5171,
+    "n_values": 865136
+   },
+   "bytes": 79546,
+   "tiles": [
+    {
+     "file": "elevation_m.png",
+     "west": 107.8,
+     "south": -6.9002,
+     "east": 108.8008,
+     "north": -6.2,
+     "cols": 1112,
+     "rows": 778,
+     "col_offset": 0,
+     "row_offset": 0
+    }
+   ]
+  },
+  {
+   "id": "vh_mean_db_2026",
+   "label": {
+    "en": "Radar roughness 2026",
+    "id": "Kekasaran radar 2026"
+   },
+   "about": {
+    "en": "Average Sentinel-1 radar return this dry season. Flooded fields are quiet and read low; a tall crop reads high.",
+    "id": "Rata-rata pantulan radar Sentinel-1 musim kemarau ini. Sawah tergenang memantul lemah, tanaman tinggi memantul kuat."
+   },
+   "kind": "continuous",
+   "units": "dB",
+   "nodata": 0,
+   "scale": {
+    "vmin": -30.0,
+    "vmax": 5.0,
+    "step": 0.137795,
+    "formula": "value = vmin + (pixel - 1) * (vmax - vmin) / 254",
+    "clipped": true
+   },
+   "stats": {
+    "min": -27.1818,
+    "p50": -16.6492,
+    "max": 9.647,
+    "n_values": 865136
+   },
+   "bytes": 411882,
+   "tiles": [
+    {
+     "file": "vh_mean_db_2026.png",
+     "west": 107.8,
+     "south": -6.9002,
+     "east": 108.8008,
+     "north": -6.2,
+     "cols": 1112,
+     "rows": 778,
+     "col_offset": 0,
+     "row_offset": 0
+    }
+   ]
+  },
+  {
+   "id": "n_clear_2026",
+   "label": {
+    "en": "Clear satellite looks 2026",
+    "id": "Pengamatan cerah 2026"
+   },
+   "about": {
+    "en": "How many cloud free Sentinel-2 looks the pixel got. A low number means the value above rests on little evidence.",
+    "id": "Berapa kali Sentinel-2 melihat piksel ini tanpa awan. Angka kecil berarti nilai di atas hanya didukung sedikit bukti."
+   },
+   "kind": "continuous",
+   "units": "count",
+   "nodata": 0,
+   "scale": {
+    "vmin": 0.0,
+    "vmax": 60.0,
+    "step": 0.23622,
+    "formula": "value = vmin + (pixel - 1) * (vmax - vmin) / 254",
+    "clipped": true
+   },
+   "stats": {
+    "min": 0.0,
+    "p50": 25.0,
+    "max": 51.0,
+    "n_values": 865136
+   },
+   "bytes": 295363,
+   "tiles": [
+    {
+     "file": "n_clear_2026.png",
+     "west": 107.8,
+     "south": -6.9002,
+     "east": 108.8008,
+     "north": -6.2,
+     "cols": 1112,
+     "rows": 778,
+     "col_offset": 0,
+     "row_offset": 0
+    }
+   ]
+  }
+ ],
+ "provenance": {
+  "failure_rule": {
+   "ratio_threshold": 0.6,
+   "absolute_peak_threshold": 0.4,
+   "min_reference_peak": 0.4,
+   "crop_signal_peak": 0.6,
+   "min_clear_obs": 3,
+   "source": "src/make_labels.py thresholds, imported from src/config.py",
+   "differences_from_make_labels": [
+    "the crop signal threshold is tested against the better of the two dry season peaks, not an annual peak, because only the dry season is downloaded over the wide region",
+    "the ESA WorldCover cropland mask replaces the pilot's cropland point sampling",
+    "the comparison is 2026 against 2023, not 2023 against 2022"
+   ]
+  },
+  "status_codes": {
+   "0": {
+    "en": "no data",
+    "id": "tidak ada data"
+   },
+   "1": {
+    "en": "not farmland",
+    "id": "bukan lahan pertanian"
+   },
+   "2": {
+    "en": "no 2023 baseline",
+    "id": "tidak ada pembanding 2023"
+   },
+   "3": {
+    "en": "crop held up",
+    "id": "tanaman bertahan"
+   },
+   "4": {
+    "en": "crop failed",
+    "id": "tanaman gagal"
+   }
+  },
+  "status_pixel_counts": {
+   "0": 68,
+   "1": 577593,
+   "2": 44557,
+   "3": 237660,
+   "4": 5258
+  },
+  "sentinel2": {
+   "2023": {
+    "n_items": 371,
+    "n_days_found": 54,
+    "n_days_used": 54,
+    "n_days_failed": 0,
+    "n_days_empty": 0,
+    "pixels_with_value_pct": 100.0,
+    "mgrs_tiles": [
+     "48MYT",
+     "48MYU",
+     "48MZT",
+     "48MZU",
+     "49MBN",
+     "49MBP"
+    ],
+    "scene_cloud_cover_max_pct": 60,
+    "download_seconds_cumulative": 3194.0
+   },
+   "2026": {
+    "n_items": 263,
+    "n_days_found": 59,
+    "n_days_used": 59,
+    "n_days_failed": 0,
+    "n_days_empty": 0,
+    "pixels_with_value_pct": 99.99,
+    "mgrs_tiles": [
+     "48MYT",
+     "48MYU",
+     "48MZT",
+     "48MZU",
+     "49MBN",
+     "49MBP"
+    ],
+    "scene_cloud_cover_max_pct": 60,
+    "download_seconds_cumulative": 2866.0
+   }
+  },
+  "sentinel1": {
+   "2026": {
+    "sensor": "sentinel-1-rtc",
+    "n_items": 46,
+    "n_days_used": 35,
+    "relative_orbits": [
+     25,
+     98,
+     149
+    ],
+    "pixels_with_value_pct": 100.0,
+    "download_seconds_cumulative": 1884.0
+   },
+   "2023": {
+    "sensor": "sentinel-1-rtc",
+    "n_items": 43,
+    "n_days_used": 32,
+    "relative_orbits": [
+     25,
+     98,
+     149
+    ],
+    "pixels_with_value_pct": 100.0,
+    "download_seconds_cumulative": 1486.0
+   }
+  },
+  "worldcover_version": "2.0.0",
+  "dem_collection": "cop-dem-glo-30",
+  "licences": [
+   "Copernicus Sentinel data, free and open (ESA)",
+   "ESA WorldCover, CC BY 4.0",
+   "Copernicus DEM, free and open (ESA)"
+  ],
+  "precision_note": "PNG values carry 254 steps between vmin and vmax. Read data/region/features_rentang_wide.npz or the GeoTIFF for full precision."
+ }
+}

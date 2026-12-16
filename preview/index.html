@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TailGuard Scheme Terminal</title>
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.min.css" rel="stylesheet">
+<link href="styles.css" rel="stylesheet">
+<link href="theme.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ------------------------------------------------------- status bar -->
+<div id="statusbar">
+  <div class="cell brand">TAILGUARD</div>
+  <div class="cell"><span class="v" id="sb-area">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.auc">model auc</span><span class="v missing" id="sb-auc">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.fields">fields</span><span class="v" id="sb-n">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.labelled">labelled</span><span class="v missing" id="sb-lab">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.failed">failed</span><span class="v missing" id="sb-fail">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.cutoff">cutoff</span><span class="v" id="sb-cutoff">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.dataage">data age</span><span class="v" id="sb-datadate">&mdash;</span></div>
+  <div class="cell"><a class="v" href="desa/" style="color:inherit">TailGuard Desa &rarr;</a></div>
+  <div class="cell spacer"></div>
+  <div class="cell controls">
+    <button class="btn lang" id="lang-en" aria-pressed="true">EN</button>
+    <button class="btn lang" id="lang-id" aria-pressed="false">ID</button>
+    <span class="ctl-sep" aria-hidden="true"></span>
+    <button class="btn" id="theme-toggle" aria-pressed="false"
+            title="Switch between the dark and light palette"
+            data-i18n-title="ui.themeToggle">Light</button>
+    <button class="btn" id="export-csv"
+            title="Download the ranked risk list as a spreadsheet"
+            data-i18n-title="ui.exportCsv" data-i18n="ui.export">Export CSV</button>
+  </div>
+  <div class="cell"><span class="k" data-i18n="sb.built">built</span><span class="v" id="sb-built">&mdash;</span></div>
+</div>
+
+<!-- ------------------------------------------------------------- tabs -->
+<div id="tabs" role="tablist">
+  <button role="tab" data-panel="panel-map" aria-selected="true"><span class="idx">1</span><span data-i18n="tab.map">Tail-risk map</span></button>
+  <button role="tab" data-panel="panel-book"><span class="idx">2</span><span data-i18n="tab.book">Planting order book</span></button>
+  <button role="tab" data-panel="panel-field"><span class="idx">3</span><span data-i18n="tab.field">Field detail</span></button>
+  <button role="tab" data-panel="panel-area"><span class="idx">4</span><span data-i18n="tab.area">Area report</span></button>
+  <button role="tab" data-panel="panel-context"><span class="idx">5</span><span data-i18n="tab.context">Conditions</span></button>
+  <button role="tab" data-panel="panel-model"><span class="idx">6</span><span data-i18n="tab.model">Model</span></button>
+  <button role="tab" data-panel="panel-evidence"><span class="idx">7</span><span data-i18n="tab.evidence">Evidence</span></button>
+  <span class="filterchip" id="filterchip" hidden></span>
+</div>
+
+<main>
+  <!-- ------------------------------------------------------ 1. MAP -->
+  <section class="panel" id="panel-map" data-active="true" role="tabpanel">
+    <div class="box">
+      <div class="ph">
+        <h2 data-i18n="tab.map">Tail-risk map</h2>
+        <span class="src">sentinel-1 rtc / sentinel-2 l2a / osm canals / copernicus dem</span>
+        <span class="right">
+          <button class="btn" id="mode-risk" aria-pressed="false" data-i18n="mode.risk">Predicted risk</button>
+          <button class="btn" id="mode-outcome" aria-pressed="false" data-i18n="mode.outcome">Actual outcome</button>
+          <button class="btn" id="mode-position" aria-pressed="true" data-i18n="mode.position">Canal position</button>
+          <button class="btn" id="mode-height" aria-pressed="false" data-i18n="mode.height">Height vs canal</button>
+          <span style="width:12px"></span>
+          <button class="btn" id="season-2023" aria-pressed="true" data-i18n="season.2023">2023 El Nino</button>
+          <button class="btn" id="season-2026" aria-pressed="false" data-i18n="season.2026">2026 now</button>
+          <span style="width:12px"></span>
+          <button class="btn" id="tool-select" aria-pressed="false" data-i18n="tool.select">Select area</button>
+          <button class="btn" id="tool-fires" aria-pressed="false" data-i18n="tool.fires">Fires</button>
+          <span style="width:12px"></span>
+          <button class="btn" id="base-sat" aria-pressed="true" data-i18n="base.sat">Satellite</button>
+          <button class="btn" id="base-street" aria-pressed="false" data-i18n="base.street">Street</button>
+          <button class="btn" id="base-topo" aria-pressed="false" data-i18n="base.topo">Terrain</button>
+          <button class="btn" id="base-dark" aria-pressed="false" data-i18n="base.dark">Dark</button>
+          <button class="btn" id="base-none" aria-pressed="false" data-i18n="base.none">Plain</button>
+        </span>
+      </div>
+      <div class="body nopad"><div id="map"></div></div>
+    </div>
+    <div class="box">
+      <div class="ph"><h2 data-i18n="panel.legend">Legend and selection</h2></div>
+      <div class="body" id="map-side"></div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------- 2. PLANTING ORDER BOOK -->
+  <section class="panel" id="panel-book" role="tabpanel">
+    <div class="box">
+      <div class="ph">
+        <h2 data-i18n="tab.book">Planting order book</h2>
+        <span class="src">sentinel-1 rtc vh, transplanting from the flooding minimum</span>
+        <span class="right"><span class="src" id="book-note"></span></span>
+      </div>
+      <div class="body nopad"><div class="chart" id="book-chart"></div></div>
+    </div>
+    <div class="box">
+      <div class="ph"><h2 data-i18n="panel.cumulative">Cumulative area planted</h2><span class="src">detected transplanting dates</span></div>
+      <div class="body nopad"><div class="chart" id="cum-chart"></div></div>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------- 3. FIELD DETAIL -->
+  <section class="panel" id="panel-field" role="tabpanel">
+    <div class="box">
+      <div class="ph"><h2 data-i18n="panel.field">Field</h2><span class="src">pipeline outputs</span></div>
+      <div class="body" id="field-meta"></div>
+    </div>
+    <div class="box" style="grid-template-rows:auto 1fr 1fr;">
+      <div class="ph"><h2 data-i18n="panel.series">Time series</h2><span class="src">sentinel-2 ndvi / sentinel-1 vh</span></div>
+      <div class="body nopad"><div class="chart" id="field-ndvi"></div></div>
+      <div class="body nopad" style="border-top:1px solid var(--line)"><div class="chart" id="field-vh"></div></div>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------- 4. AREA REPORT -->
+  <section class="panel" id="panel-area" role="tabpanel">
+    <div class="box">
+      <div class="ph">
+        <h2 data-i18n="panel.areasel">Selected area</h2>
+        <span class="src" id="area-src"></span>
+        <span class="right"><button class="btn" id="area-clear" data-i18n="btn.clear">Clear</button></span>
+      </div>
+      <div class="body" id="area-summary"></div>
+    </div>
+    <div class="box" style="grid-template-rows:auto 1fr 1fr;">
+      <div class="ph"><h2 data-i18n="panel.areacurves">Area time series</h2><span class="src">mean across selected fields</span></div>
+      <div class="body nopad"><div class="chart" id="area-ndvi"></div></div>
+      <div class="body nopad" style="border-top:1px solid var(--line)"><div class="chart" id="area-book"></div></div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------- 5. CONDITIONS -->
+  <section class="panel" id="panel-context" role="tabpanel">
+    <div class="box">
+      <div class="ph"><h2 data-i18n="panel.water">Water balance and weather</h2>
+        <span class="src">open-meteo forecast api</span></div>
+      <div class="body" id="ctx-weather"></div>
+    </div>
+    <div class="box">
+      <div class="ph"><h2 data-i18n="panel.air">Air quality and smoke</h2>
+        <span class="src">copernicus cams via open-meteo / nasa firms</span></div>
+      <div class="body" id="ctx-air"></div>
+    </div>
+    <div class="box">
+      <div class="ph"><h2 data-i18n="panel.hazard">Regional hazards</h2>
+        <span class="src">usgs fdsn event catalogue</span></div>
+      <div class="body" id="ctx-hazard"></div>
+    </div>
+  </section>
+
+  <!-- ---------------------------------------------------------- 6. MODEL -->
+  <section class="panel" id="panel-model" role="tabpanel">
+    <div class="box" style="grid-column:1/-1; grid-template-rows:auto auto;">
+      <div class="ph"><h2 data-i18n="panel.disc">Discrimination</h2><span class="src">results/model.json, spatial block cross-validation</span></div>
+      <div class="body" id="model-table"></div>
+    </div>
+    <div class="box">
+      <div class="ph"><h2>ROC</h2><span class="src">results/model.json</span></div>
+      <div class="body nopad"><div class="chart" id="roc-chart"></div></div>
+    </div>
+    <div class="box">
+      <div class="ph"><h2 data-i18n="panel.feat">Feature effect</h2><span class="src">shap and leave-one-out ablation</span></div>
+      <div class="body" id="model-feats"></div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------- 7. EVIDENCE -->
+  <section class="panel" id="panel-evidence" role="tabpanel">
+    <div class="box">
+      <div class="ph"><h2 data-i18n="panel.headtail">Head, middle and tail</h2><span class="src">results/evidence.json</span></div>
+      <div class="body" id="ev-headtail"></div>
+    </div>
+    <div class="box">
+      <div class="ph"><h2 data-i18n="panel.robust">Robustness and provenance</h2><span class="src">results/evidence.json and provenance.md</span></div>
+      <div class="body" id="ev-robust"></div>
+    </div>
+  </section>
+
+  <!-- ------------------------------------------------------ command bar -->
+  <div id="cmdwrap">
+    <div id="cmdbox">
+      <div class="hd" data-i18n="cmd.title">Command</div>
+      <input id="cmdinput" autocomplete="off" spellcheck="false">
+      <div id="cmdhelp"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span id="foot-keys"></span>
+  <span>Contains modified Copernicus Sentinel data (ESA)</span>
+  <span>Copernicus DEM, ESA</span>
+  <span>Canals, OpenStreetMap contributors, ODbL</span>
+  <span>Land cover, ESA WorldCover</span>
+  <span>Basemap, Esri with HERE, Garmin, Maxar and OpenStreetMap contributors</span>
+  <span>Weather and air quality, Open-Meteo with Copernicus CAMS</span>
+  <span>Fires, NASA FIRMS</span>
+  <span>Earthquakes, USGS</span>
+  <span id="foot-build"></span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.iife.min.js"></script>
+<script src="i18n.js"></script>
+<!-- agro.js builds window.Agro and must load before area-report.js, which
+     reads it for soil, weather, water and sunshine. Omitting it was why the
+     report showed "live data module missing" in three panels. -->
+<script src="js/agro.js"></script>
+<script src="js/hazards.js"></script>
+<script src="js/area-report.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

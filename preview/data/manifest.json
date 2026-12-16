@@ -1,0 +1,40 @@
+{
+  "generated_utc": "2026-11-30T12:57:28+00:00",
+  "aoi_name": "sindupraja_se",
+  "aoi_bbox_w_s_e_n": [
+    108.22,
+    -6.6,
+    108.32,
+    -6.5
+  ],
+  "study_year": 2023,
+  "feature_cutoff": "2023-08-31",
+  "n_points": 1600,
+  "n_labelled": 1583,
+  "n_failed": 81,
+  "data_dates": {
+    "sentinel1_last": "2023-12-27",
+    "sentinel2_last": "2023-12-22",
+    "sentinel1_last_2026": "2026-11-24",
+    "sentinel2_last_2026": "2026-11-21"
+  },
+  "seasons": {
+    "study": 2023,
+    "current": 2026
+  },
+  "available": {
+    "canal_features": true,
+    "labels": true,
+    "predictions": true,
+    "season_2026": true,
+    "canals.geojson": true,
+    "canal_head.geojson": true,
+    "aoi.geojson": true,
+    "vh_series": true,
+    "ndvi_series": true,
+    "transfer_2026.json": true,
+    "model.json": true,
+    "evidence.json": true,
+    "canal_network.json": true
+  }
+}
