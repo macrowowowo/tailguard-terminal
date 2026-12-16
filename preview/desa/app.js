@@ -170,7 +170,7 @@
         <div class="jr tot" role="row"><span>${esc(t('j.mean'))}</span><span>${esc(num(0.825, 2))}</span><span>${esc(num(0.792, 2))}</span></div>
       </div>
       <p class="small muted">${esc(t('j.axis'))}</p>
-      <ul class="why">${['j.c1', 'j.c2', 'j.c3', 'j.c4'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul>`;
+      <ul class="why">${['j.c1', 'j.c3', 'j.c4'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul>`;
   }
 
   function renderHome() {
