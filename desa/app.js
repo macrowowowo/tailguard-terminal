@@ -78,18 +78,23 @@
   }
 
   /* ================================================================ ROUTER */
-  const VIEWS = ['beranda', 'desa', 'lahan', 'cek', 'tentang'];
+  const VIEWS = ['beranda', 'desa', 'lahan', 'cek', 'tentang', 'jawa'];
   function route() {
-    let v = (location.hash || '#beranda').slice(1);
+    // A shared link can carry the place: #desa/32.12.06.2008 or #lahan/P1484.
+    const parts = (location.hash || '#beranda').slice(1).split('/');
+    let v = parts[0];
     if (VIEWS.indexOf(v) < 0) v = 'beranda';
+    if (v === 'desa' && parts[1] && S.byKode[parts[1]]) S.desa = parts[1];
+    if (v === 'lahan' && parts[1] && S.byId[parts[1].toUpperCase()]) S.field = parts[1].toUpperCase();
     if (v === 'desa' && !S.desa) v = 'beranda';
     VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
-    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false'));
+    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === (v === 'lahan' ? 'desa' : (v === 'jawa' ? 'beranda' : v)) ? 'page' : 'false'));
     if (v === 'beranda') renderHome();
     if (v === 'desa') renderDesa();
     if (v === 'lahan') renderField();
     if (v === 'cek') renderChecks();
     if (v === 'tentang') renderAbout();
+    if (v === 'jawa') renderJawa();
     window.scrollTo(0, 0);
   }
 
@@ -134,25 +139,97 @@
     return {
       k, n: m.length, fails,
       rows: [
-        ['res.tail', take((f) => f.pos, true), '#9aa3ad'],
-        ['res.rand', Math.round(k * fails / m.length * 10) / 10, '#9aa3ad'],
-        ['res.elev', take((f) => f.elev, true), '#9aa3ad'],
-        ['res.head', take((f) => f.pos, false), '#6fa86a'],
-        ['res.tg', take((f) => f.risk, true), '#1f6f54']
+        ['res.tail', take((f) => f.pos, true), '#a9b3ae'],
+        ['res.rand', Math.round(k * fails / m.length * 10) / 10, '#a9b3ae'],
+        ['res.elev', take((f) => f.elev, true), '#a9b3ae'],
+        ['res.head', take((f) => f.pos, false), '#7d9a8c'],
+        ['res.tg', take((f) => f.risk, true), '#17553f']
       ]
     };
   }
 
   function renderResult() {
     const r = sameBudget();
-    $('res').innerHTML = `<b>${esc(t('res.h'))}</b><p class="small">${esc(t('res.p'))}</p>
-      <div class="bars">${r.rows.map((x) => `<div class="brow"><span class="bl">${esc(t(x[0]))}</span>
+    $('res').innerHTML = `<h2>${esc(t('res.h'))}</h2><p class="muted">${esc(t('res.p'))}</p>
+      <div class="bars">${r.rows.map((x) => `<div class="brow${x[0] === 'res.tg' ? ' me' : ''}"><span class="bl">${esc(t(x[0]))}</span>
         <span class="bt"><i style="width:${(x[1] / r.fails * 100).toFixed(1)}%;background:${x[2]}"></i></span>
-        <b class="bv">${esc(num(x[1], x[1] % 1 ? 1 : 0))}/${r.fails}</b></div>`).join('')}</div>
-      <p class="small muted">${esc(t('res.note'))}</p>`;
+        <span class="bv">${esc(num(x[1], x[1] % 1 ? 1 : 0))}/${r.fails}</span></div>`).join('')}</div>
+      <p class="note">${esc(t('res.note'))}</p>`;
+  }
+
+  // Java-wide test (pre-registered, one run, 16 Dec 2026). Numbers from the
+  // project's REPORT.md; wording fixed by the review (no "early warning",
+  // no "drought damage", label is satellite-only).
+  const JAVA = [
+    ['Rentang (luar area kajian)', 0.907, 0.885], ['Tasikmalaya', 0.892, 0.798], ['Banten pantura', 0.891, 0.840],
+    ['Cirebon-Brebes-Tegal', 0.879, 0.851], ['Kebumen-Cilacap', 0.873, 0.795], ['Sragen-Ngawi-Madiun', 0.868, 0.846],
+    ['Bojonegoro-Lamongan', 0.841, 0.836], ['Karawang-Subang', 0.800, 0.739], ['Demak-Kudus-Pati', 0.795, 0.754],
+    ['Jember-Lumajang (2023 saja)', 0.507, 0.575]];
+  function renderJava() {
+    const en = I18N.lang === 'en';
+    const nm = (x) => en ? x.replace('(luar area kajian)', '(outside the study area)').replace('Banten pantura', 'Banten north coast').replace('(2023 saja)', '(2023 only)') : x;
+    $('java').innerHTML = `<h2>${esc(t('j.h'))}</h2>
+      <p>${esc(t('j.claim'))}</p>
+      <div class="jt" role="table">
+        <div class="colh" role="row"><span>${esc(t('j.site'))}</span><span>${esc(t('j.model'))}</span><span>${esc(t('j.rule'))}</span></div>
+        ${JAVA.map((r) => `<div class="jr${r[1] < r[2] ? ' lose' : ''}" role="row"><span>${esc(nm(r[0]))}</span><span>${esc(num(r[1], 2))}</span><span>${esc(num(r[2], 2))}</span></div>`).join('')}
+        <div class="jr tot" role="row"><span>${esc(t('j.mean'))}</span><span>${esc(num(0.825, 2))}</span><span>${esc(num(0.792, 2))}</span></div>
+      </div>
+      <p class="small muted">${esc(t('j.axis'))}</p>
+      <ul class="why">${['j.c1', 'j.c3', 'j.c4'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul>
+      <p><a href="#jawa" class="more-link">${esc(t('j.open'))} →</a></p>`;
+  }
+
+  async function renderJawa() {
+    const box = $('j-body');
+    box.innerHTML = `<a href="#beranda" class="back">${esc(t('back'))}</a>
+      <h1>${esc(t('k.h'))}</h1>
+      <p class="muted">${esc(t('k.sub'))}</p>
+      <dl class="strip">
+        <div><dt>${esc(t('k.s1'))}</dt><dd>${esc(num(0.925, 2))} <small>/ ${esc(num(0.886, 2))}</small></dd></div>
+        <div><dt>${esc(t('k.s2'))}</dt><dd>${esc(num(0.954, 2))} <small>/ ${esc(num(0.836, 2))}</small></dd></div>
+        <div><dt>${esc(t('k.s3'))}</dt><dd>${esc(num(0.83, 2))} <small>/ ${esc(num(0.79, 2))}</small></dd></div>
+      </dl>
+      <p class="small muted">${esc(t('k.strip'))}</p>
+      <div id="jmap" class="map" role="region" aria-label="${esc(t('k.h'))}"></div>
+      <div class="legend"><span class="lg"><span><i style="background:#7a3e06"></i> ${esc(t('k.l5'))}</span>
+        <span><i style="background:#e0a73c"></i> ${esc(t('k.l20'))}</span>
+        <span><i style="background:#b9c1bd"></i> ${esc(t('k.lr'))}</span></span></div>
+      <div class="grid2">
+        <div class="card"><b>${esc(t('k.is'))}</b><ul class="why">${['k.i1', 'k.i2', 'k.i3'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>
+        <div class="card"><b>${esc(t('k.not'))}</b><ul class="why">${['k.n1', 'k.n2', 'k.n3'].map((k) => `<li>${esc(t(k))}</li>`).join('')}</ul></div>
+      </div>
+      <p class="src">${esc(t('k.src'))}</p>`;
+    if (!window.maplibregl) { $('jmap').innerHTML = `<p class="muted pad">${esc(t('net.off'))}</p>`; return; }
+    if (!S.tasik) {
+      try { S.tasik = await (await fetch('data/tasik2026.json')).json(); } catch (e) { $('jmap').innerHTML = `<p class="muted pad">${esc(t('net.off'))}</p>`; return; }
+    }
+    const cells = S.tasik.cells.slice().sort((a, b) => a[2] - b[2]);
+    const geo = { type: 'FeatureCollection', features: cells.map((c) => ({ type: 'Feature', properties: { t: c[2] }, geometry: { type: 'Point', coordinates: [c[0], c[1]] } })) };
+    const lons = cells.map((c) => c[0]), lats = cells.map((c) => c[1]);
+    const bounds = [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]];
+    if (S.jmap) { S.jmap.remove(); S.jmap = null; }
+    S.jmap = new maplibregl.Map({
+      container: 'jmap', bounds, fitBoundsOptions: { padding: 16 }, attributionControl: false,
+      style: { version: 8,
+        sources: { sat: { type: 'raster', tileSize: 256, maxzoom: 18,
+          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] } },
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe6df' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-opacity': 0.75 } }] }
+    });
+    S.jmap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    if (window.ResizeObserver) new ResizeObserver(() => { if (S.jmap) { S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 }); } }).observe($('jmap'));
+    S.jmap.on('load', () => {
+      S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 });
+      S.jmap.addSource('c', { type: 'geojson', data: geo });
+      S.jmap.addLayer({ id: 'c', type: 'circle', source: 'c', paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['match', ['get', 't'], 2, 2.2, 1, 1.6, 0.9], 13, ['match', ['get', 't'], 2, 6, 1, 5, 3]],
+        'circle-color': ['match', ['get', 't'], 2, '#7a3e06', 1, '#e0a73c', '#b9c1bd'],
+        'circle-opacity': ['match', ['get', 't'], 0, 0.55, 0.95] } });
+    });
   }
 
   function renderHome() {
+    renderJava();
     renderResult();
     renderOni();
     const withData = S.wil.filter((w) => w.n > 0).length;
@@ -174,12 +251,19 @@
       }).slice(0, 60);
     }
     if (q && !list.length) { ul.innerHTML = `<li class="lh">${esc(t('home.nores'))}</li>`; return; }
-    ul.innerHTML = (q ? '' : `<li class="lh">${esc(t('home.withdata'))}</li>`) + list.map((w) => `
+    const total = list.length;
+    if (!q && !S.allV) list = list.slice().sort((a, b) => b.n - a.n).slice(0, 8);
+    ul.innerHTML = (q ? '' : `<li class="lh">${esc(t('home.withdata'))}</li>`)
+      + `<li class="colh" aria-hidden="true"><span></span><span>${esc(t('home.colf'))}</span><span>${esc(t('home.colg'))}</span></li>`
+      + list.map((w) => `
       <li><button type="button" data-kode="${esc(w.kode)}" ${w.n ? '' : 'class="nd"'}>
-        <span><b>${esc(w.nama)}</b><br><span class="muted small">Kec. ${esc(w.kec)}, ${esc(w.kab)}</span></span>
-        <span class="small">${w.n ? `${num(w.n)} ${esc(t('home.fields'))}${w.gagal23 ? ` · <b class="bad">${num(w.gagal23)}</b> ${esc(t('home.failed'))}` : ''}`
-          : `<span class="muted">${esc(t('home.nodata'))}</span>`}</span>
-      </button></li>`).join('');
+        <span class="nm"><b>${esc(w.nama)}</b><span>${esc(w.kec)}, ${esc(w.kab.replace(/^Kabupaten /, ''))}</span></span>
+        <span class="c">${w.n ? `<b>${num(w.n)}</b>` : esc(t('home.nodata'))}</span>
+        <span class="c f">${w.n ? `${w.gagal23 ? `<b>${num(w.gagal23)}</b>` : '<span class="zero">0</span>'}` : ''}</span>
+      </button></li>`).join('')
+      + (!q && !S.allV && total > list.length ? `<li class="more"><button type="button" class="btn ghost" id="all-v">${esc(t('home.all', { n: total }))}</button></li>` : '');
+    const av = $('all-v');
+    if (av) av.onclick = () => { S.allV = true; search(''); };
   }
 
   /* ================================================================ DESA */
@@ -188,7 +272,7 @@
   function openDesa(kode) {
     S.desa = kode; S.showAll = false;
     try { localStorage.setItem('tgd-desa', kode); } catch (e) { /* */ }
-    if (location.hash === '#desa') renderDesa(); else location.hash = '#desa';
+    if (location.hash === '#desa/' + kode) renderDesa(); else location.hash = '#desa/' + kode;
   }
 
   function renderDesa() {
@@ -202,15 +286,15 @@
     if (empty) { $('d-empty').textContent = t('d.nodata'); $('d-stats').innerHTML = ''; return; }
     const mod = fl.filter((f) => f.risk !== null).length;
     const bad = fl.filter((f) => f.out23 === 'failed' || f.out23 === 'never_planted').length;
-    $('d-stats').innerHTML = `<div><b>${num(fl.length)}</b><span>${esc(t('d.fields'))}</span></div>
-      <div><b>${num(mod)}</b><span>${esc(t('d.modelled'))}</span></div>
-      <div><b class="${bad ? 'bad' : ''}">${num(bad)}</b><span>${esc(t('d.failed'))}</span></div>`;
-    $('legend').innerHTML = `<span>${esc(t('leg.risk'))}:</span>` +
-      RC.map((c, i) => `<i style="background:${c}"></i>`).join('') +
-      `<span class="small">${esc(t('leg.lo'))} → ${esc(t('leg.hi'))}</span>
-       <i style="background:#9aa3ad"></i><span class="small">${esc(t('leg.na'))}</span>
-       <i class="ring"></i><span class="small">${esc(t('leg.fail'))}</span>
-       <i class="chk"></i><span class="small">${esc(t('leg.check'))}</span>`;
+    const dd = S.meta && S.meta.data_dates && S.meta.data_dates.sentinel1_last_2026;
+    $('d-stats').innerHTML = `<b>${num(fl.length)}</b> ${esc(t('d.fields'))} · <b>${num(mod)}</b> ${esc(t('d.modelled'))} · <b class="${bad ? 'bad' : ''}">${num(bad)}</b> ${esc(t('d.failed'))}`
+      + (dd ? `<span class="asof">${esc(t('d.asof', { d: fmtIso(dd) }))}</span>` : '');
+    $('legend').innerHTML = `<span class="lg">${esc(t('leg.risk'))}: ${esc(t('leg.lo'))} <span class="ramp">` +
+      RC.map((c) => `<i style="background:${c}"></i>`).join('') +
+      `</span> ${esc(t('leg.hi'))}</span>
+       <span class="lg"><span><i style="background:#9aa3ad"></i> ${esc(t('leg.na'))}</span>
+       <span><i class="ring"></i> ${esc(t('leg.fail'))}</span>
+       <span><i class="chk"></i> ${esc(t('leg.check'))}</span></span>`;
     setSub(S.sub);
     drawMap();
     const wxBtn = document.querySelector('[data-sub=wx]');
@@ -249,6 +333,40 @@
     return tr ? `${t('v.prio')} ${t('v.tier' + tr)} · ${t('v.of', { r: num(f.rank), n: num(N_MOD()) })}` : '—';
   }
 
+  function fromCentre(f) {
+    const w = S.byKode[f.desa]; if (!w) return '';
+    const dx = (f.lon - w.lng) * 111.32 * Math.cos(w.lat * Math.PI / 180), dy = (f.lat - w.lat) * 110.57;
+    const km = Math.hypot(dx, dy);
+    if (km < 0.25) return t('v.centre');
+    const dirs = t('v.dirs'); const i = Math.round(((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360 / 45) % 8;
+    return t('v.from', { k: num(km, 1), d: dirs[i] });
+  }
+
+  function locator(f) {
+    const feat = S.polys && S.polys.features.find((x) => x.properties.kode === f.desa);
+    const rings = feat ? (feat.geometry.type === 'Polygon' ? [feat.geometry.coordinates[0]] : feat.geometry.coordinates.map((p) => p[0])) : [];
+    const others = S.fields.filter((x) => x.desa === f.desa);
+    const pts = rings.flat().concat(others.map((x) => [x.lon, x.lat]));
+    if (!pts.length) return '';
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const k = Math.cos(f.lat * Math.PI / 180), W = 240, pad = 8;
+    const sc = Math.min((W - 2 * pad) / ((x1 - x0) * k || 1e-6), (W - 2 * pad) / ((y1 - y0) || 1e-6));
+    const H = Math.round((y1 - y0) * sc + 2 * pad);
+    const P = (lon, lat) => `${(pad + (lon - x0) * k * sc).toFixed(1)},${(pad + (y1 - lat) * sc).toFixed(1)}`;
+    const poly = rings.map((r) => `<polygon points="${r.map((c) => P(c[0], c[1])).join(' ')}" fill="#f1f4f2" stroke="#9aa3a0" stroke-width="1"/>`).join('');
+    const dots = others.filter((x) => x.id !== f.id).map((x) => { const [a, b] = P(x.lon, x.lat).split(','); return `<circle cx="${a}" cy="${b}" r="1.6" fill="#b8c0bc"/>`; }).join('');
+    const [cx, cy] = P(f.lon, f.lat).split(',');
+    return `<figure class="locator"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(t('f.loc'))}">${poly}${dots}
+      <circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#b3261e" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="3.5" fill="#b3261e"/></svg>
+      <figcaption>${esc(t('f.loc'))} · ${esc(fromCentre(f))}</figcaption></figure>`;
+  }
+
+  function coord(f) {
+    const c = (v) => (I18N.lang === 'en' ? v.toFixed(5) : v.toFixed(5).replace('.', ','));
+    return `${c(f.lat)}; ${c(f.lon)}`;
+  }
+
   function reasonsHtml(f, n) {
     const rs = (f.why || []).map(reason).filter((r) => r.up).slice(0, n || 3);
     if (!rs.length) return '';
@@ -264,16 +382,22 @@
     if (!list.length) { box.innerHTML = `<p>${esc(t('v.none'))}</p>`; return; }
     const show = S.showAll ? list : list.slice(0, 10);
     box.innerHTML = `<p class="muted">${esc(t('v.intro'))}</p>
+      <p class="small"><b>${esc(t('v.hit', { a: list.slice(0, 10).filter((f) => f.out23 && f.out23 !== 'healthy').length, b: Math.min(10, list.length), x: num(Math.min(10, list.length) * list.filter((f) => f.out23 && f.out23 !== 'healthy').length / list.length, 1) }))}</b></p>
+      <div class="colh vh" aria-hidden="true"><span>${esc(t('v.rank'))}</span><span>${esc(t('v.out'))}</span></div>
       <ol class="visit">${show.map((f, i) => {
         const rc = riskClass(f);
         const out = f.out23 || 'null';
+        const tr = tier(f) || 3;
+        const chips = [];
+        if (f.hac !== null && f.hac !== undefined) chips.push(t('v.chac', { m: `${f.hac > 0 ? '+' : ''}${num(f.hac, 1)}` }));
+        const loc = fromCentre(f); if (loc) chips.unshift(loc);
         return `<li><button type="button" data-field="${esc(f.id)}">
-          <span class="rk" style="background:${RC[rc]}">${i + 1}</span>
-          <span class="vb"><b>${esc(f.id)}</b> <span class="muted small">${esc(prioText(f))} · ${esc(t('v.out'))}: <span class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span>${checkedCount(f.id) ? ' · ✓' : ''}</span>
-          ${reasonsHtml(f, 2)}</span></button></li>`;
+          <span class="rk" style="background:${RC[riskClass(f)]}">${i + 1}</span>
+          <span class="vb"><b>${esc(f.id)}</b>${checkedCount(f.id) ? ' <span class="ck">✓ ' + esc(t('v.checked')) + '</span>' : ''}
+            <span class="meta">${chips.map(esc).join(' · ')}</span></span>
+          <span class="tag ${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span></button></li>`;
       }).join('')}</ol>
       ${!S.showAll && list.length > 10 ? `<button class="btn ghost" id="v-more" type="button">${esc(t('v.more', { n: list.length }))}</button>` : ''}
-      <p class="small"><b>${esc(t('v.hit', { a: list.slice(0, 10).filter((f) => f.out23 && f.out23 !== 'healthy').length, b: Math.min(10, list.length) }))}</b></p>
       ${rest ? `<p class="small muted">${esc(t('v.unmod', { n: rest }))}</p>` : ''}
       <p class="note">${esc(t('v.caveat'))}</p>`;
     const more = $('v-more');
@@ -305,13 +429,25 @@
         html += `<div class="card"><b>${esc(t('p.belum'))}</b><p class="chips">${belum.slice(0, 60).map((f) =>
           `<button type="button" class="chip" data-field="${esc(f.id)}">${esc(f.id)}</button>`).join('')}</p></div>`;
       }
-    } else {
-      html += `<p class="small muted">${esc(t('p.norend'))}</p>`;
+    }
+    // 2023: when the radar saw each field planted, against the official golongan schedule.
+    const p23 = fl.filter((f) => f.plant23 !== null && f.plant23 !== undefined).map((f) => f.plant23).sort((a, b) => a - b);
+    if (p23.length) {
+      const early = p23.filter((d) => d < 182).length;
+      const med = p23[Math.floor(p23.length / 2)];
+      const pct = Math.round(early / p23.length * 100);
+      html += `<div class="card"><b>${esc(t('p.g23'))}</b>
+        <div class="bar" role="img" aria-label="${pct}%"><i style="width:${pct}%"></i></div>
+        <p>${esc(t('p.g23ontime', { a: num(early), b: num(p23.length) }))} (${pct}%)</p>
+        <p class="small">${esc(t('p.g23med', { d: fmtDate(doyToDate(2023, med)), n: num(med - GOL23[1]) }))}</p>
+        <p class="small">${esc(t('p.g23why'))}</p>
+        <p class="small muted">${esc(t('p.g23src'))}</p></div>`;
     }
     const g = fl.filter((f) => f.plant26 !== null);
     const gd = g.map((f) => doyToDate(2026, f.plant26));
     const last = S.meta.data_dates && S.meta.data_dates.sentinel1_last_2026;
     html += progressBlock(t('p.gadu'), g.length, fl.length, gd, t('p.src', { d: fmtIso(last) }));
+    if (!r) html += `<p class="small muted">${esc(t('p.norend'))}</p>`;
     html += `<p class="small muted">${esc(t('p.how'))}</p>`;
     box.innerHTML = html;
   }
@@ -464,9 +600,10 @@
     const bounds = fl.length > 1
       ? [[Math.min(...lons) - 0.003, Math.min(...lats) - 0.003], [Math.max(...lons) + 0.003, Math.max(...lats) + 0.003]]
       : [[w.bbox[0], w.bbox[1]], [w.bbox[2], w.bbox[3]]];
+    S.mapBounds = bounds;
     if (!S.map) {
       S.map = new maplibregl.Map({
-        container: 'map', bounds, fitBoundsOptions: { padding: 24 }, attributionControl: { compact: true },
+        container: 'map', bounds, fitBoundsOptions: { padding: 24 }, attributionControl: false,
         style: {
           version: 8,
           sources: {
@@ -478,6 +615,8 @@
         }
       });
       S.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      const refit = () => { S.map.resize(); S.map.fitBounds(S.mapBounds, { padding: 24, duration: 0 }); };
+      requestAnimationFrame(refit); S.map.once('load', () => { refit(); const at = $('map').querySelector('.maplibregl-ctrl-attrib'); if (at) at.classList.remove('maplibregl-compact-show'); });
       S.map.on('load', () => {
         S.mapReady = true;
         S.map.addSource('desa', { type: 'geojson', data: S.polys || { type: 'FeatureCollection', features: [] } });
@@ -488,10 +627,11 @@
           paint: { 'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
         S.map.addLayer({ id: 'f-dot', type: 'circle', source: 'f',
           paint: {
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 8],
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, ['match', ['get', 'c'], [0, 1, 2, 3, 4], 4.5, 2.5], 16, ['match', ['get', 'c'], [0, 1, 2, 3, 4], 8, 5]],
+            'circle-opacity': ['match', ['get', 'c'], [0, 1, 2, 3, 4], 1, 0.7],
             'circle-color': ['match', ['get', 'c'], 0, RC[0], 1, RC[1], 2, RC[2], 3, RC[3], 4, RC[4], '#9aa3ad'],
             'circle-stroke-color': ['case', ['==', ['get', 'chk'], 1], '#2b6cff', '#111'],
-            'circle-stroke-width': ['case', ['==', ['get', 'chk'], 1], 3, 0.8]
+            'circle-stroke-width': ['case', ['==', ['get', 'chk'], 1], 3, ['match', ['get', 'c'], [0, 1, 2, 3, 4], 0.8, 0]]
           } });
         S.map.on('click', 'f-dot', (e) => openField(e.features[0].properties.id));
         S.map.on('mouseenter', 'f-dot', () => { S.map.getCanvas().style.cursor = 'pointer'; });
@@ -511,7 +651,7 @@
   function openField(id) {
     S.field = id;
     try { localStorage.setItem('tgd-field', id); } catch (e) { /* */ }
-    if (location.hash === '#lahan') renderField(); else location.hash = '#lahan';
+    if (location.hash === '#lahan/' + id) renderField(); else location.hash = '#lahan/' + id;
   }
 
   async function seriesFor(f) {
@@ -524,6 +664,87 @@
   }
 
   function byYear(points, y) { return (points || []).filter((p) => p[0].slice(0, 4) === String(y)); }
+
+  /* ---------- one field: share, QR, insurance evidence, printable report ---------- */
+  // Official 2023 gadu schedule in this scheme: golongan I from 1 June (day 152),
+  // golongan II from 16 June (day 167). Pemkab Indramayu, 7 June 2023.
+  const GOL23 = [152, 167];
+
+  function fieldUrl(f) { return location.origin + location.pathname + '#lahan/' + f.id; }
+
+  function fieldMessage(f) {
+    const w = S.byKode[f.desa] || { nama: '' };
+    return [t('f.msg', { id: f.id, d: w.nama }),
+      t('f.o23') + ': ' + t('out.' + (f.out23 || 'null')),
+      t('f.risk') + ': ' + prioText(f),
+      'https://maps.google.com/?q=' + f.lat + ',' + f.lon,
+      fieldUrl(f)].join('\n');
+  }
+
+  function qrSvg(text) {
+    if (!window.qrcode) return `<p class="muted">${esc(t('f.qrna'))}</p>`;
+    const q = window.qrcode(0, 'M');
+    q.addData(text); q.make();
+    const n = q.getModuleCount(), c = 6, pad = 4;
+    let d = '';
+    for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) d += `M${(k + pad) * c},${(r + pad) * c}h${c}v${c}h-${c}z`;
+    const sz = (n + 2 * pad) * c;
+    return `<svg class="qr" viewBox="0 0 ${sz} ${sz}" width="200" height="200" role="img" aria-label="QR"><rect width="${sz}" height="${sz}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+
+  // Satellite evidence a farmer group can attach to an AUTP claim. It shows
+  // what the satellite measured and the claim rules beside it, and says
+  // plainly that a greenness drop is not the same as the damage intensity an
+  // officer assesses.
+  function evidenceRows(peakRef, peakNow, ratio, yRef, yNow) {
+    const drop = ratio === null ? null : Math.max(0, 1 - ratio);
+    const rules = [];
+    if (ratio !== null && ratio < 0.6) rules.push(t('e.rule.ratio', { y: yRef }));
+    if (peakNow !== null && peakNow < 0.4) rules.push(t('e.rule.abs'));
+    return `<table class="kv">
+      <tr><th>${esc(t('e.peak', { y: yRef }))}</th><td>${esc(num(peakRef, 2))}</td></tr>
+      <tr><th>${esc(t('e.peak', { y: yNow }))}</th><td><b class="bad">${esc(num(peakNow, 2))}</b></td></tr>
+      <tr><th>${esc(t('e.drop'))}</th><td><b>${drop === null ? '—' : esc(num(drop * 100)) + '%'}</b></td></tr>
+</table>
+      <p class="rl">${esc(t('e.rules'))}</p>${rules.length ? '<ul class="ticks">' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ul>' : '<p>—</p>'}`;
+  }
+
+  function evidenceCard(f) {
+    const blocks = [];
+    if (f.out23 === 'failed') {
+      blocks.push(`<p><b>${esc(t('e.season', { y: 2023 }))}</b> · ${esc(t('f.p23'))}: ${esc(fmtDate(doyToDate(2023, f.plant23)))}</p>`
+        + evidenceRows(f.pk22, f.pk23, f.ratio, 2022, 2023));
+    } else if (f.out23 === 'never_planted') {
+      blocks.push(`<p><b>${esc(t('e.season', { y: 2023 }))}</b>: ${esc(t('e.never'))}</p>`);
+    }
+    if (f.fail26 === 1) {
+      blocks.push(`<p><b>${esc(t('e.season', { y: 2026 }))}</b> · ${esc(t('f.p26'))}: ${esc(fmtDate(doyToDate(2026, f.plant26)))}</p>`
+        + evidenceRows(f.pk25, f.pk26, f.ratio26, 2025, 2026));
+    }
+    if (!blocks.length) return '';
+    return `<div class="card evid"><b>${esc(t('e.h'))}</b>${blocks.join('')}
+      <p class="small">${esc(t('e.autp'))}</p>
+      <p class="note">${esc(t('e.caveat'))}</p>
+      <p class="small muted">${esc(t('e.src'))} <a href="https://investortrust.id/financial/12493/gagal-panen-tak-perlu-risau-begini-cara-klaim-asuransi-untuk-pak-tani" target="_blank" rel="noopener">Investortrust, 2023</a></p></div>`;
+  }
+
+  function printField(f, rows) {
+    const w = S.byKode[f.desa] || { nama: '—', kec: '' };
+    const svgOf = (id) => { const e = $(id); const g = e && e.querySelector('svg'); return g ? g.outerHTML : ''; };
+    const reasons = (f.why || []).map(reason);
+    $('print').innerHTML = `<div class="pfield">
+      <div class="phead"><div><h1>${esc(t('f.h', { id: f.id }))}</h1>
+      <p>${esc(t('f.desa', { d: w.nama }))}${w.kec ? ', Kec. ' + esc(w.kec) : ''} · ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</p>
+      <p>TailGuard Desa · ${esc(t('f.printed'))} ${esc(fmtDate(new Date()))}</p></div>${qrSvg(fieldUrl(f))}</div>
+      <h2>${esc(t('f.facts'))}</h2>
+      <table>${rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${r[1]}</td></tr>`).join('')}</table>
+      ${reasons.length ? `<h2>${esc(t('f.why'))}</h2><ul>${reasons.map((r) => `<li>${r.up ? '▲' : '▼'} ${esc(r.text)}</li>`).join('')}</ul>` : ''}
+      ${evidenceCard(f)}
+      <h2>${esc(t('f.chart1'))}</h2>${svgOf('c-vh')}
+      <h2>${esc(t('f.chart2'))}</h2>${svgOf('c-nd')}
+      <p class="small">${esc(t('f.printnote'))}</p></div>`;
+    window.print();
+  }
 
   async function renderField() {
     const box = $('f-body');
@@ -545,37 +766,61 @@
       [t('f.dcan'), `${num(f.dcan)} m`],
       [t('f.elev'), `${num(f.elev, 1)} m`]
     ];
-    box.innerHTML = `<p><a href="#desa" class="back">${esc(t('back'))}</a></p>
-      <h1>${esc(t('f.h', { id: f.id }))}</h1>
-      <p class="muted">${esc(t('f.desa', { d: w.nama }))} · ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</p>
-      <div class="row">
-        <button class="btn" id="f-chk" type="button">${esc(t('f.check'))}</button>
-        <a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}" target="_blank" rel="noopener">${esc(t('f.nav'))}</a>
+    const failedNow = out === 'failed' || out === 'never_planted';
+    box.innerHTML = `<a href="#desa/${esc(f.desa)}" class="back">${esc(t('back'))}</a>
+      <div class="fhead">
+        <div><h1>${esc(t('f.h', { id: f.id }))}</h1>
+          <p class="muted">${esc(t('f.desa', { d: w.nama }))}<span class="coord">${esc(coord(f))}</span></p></div>
       </div>
+      <div class="ftop"><div>
+      <dl class="strip">
+        <div><dt>${esc(t('f.prio'))}</dt><dd>${esc(tier(f) ? t('v.tier' + tier(f)) : '—')}</dd></div>
+        <div><dt>${esc(t('f.rankl'))}</dt><dd>${f.rank ? esc(num(f.rank)) + ' <small>/ ' + esc(num(N_MOD())) + '</small>' : '—'}</dd></div>
+        <div><dt>${esc(t('f.o23'))}</dt><dd class="${failedNow ? 'bad' : ''}">${esc(t('out.' + out))}</dd></div>
+      </dl>
+      <div class="row"><button class="btn" id="f-chk" type="button">${esc(t('f.check'))}</button></div>
+      <ul class="links">
+        <li><a href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z" fill="currentColor"/></svg>${esc(t('f.l.nav'))}</a></li>
+        <li><a id="f-wa" href="https://wa.me/?text=${encodeURIComponent(fieldMessage(f))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${esc(t('f.l.wa'))}</a></li>
+        <li><button id="f-qr" type="button" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>${esc(t('f.l.qr'))}</button></li>
+        <li><button id="f-print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${esc(t('f.l.print'))}</button></li>
+      </ul></div>${locator(f)}</div>
+      <div id="f-qrbox" class="card qrbox" hidden></div>
       ${nck ? `<div class="card match"><b>${esc(t('m.h'))}</b>${S.checks.filter((c) => c.point_id === f.id).map((c) =>
         `<p>${esc(t('m.farmer'))}: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(t('m.sat'))}: <b>${esc(t('out.' + out))}</b> ${matchBadge(c)}</p>`).join('')}</div>` : ''}
       <div class="grid2">
-        <div class="card"><b>${esc(t('f.facts'))}</b><table class="kv">${rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${r[1]}</td></tr>`).join('')}</table></div>
-        <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
-          `<li class="${r.up ? 'up' : 'dn'}">${r.up ? '▲' : '▼'} ${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">—</p>`}</div>
+        <div class="card"><b>${esc(t('f.facts'))}</b><dl class="kv">${rows.slice(2).filter((r) => !/^(—|NaN.*| m)$/.test(String(r[1]).trim())).map((r) => `<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+          <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
+          `<li class="${r.up ? 'up' : 'dn'}">${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">—</p>`}</div></div>
+        <div>${evidenceCard(f)}</div>
       </div>
-      <div class="card"><b>${esc(t('f.chart1'))}</b><div id="c-vh" class="chart"></div></div>
-      <div class="card"><b>${esc(t('f.chart2'))}</b><div id="c-nd" class="chart"></div></div>
-      <p class="small muted">Sentinel-1 RTC, Sentinel-2 L2A (ESA Copernicus)</p>`;
+      <div class="card"><b>${esc(t('f.chart1'))}</b><p class="small muted">${esc(t('f.c1n'))}</p><div id="c-vh" class="chart"></div></div>
+      <div class="card"><b>${esc(t('f.chart2'))}</b><p class="small muted">${esc(t('f.c2n'))}</p><div id="c-nd" class="chart"></div></div>
+      <p class="src">Sentinel-1 RTC, Sentinel-2 L2A (ESA Copernicus)</p>`;
     $('f-chk').onclick = () => { location.hash = '#cek'; setTimeout(() => openForm(f.id), 0); };
+    $('f-qr').onclick = () => {
+      const qb = $('f-qrbox'); const open = qb.hidden;
+      qb.hidden = !open; $('f-qr').setAttribute('aria-expanded', String(open));
+      if (open) qb.innerHTML = `${qrSvg(fieldUrl(f))}<p class="small">${esc(t('f.qrnote'))}</p><p class="small muted">${esc(fieldUrl(f))}</p>`;
+    };
+    $('f-print').onclick = () => printField(f, rows);
     const s = await seriesFor(f);
     const months = t('f.mo');
     const vhS = [
       { label: t('f.y22'), color: '#6b7a8f', points: byYear(s.old.vh, 2022) },
-      { label: t('f.y23'), color: '#c2272d', points: byYear(s.old.vh, 2023) },
+      { label: t('f.y23'), color: '#b3261e', points: byYear(s.old.vh, 2023) },
       { label: t('f.y26'), color: '#2b6cff', dash: '5 3', points: byYear(s.now.vh, 2026) }];
     const ndS = [
       { label: t('f.y22'), color: '#6b7a8f', points: byYear(s.old.ndvi, 2022) },
-      { label: t('f.y23'), color: '#c2272d', points: byYear(s.old.ndvi, 2023) },
+      { label: t('f.y23'), color: '#b3261e', points: byYear(s.old.ndvi, 2023) },
       { label: t('f.y26'), color: '#2b6cff', dash: '5 3', points: byYear(s.now.ndvi, 2026) }];
-    const marks = [{ x: f.plant22, color: '#6b7a8f', label: t('f.p22') }, { x: f.plant23, color: '#c2272d', label: t('f.p23') }];
-    const band = [182, 334, I18N.lang === 'en' ? 'label window, 1 Jul to 30 Nov' : 'jendela label, 1 Jul sampai 30 Nov'];
-    if (!MiniChart.draw($('c-vh'), { series: vhS, marks, months, yLabel: 'VH dB' })) $('c-vh').textContent = t('f.noseries');
+    // The official 2023 gadu schedule (golongan I from 1 June, II from 16 June)
+    // next to the planting the radar actually saw.
+    const plantMarks = [{ x: f.plant22, color: '#6b7a8f', label: t('f.p22') }, { x: f.plant23, color: '#b3261e', label: t('f.p23') }];
+    const marks = [{ x: GOL23[0], color: '#a08020', label: t('f.gol1'), group: t('f.golg') }, { x: GOL23[1], color: '#a08020', label: t('f.gol2'), group: t('f.golg') },
+      { x: f.plant22, color: '#6b7a8f', label: t('f.p22') }, { x: f.plant23, color: '#b3261e', label: t('f.p23') }];
+    const band = [182, 334, ''];
+    if (!MiniChart.draw($('c-vh'), { series: vhS, marks: plantMarks, months, yLabel: 'VH dB' })) $('c-vh').textContent = t('f.noseries');
     if (!MiniChart.draw($('c-nd'), { series: ndS, marks, months, yLabel: 'NDVI', yMin: 0, yMax: 0.9, band })) $('c-nd').textContent = t('f.noseries');
   }
 
@@ -693,11 +938,11 @@
 
   function renderChecks() {
     const list = $('c-list');
-    if (!S.checks.length) { list.innerHTML = `<p class="muted">${esc(t('chk.empty'))}</p>`; return; }
+    if (!S.checks.length) { list.innerHTML = `<div class="empty"><p>${esc(t("chk.empty"))}</p><ol class="steps"><li>${esc(t('chk.s1'))}</li><li>${esc(t('chk.s2'))}</li><li>${esc(t('chk.s3'))}</li></ol></div>`; return; }
     const comp = S.checks.map(matchOf).filter((m) => m !== null);
     list.innerHTML = `<p class="small">${esc(t('chk.count', { n: S.checks.length }))}</p>
       ${comp.length ? `<p class="card note">${esc(t('m.tally', { a: comp.filter(Boolean).length, b: comp.length }))}</p>` : ''}` + S.checks.map((c) => `
-      <div class="card rec">
+      <div class="rec">
         ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : ''}
         <div class="ri"><b>${esc(c.point_id || '—')}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))}${c.pengamat ? ' · ' + esc(c.pengamat) : ''}</span><br>
         2023: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(c.sumber_air ? t('opt.' + c.sumber_air) : '—')} · ${esc(c.keyakinan ? t('opt.' + c.keyakinan) : '')}
@@ -772,12 +1017,12 @@
         <li><b>Gagal atau tidak</b> dari Sentinel-2 (NDVI): puncak kehijauan musim kemarau 2023 dibandingkan 2022 di petak yang sama.</li>
         <li><b>Risiko</b>: regresi logistik dengan 6 masukan (tanggal tanam, posisi di saluran, jarak ke saluran, ketinggian, tinggi dari saluran, bagian hulu yang tanam lebih dulu), semua diukur sampai 31 Agustus 2023, sebelum panen gadu. Tanggal tanam juga butuh tanaman tumbuh lagi setelah genangan, yang untuk sawah tanam akhir baru terlihat di bulan September. Tetapi 74% sawah yang gagal sudah mencapai puncak hijaunya pada tanggal itu, jadi untuk banyak petak ini lebih mirip konfirmasi daripada peringatan dini.</li>
       </ol>
-      <h2>Seberapa bagus, dengan jujur</h2>
+      <h2>Akurasi dan keterbatasan</h2>
       <ul>
         <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan): AUC 0,915 pada 925 petak, 33 gagal.</li>
         <li>Model yang hanya diberi koordinat: 0,931. Mengurutkan sawah menurut ketinggian tanah tanpa model: 0,925. Jadi model <b>tidak</b> lebih akurat dari lokasi di kotak ini. Nilainya hanya alasannya yang bisa dijelaskan ke PPL.</li>
         <li>Temuan utama: kegagalan 2023 terjadi di tanah tinggi dekat <b>hulu</b> saluran, bukan di hilir seperti yang biasanya diyakini.</li>
-        <li>Pola ini tidak berlaku di 40 wilayah sekitar yang kami uji (AUC 0,55 sampai 0,58, hampir acak). Pola ini lokal untuk kotak dan musim ini. Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Jika memungkinkan: cek lapangan di Tasikmalaya, dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
+        <li>Pola ini tidak berlaku di 40 wilayah sekitar yang kami uji (AUC 0,55 sampai 0,58, hampir acak). Pola ini lokal untuk kotak dan musim ini. Uji di 10 wilayah Jawa memakai model lain yang dilatih dari citra satelit (lihat Beranda). Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Jika memungkinkan: cek lapangan di Tasikmalaya, dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
       </ul>
       <h2>Data</h2>` : `
       <h2>What is computed</h2>
@@ -786,18 +1031,86 @@
         <li><b>Failed or not</b> from Sentinel-2 (NDVI): the 2023 dry-season greenness peak compared with 2022 on the same field.</li>
         <li><b>Risk</b>: logistic regression on 6 inputs (planting date, canal position, distance to canal, elevation, height above canal, share of upstream fields planted earlier), all measured by 31 August 2023, before the gadu harvest. The planting date also needs the crop to regrow after the flooding dip, which for late-planted fields is only visible in September. But 74% of failed fields had already reached their greenness peak by that date, so for many fields this is closer to a confirmation than an early warning.</li>
       </ol>
-      <h2>How good it is, honestly</h2>
+      <h2>Accuracy and limitations</h2>
       <ul>
         <li>Spatial cross-validation (2 km blocks, 5 folds): AUC 0.915 on 925 fields, 33 failed.</li>
         <li>A model given only map coordinates: 0.931. Sorting fields by ground height, with no model: 0.925. So the model is <b>not</b> more accurate than location in this box. Its only added value is reasons a PPL can understand.</li>
         <li>Main finding: 2023 failures were on high ground near the canal <b>head</b>, not at the tail as commonly believed.</li>
-        <li>This pattern did not hold in 40 nearby areas we tested (AUC 0.55 to 0.58, close to random). It is local to this box and this season. An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. If possible: field checks in Tasikmalaya, and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
+        <li>This pattern did not hold in 40 nearby areas we tested (AUC 0.55 to 0.58, close to random). It is local to this box and this season. The test in 10 Java regions uses a different model trained on satellite imagery (see Home). An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. If possible: field checks in Tasikmalaya, and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
       </ul>
       <h2>Data</h2>`}
       <ul>${(id ? m.sources : ['Sentinel-1 RTC and Sentinel-2 L2A (ESA Copernicus, via Microsoft Planetary Computer)', 'Copernicus DEM GLO-30 (ESA)', 'Canals: OpenStreetMap contributors (ODbL)', 'Village boundaries and codes: cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025']).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+      <h2>${esc(t('d.h'))}</h2>
+      <p>${esc(t('d.p'))}</p>
+      <p class="row"><button class="btn ghost" id="a-csv" type="button">${esc(t('d.csv'))}</button>
+        <button class="btn ghost" id="a-geo" type="button">${esc(t('d.geo'))}</button></p>
+      <details><summary>${esc(t('d.dict'))}</summary><table class="kv">${DICT.map((r) =>
+        `<tr><th>${esc(r[0])}</th><td>${esc(id ? r[1] : r[2])}</td></tr>`).join('')}</table></details>
+      <h2>${esc(t('r.h'))}</h2>
+      <p>${esc(t('r.p'))}</p>
+      <ul>${(id ? ROADMAP_ID : ROADMAP_EN).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <p class="small muted">Sentinel-1: ${esc(fmtIso(m.data_dates.sentinel1_last_2026))} · Sentinel-2: ${esc(fmtIso(m.data_dates.sentinel2_last_2026))} · build ${esc(fmtIso(m.built_utc))}</p>
-      <p><a href="../">TailGuard Scheme Terminal (research view)</a> · <a href="nilai/">Nilai (blinded rating, demo)</a></p>`;
+      <p><a href="../">${esc(id ? 'Situs TailGuard (peta Jawa dan kajian Indramayu)' : 'TailGuard site (Java map and Indramayu study)')}</a> · <a href="nilai/">${esc(id ? 'Alat penilaian buta (demo)' : 'Blinded rating tool (demo)')}</a></p>`;
+    $('a-csv').onclick = () => {
+      const cols = DICT.map((r) => r[0]);
+      const text = [cols.join(',')].concat(S.fields.map((f) => cols.map((k) => csvCell(f[k])).join(','))).join('\n') + '\n';
+      saveFile('tailguard_fields.csv', text, 'text/csv');
+    };
+    $('a-geo').onclick = () => {
+      const fc = { type: 'FeatureCollection', features: S.fields.map((f) => ({ type: 'Feature',
+        geometry: { type: 'Point', coordinates: [f.lon, f.lat] },
+        properties: Object.fromEntries(DICT.map((r) => [r[0], f[r[0]]]).filter((kv) => kv[0] !== 'lon' && kv[0] !== 'lat')) })) };
+      saveFile('tailguard_fields.geojson', JSON.stringify(fc), 'application/geo+json');
+    };
   }
+
+  function saveFile(name, text, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  // Column dictionary for the open data download: [key, Bahasa, English].
+  const DICT = [
+    ['id', 'Kode petak contoh', 'Sampled field ID'],
+    ['lon', 'Bujur (WGS84)', 'Longitude (WGS84)'], ['lat', 'Lintang (WGS84)', 'Latitude (WGS84)'],
+    ['desa', 'Kode desa Kemendagri', 'Kemendagri village code'],
+    ['risk', 'Peluang gagal dari model 2023 (0–1), hanya 925 petak yang dinilai', 'Failure probability from the 2023 model (0–1), only the 925 modelled fields'],
+    ['rank', 'Peringkat risiko dari 925 (1 = paling berisiko)', 'Risk rank out of 925 (1 = highest)'],
+    ['risk26', 'Skor model 2023 untuk musim 2026', '2023 model score for the 2026 season'],
+    ['pos', 'Posisi di saluran: 0 hulu, 1 hilir', 'Canal position: 0 head, 1 tail'],
+    ['hac', 'Tinggi tanah dari saluran terdekat (m), dari DEM 30 m', 'Height above nearest supply canal (m), from 30 m DEM'],
+    ['dcan', 'Jarak ke saluran terdekat (m)', 'Distance to nearest canal (m)'],
+    ['elev', 'Ketinggian tanah (m)', 'Ground elevation (m)'],
+    ['main', '1 bila dalam 5 km dari jaringan saluran utama', '1 if within 5 km of the main supply network'],
+    ['plant22', 'Hari tanam 2022 dari radar (hari ke-n dalam tahun)', '2022 transplanting day of year, from radar'],
+    ['plant23', 'Hari tanam 2023 dari radar', '2023 transplanting day of year, from radar'],
+    ['plant26', 'Hari tanam 2026 dari radar', '2026 transplanting day of year, from radar'],
+    ['out23', 'Hasil gadu 2023: healthy, failed, never_planted', '2023 gadu outcome: healthy, failed, never_planted'],
+    ['fail26', 'Gagal 2026 (1) atau tidak (0)', 'Failed in 2026 (1) or not (0)'],
+    ['pk22', 'Puncak NDVI Jul–Nov 2022', 'Peak NDVI Jul–Nov 2022'], ['pk23', 'Puncak NDVI Jul–Nov 2023', 'Peak NDVI Jul–Nov 2023'],
+    ['pk25', 'Puncak NDVI Jul–Nov 2025', 'Peak NDVI Jul–Nov 2025'], ['pk26', 'Puncak NDVI Jul–Nov 2026', 'Peak NDVI Jul–Nov 2026'],
+    ['ratio', 'Puncak 2023 dibagi puncak 2022', '2023 peak divided by 2022 peak'],
+    ['ratio26', 'Puncak 2026 dibagi puncak 2025', '2026 peak divided by 2025 peak'],
+    ['up', 'Bagian petak hulu yang tanam minimal 7 hari lebih dulu', 'Share of upstream fields planted at least 7 days earlier']
+  ];
+
+  // Muba's full platform plan, kept as a roadmap rather than built, because
+  // none of it can be tested against field data before the competition.
+  const ROADMAP_ID = [
+    'Memperluas ke skema irigasi lain dan menguji ulang aturan "tanah di atas saluran" di sana.',
+    'Peringatan dini lewat bot WhatsApp untuk P3A sebelum musim gadu.',
+    'Deteksi jenis tanaman dan tahap tumbuh untuk semua petak, bukan hanya padi sawah.',
+    'Perkiraan hasil panen per petak, setelah ada data ubinan untuk mengujinya.',
+    'Paket bukti asuransi yang dikirim langsung ke Jasindo, setelah diuji bersama petugas.'
+  ];
+  const ROADMAP_EN = [
+    'Extend to other irrigation schemes and retest the "land above the canal" rule there.',
+    'Early warnings to P3A leaders over a WhatsApp bot before the gadu season.',
+    'Crop type and growth stage for every field, not only paddy rice.',
+    'Per-field yield estimates, once crop-cut (ubinan) data exists to test them.',
+    'An insurance evidence pack sent straight to Jasindo, after testing with officers.'
+  ];
 
   /* ================================================================ WIRE */
   function wire() {
