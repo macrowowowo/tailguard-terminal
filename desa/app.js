@@ -81,9 +81,11 @@
   const VIEWS = ['beranda', 'sawah', 'desa', 'lahan', 'cek', 'tentang', 'jawa'];
   function route() {
     // A shared link can carry the place: #desa/32.12.06.2008 or #lahan/P1484.
-    const parts = (location.hash || '#beranda').slice(1).split('/');
+    const parts = (location.hash || '#sawah').slice(1).split('/');
     let v = parts[0];
-    if (VIEWS.indexOf(v) < 0) v = 'beranda';
+    /* The app now has two screens, Sawah saya and Cek lapangan. The 2023 pilot
+       village lists and their pages are kept in the code but not shown. */
+    if (v !== 'sawah' && v !== 'cek') v = 'sawah';
     if (v === 'desa' && parts[1] && S.byKode[parts[1]]) S.desa = parts[1];
     if (v === 'lahan' && parts[1] && S.byId[parts[1].toUpperCase()]) S.field = parts[1].toUpperCase();
     if (v === 'desa' && !S.desa) v = 'beranda';
