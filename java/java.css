@@ -139,7 +139,7 @@ table.kvt td:last-child { color: var(--text-hi); padding-right: 0; }
 @media (max-width: 900px) {
   #jv-base-sat, #jv-base-street, #jv-base-dark, #jv-base-none { display: none; }
   /* Phone: the map gets most of the screen, the side panel follows below it. */
-  #panel-java { display: block; overflow-y: auto; }
+  #panel-java[data-active="true"] { display: block; overflow-y: auto; }
   #panel-java > .box:first-child { height: 68vh; min-height: 380px; display: flex; flex-direction: column; }
   #panel-java > .box:first-child .body { flex: 1; min-height: 0; }
   #panel-java > .box + .box { min-height: 0; }

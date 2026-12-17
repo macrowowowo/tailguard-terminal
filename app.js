@@ -131,6 +131,7 @@ async function load() {
 
 /* ------------------------------------------------------------ status bar */
 function rerenderAll() {
+  if (window.Sawah && S.sawahShown) Sawah.render();
   renderStatus();
   renderSide();
   renderBook();
@@ -1468,9 +1469,9 @@ window.TG = {
 /* ------------------------------------------------------- panels and keys */
 /* Tabs 1 to 4 cover all of Java. Tab 5 opens the Indramayu study, which has
    its own row of tabs. */
-const JAVA_PANELS = ['panel-java', 'panel-jdist', 'panel-jmodel', 'panel-jevid'];
+const JAVA_PANELS = ['panel-java', 'panel-jdist', 'panel-jmodel', 'panel-jevid', 'panel-jfield'];
 const openStudy = () => showPanel(S.studyPanel || 'panel-map');
-const openTab = (n) => { if (n >= 1 && n <= 4) showPanel(JAVA_PANELS[n - 1]); else if (n === 5) openStudy(); };
+const openTab = (n) => { if (n >= 1 && n <= 5) showPanel(JAVA_PANELS[n - 1]); };
 
 function showPanel(id) {
   document.querySelectorAll('.panel').forEach((p) =>
@@ -1487,6 +1488,7 @@ function showPanel(id) {
   document.body.dataset.scope = study ? 'indramayu' : 'java';
   resizeCharts();
   if (id === 'panel-java' && window.JavaMap) JavaMap.resize();
+  if (id === 'panel-jfield' && window.Sawah && !S.sawahShown) { S.sawahShown = true; Sawah.render(); }
   if (id === 'panel-map' && S.map) {
     S.map.resize();
     // The field map is created while its tab is hidden, so it is fitted to
@@ -1730,7 +1732,9 @@ if (window.JavaMap) {
 }
 /* A link such as index.html#3 opens that tab. */
 function openFromHash() {
-  openTab(Number((window.location.hash || '').slice(1)));
+  const h = (window.location.hash || '').slice(1);
+  /* #field opens My field, for a QR code or a link sent to a PPL officer or farmer. */
+  if (h === 'field' || h === 'sawah') showPanel('panel-jfield'); else openTab(Number(h));
 }
 openFromHash();
 window.addEventListener('hashchange', openFromHash);
