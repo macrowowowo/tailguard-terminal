@@ -35,7 +35,7 @@
       gpsWait: 'Mencari lokasi…', gpsFail: 'Lokasi tidak didapat. Coba pilih di peta.',
       loading: 'Membaca data satelit…', none: 'Tidak ada sawah yang dinilai dalam {m} m dari titik ini. Coba ketuk tepat di sawah.',
       outside: 'Titik ini di luar wilayah yang dinilai model (sebagian besar Jawa bagian barat dan tengah).',
-      lvlHi: 'Perlu dicek bersama PPL', lvlLo: 'Tidak menonjol',
+      lvlHi: 'Perlu dicek bersama PPL', lvlLo: 'Rendah',
       of100: 'Dari 100 sawah dengan skor seperti ini, sekitar {x} kurang tanam pada kemarau.',
       lt1: 'Dari 100 sawah dengan skor seperti ini, kurang dari 1 yang kurang tanam pada kemarau.',
       whyLo: 'Alasan utama skornya rendah', gN: ['Kehijauan menjelang akhir Juni', 'Tanaman sepanjang musim', 'Kebasahan dan genangan', 'Sawah di sekitarnya', 'Ketinggian dan tutupan lahan', 'Jumlah citra jernih'], normal: 'terlihat normal',
@@ -51,12 +51,12 @@
       reveal: 'Lihat yang terjadi (Juli–November 2026)', seenS: 'Satelit melihat kurang tanam pada kemarau 2026.', seenN: 'Satelit melihat ada tanaman kemarau 2026 seperti biasa.',
       say: 'Bacakan', share: 'Kirim ke WhatsApp', check: 'Catat cek lapangan di sini', change: 'Ganti sawah', dist: '{m} m dari titik Anda',
       msg: 'TailGuard, sawah saya ({ll}). {lvl}. {x100} {when} Peta {url}',
-      uji: 'Uji pengguna (untuk tim)', ujiP: 'Isi bersama petani atau PPL setelah mereka mencoba aplikasi. Tanpa nama, tanpa NIK. Tersimpan di HP ini.',
-      consent: 'Orang ini setuju jawabannya dicatat (tanpa nama).', role: 'Peran', roles: ['petani', 'PPL', 'P3A / kelompok tani', 'lainnya'],
-      q1: 'Apakah Anda akan memakai daftar seperti ini pada bulan Juni?', q1o: ['ya', 'mungkin', 'tidak'],
+      uji: 'Uji pengguna (untuk tim)', ujiP: 'Isi bersama petani atau PPL setelah mereka mencoba aplikasi. Tanpa NIK. Nama hanya jika mereka setuju dikutip. Tersimpan di HP ini.',
+      consent: 'Orang ini setuju jawabannya dicatat.', role: 'Peran', roles: ['petani', 'PPL', 'P3A / kelompok tani', 'lainnya'],
+      q1: 'Apakah Anda akan memakai ini sebelum musim kemarau?', quote: 'Boleh dikutip dengan nama dan kantor', who: 'Nama dan kantor (hanya jika boleh dikutip)', q1o: ['ya', 'mungkin', 'tidak'],
       q2: 'Apa yang kurang?', q3: 'Siapa yang sebaiknya menerima ini?', steps: 'Langkah yang sudah dilakukan',
       saveU: 'Simpan', csvU: 'Ekspor CSV', nU: '{n} catatan uji tersimpan', needConsent: 'Centang persetujuan dulu.',
-      ask: 'Tanya TailGuard', askP: 'Jawaban diambil dari data aplikasi ini saja, dengan sumbernya. Tidak ada AI yang mengarang jawaban.',
+      ask: 'Tanya TailGuard', askP: 'Jawaban dari file data aplikasi ini, dengan sumbernya.',
       qs: ['Kenapa sawah saya begini?', 'Seberapa yakin perkiraan ini?', 'Apa yang harus saya lakukan?', 'Bagaimana El Niño sekarang?', 'Apa yang tidak bisa dilakukan TailGuard?'],
       src: 'Sumber', noData: 'Data ini tidak ada di aplikasi, jadi tidak dijawab.',
       aWhyHi: '{head} adalah {g}. {hint}', aWhyLo: 'Skornya rendah terutama karena {g}.',
@@ -76,7 +76,7 @@
       gpsWait: 'Finding your location…', gpsFail: 'No location. Try picking on the map.',
       loading: 'Reading satellite data…', none: 'No scored rice land within {m} m of this point. Tap right on the field.',
       outside: 'This point is outside the area the model scores (mostly western and central Java).',
-      lvlHi: 'Worth checking with your PPL', lvlLo: 'Nothing stands out',
+      lvlHi: 'Worth checking with your PPL', lvlLo: 'Low',
       of100: 'Of 100 fields with a score like this, about {x} had a dry-season planting shortfall.',
       lt1: 'Of 100 fields with a score like this, fewer than 1 had a dry-season planting shortfall.',
       whyLo: 'Main reason the score is low', gN: ['Greenness near the end of June', 'The crop over the season', 'Wetness and flooding', 'Fields around it', 'Height and land cover', 'Number of clear images'], normal: 'looks normal',
@@ -92,12 +92,12 @@
       reveal: 'See what happened (July–November 2026)', seenS: 'Satellites saw a planting shortfall in the 2026 dry season.', seenN: 'Satellites saw a dry-season crop in 2026 as usual.',
       say: 'Read aloud', share: 'Send to WhatsApp', check: 'Record a field check here', change: 'Change field', dist: '{m} m from your point',
       msg: 'TailGuard, my field ({ll}). {lvl}. {x100} {when} Map {url}',
-      uji: 'User test (for the team)', ujiP: 'Fill in with the farmer or PPL after they try the app. No name, no NIK. Saved on this phone.',
-      consent: 'This person agrees to their answers being recorded (no name).', role: 'Role', roles: ['farmer', 'PPL', 'P3A / farmer group', 'other'],
-      q1: 'Would you use a list like this in June?', q1o: ['yes', 'maybe', 'no'],
+      uji: 'User test (for the team)', ujiP: 'Fill in with the farmer or PPL after they try the app. No NIK. A name only if they agree to be quoted. Saved on this phone.',
+      consent: 'This person agrees to their answers being recorded.', role: 'Role', roles: ['farmer', 'PPL', 'P3A / farmer group', 'other'],
+      q1: 'Would you use this before the dry season?', quote: 'Agrees to be quoted by name and office', who: 'Name and office (only if they agree to be quoted)', q1o: ['yes', 'maybe', 'no'],
       q2: 'What is missing?', q3: 'Who should receive this?', steps: 'Steps done',
       saveU: 'Save', csvU: 'Export CSV', nU: '{n} test records saved', needConsent: 'Tick the consent box first.',
-      ask: 'Ask TailGuard', askP: 'Answers come only from this app\'s own data, with the source shown. No AI makes up an answer.',
+      ask: 'Ask TailGuard', askP: 'Answers from this app\'s data files, with the source.',
       qs: ['Why does my field show this?', 'How sure is this?', 'What should I do?', 'What is El Niño doing now?', 'What can TailGuard not do?'],
       src: 'Source', noData: 'This data is not in the app, so there is no answer.',
       aWhyHi: '{head} is {g}. {hint}', aWhyLo: 'The score is low mainly because {g}.',
@@ -211,8 +211,8 @@
     box.innerHTML = `<h1>${esc(T('h'))}</h1>
       <p class="sw-intro">${esc(T('intro'))}</p>
       <div class="row sw-pick">
-        <button class="btn sw-big" id="sw-gps" type="button">📍 ${esc(T('gps'))}</button>
-        <button class="btn ghost sw-big" id="sw-mapbtn" type="button">🗺️ ${esc(T('map'))}</button>
+        <button class="btn sw-big" id="sw-gps" type="button">${esc(T('gps'))}</button>
+        <button class="btn ghost sw-big" id="sw-mapbtn" type="button">${esc(T('map'))}</button>
       </div>
       <p id="sw-status" class="muted" role="status"></p>
       <div id="sw-map" class="map sw-map" hidden></div>
@@ -283,19 +283,19 @@
       ? (w.up != null ? T('g')[w.up] : T('whyNone'))
       : (w.dn != null ? T('gN')[w.dn] + ' ' + T('normal') : T('whyNone'));
     card.innerHTML = `<div class="card sw-card ${hi ? 'hi' : 'lo'}">
-        <p class="sw-lvl">${hi ? '⚠️' : '✅'} <b>${esc(lvl)}</b></p>
+        <p class="sw-lvl">${esc(lvl)}</p>
         <p class="sw-x">${esc(chanceText(c.band))}</p>
         <p><span class="small muted">${esc(reasonHead)}</span><br>${esc(reason)}</p>
         <p><span class="small muted">${esc(T('act'))}</span><br>${esc(hi ? T('actHi') : T('actLo'))} <span class="small muted">(${esc(T('actSrc'))})</span></p>
         <p class="sw-honest">${esc(T('honest'))}</p>
         <p class="small muted">${esc(T('when'))}<br>${esc(T('region'))} ${esc(regionText(c.tile))} · ${esc(T('dist', { m: Math.round(c.d) }))}</p>
         <div class="row">
-          <button class="btn" id="sw-say" type="button">🔊 ${esc(T('say'))}</button>
-          <button class="btn" id="sw-share" type="button">💬 ${esc(T('share'))}</button>
+          <button class="btn" id="sw-say" type="button">${esc(T('say'))}</button>
+          <button class="btn" id="sw-share" type="button">${esc(T('share'))}</button>
         </div>
         <div class="row">
           <button class="btn ghost" id="sw-reveal" type="button">${esc(T('reveal'))}</button>
-          <button class="btn ghost" id="sw-check" type="button">📝 ${esc(T('check'))}</button>
+          <button class="btn ghost" id="sw-check" type="button">${esc(T('check'))}</button>
         </div>
         <p id="sw-seen" hidden></p>
       </div>
@@ -333,7 +333,7 @@
      every number shown is read from a file named under the answer, and a
      missing file gives "no data" instead of a guess. */
   function askHtml() {
-    return `<div class="card sw-ask"><b>💬 ${esc(T('ask'))}</b>
+    return `<div class="card sw-ask"><h3>${esc(T('ask'))}</h3>
       <p class="small muted">${esc(T('askP'))}</p>
       <div class="sw-qs">${T('qs').map((q, i) => `<button class="btn ghost" type="button" data-q="${i}">${esc(q)}</button>`).join('')}</div>
       <div id="sw-ans" aria-live="polite"></div></div>`;
@@ -384,7 +384,7 @@
         const r = await answer(+b.dataset.q, c, hi);
         $('sw-ans').innerHTML = `<p class="sw-a"><b>${esc(T('qs')[+b.dataset.q])}</b><br>${esc(r.a)}</p>
           <p class="small muted">${esc(T('src'))} ${esc(r.src)}</p>
-          <button class="btn ghost" type="button" id="sw-asay">🔊 ${esc(T('say'))}</button>`;
+          <button class="btn ghost" type="button" id="sw-asay">${esc(T('say'))}</button>`;
         $('sw-asay').onclick = () => {
           if (!('speechSynthesis' in window)) return;
           const u = new SpeechSynthesisUtterance(r.a);
@@ -407,7 +407,8 @@
         <p><b>${esc(T('q1'))}</b><br>${radios('q1', T('q1o'))}</p>
         <label>${esc(T('q2'))}<textarea name="q2" rows="2"></textarea></label>
         <label>${esc(T('q3'))}<textarea name="q3" rows="2"></textarea></label>
-        <p class="small muted" id="sw-steps"></p>
+        <label class="opt"><input type="checkbox" name="quote"> ${esc(T('quote'))}</label>
+        <label>${esc(T('who'))}<input name="who" type="text" autocomplete="off"></label>
         <p class="row"><button class="btn" type="submit">${esc(T('saveU'))}</button>
         <button class="btn ghost" type="button" id="sw-ujicsv">${esc(T('csvU'))}</button></p>
         <p class="small" id="sw-ujin"></p>
@@ -416,8 +417,6 @@
   function wireUji() {
     const f = $('sw-uji');
     const count = () => { $('sw-ujin').textContent = T('nU', { n: ujiAll().length }); };
-    const stepsLine = () => { $('sw-steps').textContent = T('steps') + ' ' + (Object.keys(D.steps).join(', ') || '—'); };
-    f.closest('details').addEventListener('toggle', stepsLine);
     count();
     f.onsubmit = (e) => {
       e.preventDefault();
@@ -426,6 +425,7 @@
       const rec = {
         time_utc: new Date().toISOString(), role: val('role'), use_in_june: val('q1'),
         missing: f.q2.value.trim(), who_should_get_it: f.q3.value.trim(),
+        may_quote: f.quote.checked ? 'yes' : 'no', name_office: f.quote.checked ? f.who.value.trim() : '',
         steps: Object.keys(D.steps).map((k) => k + '@' + D.steps[k]).join(' '),
         cell_lat: D.cell ? D.cell.lat.toFixed(5) : '', cell_lon: D.cell ? D.cell.lon.toFixed(5) : '',
         band: D.cell ? D.cell.band : '', lang: L()
@@ -436,7 +436,7 @@
     };
     $('sw-ujicsv').onclick = () => {
       const all = ujiAll(); if (!all.length) return;
-      const cols = Object.keys(all[0]);
+      const cols = all.reduce((c, r) => c.concat(Object.keys(r).filter((k) => c.indexOf(k) < 0)), []);
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
       const csv = [cols.join(',')].concat(all.map((r) => cols.map((c) => q(r[c])).join(','))).join('\n');
       const a = document.createElement('a');

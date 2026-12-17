@@ -1479,6 +1479,8 @@ function showPanel(id) {
   if (study) S.studyPanel = id;
   document.querySelectorAll('#tabs button').forEach((b) =>
     b.setAttribute('aria-selected', String(b.dataset.group ? study : b.dataset.panel === id)));
+  /* The 2023 pilot is opened from the Evidence tab. Its tab shows only while it is open. */
+  document.querySelectorAll('#tabs button[data-group]').forEach((b) => { b.hidden = !study; });
   document.querySelectorAll('#subtabs button').forEach((b) =>
     b.setAttribute('aria-selected', String(b.dataset.panel === id)));
   // The status bar and the second row of tabs follow the part of the site that is open.

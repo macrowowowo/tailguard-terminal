@@ -96,14 +96,18 @@ const T = {
       doy_max_season: 'Date of peak greenness', age_last: 'Days since last clear image', nb_flood_share: 'Flooded share nearby',
     },
     'ev.title': 'Evidence', 'ev.checks': 'Checks', 'ev.since': 'Since the first version', 'ev.first': 'First version', 'ev.now': 'Now',
-    'ev.open': 'First version',
+    'ev.open': 'First version', 'ev.pilot': 'First pilot, Indramayu 2023',
     'pop.chance': 'Chance', 'pop.rank': 'Rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'note.none': 'This region has no scores for',
     limits: [
       ['Shortfall cells with no dry-season crop seen', '84%'],
       ['Shortfall cells planted, then lost', '16%'],
       ['Score in a normal year', '0.83'],
       ['Specific to drought damage', 'No'],
-      ['Ground check', 'Planned, 60 spots near Tasikmalaya'],
+      ['Field check, 60 spots near Tasikmalaya', 'Not done yet, planned January 2027'],
+      ['User test with PPL officers or farmers', 'Not done yet'],
+      ['Radar check of the label, rules set in advance', 'Failed. Tasikmalaya gap 14.7 points, 15 needed, AUC 0.62. Jember no agreement'],
+      ['Chance values against one flat average', 'Brier skill 0.059, small'],
+      ['Sealed 2027 forecast', 'Rules and code hashed 17 Dec 2026 (SHA-256 775fa263), scored December 2027'],
       ['Margin over the rule, 30 June', '+0.033 (+0.001 to +0.066)'],
       ['Gap before the season, 30 June cutoff', '1 day'],
       ['Gap before the season, 1 June cutoff', '30 days'],
@@ -112,20 +116,19 @@ const T = {
       ['Indramayu study area', 'Scored, not counted in the test'],
     ],
     'envi.title': 'Environmental impact', 'cost.title': 'Cost and scale',
-    'imp.problem': 'Problem', 'imp.problemv': 'In El Niño dry seasons, more irrigated rice land has no dry-season rice crop, or is planted and then lost. The satellite cannot tell whether water, a farmer\'s choice or a palawija crop is the reason.',
-    'imp.ha': 'Rice land at risk', 'imp.hav': '{exp} ha expected, {seen} ha seen (sum of 104 districts)',
-    'imp.t': 'What this is not', 'imp.tv': 'Not a harvest-loss estimate. 84% of shortfall cells had no dry-season crop seen, so there was no crop to lose. The chance values add only a little over one flat average (Brier skill 0.059). Ranking is the stronger result (30 June AUC 0.83 in the tested regions).',
-    'imp.visit': 'Field visits', 'imp.visitv': 'With the 30 June scores, checking the highest fifth of cells first finds {both}% of the shortfall cells seen',
-    'imp.water': 'Water', 'imp.waterv': 'Where a flagged field is planted and short of water, alternate wetting and drying can cut irrigation water by up to about 30% (IRRI)',
-    'imp.time': 'Adaptation time', 'imp.timev': 'The 1 June version of the model warns about a month before the dry-season crop, which leaves time to change planting date, variety or water turns',
+    'imp.n': 'Rice land scored', 'imp.exp': 'Expected shortfall', 'imp.seen': 'Shortfall seen',
+    'imp.visit': 'Shortfall found by checking the top fifth first', 'imp.time': 'Warning before the season', 'imp.timev': 'About 30 days, 1 June version',
+    'imp.water': 'Water saving where planted and short of water', 'imp.waterv': 'Up to about 30% with alternate wetting and drying (IRRI)',
+    'imp.t': 'Harvest-loss estimate', 'imp.tv': 'Not made. 84% of shortfall cells had no dry-season crop to lose',
     cost: [
-      ['Satellite data', 'Free (Copernicus Sentinel-2, public AWS bucket)'],
-      ['Hosting and live data', 'Free (GitHub Pages, GitHub Actions every 6 hours)'],
-      ['Compute per season, all of Java', 'Several hours on one 4-core computer, mostly downloading imagery. The ten-region test took about 3 hours'],
+      ['Satellite data', 'Rp 0, Copernicus Sentinel-2 on a public AWS bucket'],
+      ['Hosting and live data', 'Rp 0, GitHub Pages and GitHub Actions'],
+      ['Compute per season, all of Java', '3 to 8 hours on one 4-core computer'],
+      ['Compute cost per season', 'About Rp 10,000 to 26,000 at cloud prices (US$0.20 an hour)'],
+      ['Compute cost per 1,000 ha', 'Under Rp {per1000}'],
       ['Area covered', '{area} ha of rice land, 104 districts, 80 m cells'],
-      ['Cost per hectare', 'Close to zero beyond one computer and staff time'],
-      ['Extension staff time', 'One fifth of the land to check first instead of all of it'],
-      ['Scaling to Indonesia', 'Same pipeline per Sentinel-2 tile. Each new island needs its own season calendar and a test under fixed rules before use.'],
+      ['Extension staff time', 'Check one fifth of the land first'],
+      ['Scaling to Indonesia', 'Same pipeline per Sentinel-2 tile. Each island needs its own season calendar and a fixed-rule test first'],
       ['Who would run it', 'District agriculture offices (Dinas Pertanian), extension staff (PPL), water user groups (P3A)'],
     ],
     method: [
@@ -228,14 +231,18 @@ const T = {
       doy_max_season: 'Tanggal puncak kehijauan', age_last: 'Hari sejak citra cerah terakhir', nb_flood_share: 'Porsi tergenang di sekitar',
     },
     'ev.title': 'Bukti', 'ev.checks': 'Pemeriksaan', 'ev.since': 'Sejak versi pertama', 'ev.first': 'Versi pertama', 'ev.now': 'Sekarang',
-    'ev.open': 'Versi pertama',
+    'ev.open': 'Versi pertama', 'ev.pilot': 'Uji coba pertama, Indramayu 2023',
     'pop.chance': 'Peluang', 'pop.rank': 'Peringkat', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
     limits: [
       ['Sel kekurangan tanpa tanaman musim kemarau', '84%'],
       ['Sel kekurangan yang ditanami lalu gagal', '16%'],
       ['Skor pada tahun normal', '0,83'],
       ['Khusus kerusakan akibat kekeringan', 'Tidak'],
-      ['Pemeriksaan lapangan', 'Direncanakan, 60 titik dekat Tasikmalaya'],
+      ['Cek lapangan, 60 titik dekat Tasikmalaya', 'Belum, direncanakan Januari 2027'],
+      ['Uji pengguna dengan PPL atau petani', 'Belum'],
+      ['Cek radar atas label, aturan ditetapkan lebih dulu', 'Gagal. Selisih Tasikmalaya 14,7 poin, perlu 15, AUC 0,62. Jember tidak cocok'],
+      ['Nilai peluang dibanding satu rata-rata datar', 'Brier skill 0,059, kecil'],
+      ['Prakiraan 2027 yang disegel', 'Aturan dan kode di-hash 17 Des 2026 (SHA-256 775fa263), dinilai Desember 2027'],
       ['Selisih atas aturan, 30 Juni', '+0,033 (+0,001 sampai +0,066)'],
       ['Jarak ke awal musim, batas 30 Juni', '1 hari'],
       ['Jarak ke awal musim, batas 1 Juni', '30 hari'],
@@ -244,20 +251,19 @@ const T = {
       ['Wilayah studi Indramayu', 'Dinilai, tidak dihitung dalam uji'],
     ],
     'envi.title': 'Dampak lingkungan', 'cost.title': 'Biaya dan skala',
-    'imp.problem': 'Masalah', 'imp.problemv': 'Pada musim kemarau El Niño, lebih banyak sawah irigasi tanpa padi musim kemarau, atau ditanami lalu gagal. Satelit tidak bisa membedakan apakah penyebabnya air, pilihan petani atau palawija.',
-    'imp.ha': 'Sawah berisiko', 'imp.hav': '{exp} ha perkiraan, {seen} ha teramati (jumlah 104 kabupaten/kota)',
-    'imp.t': 'Yang bukan', 'imp.tv': 'Bukan perkiraan kehilangan panen. 84% sel kekurangan tidak terlihat ada tanaman musim kemarau, jadi tidak ada tanaman yang hilang. Nilai peluang hanya sedikit lebih baik dari satu rata-rata datar (Brier skill 0,059). Urutan adalah hasil yang lebih kuat (AUC 30 Juni 0,83 di wilayah uji).',
-    'imp.visit': 'Kunjungan lapangan', 'imp.visitv': 'Dengan skor 30 Juni, mengecek seperlima sel tertinggi lebih dulu menemukan {both}% sel kekurangan yang teramati',
-    'imp.water': 'Air', 'imp.waterv': 'Jika petak yang ditandai sudah ditanami dan kurang air, pengairan basah kering berselang bisa menghemat air irigasi sampai sekitar 30% (IRRI)',
-    'imp.time': 'Waktu adaptasi', 'imp.timev': 'Versi 1 Juni dari model memberi peringatan sekitar sebulan sebelum tanam kemarau, jadi ada waktu mengubah tanggal tanam, varietas atau giliran air',
+    'imp.n': 'Sawah dinilai', 'imp.exp': 'Perkiraan kekurangan', 'imp.seen': 'Kekurangan teramati',
+    'imp.visit': 'Kekurangan yang ditemukan dengan mengecek seperlima teratas dulu', 'imp.time': 'Peringatan sebelum musim', 'imp.timev': 'Sekitar 30 hari, versi 1 Juni',
+    'imp.water': 'Hemat air bila sudah ditanam dan kurang air', 'imp.waterv': 'Sampai sekitar 30% dengan pengairan basah kering berselang (IRRI)',
+    'imp.t': 'Perkiraan kehilangan panen', 'imp.tv': 'Tidak dibuat. 84% sel kekurangan tidak punya tanaman kemarau yang bisa hilang',
     cost: [
-      ['Data satelit', 'Gratis (Copernicus Sentinel-2, bucket publik AWS)'],
-      ['Hosting dan data langsung', 'Gratis (GitHub Pages, GitHub Actions tiap 6 jam)'],
-      ['Komputasi per musim, seluruh Jawa', 'Beberapa jam di satu komputer 4 inti, sebagian besar untuk mengunduh citra. Uji sepuluh wilayah memakan sekitar 3 jam'],
+      ['Data satelit', 'Rp 0, Copernicus Sentinel-2 di bucket publik AWS'],
+      ['Hosting dan data langsung', 'Rp 0, GitHub Pages dan GitHub Actions'],
+      ['Komputasi per musim, seluruh Jawa', '3 sampai 8 jam di satu komputer 4 inti'],
+      ['Biaya komputasi per musim', 'Sekitar Rp 10.000 sampai 26.000 dengan harga cloud (US$0,20 per jam)'],
+      ['Biaya komputasi per 1.000 ha', 'Di bawah Rp {per1000}'],
       ['Luas tercakup', '{area} ha sawah, 104 kabupaten/kota, sel 80 m'],
-      ['Biaya per hektare', 'Hampir nol di luar satu komputer dan waktu staf'],
-      ['Waktu penyuluh', 'Seperlima lahan dicek lebih dulu, bukan seluruhnya'],
-      ['Perluasan ke Indonesia', 'Alur yang sama per petak Sentinel-2. Setiap pulau baru butuh kalender musimnya sendiri dan uji dengan aturan tetap sebelum dipakai.'],
+      ['Waktu penyuluh', 'Cek seperlima lahan lebih dulu'],
+      ['Perluasan ke Indonesia', 'Alur yang sama per petak Sentinel-2. Tiap pulau butuh kalender musimnya sendiri dan uji aturan tetap lebih dulu'],
       ['Siapa yang menjalankan', 'Dinas Pertanian kabupaten, penyuluh (PPL), kelompok pemakai air (P3A)'],
     ],
     method: [
@@ -390,7 +396,7 @@ const pair = (c) => (c ? num(c.m) + ' <span class="rule">' + num(c.r) + '</span>
 function regionRows(regions) {
   return regions.map((r) => {
     const f = (r.folds || []).find((x) => x.year === S.year && x.ok);
-    return '<tr data-tile="' + r.tile + '"><td>' + r.name + '</td><td class="num">' + pair(r.cut['0601'])
+    return '<tr data-tile="' + r.tile + '"><td>' + r.name.replace(' (outside home area)', '') + '</td><td class="num">' + pair(r.cut['0601'])
       + '</td><td class="num">' + pair(r.cut['0630']) + '</td><td class="num">' + (f ? num(f.m) : '\u2013') + '</td></tr>';
   });
 }
@@ -429,7 +435,8 @@ const hasLater = () => !!(S.data && S.data.later && S.data.later.tiles > 0);
 function drawLater() {
   document.querySelectorAll('.jv-later').forEach((el) => { el.hidden = !hasLater(); });
   const L = S.data.later, a = L.cut['0601'], b = L.cut['0630'];
-  const body = regionRows(S.data.regions.filter((r) => !r.tested));
+  /* Tiles with too few shortfall cells to score are counted in the Limits table, not listed here. */
+  const body = regionRows(S.data.regions.filter((r) => !r.tested && r.cut && r.cut['0601']));
   if (a && b) {
     body.push('<tr class="mean"><td>' + t('tbl.meanl') + '</td><td class="num">' + pair(a) + '</td><td class="num">' + pair(b) + '</td><td></td></tr>');
     body.push('<tr class="mean"><td>' + t('tbl.won') + '</td><td class="num">' + a.won + ' / ' + a.T + '</td><td class="num">' + b.won + ' / ' + b.T + '</td><td></td></tr>');
@@ -451,13 +458,12 @@ function drawImpact() {
   const K = S.dist.years[String(S.year)].kab; let n = 0, e = 0, sh = 0, both = 0;
   Object.keys(K).forEach((k) => { n += K[k][0]; e += K[k][4]; sh += K[k][2]; both += K[k][3]; });
   const f = (x) => big(x);
-  const rows = [['imp.problem', t('imp.problemv')],
-    ['imp.ha', t('imp.hav').replace('{exp}', f(e * HA())).replace('{seen}', f(sh * HA()))],
-    ['imp.t', t('imp.tv')],
-    ['imp.visit', t('imp.visitv').replace('{both}', sh ? Math.round(100 * both / sh) : '\u2013')],
-    ['imp.water', t('imp.waterv')], ['imp.time', t('imp.timev')]];
+  const rows = [['imp.n', f(n * HA()) + ' ha'], ['imp.exp', f(e * HA()) + ' ha'], ['imp.seen', f(sh * HA()) + ' ha'],
+    ['imp.visit', (sh ? Math.round(100 * both / sh) : '\u2013') + '%'], ['imp.time', t('imp.timev')], ['imp.water', t('imp.waterv')], ['imp.t', t('imp.tv')]];
   $('impact').innerHTML = rows.map((r) => '<tr><td>' + t(r[0]) + '</td><td>' + r[1] + '</td></tr>').join('');
-  $('cost').innerHTML = t('cost').map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1].replace('{area}', f(n * HA())) + '</td></tr>').join('');
+  /* Compute at 3 to 8 hours a season on a 4-core cloud computer, about US$0.20 an hour, Rp 16,000 per US$. */
+  const rpHi = 8 * 0.2 * 16000, per1000 = n ? Math.ceil(rpHi / (n * HA() / 1000)) : 0;
+  $('cost').innerHTML = t('cost').map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1].replace('{area}', f(n * HA())).replace('{per1000}', per1000) + '</td></tr>').join('');
 }
 
 function drawSince() {
@@ -1516,7 +1522,7 @@ const HTML = {
         <thead><tr><th></th><th data-t="ev.first"></th><th data-t="ev.now"></th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="more"><a class="btn" id="jv-before" href="before/" data-t="ev.open"></a></p>
+      <p class="more"><a class="btn" id="jv-before" href="before/" data-t="ev.open"></a> <button class="btn" id="jv-pilot" type="button" data-t="ev.pilot"></button></p>
       <h3 data-t="side.sources"></h3>
       <table class="t kvt"><tbody id="jv-sources"></tbody></table>
     </div>
@@ -1532,6 +1538,8 @@ async function mount(opts) {
   host.showDistricts = opts.showDistricts || host.showDistricts;
   if (opts.find && opts.find.input) initFind(opts.find.input, opts.find.list);
   Object.keys(HTML).forEach((k) => { opts.panels[k].innerHTML = HTML[k]; });
+  const pilot = document.getElementById('jv-pilot');
+  if (pilot) pilot.addEventListener('click', () => { if (openStudy) openStudy(); });
   applyText();
   const get = (f) => fetch(BASE + 'data/' + f).then((r) => r.json());
   [S.data, S.index, S.dist] = await Promise.all([get('java.json'), get('cells/index.json'), get('districts.json')]);
