@@ -70,7 +70,7 @@ const T = {
     'lim.l1': 'Later check, margin at 1 June', 'lim.l2': 'Later check, margin at 30 June', 'lim.inel': 'Later tiles too small to score', 'lim.spread': 'Shortfall seen where 3 to 10 in 100 was stated, by tile', 'lim.mid': 'middle 80% of tiles', 'lim.max': 'Highest chance the model states',
     'sel.nodata': 'No rice cells scored',
     'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen',
-    'side.area': 'Selected area', 'area.none': 'Press Select area, then drag a box on the map', 'area.big': 'Box too large. Zoom in and draw a smaller one.', 'area.empty': 'No scored rice land in this box', 'area.wait': 'Counting',
+    'side.area': 'Selected area', 'area.none': 'Press Select area, then drag a box on the map', 'area.big': 'Box too large. Zoom in and draw a smaller one.', 'area.hint': 'Drag a box on the map to select an area', 'area.cancel': 'Cancel (Esc)', 'map.tilefail': 'Basemap images did not load, so the plain map is shown. The data dots are not affected.', 'area.empty': 'No scored rice land in this box', 'area.wait': 'Counting',
     'side.check': 'Chance stated against shortfall seen', 'chk.band': 'Stated chance', 'chk.seen': 'Seen', 'chk.share': 'Share of land',
     'sel.open': 'Districts table', 'top.ha': 'Expected (ha)', 'top.share': 'In 100', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'unit.ha': 'ha', 'unit.cells': 'cells',
     'dist.title': 'Districts', 'dist.src': 'Kemendagri 2025 boundaries, simplified',
@@ -202,7 +202,7 @@ const T = {
     'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Petak kemudian yang terlalu kecil untuk dinilai', 'lim.spread': 'Kekurangan teramati saat dinyatakan 3 sampai 10 dari 100, per petak', 'lim.mid': '80% petak di tengah', 'lim.max': 'Peluang tertinggi yang dinyatakan model',
     'sel.nodata': 'Tidak ada sel sawah dinilai',
     'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati',
-    'side.area': 'Area terpilih', 'area.none': 'Tekan Pilih area, lalu seret kotak di peta', 'area.big': 'Kotak terlalu besar. Perbesar peta dan buat kotak yang lebih kecil.', 'area.empty': 'Tidak ada sawah yang dinilai di kotak ini', 'area.wait': 'Menghitung',
+    'side.area': 'Area terpilih', 'area.none': 'Tekan Pilih area, lalu seret kotak di peta', 'area.big': 'Kotak terlalu besar. Perbesar peta dan buat kotak yang lebih kecil.', 'area.hint': 'Seret kotak di peta untuk memilih wilayah', 'area.cancel': 'Batal (Esc)', 'map.tilefail': 'Gambar peta dasar tidak termuat, jadi peta polos ditampilkan. Titik data tidak terpengaruh.', 'area.empty': 'Tidak ada sawah yang dinilai di kotak ini', 'area.wait': 'Menghitung',
     'side.check': 'Peluang dinyatakan dibanding kekurangan teramati', 'chk.band': 'Peluang dinyatakan', 'chk.seen': 'Teramati', 'chk.share': 'Porsi lahan',
     'sel.open': 'Tabel kabupaten', 'top.ha': 'Perkiraan (ha)', 'top.share': 'Dari 100', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'unit.ha': 'ha', 'unit.cells': 'sel',
     'dist.title': 'Kabupaten', 'dist.src': 'Batas Kemendagri 2025, disederhanakan',
@@ -945,6 +945,7 @@ function setTool(on) {
   S.tool = on;
   $('tool-area').setAttribute('aria-pressed', String(on));
   $('map').classList.toggle('boxing', on);
+  mapHint(on ? t('area.hint') : null, on);
   if (on) { S.map.dragPan.disable(); S.map.touchZoomRotate.disable(); } else { S.map.dragPan.enable(); S.map.touchZoomRotate.enable(); }
 }
 
@@ -963,7 +964,7 @@ async function countArea() {
     const b = S.index.files[k].bbox;
     return b[0] <= a.e && b[2] >= a.w && b[1] <= a.n && b[3] >= a.s;
   });
-  if (keys.length > AREA_MAX_FILES) { a.state = 'big'; drawArea(); return; }
+  if (keys.length > AREA_MAX_FILES) { a.state = 'big'; drawArea(); mapHint(t('area.big'), false, 5000); return; }
   a.state = 'wait'; drawArea();
   const step = S.index.step, mean = S.index.chance.mean, res = {};
   for (const key of keys) {
@@ -1018,6 +1019,24 @@ function drawArea() {
       + bands + areaWhy(r) + '<button class="btn" id="jv-area-clear">' + t('tool.clear') + '</button>';
   }
   $('area-clear').addEventListener('click', clearArea);
+}
+
+/* A short line over the map while the box tool is on, with a Cancel button,
+   so pressing Select area visibly does something. Also used for "box too
+   large", which used to show only in the side panel. */
+function mapHint(text, cancel, ms) {
+  let el = $('maphint');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'jv-maphint'; el.className = 'maphint'; el.setAttribute('role', 'status');
+    $('map').appendChild(el);
+  }
+  clearTimeout(mapHint.timer);
+  el.hidden = !text;
+  if (!text) return;
+  el.innerHTML = '<span></span>' + (cancel ? ' <button type="button" class="btn">' + t('area.cancel') + '</button>' : '');
+  el.firstChild.textContent = text;
+  if (cancel) el.querySelector('button').addEventListener('click', () => setTool(false));
+  if (ms) mapHint.timer = setTimeout(() => { el.hidden = true; }, ms);
 }
 
 /* Pointer events cover mouse and touch. The box is a plain element while it is
@@ -1161,6 +1180,14 @@ async function buildMap() {
     attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, maxZoom: 16, minZoom: 5,
   });
   S.map.touchZoomRotate.disableRotation();
+  /* Basemap tiles that keep failing (blocked network, ad blocker) switch the
+     map to Plain once, with a note, instead of logging every tile. */
+  let tileFails = 0;
+  S.map.on('error', (ev) => {
+    if (!ev || ev.sourceId !== 'base' || S.base === 'none') return;
+    tileFails += 1;
+    if (tileFails === 12) { setBase('none'); tileFails = 0; if (!S.tool) mapHint(t('map.tilefail'), false, 6000); }
+  });
   S.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   S.map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 

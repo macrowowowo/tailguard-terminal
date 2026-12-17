@@ -295,3 +295,13 @@ body[data-notes="off"] .note, body[data-notes="off"] .ar-note:not(.keep), body[d
 @media (min-width: 901px) and (max-width: 1000px) {
   body[data-scope="indramayu"] #statusbar .brand { display: none; }
 }
+
+/* Map hint: shown while a box tool is on, and for map messages such as
+   "box too large" or a basemap that failed to load. */
+.maphint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6;
+  display: flex; align-items: center; gap: 10px; max-width: calc(100% - 64px);
+  padding: 6px 10px; background: var(--panel, #111418); color: var(--text, #e6e9ee);
+  border: 1px solid var(--line-ctl, #3a424d); font-size: 13px; line-height: 1.3; }
+.maphint[hidden] { display: none; }
+.maphint .btn { flex: none; }
+#map, #jv-map { position: relative; }
