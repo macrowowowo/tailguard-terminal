@@ -151,3 +151,17 @@ main { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
 h1 { letter-spacing: -0.01em; line-height: 1.2; }
 .modelnote { font-size: .9rem; color: var(--muted); margin: -.2rem 0 .6rem; }
 @media (prefers-reduced-motion: reduce) { .btn, .chip, .visit button { transition: none; } .btn:active, .chip:active, .visit button:active { transform: none; } }
+
+/* Sawah saya (farmer view): big type and targets for cheap phones in sunlight. */
+#v-sawah { font-size: 1.1rem; }
+.sw-big { min-height: 56px; font-size: 1.1rem; flex: 1 1 12rem; }
+.sw-home { display: flex; width: 100%; margin: .2rem 0 .6rem; }
+.sw-map { height: 320px; margin: .5rem 0; border-radius: 8px; overflow: hidden; }
+.sw-card { border-width: 2px; }
+.sw-card.hi { border-color: #ef7a1a; }
+.sw-card.lo { border-color: var(--acc); }
+.sw-lvl { font-size: 1.35rem; margin: .1rem 0 .3rem; }
+.sw-x { font-size: 1.15rem; font-weight: 600; }
+.sw-honest { background: var(--warn); border: 1px solid #ecd68f; border-radius: 6px; padding: .5rem .6rem; }
+.sw-card .row { margin-top: .5rem; }
+.sw-uji summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }

@@ -78,7 +78,7 @@
   }
 
   /* ================================================================ ROUTER */
-  const VIEWS = ['beranda', 'desa', 'lahan', 'cek', 'tentang'];
+  const VIEWS = ['beranda', 'sawah', 'desa', 'lahan', 'cek', 'tentang'];
   function route() {
     let v = (location.hash || '#beranda').slice(1);
     if (VIEWS.indexOf(v) < 0) v = 'beranda';
@@ -86,9 +86,15 @@
     VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
     document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === v ? 'page' : 'false'));
     if (v === 'beranda') renderHome();
+    if (v === 'sawah' && window.Sawah) Sawah.render();
     if (v === 'desa') renderDesa();
     if (v === 'lahan') renderField();
-    if (v === 'cek') renderChecks();
+    if (v === 'cek') {
+      renderChecks();
+      let fromSawah = false;
+      try { fromSawah = !!sessionStorage.getItem('tgd-check-at'); } catch (e) { /* */ }
+      if (fromSawah) openForm(null);
+    }
     if (v === 'tentang') renderAbout();
     window.scrollTo(0, 0);
   }
@@ -631,9 +637,13 @@
   function openForm(pointId, existing) {
     const form = $('c-form');
     const f = pointId ? S.byId[pointId] : null;
+    /* Opened from "Sawah saya": start at that field's satellite cell. */
+    let at = null;
+    try { at = JSON.parse(sessionStorage.getItem('tgd-check-at') || 'null'); sessionStorage.removeItem('tgd-check-at'); } catch (e) { at = null; }
     const r = existing || {
       record_id: 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      point_id: f ? f.id : '', desa: f ? f.desa : (S.desa || ''), lat: f ? f.lat : '', lon: f ? f.lon : '',
+      point_id: f ? f.id : (at ? 'SAWAH-SAYA' : ''), desa: f ? f.desa : (S.desa || ''),
+      lat: f ? f.lat : (at ? at.lat : ''), lon: f ? f.lon : (at ? at.lon : ''),
       gps_lat: '', gps_lon: '', gps_acc_m: '', cara: 'dikunjungi', keyakinan: 'sedang',
       pengamat: (localStorage.getItem('tgd-who') || '')
     };
@@ -774,6 +784,7 @@
     const m = S.meta;
     const id = I18N.lang !== 'en';
     $('about').innerHTML = `<h1>${esc(t('a.h'))}</h1>
+      <div class="card"><b>${esc(t('a.sawahH'))}</b><p>${esc(t('a.sawahP'))}</p></div>
       ${id ? `
       <h2>Apa yang dihitung</h2>
       <ol>
