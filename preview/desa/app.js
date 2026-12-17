@@ -1015,7 +1015,7 @@
       <h2>Akurasi dan keterbatasan</h2>
       <ul>
         <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan): AUC 0,915 pada 925 petak, 33 gagal.</li>
-        <li>Dengan pembagian yang sama: elevasi saja 0,907, posisi hulu–hilir saja 0,887. Jadi di kotak ini model hanya sedikit di atas aturan sederhana. Nilai tambahnya terutama alasan yang bisa dijelaskan ke PPL.</li>
+        <li>Posisi di peta saja: 0,931, sedikit di atas model. Dengan jatah 185 kunjungan, dari 33 petak gagal: model 31, mulai dari hulu 31,6, posisi di peta 31, tanah tertinggi 28, mulai dari hilir 0. Jadi di kotak ini model tidak lebih akurat dari aturan sederhana; nilai tambahnya alasan yang bisa dijelaskan ke PPL.</li>
         <li>Temuan utama: kegagalan 2023 terjadi di tanah tinggi dekat <b>hulu</b> saluran, bukan di hilir seperti yang biasanya diyakini.</li>
         <li>Pola ini belum terbukti di wilayah lain (uji di 10 wilayah Jawa memakai model lain yang dilatih dari citra satelit; lihat Beranda). Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Jika memungkinkan: cek lapangan di Tasikmalaya, dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
       </ul>
@@ -1029,7 +1029,7 @@
       <h2>Accuracy and limitations</h2>
       <ul>
         <li>Spatial cross-validation (2 km blocks, 5 folds): AUC 0.915 on 925 fields, 33 failed.</li>
-        <li>With the same split: elevation alone 0.907, head-to-tail position alone 0.887. So in this box the model is only slightly above simple rules. Its main added value is reasons a PPL can understand.</li>
+        <li>Map position alone: 0.931, slightly above the model. With a budget of 185 visits, of 33 failed fields: model 31, canal head first 31.6, map position 31, highest ground 28, canal tail first 0. So in this box the model is not more accurate than simple rules; its added value is reasons a PPL can understand.</li>
         <li>Main finding: 2023 failures were on high ground near the canal <b>head</b>, not at the tail as commonly believed.</li>
         <li>This pattern has not yet been shown elsewhere (the test in 10 Java regions uses a different model trained on satellite imagery; see Home). An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. If possible: field checks in Tasikmalaya, and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
       </ul>
