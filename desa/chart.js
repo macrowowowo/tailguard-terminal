@@ -69,17 +69,26 @@
         'stroke-dasharray': s.dash || '', 'stroke-linejoin': 'round' }));
       for (const p of pts) svg.appendChild(el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 2.2, fill: s.color }));
     }
-    (opt.marks || []).filter((mk) => mk.x).forEach((mk, k) => {
+    // Date marks are dashed lines; their names go in the legend below, so
+    // labels never collide when two dates sit close together.
+    (opt.marks || []).filter((mk) => mk.x).forEach((mk) => {
       svg.appendChild(el('line', { x1: X(mk.x), x2: X(mk.x), y1: m.t, y2: H - m.b, stroke: mk.color,
         'stroke-width': 1.5, 'stroke-dasharray': '4 3' }));
-      svg.appendChild(el('text', { x: X(mk.x) + (X(mk.x) > W * 0.7 ? -3 : 3), y: m.t + 11 + k * 13, class: 'ct', fill: mk.color,
-        'text-anchor': X(mk.x) > W * 0.7 ? 'end' : 'start' }, mk.label || ''));
     });
     box.appendChild(svg);
     const leg = document.createElement('div');
     leg.className = 'cleg';
+    const clean = (x) => String(x || '').replace(/[<>&]/g, '');
+    const seen = {};
     leg.innerHTML = opt.series.filter((s) => s.points.length).map((s) =>
-      `<span><i style="background:${s.color}"></i>${s.label.replace(/[<>&]/g, '')}</span>`).join('');
+      `<span><i style="border-color:${s.color}"${s.dash ? ' class="dash"' : ''}></i>${clean(s.label)}</span>`).join('')
+      + (opt.marks || []).filter((mk) => mk.x).map((mk) => {
+        // Marks that share a colour (golongan I and II) share one legend entry.
+        const key = mk.group || mk.label;
+        if (seen[key]) return '';
+        seen[key] = 1;
+        return `<span><i class="dash" style="border-color:${mk.color}"></i>${clean(mk.group || mk.label)}</span>`;
+      }).join('');
     box.appendChild(leg);
     return true;
   }
