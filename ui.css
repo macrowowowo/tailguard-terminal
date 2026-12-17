@@ -197,7 +197,7 @@ footer a:hover { color: var(--amber-ink); }
    Header: brand, tabs, district search, controls. One row.
    The Indramayu study adds a second row with its own tabs and figures.
    ------------------------------------------------------------------ */
-body { grid-template-rows: 44px minmax(0, 1fr); }
+body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px minmax(0, 1fr); }
 body[data-scope="indramayu"] { grid-template-rows: 44px 34px minmax(0, 1fr); }
 footer { display: none; }
 
@@ -210,7 +210,7 @@ footer { display: none; }
 #tabs { flex: 0 1 auto; min-width: 0; height: 100%; border-bottom: 0; background: none; overflow-x: auto; scrollbar-width: none; }
 #tabs button, #tabs a.tab { white-space: nowrap; flex: none; padding: 0 13px; }
 
-#find { position: relative; display: flex; align-items: center; flex: 0 1 250px; min-width: 150px; }
+#find { position: relative; display: flex; align-items: center; flex: 0 20 250px; min-width: 130px; }
 #find-input {
   width: 100%; height: 28px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--text-hi);
   background: var(--sunk); border: 1px solid var(--line-bright); border-radius: var(--radius);
@@ -257,10 +257,16 @@ body[data-scope="java"] #export-csv { display: none; }
 body[data-notes="off"] .note, body[data-notes="off"] .ar-note:not(.keep), body[data-notes="off"] p.hz-note { display: none !important; }
 
 @media (max-width: 900px) {
-  body, body[data-scope="indramayu"] { grid-template-rows: auto auto minmax(0, 1fr); }
-  #statusbar { flex-wrap: wrap; padding: 4px 8px; row-gap: 4px; }
-  #statusbar .brand { height: 36px; }
+  body { grid-template-rows: auto minmax(0, 1fr); }
+  body[data-scope="indramayu"] { grid-template-rows: auto auto minmax(0, 1fr); }
+  #statusbar { flex-wrap: wrap; padding: 4px 8px 0; row-gap: 4px; white-space: normal; }
+  #statusbar .brand { height: 36px; order: 1; }
+  #statusbar .spacer { order: 1; }
+  #statusbar .controls { order: 1; padding: 0; }
+  #notes-toggle, #notes-toggle + .ctl-sep, #export-csv { display: none; }
+  #find { order: 2; flex: 1 0 100%; }
+  #find-input { height: 36px; font-size: 16px; }   /* 16px stops iOS zooming on focus */
   #tabs { order: 3; flex: 1 0 100%; height: 40px; }
-  #find { flex: 1 1 140px; }
   #subtabs { height: 40px; }
+  #subtabs .cell { display: none; }
 }

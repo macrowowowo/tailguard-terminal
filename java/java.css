@@ -133,3 +133,10 @@ table.kvt td:last-child { color: var(--text-hi); padding-right: 0; }
 .keyline .rule { color: var(--faint); }
 .keyline .rule::before, .keyline b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: currentColor; }
 .jv-later[hidden] { display: none !important; }
+
+/* Phone: fewer map buttons, tables scroll sideways. */
+.jv-body { overflow-x: auto; }
+@media (max-width: 900px) {
+  #jv-base-sat, #jv-base-street, #jv-base-dark, #jv-base-none { display: none; }
+  #panel-java { grid-template-rows: minmax(0, 52%) minmax(0, 48%); }
+}
