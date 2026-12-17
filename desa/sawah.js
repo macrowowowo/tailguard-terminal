@@ -55,7 +55,19 @@
       consent: 'Orang ini setuju jawabannya dicatat (tanpa nama).', role: 'Peran', roles: ['petani', 'PPL', 'P3A / kelompok tani', 'lainnya'],
       q1: 'Apakah Anda akan memakai daftar seperti ini pada bulan Juni?', q1o: ['ya', 'mungkin', 'tidak'],
       q2: 'Apa yang kurang?', q3: 'Siapa yang sebaiknya menerima ini?', steps: 'Langkah yang sudah dilakukan',
-      saveU: 'Simpan', csvU: 'Ekspor CSV', nU: '{n} catatan uji tersimpan', needConsent: 'Centang persetujuan dulu.'
+      saveU: 'Simpan', csvU: 'Ekspor CSV', nU: '{n} catatan uji tersimpan', needConsent: 'Centang persetujuan dulu.',
+      ask: 'Tanya TailGuard', askP: 'Jawaban diambil dari data aplikasi ini saja, dengan sumbernya. Tidak ada AI yang mengarang jawaban.',
+      qs: ['Kenapa sawah saya begini?', 'Seberapa yakin perkiraan ini?', 'Apa yang harus saya lakukan?', 'Bagaimana El Niño sekarang?', 'Apa yang tidak bisa dilakukan TailGuard?'],
+      src: 'Sumber', noData: 'Data ini tidak ada di aplikasi, jadi tidak dijawab.',
+      aWhyHi: '{head}: {g}. {hint}', aWhyLo: '{head}: {g}.',
+      aGreen: 'Kehijauan di citra jernih terakhir: {v} (umumnya di wilayah ini {t}).', aWet: 'Kebasahan: {v} (umumnya {t}).',
+      hint: ['Biasanya berarti lahan kurang hijau dibanding sekitarnya pada bulan Juni, jadi tanda tanaman baru sedikit.', 'Biasanya berarti tanaman utama musim ini puncaknya terlambat atau lemah.', 'Biasanya berarti tanah lebih kering atau belum digenangi untuk tanam.', 'Biasanya berarti sawah di sekitarnya juga terlihat begitu.', 'Biasanya berarti lahan lebih tinggi atau miring, atau sawah di sekitarnya sedikit.', 'Biasanya berarti awan membuat citra jernih sedikit, jadi model kurang yakin.'],
+      aSure1: '{x100}', aSure2: 'Di wilayah {r}, pada kemarau 2026 model mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}; 1 = sempurna, 0,5 = sama dengan menebak).',
+      aSure2no: 'Wilayah {r} belum punya cukup sawah gagal di 2026 untuk diuji sendiri.',
+      aSure3: 'Di 10 wilayah uji, dengan data sampai 1 Juni, model menang dari aturan terbaik di 10 dari 10 wilayah. Belum ada cek lapangan langsung.',
+      aDo: '{act} Bila air kurang: atur giliran air dengan P3A, pertimbangkan varietas tahan kering yang dianjurkan PPL, dan ikuti kalender tanam KATAM. Ini saran umum, bukan hasil model.',
+      aOni: 'Indeks El Niño (ONI) terbaru: {a} ({s} {y}). {txt} Diambil {d}.', oniEl: 'Di atas +0,5 berarti El Niño; kemarau biasanya lebih kering.', oniLa: 'Di bawah −0,5 berarti La Niña.', oniNeu: 'Antara −0,5 dan +0,5 berarti netral.',
+      aCant: 'Curah hujan bukan masukan model. Angka ini untuk petak satelit 80 m, bukan satu petak sawah. Model memperkirakan kurang tanam musim kemarau, bukan musim hujan, hama atau harga. Di Jember model gagal (nilai 0,51). Belum ada cek lapangan.'
     },
     en: {
       h: 'My field',
@@ -84,7 +96,19 @@
       consent: 'This person agrees to their answers being recorded (no name).', role: 'Role', roles: ['farmer', 'PPL', 'P3A / farmer group', 'other'],
       q1: 'Would you use a list like this in June?', q1o: ['yes', 'maybe', 'no'],
       q2: 'What is missing?', q3: 'Who should receive this?', steps: 'Steps done',
-      saveU: 'Save', csvU: 'Export CSV', nU: '{n} test records saved', needConsent: 'Tick the consent box first.'
+      saveU: 'Save', csvU: 'Export CSV', nU: '{n} test records saved', needConsent: 'Tick the consent box first.',
+      ask: 'Ask TailGuard', askP: 'Answers come only from this app\'s own data, with the source shown. No AI makes up an answer.',
+      qs: ['Why does my field show this?', 'How sure is this?', 'What should I do?', 'What is El Niño doing now?', 'What can TailGuard not do?'],
+      src: 'Source', noData: 'This data is not in the app, so there is no answer.',
+      aWhyHi: '{head}: {g}. {hint}', aWhyLo: '{head}: {g}.',
+      aGreen: 'Greenness in the last clear image: {v} (typical for this region {t}).', aWet: 'Wetness: {v} (typical {t}).',
+      hint: ['Usually: less green than the land around it in June, so little sign of a new crop.', 'Usually: this season\'s main crop peaked late or weakly.', 'Usually: drier soil or no flooding for planting yet.', 'Usually: the fields around it look the same way.', 'Usually: higher or sloping ground, or little rice land around it.', 'Usually: clouds left few clear images, so the model is less sure.'],
+      aSure1: '{x100}', aSure2: 'In the {r} region in the 2026 dry season, the model ranked fields better than the best simple rule (AUC {m} vs {rr}; 1 = perfect, 0.5 = guessing).',
+      aSure2no: 'The {r} region did not have enough shortfall fields in 2026 to be tested on its own.',
+      aSure3: 'Across the 10 test regions, with data to 1 June, the model beat the best rule in 10 of 10. There is no ground-level field check yet.',
+      aDo: '{act} If water is short: agree water turns with the P3A, consider a drought-tolerant variety your PPL recommends, and follow the KATAM planting calendar. This is general guidance, not a model output.',
+      aOni: 'Latest El Niño index (ONI): {a} ({s} {y}). {txt} Fetched {d}.', oniEl: 'Above +0.5 means El Niño; the dry season is usually drier.', oniLa: 'Below −0.5 means La Niña.', oniNeu: 'Between −0.5 and +0.5 means neutral.',
+      aCant: 'Rainfall is not a model input. The number is for an 80 m satellite cell, not one paddy plot. The model estimates dry-season planting shortfall, not the wet season, pests or prices. It failed in Jember (AUC 0.51). There is no field check yet.'
     }
   };
   const L = () => (window.I18N && I18N.lang === 'en' ? 'en' : 'id');
@@ -146,11 +170,16 @@
       if (!D.why) D.why = await json('cells/why.json');
       if (!D.why.files[c.key]) return null;
       const n = D.index.files[c.key].n;
-      if (!D.files[c.key].why) D.files[c.key].why = new Uint8Array(await bin('cells/' + c.key + '.why'), 0, n);
-      const g = D.files[c.key].why[c.i];
+      if (!D.files[c.key].why) D.files[c.key].why = new Uint8Array(await bin('cells/' + c.key + '.why'), 0, 3 * n);
+      const W = D.files[c.key].why, g = W[c.i];
       if (g === 63) return null;
       const up = g & 7, dn = (g >> 3) & 7;
-      return { up: up < 6 ? up : null, dn: dn < 6 ? dn : null };
+      /* bytes 2 and 3: greenness (NDVI x 250) and wetness ((LSWI + 0.5) x 250)
+         of the last clear image, 255 = no clear image */
+      const nd = W[n + c.i], lw = W[2 * n + c.i];
+      return { up: up < 6 ? up : null, dn: dn < 6 ? dn : null,
+        ndvi: nd === 255 ? null : nd / 250, lswi: lw === 255 ? null : lw / 250 - 0.5,
+        typ: D.why.files[c.key] };
     } catch (e) { return null; }
   }
 
@@ -269,7 +298,8 @@
           <button class="btn ghost" id="sw-check" type="button">📝 ${esc(T('check'))}</button>
         </div>
         <p id="sw-seen" hidden></p>
-      </div>`;
+      </div>
+      ${askHtml()}`;
     const text = () => [lvl + '.', chanceText(c.band), reasonHead + ': ' + reason + '.', T('honest')].join(' ');
     $('sw-say').onclick = () => {
       step('read_aloud');
@@ -290,11 +320,78 @@
       el.className = 'card ' + (c.seen ? 'warn' : '');
       el.textContent = c.seen ? T('seenS') : T('seenN');
     };
+    wireAsk(c, hi);
     $('sw-check').onclick = () => {
       step('field_check');
       try { sessionStorage.setItem('tgd-check-at', JSON.stringify({ lat: c.lat, lon: c.lon })); } catch (e) { /* */ }
       location.hash = '#cek';
     };
+  }
+
+  /* -------------------------------------------------- Tanya TailGuard
+     Fixed questions, answered from this app's own files. No language model:
+     every number shown is read from a file named under the answer, and a
+     missing file gives "no data" instead of a guess. */
+  function askHtml() {
+    return `<div class="card sw-ask"><b>💬 ${esc(T('ask'))}</b>
+      <p class="small muted">${esc(T('askP'))}</p>
+      <div class="sw-qs">${T('qs').map((q, i) => `<button class="btn ghost" type="button" data-q="${i}">${esc(q)}</button>`).join('')}</div>
+      <div id="sw-ans" aria-live="polite"></div></div>`;
+  }
+
+  async function answer(q, c, hi) {
+    const w = c.why || {}, n2 = (v) => (v == null ? '—' : v.toFixed(2).replace('.', L() === 'id' ? ',' : '.'));
+    if (q === 0) {
+      if (!c.why) return { a: T('whyNone'), src: 'java/data/cells/why.json' };
+      const g = hi ? (w.up != null ? T('g')[w.up] : null) : (w.dn != null ? T('gN')[w.dn] + ' ' + T('normal') : null);
+      if (!g) return { a: T('whyNone'), src: 'java/data/cells/why.json' };
+      let a = hi ? T('aWhyHi', { head: T('why'), g, hint: T('hint')[w.up] }) : T('aWhyLo', { head: T('whyLo'), g });
+      if (w.typ) {
+        a += ' ' + T('aGreen', { v: n2(w.ndvi), t: n2(w.typ.ndvi) }) + ' ' + T('aWet', { v: n2(w.lswi), t: n2(w.typ.lswi) });
+      }
+      return { a, src: 'java/data/cells/' + c.key + '.why, why.json (LightGBM, 30 Juni / 30 June)' };
+    }
+    if (q === 1) {
+      const r = D.java && (D.java.regions || []).find((x) => x.tile === c.tile);
+      const f = r && (r.folds || []).find((x) => x.year === YEAR);
+      const name = r ? (r.short || r.name) : c.tile;
+      const part2 = f && f.ok && f.m != null
+        ? T('aSure2', { r: name, m: n2(f.m), rr: n2(f.r) }) : T('aSure2no', { r: name });
+      return { a: [chanceText(c.band), part2, T('aSure3')].join(' '),
+        src: 'java/data/cells/index.json (chance), java/data/java.json (regions, lead)' };
+    }
+    if (q === 2) {
+      return { a: T('aDo', { act: hi ? T('actHi') : T('actLo') }), src: 'KATAM Terpadu (katam.litbang.pertanian.go.id); IRRI, alternate wetting and drying' };
+    }
+    if (q === 3) {
+      let o = null;
+      try { const r = await fetch('data/live/oni.json'); if (r.ok) o = await r.json(); } catch (e) { o = null; }
+      if (!o || !o.latest) return { a: T('noData'), src: 'data/live/oni.json' };
+      const a = Number(o.latest.anom);
+      const txt = a >= 0.5 ? T('oniEl') : (a <= -0.5 ? T('oniLa') : T('oniNeu'));
+      return { a: T('aOni', { a: (a > 0 ? '+' : '') + n2(a), s: o.latest.season, y: o.latest.year, txt, d: String(o.fetched_utc || '').slice(0, 10) }),
+        src: 'NOAA CPC ONI, data/live/oni.json' };
+    }
+    return { a: T('aCant'), src: 'java/data/java.json, Metode' };
+  }
+
+  function wireAsk(c, hi) {
+    document.querySelectorAll('.sw-qs [data-q]').forEach((b) => {
+      b.onclick = async () => {
+        step('asked_' + b.dataset.q);
+        document.querySelectorAll('.sw-qs [data-q]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        const r = await answer(+b.dataset.q, c, hi);
+        $('sw-ans').innerHTML = `<p class="sw-a"><b>${esc(T('qs')[+b.dataset.q])}</b><br>${esc(r.a)}</p>
+          <p class="small muted">${esc(T('src'))}: ${esc(r.src)}</p>
+          <button class="btn ghost" type="button" id="sw-asay">🔊 ${esc(T('say'))}</button>`;
+        $('sw-asay').onclick = () => {
+          if (!('speechSynthesis' in window)) return;
+          const u = new SpeechSynthesisUtterance(r.a);
+          u.lang = L() === 'en' ? 'en-GB' : 'id-ID';
+          speechSynthesis.cancel(); speechSynthesis.speak(u);
+        };
+      };
+    });
   }
 
   /* ------------------------------------------------------ user test */

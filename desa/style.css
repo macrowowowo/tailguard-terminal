@@ -165,3 +165,8 @@ h1 { letter-spacing: -0.01em; line-height: 1.2; }
 .sw-honest { background: var(--warn); border: 1px solid #ecd68f; border-radius: 6px; padding: .5rem .6rem; }
 .sw-card .row { margin-top: .5rem; }
 .sw-uji summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+
+.sw-qs { display: flex; flex-direction: column; gap: .4rem; margin: .5rem 0; }
+.sw-qs .btn { justify-content: flex-start; text-align: left; }
+.sw-qs .btn[aria-pressed="true"] { background: var(--acc2); }
+.sw-a { background: var(--acc2); border-radius: 8px; padding: .6rem .7rem; margin: .4rem 0; }
