@@ -5,8 +5,8 @@
  * risk values. Sections are separated by rules, not boxed in cards. */
 :root {
   --ink: #17201c; --muted: #56625c; --faint: #7c8782; --rule: #e2e6e3; --rule2: #cfd6d2;
-  --bg: #fff; --tint: #f4f6f5; --acc: #17553f; --acc-ink: #fff; --acc-soft: #e9f1ed;
-  --bad: #b3261e; --warn-bg: #fff7e0; --warn-rule: #e6c96a; --band: #f1f4f2;
+  --bg: #fff; --tint: #f4f6f5; --acc: #17553f; --acc-ink: #fff; --acc-soft: #e9f1ed; --acc2: var(--acc-soft);
+  --bad: #b3261e; --warn-bg: #fff7e0; --warn-rule: #e6c96a; --band: #f1f4f2; --warn: var(--warn-bg); --line: var(--rule2);
   --f-meta: 13px; --f-body: 15px; --f-sec: 18px; --f-page: 24px;
 }
 * { box-sizing: border-box; }
@@ -60,7 +60,7 @@ main { max-width: 980px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
 /* ---------- controls ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 44px; padding: .5rem 1rem; border-radius: 6px; border: 1px solid var(--acc); background: var(--acc); color: var(--acc-ink); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
 .btn.ghost { background: var(--bg); color: var(--acc); border-color: var(--rule2); }
-.btn.sm { min-height: 36px; min-width: 40px; padding: .2rem .5rem; }
+.btn.sm { min-height: 44px; min-width: 44px; padding: .2rem .5rem; }
 .btn.file { position: relative; overflow: hidden; } .btn.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .75rem 0; }
 .links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: .5rem 0 0; padding: 0; list-style: none; }
@@ -308,3 +308,42 @@ h1, h2, .card, .sub, #map, .strip { scroll-margin-top: 110px; }
 @media (min-width: 641px) { h1, h2, .card, .sub, #map, .strip { scroll-margin-top: 64px; } }
 @media (min-width: 1000px) { .dmap { top: 64px; } }
 @media (max-width: 640px) { #jmap { height: 50vh; min-height: 280px; } }
+
+
+/* Round-2 design pass (ui-ux-pro-max and apple-design references):
+   visible focus, instant press feedback, 14 px text floor, steady numbers,
+   readable rank badges, phone safe areas. */
+a, button, .opt, .chip { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.btn, .chip, .visit button { transition: transform 100ms cubic-bezier(.23, 1, .32, 1); }
+.btn:active, .chip:active, .visit button:active { transform: scale(.97); }
+.visit button { min-height: 48px; }
+.small { font-size: .9rem; }
+.src { font-size: .875rem; }
+table.kv td, .dstats b, .bv, .oni-v { font-variant-numeric: tabular-nums; }
+.rk.light { color: #14201b; text-shadow: none; }
+.search input, .form input, .form textarea { border-color: #7f8d86; }
+.top { padding-top: max(.5rem, env(safe-area-inset-top)); }
+main { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+h1 { letter-spacing: -0.01em; line-height: 1.2; }
+.modelnote { font-size: .9rem; color: var(--muted); margin: -.2rem 0 .6rem; }
+@media (prefers-reduced-motion: reduce) { .btn, .chip, .visit button { transition: none; } .btn:active, .chip:active, .visit button:active { transform: none; } }
+
+/* Sawah saya (farmer view): big type and targets for cheap phones in sunlight. */
+#v-sawah { font-size: 1.1rem; }
+.sw-big { min-height: 56px; font-size: 1.1rem; flex: 1 1 12rem; }
+.sw-home { display: flex; width: 100%; margin: .2rem 0 .6rem; }
+.sw-map { height: 320px; margin: .5rem 0; border-radius: 8px; overflow: hidden; }
+.sw-card { border-width: 2px; }
+.sw-card.hi { border-color: #ef7a1a; }
+.sw-card.lo { border-color: var(--acc); }
+.sw-lvl { font-size: 1.35rem; margin: .1rem 0 .3rem; }
+.sw-x { font-size: 1.15rem; font-weight: 600; }
+.sw-honest { background: var(--warn); border: 1px solid #ecd68f; border-radius: 6px; padding: .5rem .6rem; }
+.sw-card .row { margin-top: .5rem; }
+.sw-uji summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+
+.sw-qs { display: flex; flex-direction: column; gap: .4rem; margin: .5rem 0; }
+.sw-qs .btn { justify-content: flex-start; text-align: left; }
+.sw-qs .btn[aria-pressed="true"] { background: var(--acc2); }
+.sw-a { background: var(--acc2); border-radius: 8px; padding: .6rem .7rem; margin: .4rem 0; }

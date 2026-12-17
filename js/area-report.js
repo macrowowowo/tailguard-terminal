@@ -34,6 +34,7 @@
     en: {
       /* shared */
       'loading': 'loading live data for this exact spot',
+      's1.elevsrc': 'height from', 's1.fields': 'fields in the box',
       'loading.body': 'Reading soil, ground height, rainfall and sunshine for the centre of '
         + 'your box. This takes a few seconds the first time.',
       'err.tag': 'could not load the live data',
@@ -208,6 +209,10 @@
       's5.nocrops': 'The crop list did not load, so the crop check cannot run.',
       's5.score': 'match with this land',
       's5.limiting': 'what holds it back',
+      's5.f.temp': 'Mean temperature', 's5.f.rain': 'Yearly rainfall', 's5.f.ph': 'Soil pH',
+      's5.b.good': 'good', 's5.b.marginal': 'marginal', 's5.b.poor': 'poor', 's5.b.unknown': '',
+      's5.skipped': '{n} factor(s) left out because the value was not measured here.',
+      's2.nosoilshort': 'Soil service (SoilGrids) did not answer for this spot. Soil type and pH are left out of this report.',
       's5.factor': 'what is checked',
       's5.value': 'here',
       's5.need': 'the crop needs',
@@ -297,6 +302,7 @@
       's7.s2': 'hectares, centred at',
       's7.s3': 'The soil is',
       's7.s4': 'and the pH is',
+      's7.s4b': 'The soil pH is',
       's7.s5': 'Rain over a normal year is about',
       's7.s6': 'The next 16 days should bring about',
       's7.s7': 'For',
@@ -311,6 +317,7 @@
 
     id: {
       'loading': 'memuat data langsung untuk titik ini',
+      's1.elevsrc': 'tinggi dari', 's1.fields': 'petak di dalam kotak',
       'loading.body': 'Membaca tanah, tinggi lahan, curah hujan dan sinar matahari untuk '
         + 'tengah kotak Anda. Pertama kali butuh beberapa detik.',
       'err.tag': 'data langsung gagal dimuat',
@@ -479,6 +486,10 @@
       's5.nocrops': 'Daftar tanaman tidak termuat, jadi pemeriksaan tanaman tidak bisa jalan.',
       's5.score': 'kecocokan dengan lahan ini',
       's5.limiting': 'yang paling menghambat',
+      's5.f.temp': 'Suhu rata-rata', 's5.f.rain': 'Curah hujan setahun', 's5.f.ph': 'pH tanah',
+      's5.b.good': 'baik', 's5.b.marginal': 'cukup', 's5.b.poor': 'kurang', 's5.b.unknown': '',
+      's5.skipped': '{n} faktor tidak dinilai karena nilainya tidak terukur di sini.',
+      's2.nosoilshort': 'Layanan tanah (SoilGrids) tidak menjawab untuk titik ini. Jenis tanah dan pH tidak dimasukkan dalam laporan ini.',
       's5.factor': 'yang diperiksa',
       's5.value': 'di sini',
       's5.need': 'kebutuhan tanaman',
@@ -567,6 +578,7 @@
       's7.s2': 'hektar, berpusat di',
       's7.s3': 'Tanahnya',
       's7.s4': 'dan pH-nya',
+      's7.s4b': 'pH tanahnya',
       's7.s5': 'Hujan dalam satu tahun normal sekitar',
       's7.s6': '16 hari ke depan diperkirakan membawa sekitar',
       's7.s7': 'Untuk',
@@ -786,8 +798,15 @@
   /** Availability reason recorded by the live data module. */
   function avail(site, key, fallback) {
     const a = site && site.available ? site.available[key] : null;
+    if (a === 'loading') return T('loading');
     if (typeof a === 'string') return a;
     return fallback || T('nodata');
+  }
+
+  /* True while a source has not answered yet, so a panel can say
+     "loading" instead of "not returned". */
+  function pending(key) {
+    return !!(ST.site && ST.site.available && ST.site.available[key] === 'loading');
   }
 
   /* -------- daily series ------------------------------------------------ */
@@ -960,7 +979,9 @@
    */
   function fractions(soil) {
     if (!soil || typeof soil !== 'object') return null;
-    const node = (soil.properties && typeof soil.properties === 'object') ? soil.properties : soil;
+    /* agro.js hands over soil.topsoil (thickness-weighted 0-30 cm means). */
+    const node = (soil.topsoil && typeof soil.topsoil === 'object') ? soil.topsoil
+      : ((soil.properties && typeof soil.properties === 'object') ? soil.properties : soil);
     let clay = pickNum(node, ['clay', 'clay_pct', 'clay_percent', 'clay_g_kg', 'clay_gkg']);
     let sand = pickNum(node, ['sand', 'sand_pct', 'sand_percent', 'sand_g_kg', 'sand_gkg']);
     let silt = pickNum(node, ['silt', 'silt_pct', 'silt_percent', 'silt_g_kg', 'silt_gkg']);
@@ -1003,7 +1024,9 @@
 
   function soilPh(soil) {
     if (!soil || typeof soil !== 'object') return null;
-    const node = (soil.properties && typeof soil.properties === 'object') ? soil.properties : soil;
+    /* agro.js hands over soil.topsoil (thickness-weighted 0-30 cm means). */
+    const node = (soil.topsoil && typeof soil.topsoil === 'object') ? soil.topsoil
+      : ((soil.properties && typeof soil.properties === 'object') ? soil.properties : soil);
     const got = pick(node, ['ph', 'phh2o', 'ph_h2o', 'ph_water', 'soil_ph', 'phkcl']);
     if (!got) return null;
     let v = got.v;
@@ -1025,7 +1048,9 @@
 
   function soilCarbon(soil) {
     if (!soil || typeof soil !== 'object') return null;
-    const node = (soil.properties && typeof soil.properties === 'object') ? soil.properties : soil;
+    /* agro.js hands over soil.topsoil (thickness-weighted 0-30 cm means). */
+    const node = (soil.topsoil && typeof soil.topsoil === 'object') ? soil.topsoil
+      : ((soil.properties && typeof soil.properties === 'object') ? soil.properties : soil);
     const got = pick(node, ['soc', 'organic_carbon', 'carbon', 'soc_g_kg', 'ocd', 'oc']);
     if (!got) return null;
     const unit = String(got.unit || '').toLowerCase();
@@ -1295,7 +1320,15 @@
       rows.push(kv(T('s1.size'), cell(null, T('nodata'))));
     }
 
-    const elev = (ST.status === 'ready') ? elevationRead(ST.site) : null;
+    /* Height: the Copernicus DEM values of the study fields inside the box
+       come first (already on the page, and they give a real range); the
+       single Open-Meteo point is the fallback when the box holds fewer than
+       two fields. */
+    const demV = ((ST.ctx && Array.isArray(ST.ctx.fields)) ? ST.ctx.fields : [])
+      .map((p) => Number(p.elevation_m)).filter(isNum);
+    const elev = demV.length >= 2
+      ? { mean: mean(demV), min: minOf(demV), max: maxOf(demV), n: demV.length, dem: true }
+      : ((ST.status === 'ready') ? elevationRead(ST.site) : null);
     const elevReason = ST.status === 'ready'
       ? avail(ST.site, 'elevation', T('nodata'))
       : (ST.status === 'loading' ? T('loading') : T('err.tag'));
@@ -1306,10 +1339,13 @@
     if (elev && isNum(elev.min) && isNum(elev.max)) {
       rows.push(kv(T('s1.range'), fmt(elev.min, 1) + RSEP() + fmt(elev.max, 1) + ' m'));
     }
-    rows.push(kv(T('s1.slope'), (slope && !slope.tooSmall)
-      ? fmt(slope.pct, 1) + ' %  (' + fmt(slope.rise, 1) + ' m / ' + fmt(slope.run, 0) + ' m)'
-      : cell(null, (slope && slope.tooSmall) ? T('s1.slopesmall')
-        : (elev ? T('s1.slopewhy') : elevReason))));
+    if (elev && elev.dem) rows.push(kv(T('s1.elevsrc'), 'Copernicus DEM, ' + elev.n + ' ' + T('s1.fields')));
+    /* No row at all when there is no range to measure a slope from. */
+    if (slope) {
+      rows.push(kv(T('s1.slope'), !slope.tooSmall
+        ? fmt(slope.pct, 1) + ' %  (' + fmt(slope.rise, 1) + ' m / ' + fmt(slope.run, 0) + ' m)'
+        : cell(null, T('s1.slopesmall'))));
+    }
 
     /* The plain sentence. Only real values enter it. */
     const bits = [];
@@ -1339,7 +1375,8 @@
 
   function sec2() {
     const soil = ST.site ? ST.site.soil : null;
-    if (!soil) return emptyState(T('s2.nosoil'), avail(ST.site, 'soil', T('s2.nosoil')));
+    if (!soil && pending('soil')) return loadingBlock();
+    if (!soil) return note(T('s2.nosoilshort'));
 
     const fr = fractions(soil);
     const ph = soilPh(soil);
@@ -1531,17 +1568,45 @@
     return riceCrop() || crops[0];
   }
 
+  /* The crop records in agro.js store ranges, for example water_mm {min, max}
+     and cycle_days_fao {min, max}. These two read the middle of the range,
+     FAO figure first, so every panel uses the same single number. */
+  function midOf(r) {
+    if (isNum(r)) return r;
+    if (r && isNum(r.min) && isNum(r.max)) return (r.min + r.max) / 2;
+    return null;
+  }
+  function cropWater(crop) {
+    if (!crop) return null;
+    return midOf(crop.water_need_mm) ?? midOf(crop.water_mm);
+  }
+  function cropCycle(crop) {
+    if (!crop) return null;
+    const v = midOf(crop.cycle_days_fao) ?? midOf(crop.cycle_days)
+      ?? (crop.stage_days && isNum(crop.stage_days.total) ? crop.stage_days.total : null);
+    return isNum(v) && v > 0 ? Math.round(v) : null;
+  }
+
+  /* "Needs" column of the crop check: preferred range, then the absolute
+     range in brackets, read from the band agro.js returns. */
+  function needText(b) {
+    const r = (x) => (Array.isArray(x) && isNum(x[0]) && isNum(x[1]))
+      ? numv(x[0]) + RSEP() + numv(x[1]) : null;
+    const o = r(b.optimal), a = r(b.absolute);
+    const u = b.unit ? ' ' + esc(b.unit) : '';
+    if (!o && !a) return '';
+    return esc(o || a) + u + (o && a ? ' <span style="color:var(--faint)">(' + esc(a) + ')</span>' : '');
+  }
+
   function dailyDemand(crop) {
-    if (!crop || !isNum(crop.water_need_mm) || !isNum(crop.cycle_days) || crop.cycle_days <= 0) {
-      return null;
-    }
-    return crop.water_need_mm / crop.cycle_days;
+    const w = cropWater(crop), c = cropCycle(crop);
+    return (isNum(w) && isNum(c)) ? w / c : null;
   }
 
   function sec3() {
     const cl = (ST.site && ST.site.climate) ? ST.site.climate : null;
     if (!cl) {
-      return emptyState(T('s3.nopast'), avail(ST.site, 'climate', T('nodata')));
+      return pending('past') ? loadingBlock() : note(T('s3.nopast'));
     }
     const past = daily(cl.past);
     const fc = daily(cl.forecast);
@@ -1552,7 +1617,7 @@
     let pastHtml;
     const ys = past ? yearly(past) : null;
     if (!ys) {
-      pastHtml = note(T('s3.nopast'));
+      pastHtml = pending('past') ? loadingBlock() : note(T('s3.nopast'));
     } else {
       const full = ys.filter((y) => y.full);
       const rows = [];
@@ -1579,7 +1644,7 @@
     /* ---- NOW ---------------------------------------------------------- */
     let nowHtml;
     if (!past) {
-      nowHtml = note(T('s3.nonow'));
+      nowHtml = pending('past') ? loadingBlock() : note(T('s3.nonow'));
     } else {
       const last = past.dates.filter(Boolean).sort((a, b) => a - b).pop();
       const rain = col(past, K.rain);
@@ -1708,12 +1773,12 @@
     const fc = cl ? daily(cl.forecast) : null;
     const past = cl ? daily(cl.past) : null;
     const src = fc && (col(fc, K.rad) || col(fc, K.sun)) ? fc : past;
-    if (!src) return emptyState(T('s4.none'), avail(ST.site, 'climate', T('s4.none')));
+    if (!src) return (pending('forecast') || pending('past')) ? loadingBlock() : note(T('s4.none'));
 
     const radRaw = col(src, K.rad);
     const sunRaw = col(src, K.sun);
     if (!radRaw && !sunRaw) {
-      return emptyState(T('s4.none'), avail(ST.site, 'radiation', T('s4.none')));
+      return note(T('s4.none'));
     }
     const rad = radRaw ? fixRad(radRaw) : null;
     const sn = sunRaw ? fixSun(sunRaw) : null;
@@ -1827,7 +1892,11 @@
       html += dl([kv(T('s5.score'), cell(null, suitErr || T('s5.v.none')))]);
     }
 
-    const bands = (suit && Array.isArray(suit.bands)) ? suit.bands : [];
+    /* Rows with no measured value are left out rather than shown as
+       "unknown"; the count of left-out rows is stated once underneath. */
+    const allBands = (suit && Array.isArray(suit.bands)) ? suit.bands : [];
+    const bands = allBands.filter((b) => b.verdict !== 'unknown');
+    const skipped = allBands.length - bands.length;
     if (bands.length) {
       html += '<table class="t" style="margin-top:10px"><thead><tr>'
         + '<th>' + esc(T('s5.factor')) + '</th>'
@@ -1836,29 +1905,32 @@
         + '<th>' + esc(T('s5.verdict')) + '</th>'
         + '<th>' + esc(T('s5.note')) + '</th></tr></thead><tbody>'
         + bands.map((b) => '<tr>'
-          + '<td>' + cell(b.factor, T('nodata')) + '</td>'
+          + '<td>' + esc(b.label || T('s5.f.' + b.factor)) + '</td>'
           + '<td class="mono">' + cell(isNum(b.value) ? numv(b.value) : b.value, T('nodata'))
           + '</td>'
-          + '<td class="mono" style="color:var(--dim)">' + cell(b.requirement, T('nodata'))
-          + '</td>'
-          + '<td style="color:' + verdictColour(b.verdict) + '">' + cell(b.verdict, T('nodata'))
+          + '<td class="mono" style="color:var(--dim)">' + needText(b) + '</td>'
+          + '<td style="color:' + verdictColour(b.verdict) + '">' + esc(T('s5.b.' + b.verdict))
           + '</td>'
           /* An empty note is a choice by the crop module, not a missing value,
              so it renders as an empty cell rather than as a dash. */
           + '<td style="white-space:normal;color:var(--faint)">'
-          + (b.note === null || b.note === undefined || b.note === '' ? ''
-            : esc(String(b.note)))
+          + (b.why ? esc(String(b.why)) : '')
           + '</td></tr>').join('')
         + '</tbody></table>';
     }
-    if (suit && suit.limiting) {
+    if (skipped > 0) {
+      html += note(T('s5.skipped').replace('{n}', String(skipped))
+        + (pending('soil') || pending('past') ? ' ' + T('loading') + '.' : ''));
+    }
+    const lim = (suit && Array.isArray(suit.limiting)) ? suit.limiting : [];
+    if (lim.length) {
       html += dl([kv(T('s5.limiting'), '<span style="color:var(--warn)">'
-        + esc(String(suit.limiting)) + '</span>')], 'margin-top:10px');
+        + esc(lim.map((f) => T('s5.f.' + f)).join(', ')) + '</span>')], 'margin-top:10px');
     }
 
     /* ---- calendar ----------------------------------------------------- */
     const pd = ST.plantDate ? toDate(ST.plantDate) : null;
-    const cyc = isNum(crop.cycle_days) ? Math.round(crop.cycle_days) : null;
+    const cyc = cropCycle(crop);
     const calRows = [];
     calRows.push(kv(T('s5.cycle'), isNum(cyc) ? cyc + ' ' + T('days')
       : cell(null, T('nodata'))));
@@ -1876,7 +1948,7 @@
     }
 
     /* ---- water -------------------------------------------------------- */
-    const need = isNum(crop.water_need_mm) ? crop.water_need_mm : null;
+    const need = cropWater(crop);
     const ha = isNum(ST.areaHa) ? ST.areaHa : null;
     /* One millimetre of water over one hectare is ten cubic metres. */
     const m3ha = isNum(need) ? need * 10 : null;
@@ -2074,8 +2146,14 @@
       const texName = tex && TEXTURE[tex] ? (TEXTURE[tex][lang()] || TEXTURE[tex].en) : null;
       const ph = soilPh(soil);
       if (texName || ph) {
-        parts.push(T('s7.s3') + ' ' + (texName || unk)
-          + ' ' + T('s7.s4') + ' ' + (ph ? fmt(ph.v, 1) : unk) + '.');
+        /* Say only the parts that were measured. */
+        if (texName && ph) {
+          parts.push(T('s7.s3') + ' ' + texName + ' ' + T('s7.s4') + ' ' + fmt(ph.v, 1) + '.');
+        } else if (texName) {
+          parts.push(T('s7.s3') + ' ' + texName + '.');
+        } else {
+          parts.push(T('s7.s4b') + ' ' + fmt(ph.v, 1) + '.');
+        }
       }
       const cl = ST.site ? ST.site.climate : null;
       const past = cl ? daily(cl.past) : null;
@@ -2092,16 +2170,23 @@
     const crop = chosenCrop();
     const pd = ST.plantDate ? toDate(ST.plantDate) : null;
     if (crop) {
-      const need = isNum(crop.water_need_mm) ? crop.water_need_mm : null;
+      const need = cropWater(crop);
       const ha = isNum(ST.areaHa) ? ST.areaHa : null;
       const m3 = (isNum(need) && isNum(ha)) ? need * 10 * ha : null;
-      parts.push(T('s7.s7') + ' ' + cropName(crop)
-        + (pd ? ' ' + T('s7.s8') + ' ' + dateText(pd) : '')
-        + ' ' + T('s7.s9') + ' ' + (isNum(need) ? grouped(need) + ' mm' : unk)
-        + ' ' + T('s7.s10') + ' ' + (isNum(m3) ? grouped(m3) : unk)
-        + ' ' + T('s7.s11') + ' ' + (isNum(ha) ? fmt(ha, 2) : unk) + ' ' + T('s7.s12'));
-      if (pd && isNum(crop.cycle_days)) {
-        parts.push(T('s7.s13') + ' ' + dateText(addDays(pd, Math.round(crop.cycle_days))) + '.');
+      /* Only clauses with a real number are spoken. A missing value drops
+         its clause instead of reading out "unknown". */
+      if (isNum(need)) {
+        parts.push(T('s7.s7') + ' ' + cropName(crop)
+          + (pd ? ' ' + T('s7.s8') + ' ' + dateText(pd) : '')
+          + ' ' + T('s7.s9') + ' ' + grouped(need) + ' mm'
+          + (isNum(m3) && isNum(ha)
+            ? ' ' + T('s7.s10') + ' ' + grouped(m3) + ' ' + T('s7.s11') + ' ' + fmt(ha, 2)
+              + ' ' + T('s7.s12')
+            : '.'));
+      }
+      const cyc = cropCycle(crop);
+      if (pd && isNum(cyc)) {
+        parts.push(T('s7.s13') + ' ' + dateText(addDays(pd, cyc)) + '.');
       }
     }
     return parts.join(' ');

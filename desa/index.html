@@ -21,6 +21,7 @@
     </a>
     <nav class="tabs" aria-label="Menu">
       <a href="#beranda" data-tab="beranda" data-i="nav.home">Beranda</a>
+      <a href="#sawah" data-tab="sawah" data-i="nav.sawah">Sawah saya</a>
       <a href="#desa" data-tab="desa" data-i="nav.desa">Desa</a>
       <a href="#cek" data-tab="cek" data-i="nav.check">Cek lapangan</a>
       <a href="#tentang" data-tab="tentang" data-i="nav.about">Metode</a>
@@ -40,6 +41,8 @@
     <div class="hero">
       <h1 data-i="home.h">Sawah mana yang perlu dikunjungi dulu saat kemarau?</h1>
       <p class="lede" data-i="home.p"></p>
+      <p class="modelnote" data-i="home.model">Model di sini: uji coba 2023 (regresi logistik, 6 masukan, satu area 11 km). Peta Jawa di situs utama memakai model LightGBM seluruh Jawa dari makalah.</p>
+      <a class="btn sw-big sw-home" href="#sawah" data-i="home.sawah">📍 Sawah saya: cek satu sawah di Jawa</a>
     </div>
     <div class="find">
       <label class="search">
@@ -52,6 +55,11 @@
     <div class="side"><section id="java" class="res java"></section>
     <div id="res" class="res"></div></div>
     <div id="oni" class="card oni" hidden></div>
+  </section>
+
+  <!-- SAWAH SAYA: one farmer, one field, Java-wide model (sawah.js) -->
+  <section id="v-sawah" class="view" hidden>
+    <div id="sw-body"></div>
   </section>
 
   <!-- DESA -->
@@ -123,6 +131,7 @@
 <script src="vendor/qrcode.js"></script>
 <script src="chart.js"></script>
 <script src="store.js"></script>
+<script src="sawah.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

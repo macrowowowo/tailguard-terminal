@@ -144,7 +144,7 @@ function rerenderAll() {
 
 function renderStatus() {
   const m = S.manifest;
-  $('sb-area').textContent = 'Indramayu, ' + S.season + ' dry season';
+  $('sb-area').textContent = t('sb.studyarea').replace('{y}', S.season);
   $('sb-area').title = t(S.season === '2026' ? 'season.note2026' : 'season.note2023');
   $('sb-n').textContent = m.n_points;
   $('sb-cutoff').textContent = m.feature_cutoff;
@@ -366,6 +366,27 @@ function initMap() {
 
   S.map.on('load', addDataLayers);
   S.map.on('style.load', () => { if (S.layersReady) addDataLayers(); });
+  watchTileErrors(S.map, () => S.basemap, (k) => setBasemap(k), studyHintFlash);
+}
+
+/* If basemap tiles keep failing (blocked network, ad blocker, venue Wi-Fi),
+   say so once and fall back to the plain basemap instead of logging an error
+   for every tile. Data layers are local files and are not affected. */
+function watchTileErrors(map, current, swap, tell) {
+  const fails = {};
+  map.on('error', (ev) => {
+    const id = ev && ev.sourceId;
+    const base = current();
+    if (id !== 'base' || base === 'none') return;
+    fails[base] = (fails[base] || 0) + 1;
+    if (fails[base] === 1) console.warn('Basemap tiles failing (' + base + '); will fall back after a few more.');
+    if (fails[base] === 12) { swap('none'); if (!S.selecting) tell(t('map.tilefail')); }
+  });
+}
+
+function studyHintFlash(text) {
+  studyHint(text, false);
+  setTimeout(() => { if (!S.selecting) studyHint(null); }, 6000);
 }
 
 /* All TailGuard layers. Called on first load and again after a basemap swap,
@@ -575,10 +596,10 @@ function renderSide() {
     }
     rows.push([sw(GREY), t('leg.nopos')]);
   } else if (S.mode === 'risk') {
-    head(t('leg.risk'), '');
+    head(t('leg.risk'), t('leg.fifths'));
     for (let i = 0; i < 5; i++) {
       rows.push([sw(RISK_COLORS[i], i),
-        i === 4 ? t('leg.highest') : t('leg.quintile') + ' ' + (i + 1)]);
+        (i + 1) + ' / 5' + (i === 0 ? ', ' + t('leg.lowest') : i === 4 ? ', ' + t('leg.highest') : '')]);
     }
     rows.push([sw(GREY), t('leg.norisk')]);
   } else if (S.mode === 'height') {
@@ -891,7 +912,7 @@ function renderModel() {
         + '<dt>null AUC mean</dt><dd>' + cell(fmt(M.best.permutation_refit_null_auc_mean, 3)) + '</dd>'
         + '</dl>' : '')
     + '<p class="note" style="color:var(--faint);font-size:11px;margin:10px 0 0;line-height:1.6">'
-    + esc(M.validation_note || '') + '</p>';
+    + esc(LANG === 'id' ? I18N.id['model.valnote'] : (M.validation_note || '')) + '</p>';
 
   if (M.roc && M.roc.length) {
     const data = [M.roc[0].fpr];
@@ -1029,8 +1050,29 @@ function setSelecting(on) {
   if (b) b.setAttribute('aria-pressed', String(on));
   if (S.map) {
     S.map.getCanvas().style.cursor = on ? 'crosshair' : '';
-    if (on) S.map.dragPan.disable(); else S.map.dragPan.enable();
+    S.map.getCanvas().style.touchAction = on ? 'none' : '';
+    if (on) { S.map.dragPan.disable(); S.map.touchZoomRotate.disable(); }
+    else { S.map.dragPan.enable(); S.map.touchZoomRotate.enable(); }
   }
+  studyHint(on ? t('area.hint') : null, on);
+}
+
+/* A line over the map while select mode is on, with Cancel, so pressing
+   "Select area" visibly does something. */
+function studyHint(text, cancel) {
+  const host = $('map');
+  if (!host) return;
+  let el = $('study-maphint');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'study-maphint'; el.className = 'maphint'; el.setAttribute('role', 'status');
+    host.appendChild(el);
+  }
+  el.hidden = !text;
+  if (!text) return;
+  el.innerHTML = '<span></span>' + (cancel ? ' <button type="button" class="btn">' + esc(t('area.cancel')) + '</button>' : '');
+  el.firstChild.textContent = text;
+  if (cancel) el.querySelector('button').addEventListener('click', () => setSelecting(false));
 }
 
 function boxGeoJSON(a, b) {
@@ -1047,20 +1089,28 @@ function boxGeoJSON(a, b) {
 }
 
 function attachBoxDraw() {
-  let start = null;
+  let start = null, last = null;
   const src = () => S.map.getSource('selbox');
-  S.map.on('mousedown', (e) => {
+  /* Mouse and touch share the same three steps. */
+  const down = (e) => {
     if (!S.selecting) return;
-    start = e.lngLat;
+    start = e.lngLat; last = e.lngLat;
     e.preventDefault();
-  });
-  S.map.on('mousemove', (e) => {
+  };
+  const move = (e) => {
     if (!S.selecting || !start) return;
+    last = e.lngLat;
     const g = boxGeoJSON(start, e.lngLat);
     if (src()) src().setData(g);
-  });
-  S.map.on('mouseup', (e) => {
-    if (!S.selecting || !start) return;
+  };
+  S.map.on('mousedown', down);
+  S.map.on('touchstart', down);
+  S.map.on('mousemove', move);
+  S.map.on('touchmove', move);
+  S.map.on('touchend', () => { if (S.selecting && start) up({ lngLat: last }); });
+  S.map.on('mouseup', (e) => up(e));
+  function up(e) {
+    if (!S.selecting || !start || !e.lngLat) return;
     const g = boxGeoJSON(start, e.lngLat);
     start = null;
     if (src()) src().setData(g);
@@ -1070,8 +1120,9 @@ function attachBoxDraw() {
     saveArea();
     setSelecting(false);
     renderArea();
-    showPanel('panel-area');
-  });
+    /* Leave the drawn box on screen for a moment before the report opens. */
+    setTimeout(() => showPanel('panel-area'), 450);
+  }
 }
 
 /* The selected area is the user's work, so it outlives a reload. */
@@ -1476,7 +1527,7 @@ function applyCommand(raw) {
     chip.textContent = note + '  (/clear)';
   } else if (S.filter) {
     chip.hidden = false;
-    chip.textContent = 'Filter: ' + S.filter.value + '   (/clear)';
+    chip.textContent = 'Filter ' + S.filter.value + '   (/clear)';
   } else {
     chip.hidden = true;
   }
@@ -1658,7 +1709,7 @@ function wire() {
     if (e.target === find || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if (e.key === '/' && document.body.dataset.scope === 'java') { e.preventDefault(); find.focus(); return; }
     if (e.key === '/') { e.preventDefault(); open(); return; }
-    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'Escape') { if (S.selecting) setSelecting(false); close(); return; }
     if (e.key >= '1' && e.key <= '5' && !e.metaKey && !e.ctrlKey && !e.altKey) openTab(Number(e.key));
   });
   wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });

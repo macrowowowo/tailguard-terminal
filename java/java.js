@@ -43,13 +43,13 @@ const T = {
     'sb.where': 'Java, dry-season planting shortfall', 'sb.cells': 'Cells on the map', 'sb.kab': 'Districts',
     'sb.tested': 'Tiles in the test', 'sb.later': 'Tiles checked afterwards', 'sb.frozen': 'Test rules fixed',
     'sb.cellsize': 'Cell size', 'sb.cut': 'Data cutoff', 'v.cut': '30 June',
-    'map.title': 'Shortfall map of Java', 'map.note': 'Chance: out of 100 cells given the same score, about how many had no proper dry-season crop from July to November. It is matched on other regions and the other season, never on the same place. Rank: each region split into fifths. Click a dot for its card, or drag a box with Select area.', 'map.src': 'Sentinel-2, data to 30 June',
+    'map.title': 'Shortfall map of Java', 'map.note': 'Chance means out of 100 cells given the same score, about how many had no proper dry-season crop from July to November. It is matched on other regions and the other season, never on the same place. Rank splits each region into fifths. Click a dot for its card, or drag a box with Select area.', 'map.src': 'Sentinel-2, data to 30 June',
     'mode.chance': 'Chance', 'mode.rank': 'Rank', 'mode.outcome': 'Observed outcome', 'tool.area': 'Select area', 'tool.clear': 'Clear', 'map.all': 'All of Java',
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.dark': 'Dark', 'base.none': 'Plain',
     'side.legend': 'Legend', 'side.sel': 'Selected', 'side.top': 'Largest expected shortfall', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
     'hit.all': 'Shortfall, all cells', 'hit.top': 'Shortfall, highest fifth', 'hit.rest': 'Shortfall, other cells', 'hit.rec': 'Shortfalls inside the highest fifth', 'side.sources': 'Sources',
     'side.regions': 'Ten tested regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
-    'leg.rank': 'Rank within region', 'leg.chance': 'Chance of planting shortfall, July to November',
+    'leg.rank': 'Rank within its region (relative)', 'leg.chance': 'Chance of planting shortfall, July to November',
     'leg.p': ['Under 1 in 100', '1 to 3 in 100', '3 to 10 in 100', '10 to 25 in 100', 'Over 25 in 100'], 'leg.nop': 'No chance stated',
     'f.about': 'about', 'f.in100': 'in 100', 'f.under1': 'under 1 in 100', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
     'leg.outcome': 'Dry-season crop', 'leg.short': 'Shortfall', 'leg.normal': 'Normal',
@@ -57,16 +57,22 @@ const T = {
     'leg.note.wide': 'Sample of cells',
     'leg.note.detail': 'Every cell in view',
     'sel.none': 'Click a dot or a subdistrict on the map, or search for a district',
+    'why.h': 'What drives this chance', 'why.pick': 'Click a dot, or drag a box with Select area, to see what drives the chance there.', 'why.up': 'Raised the score most', 'why.dn': 'Lowered it most', 'why.nothing': 'nothing stands out',
+    'why.g': ['Greenness just before 30 June', 'Greenness over the whole season', 'Wetness and flooding', 'Neighbouring rice land', 'Terrain and land cover', 'Number and age of clear images'],
+    'why.hint': ['Often means less green than nearby land in June, or greenness falling, so little sign of a new crop.', 'Often means the main crop peaked late or weakly this season.', 'Often means drier soil or no recent flooding for planting.', 'Often means the rice land around it looks the same way.', 'Often means higher or steeper ground, or less rice land around it.', 'Often means clouds left few recent images, so the model is less sure.'],
+    'why.green': 'Greenness, last image', 'why.wet': 'Wetness, last image', 'why.typ': 'region typical', 'why.noimg': 'no clear image',
+    'why.src': 'Read from the model itself (LightGBM contributions, 30 June version). Rainfall is not an input.',
+    'why.areaup': 'Main reason for higher scores', 'why.cells': 'of cells', 'why.wait': 'Reading', 'why.rel': 'Rank is relative. One fifth of each region is always in the top class, in good years too.',
     'cell.h': 'Cell (80 m)', 'cell.at': 'Location', 'cell.chance': 'Chance', 'cell.rank': 'Rank in its region', 'cell.out': 'Seen', 'cell.nochance': 'not stated', 'cell.why': 'What drives the score', 'cell.whyv': 'Wetness and greenness of the latest images, see Model tab',
-    'adv.h': 'What can be done', 'adv.src': 'General guidance, not a model output. Sources: IRRI (alternate wetting and drying); Balitbangtan, Kementan (Inpari Tadah Hujan varieties); Kementan KATAM Terpadu (planting calendar).',
-    'adv': [['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Check water reaches it.', 'Ask the P3A whether water turns reach this area. Alternate wetting and drying (AWD) stretches the water that does arrive.'], ['Visit early.', 'Check whether the land is planted and whether water reaches it. If planting is late, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or a palawija crop may fit better. Use AWD.'], ['Visit first.', 'Check whether the land is planted and whether water reaches it. If planting is late, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or a palawija crop may fit better. Use AWD.']],
+    'adv.h': 'Suggested next step', 'adv.src': 'General guidance, not a model output. Sources are IRRI (alternate wetting and drying), Balitbangtan and Kementan (Inpari Tadah Hujan varieties), and Kementan KATAM Terpadu (planting calendar).',
+    'adv': [['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Ask about the plan.', 'Ask whether a dry-season rice crop is planned here, or palawija or a rest. If water is the reason, ask the P3A whether water turns reach this area. AWD stretches the water that does arrive.'], ['Visit early.', 'Ask whether a dry-season rice crop is planned, or palawija or a rest. If water is the reason, check whether it reaches the land. A short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or palawija may fit better, with AWD.'], ['Visit first.', 'Ask whether a dry-season rice crop is planned, or palawija or a rest. If water is the reason, check whether it reaches the land. A short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or palawija may fit better, with AWD.']],
     'share.wa': 'Share to WhatsApp', 'share.print': 'Print', 'share.avg': 'Java average', 'share.src': 'Sentinel-2, data to 30 June', 'lim.to': 'to', 'lim.tiles': 'tiles',
     'lim.l1': 'Later check, margin at 1 June', 'lim.l2': 'Later check, margin at 30 June', 'lim.inel': 'Later tiles too small to score', 'lim.spread': 'Shortfall seen where 3 to 10 in 100 was stated, by tile', 'lim.mid': 'middle 80% of tiles', 'lim.max': 'Highest chance the model states',
     'sel.nodata': 'No rice cells scored',
-    'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen',
-    'side.area': 'Selected area', 'area.none': 'Press Select area, then drag a box on the map', 'area.big': 'Box too large. Zoom in and draw a smaller one.', 'area.empty': 'No scored rice land in this box', 'area.wait': 'Counting',
+    'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen', 'scout.h': 'Places to check first', 'scout.none': 'No cell in this box has a chance of 3 in 100 or more.', 'scout.where': 'Location (opens Google Maps)', 'scout.note': 'Chance 3 in 100 or more, highest first, at least 300 m apart. 80 m satellite cells, not single plots.', 'scout.wa': 'Send to WhatsApp', 'scout.print': 'Print', 'scout.done': 'Checked', 'scout.msg': 'TailGuard places to check, dry season', 'scout.honest': 'Satellite estimate (data to 30 June), not a certainty. Check on the ground.',
+    'side.area': 'Selected area', 'area.none': 'Press Select area, then drag a box on the map', 'area.big': 'Box too large. Zoom in and draw a smaller one.', 'area.hint': 'Drag a box on the map to select an area', 'area.cancel': 'Cancel (Esc)', 'map.tilefail': 'Basemap images did not load, so the plain map is shown. The data dots are not affected.', 'area.empty': 'No scored rice land in this box', 'area.wait': 'Counting', 'area.done': 'Results are in the panel under Selected area',
     'side.check': 'Chance stated against shortfall seen', 'chk.band': 'Stated chance', 'chk.seen': 'Seen', 'chk.share': 'Share of land',
-    'sel.open': 'Districts table', 'top.ha': 'Expected (ha)', 'top.share': 'In 100', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'unit.ha': 'ha', 'unit.cells': 'cells',
+    'sel.open': 'Districts table', 'top.ha': 'Expected (ha)', 'top.share': 'In 100', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'find.places': 'Places and streets', 'find.busy': 'Searching streets', 'find.outside': 'No scored rice land here', 'unit.ha': 'ha', 'unit.cells': 'cells',
     'dist.title': 'Districts', 'dist.src': 'Kemendagri 2025 boundaries, simplified',
     'dist.name': 'District', 'dist.cells': 'Rice area scored (ha)', 'dist.chance': 'Chance (in 100)', 'dist.exp': 'Expected shortfall (ha)', 'dist.seen': 'Seen (in 100)',
     'dist.short': 'Shortfall seen (ha)', 'dist.map': 'Map', 'dist.sub': 'subdistricts', 'dist.sub1': 'subdistrict', 'dist.sub0': 'too little rice to list by subdistrict',
@@ -80,7 +86,7 @@ const T = {
     'adds.jun1': '1 June, a month before the season', 'adds.jun30': '30 June, season starting', 'adds.test': '10 tested', 'adds.later': '13 more, checked later',
     'adds.yes': 'Adds', 'adds.yesv': 'A clear early warning on 1 June, one model for all of Java, a chance for every 80 m cell',
     'adds.no': 'Does not add', 'adds.nov': 'At 30 June the lead is small and not clear in the later check. Jember scores 0.51 (no skill).',
-    'head.early': 'Early warning, 1 June:', 'head.vs': 'vs best rule', 'head.won': 'ahead in', 'head.of': 'of', 'head.reg': 'tested regions', 'head.later': 'in the later check',
+    'head.cut': 'Data to', 'head.m': 'Model AUC', 'head.r': 'Best rule', 'head.w': 'Ahead', 'head.1': '1 June, early warning', 'head.2': '30 June, on this map', 'head.l': 'later check', 'head.of': 'of',
     'later.note': 'These tiles were scored on 17 December 2026, after the test, with the same rules and no change to the model. No tile here was used for training.',
     'lead.note': 'Mean of the ten tested regions. The band is the 95% range. From 15 July the season being scored has started, so those points are monitoring, not forecasts.',
     'lead.model': 'Model', 'lead.rule': 'Best single rule', 'lead.fc': 'Before the season', 'lead.nc': 'Season under way',
@@ -105,17 +111,17 @@ const T = {
       ['Rest of Java', 'Scored after the test, same rules', 'later'],
       ['Indramayu study area', 'Scored, not counted in the test'],
     ],
-    'imp.title': 'Environmental impact', 'cost.title': 'Cost and scale',
-    'imp.problem': 'Problem', 'imp.problemv': 'In El Niño dry seasons, irrigated rice land is left unplanted or lost because water does not reach every block.',
+    'envi.title': 'Environmental impact', 'cost.title': 'Cost and scale',
+    'imp.problem': 'Problem', 'imp.problemv': 'In El Niño dry seasons, more irrigated rice land has no dry-season rice crop, or is planted and then lost. The satellite cannot tell whether water, a farmer\'s choice or a palawija crop is the reason.',
     'imp.ha': 'Rice land at risk', 'imp.hav': '{exp} ha expected, {seen} ha seen (sum of 104 districts)',
-    'imp.t': 'Rice at risk (estimate)', 'imp.tv': 'about {t} tonnes of unhusked rice (GKG): expected ha \u00d7 5.29 t/ha (BPS 2023: 53.98 Mt GKG on 10.21 Mha harvested)',
-    'imp.visit': 'Field visits', 'imp.visitv': 'Checking the highest fifth of cells first finds {both}% of the shortfall cells, so visits and water go where they are needed',
-    'imp.water': 'Water', 'imp.waterv': 'Alternate wetting and drying in flagged areas can cut irrigation water by up to about 30% (IRRI)',
-    'imp.time': 'Adaptation time', 'imp.timev': 'The 1 June version of the model warns about a month before the dry-season crop: time to change planting date, variety or water turns',
+    'imp.t': 'What this is not', 'imp.tv': 'Not a harvest-loss estimate. 84% of shortfall cells had no dry-season crop seen, so there was no crop to lose. The chance values add only a little over one flat average (Brier skill 0.059). Ranking is the stronger result (30 June AUC 0.83 in the tested regions).',
+    'imp.visit': 'Field visits', 'imp.visitv': 'With the 30 June scores, checking the highest fifth of cells first finds {both}% of the shortfall cells seen',
+    'imp.water': 'Water', 'imp.waterv': 'Where a flagged field is planted and short of water, alternate wetting and drying can cut irrigation water by up to about 30% (IRRI)',
+    'imp.time': 'Adaptation time', 'imp.timev': 'The 1 June version of the model warns about a month before the dry-season crop, which leaves time to change planting date, variety or water turns',
     cost: [
       ['Satellite data', 'Free (Copernicus Sentinel-2, public AWS bucket)'],
       ['Hosting and live data', 'Free (GitHub Pages, GitHub Actions every 6 hours)'],
-      ['Compute per season, all of Java', 'About 1 to 2 hours on one 4-core computer, mostly downloading imagery (measured 17 Dec 2026)'],
+      ['Compute per season, all of Java', 'Several hours on one 4-core computer, mostly downloading imagery. The ten-region test took about 3 hours'],
       ['Area covered', '{area} ha of rice land, 104 districts, 80 m cells'],
       ['Cost per hectare', 'Close to zero beyond one computer and staff time'],
       ['Extension staff time', 'One fifth of the land to check first instead of all of it'],
@@ -123,7 +129,7 @@ const T = {
       ['Who would run it', 'District agriculture offices (Dinas Pertanian), extension staff (PPL), water user groups (P3A)'],
     ],
     method: [
-      ['What is predicted', 'Dry-season planting shortfall: no proper rice crop seen from July to November. Mostly land left unplanted (84%), some planted then lost (16%).'],
+      ['What is predicted', 'Dry-season planting shortfall means no proper rice crop seen from July to November. Mostly land left unplanted (84%), some planted then lost (16%).'],
       ['Test rules fixed', '16 Dec 2026, before any result'],
       ['Model', 'LightGBM, 300 trees, depth 4'],
       ['Inputs', 'Sentinel-2 greenness and wetness, neighbourhood values, elevation, land cover'],
@@ -154,7 +160,7 @@ const T = {
       ['Weather and air quality', 'Open-Meteo with Copernicus CAMS'],
       ['Fires', 'NASA FIRMS'],
       ['Earthquakes', 'USGS'],
-      ['Code', 'Written with AI coding tools'],
+      ['Code', 'Written by an AI coding assistant, Claude (Anthropic), run by Akmal\'s father, Agus Abdullah. See README and paper Section 10'],
     ],
     since: [
       ['Area', '11 km around Indramayu, 1,600 sampled fields', 'All of Java, {cells} rice cells', 'Ten regions of Java, {cells} rice cells'],
@@ -169,13 +175,13 @@ const T = {
     'sb.where': 'Jawa, kekurangan tanam musim kemarau (tidak ditanami atau gagal)', 'sb.cells': 'Sel di peta', 'sb.kab': 'Kabupaten/kota',
     'sb.tested': 'Petak dalam uji', 'sb.later': 'Petak diperiksa kemudian', 'sb.frozen': 'Aturan uji ditetapkan',
     'sb.cellsize': 'Ukuran sel', 'sb.cut': 'Batas data', 'v.cut': '30 Juni',
-    'map.title': 'Peta kekurangan Jawa', 'map.note': 'Peluang: dari 100 sel dengan skor yang sama, sekitar berapa yang tidak punya tanaman musim kemarau yang layak dari Juli sampai November. Dicocokkan dengan wilayah lain dan musim lain, tidak pernah dengan tempat yang sama. Peringkat: tiap wilayah dibagi lima. Klik titik untuk kartunya, atau seret kotak dengan Pilih area.', 'map.src': 'Sentinel-2, data sampai 30 Juni',
+    'map.title': 'Peta kekurangan Jawa', 'map.note': 'Peluang berarti dari 100 sel dengan skor yang sama, sekitar berapa yang tidak punya tanaman musim kemarau yang layak dari Juli sampai November. Dicocokkan dengan wilayah lain dan musim lain, tidak pernah dengan tempat yang sama. Peringkat membagi tiap wilayah menjadi lima. Klik titik untuk kartunya, atau seret kotak dengan Pilih area.', 'map.src': 'Sentinel-2, data sampai 30 Juni',
     'mode.chance': 'Peluang', 'mode.rank': 'Peringkat', 'mode.outcome': 'Hasil teramati', 'tool.area': 'Pilih area', 'tool.clear': 'Hapus', 'map.all': 'Seluruh Jawa',
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.dark': 'Gelap', 'base.none': 'Polos',
     'side.legend': 'Legenda', 'side.sel': 'Pilihan', 'side.top': 'Perkiraan kekurangan terbesar', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
     'hit.all': 'Kekurangan, semua sel', 'hit.top': 'Kekurangan, seperlima tertinggi', 'hit.rest': 'Kekurangan, sel lainnya', 'hit.rec': 'Kekurangan di dalam seperlima tertinggi', 'side.sources': 'Sumber',
     'side.regions': 'Sepuluh wilayah yang diuji', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
-    'leg.rank': 'Peringkat di dalam wilayah', 'leg.chance': 'Peluang kekurangan tanam, Juli sampai November',
+    'leg.rank': 'Peringkat di dalam wilayahnya (relatif)', 'leg.chance': 'Peluang kekurangan tanam, Juli sampai November',
     'leg.p': ['Di bawah 1 dari 100', '1 sampai 3 dari 100', '3 sampai 10 dari 100', '10 sampai 25 dari 100', 'Di atas 25 dari 100'], 'leg.nop': 'Peluang tidak dinyatakan',
     'f.about': 'sekitar', 'f.in100': 'dari 100', 'f.under1': 'di bawah 1 dari 100', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
     'leg.outcome': 'Tanaman musim kemarau', 'leg.short': 'Kekurangan', 'leg.normal': 'Normal',
@@ -183,16 +189,22 @@ const T = {
     'leg.note.wide': 'Contoh sel',
     'leg.note.detail': 'Semua sel di layar',
     'sel.none': 'Klik titik atau kecamatan di peta, atau cari kabupaten',
+    'why.h': 'Penyebab peluang ini', 'why.pick': 'Klik titik, atau seret kotak dengan Pilih area, untuk melihat penyebab peluang di sana.', 'why.up': 'Paling menaikkan skor', 'why.dn': 'Paling menurunkan', 'why.nothing': 'tidak ada yang menonjol',
+    'why.g': ['Kehijauan menjelang 30 Juni', 'Kehijauan sepanjang musim', 'Kebasahan dan genangan', 'Sawah di sekitarnya', 'Medan dan tutupan lahan', 'Jumlah dan umur citra jernih'],
+    'why.hint': ['Biasanya berarti kurang hijau dibanding lahan sekitar pada bulan Juni, atau kehijauan menurun, jadi tanda tanaman baru sedikit.', 'Biasanya berarti puncak tanaman utama musim ini terlambat atau lemah.', 'Biasanya berarti tanah lebih kering atau belum ada genangan untuk tanam.', 'Biasanya berarti sawah di sekitarnya terlihat sama.', 'Biasanya berarti lahan lebih tinggi atau lebih miring, atau sawah di sekitarnya sedikit.', 'Biasanya berarti awan membuat citra terbaru sedikit, jadi model kurang yakin.'],
+    'why.green': 'Kehijauan, citra terakhir', 'why.wet': 'Kebasahan, citra terakhir', 'why.typ': 'umumnya di wilayah', 'why.noimg': 'tidak ada citra jernih',
+    'why.src': 'Dibaca dari model itu sendiri (kontribusi LightGBM, versi 30 Juni). Curah hujan bukan masukan.',
+    'why.areaup': 'Alasan utama skor lebih tinggi', 'why.cells': 'sel', 'why.wait': 'Membaca', 'why.rel': 'Peringkat bersifat relatif. Seperlima tiap wilayah selalu masuk kelas teratas, juga pada tahun yang baik.',
     'cell.h': 'Sel (80 m)', 'cell.at': 'Lokasi', 'cell.chance': 'Peluang', 'cell.rank': 'Peringkat di wilayahnya', 'cell.out': 'Teramati', 'cell.nochance': 'tidak dinyatakan', 'cell.why': 'Yang menentukan skor', 'cell.whyv': 'Kebasahan dan kehijauan citra terakhir, lihat tab Model',
-    'adv.h': 'Yang bisa dilakukan', 'adv.src': 'Panduan umum, bukan keluaran model. Sumber: IRRI (pengairan basah kering berselang); Balitbangtan, Kementan (varietas Inpari Tadah Hujan); Kementan KATAM Terpadu (kalender tanam).',
-    'adv': [['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Pastikan air sampai.', 'Tanyakan ke P3A apakah giliran air sampai ke area ini. Pengairan basah kering berselang (AWD) membuat air yang datang lebih awet.'], ['Kunjungi lebih awal.', 'Cek apakah lahan sudah ditanami dan apakah air sampai. Jika tanam terlambat, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok. Gunakan AWD.'], ['Kunjungi pertama.', 'Cek apakah lahan sudah ditanami dan apakah air sampai. Jika tanam terlambat, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok. Gunakan AWD.']],
+    'adv.h': 'Langkah yang disarankan', 'adv.src': 'Panduan umum, bukan keluaran model. Sumbernya IRRI (pengairan basah kering berselang), Balitbangtan dan Kementan (varietas Inpari Tadah Hujan), serta Kementan KATAM Terpadu (kalender tanam).',
+    'adv': [['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Tanyakan rencananya.', 'Tanyakan apakah padi musim kemarau direncanakan di sini, atau palawija atau bera. Jika air penyebabnya, tanyakan ke P3A apakah giliran air sampai ke area ini. AWD membuat air yang datang lebih awet.'], ['Kunjungi lebih awal.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya, cek apakah air sampai ke lahan. Varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dengan AWD.'], ['Kunjungi pertama.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya, cek apakah air sampai ke lahan. Varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dengan AWD.']],
     'share.wa': 'Bagikan ke WhatsApp', 'share.print': 'Cetak', 'share.avg': 'Rata-rata Jawa', 'share.src': 'Sentinel-2, data sampai 30 Juni', 'lim.to': 'sampai', 'lim.tiles': 'petak',
     'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Petak kemudian yang terlalu kecil untuk dinilai', 'lim.spread': 'Kekurangan teramati saat dinyatakan 3 sampai 10 dari 100, per petak', 'lim.mid': '80% petak di tengah', 'lim.max': 'Peluang tertinggi yang dinyatakan model',
     'sel.nodata': 'Tidak ada sel sawah dinilai',
-    'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati',
-    'side.area': 'Area terpilih', 'area.none': 'Tekan Pilih area, lalu seret kotak di peta', 'area.big': 'Kotak terlalu besar. Perbesar peta dan buat kotak yang lebih kecil.', 'area.empty': 'Tidak ada sawah yang dinilai di kotak ini', 'area.wait': 'Menghitung',
+    'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati', 'scout.h': 'Tempat yang dicek dulu', 'scout.none': 'Tidak ada sel di kotak ini dengan peluang 3 dari 100 atau lebih.', 'scout.where': 'Lokasi (buka Google Maps)', 'scout.note': 'Peluang 3 dari 100 atau lebih, tertinggi dulu, berjarak minimal 300 m. Sel satelit 80 m, bukan satu petak.', 'scout.wa': 'Kirim ke WhatsApp', 'scout.print': 'Cetak', 'scout.done': 'Sudah dicek', 'scout.msg': 'Tempat yang dicek dulu menurut TailGuard, kemarau', 'scout.honest': 'Perkiraan satelit (data sampai 30 Juni), bukan kepastian. Cek langsung di lapangan.',
+    'side.area': 'Area terpilih', 'area.none': 'Tekan Pilih area, lalu seret kotak di peta', 'area.big': 'Kotak terlalu besar. Perbesar peta dan buat kotak yang lebih kecil.', 'area.hint': 'Seret kotak di peta untuk memilih wilayah', 'area.cancel': 'Batal (Esc)', 'map.tilefail': 'Gambar peta dasar tidak termuat, jadi peta polos ditampilkan. Titik data tidak terpengaruh.', 'area.empty': 'Tidak ada sawah yang dinilai di kotak ini', 'area.wait': 'Menghitung', 'area.done': 'Hasil ada di panel, bagian Area terpilih',
     'side.check': 'Peluang dinyatakan dibanding kekurangan teramati', 'chk.band': 'Peluang dinyatakan', 'chk.seen': 'Teramati', 'chk.share': 'Porsi lahan',
-    'sel.open': 'Tabel kabupaten', 'top.ha': 'Perkiraan (ha)', 'top.share': 'Dari 100', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'unit.ha': 'ha', 'unit.cells': 'sel',
+    'sel.open': 'Tabel kabupaten', 'top.ha': 'Perkiraan (ha)', 'top.share': 'Dari 100', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'find.places': 'Tempat dan jalan', 'find.busy': 'Mencari jalan', 'find.outside': 'Tidak ada sawah yang dinilai di sini', 'unit.ha': 'ha', 'unit.cells': 'sel',
     'dist.title': 'Kabupaten', 'dist.src': 'Batas Kemendagri 2025, disederhanakan',
     'dist.name': 'Kabupaten/kota', 'dist.cells': 'Luas sawah dinilai (ha)', 'dist.chance': 'Peluang (dari 100)', 'dist.exp': 'Perkiraan kekurangan (ha)', 'dist.seen': 'Teramati (dari 100)',
     'dist.short': 'Kekurangan teramati (ha)', 'dist.map': 'Peta', 'dist.sub': 'kecamatan', 'dist.sub1': 'kecamatan', 'dist.sub0': 'sawah terlalu sedikit untuk dirinci per kecamatan',
@@ -206,7 +218,7 @@ const T = {
     'adds.jun1': '1 Juni, sebulan sebelum musim', 'adds.jun30': '30 Juni, musim dimulai', 'adds.test': '10 diuji', 'adds.later': '13 lagi, diperiksa kemudian',
     'adds.yes': 'Menambah', 'adds.yesv': 'Peringatan dini yang jelas pada 1 Juni, satu model untuk seluruh Jawa, peluang untuk setiap sel 80 m',
     'adds.no': 'Tidak menambah', 'adds.nov': 'Pada 30 Juni selisihnya kecil dan tidak jelas di pemeriksaan kemudian. Jember bernilai 0,51 (tanpa kemampuan).',
-    'head.early': 'Peringatan dini, 1 Juni:', 'head.vs': 'vs aturan terbaik', 'head.won': 'unggul di', 'head.of': 'dari', 'head.reg': 'wilayah uji', 'head.later': 'di pemeriksaan kemudian',
+    'head.cut': 'Data sampai', 'head.m': 'AUC model', 'head.r': 'Aturan terbaik', 'head.w': 'Unggul', 'head.1': '1 Juni, peringatan dini', 'head.2': '30 Juni, di peta ini', 'head.l': 'cek lanjutan', 'head.of': 'dari',
     'later.note': 'Petak-petak ini dinilai pada 17 Desember 2026, sesudah uji, dengan aturan yang sama dan tanpa mengubah model. Tidak ada petak di sini yang dipakai untuk melatih.',
     'lead.note': 'Rata-rata sepuluh wilayah yang diuji. Pita adalah rentang 95%. Mulai 15 Juli musim yang dinilai sudah berjalan, jadi titik itu pemantauan, bukan prakiraan.',
     'lead.model': 'Model', 'lead.rule': 'Aturan tunggal terbaik', 'lead.fc': 'Sebelum musim', 'lead.nc': 'Musim berjalan',
@@ -231,17 +243,17 @@ const T = {
       ['Bagian Jawa lainnya', 'Dinilai sesudah uji, aturan sama', 'later'],
       ['Wilayah studi Indramayu', 'Dinilai, tidak dihitung dalam uji'],
     ],
-    'imp.title': 'Dampak lingkungan', 'cost.title': 'Biaya dan skala',
-    'imp.problem': 'Masalah', 'imp.problemv': 'Pada musim kemarau El Niño, sawah irigasi tidak ditanami atau gagal karena air tidak sampai ke setiap blok.',
+    'envi.title': 'Dampak lingkungan', 'cost.title': 'Biaya dan skala',
+    'imp.problem': 'Masalah', 'imp.problemv': 'Pada musim kemarau El Niño, lebih banyak sawah irigasi tanpa padi musim kemarau, atau ditanami lalu gagal. Satelit tidak bisa membedakan apakah penyebabnya air, pilihan petani atau palawija.',
     'imp.ha': 'Sawah berisiko', 'imp.hav': '{exp} ha perkiraan, {seen} ha teramati (jumlah 104 kabupaten/kota)',
-    'imp.t': 'Padi berisiko (perkiraan)', 'imp.tv': 'sekitar {t} ton gabah kering giling (GKG): perkiraan ha \u00d7 5,29 t/ha (BPS 2023: 53,98 juta ton GKG dari 10,21 juta ha panen)',
-    'imp.visit': 'Kunjungan lapangan', 'imp.visitv': 'Mengecek seperlima sel tertinggi lebih dulu menemukan {both}% sel kekurangan, jadi kunjungan dan air diarahkan ke yang membutuhkan',
-    'imp.water': 'Air', 'imp.waterv': 'Pengairan basah kering berselang di area yang ditandai bisa menghemat air irigasi sampai sekitar 30% (IRRI)',
-    'imp.time': 'Waktu adaptasi', 'imp.timev': 'Versi 1 Juni dari model memberi peringatan sekitar sebulan sebelum tanam kemarau: ada waktu mengubah tanggal tanam, varietas atau giliran air',
+    'imp.t': 'Yang bukan', 'imp.tv': 'Bukan perkiraan kehilangan panen. 84% sel kekurangan tidak terlihat ada tanaman musim kemarau, jadi tidak ada tanaman yang hilang. Nilai peluang hanya sedikit lebih baik dari satu rata-rata datar (Brier skill 0,059). Urutan adalah hasil yang lebih kuat (AUC 30 Juni 0,83 di wilayah uji).',
+    'imp.visit': 'Kunjungan lapangan', 'imp.visitv': 'Dengan skor 30 Juni, mengecek seperlima sel tertinggi lebih dulu menemukan {both}% sel kekurangan yang teramati',
+    'imp.water': 'Air', 'imp.waterv': 'Jika petak yang ditandai sudah ditanami dan kurang air, pengairan basah kering berselang bisa menghemat air irigasi sampai sekitar 30% (IRRI)',
+    'imp.time': 'Waktu adaptasi', 'imp.timev': 'Versi 1 Juni dari model memberi peringatan sekitar sebulan sebelum tanam kemarau, jadi ada waktu mengubah tanggal tanam, varietas atau giliran air',
     cost: [
       ['Data satelit', 'Gratis (Copernicus Sentinel-2, bucket publik AWS)'],
       ['Hosting dan data langsung', 'Gratis (GitHub Pages, GitHub Actions tiap 6 jam)'],
-      ['Komputasi per musim, seluruh Jawa', 'Sekitar 1 sampai 2 jam di satu komputer 4 inti, sebagian besar untuk mengunduh citra (diukur 17 Des 2026)'],
+      ['Komputasi per musim, seluruh Jawa', 'Beberapa jam di satu komputer 4 inti, sebagian besar untuk mengunduh citra. Uji sepuluh wilayah memakan sekitar 3 jam'],
       ['Luas tercakup', '{area} ha sawah, 104 kabupaten/kota, sel 80 m'],
       ['Biaya per hektare', 'Hampir nol di luar satu komputer dan waktu staf'],
       ['Waktu penyuluh', 'Seperlima lahan dicek lebih dulu, bukan seluruhnya'],
@@ -249,7 +261,7 @@ const T = {
       ['Siapa yang menjalankan', 'Dinas Pertanian kabupaten, penyuluh (PPL), kelompok pemakai air (P3A)'],
     ],
     method: [
-      ['Yang diprediksi', 'Kekurangan tanam musim kemarau: tidak ada tanaman padi yang layak dari Juli sampai November. Sebagian besar lahan tidak ditanami (84%), sebagian ditanami lalu gagal (16%).'],
+      ['Yang diprediksi', 'Kekurangan tanam musim kemarau berarti tidak ada tanaman padi yang layak dari Juli sampai November. Sebagian besar lahan tidak ditanami (84%), sebagian ditanami lalu gagal (16%).'],
       ['Aturan uji ditetapkan', '16 Des 2026, sebelum ada hasil'],
       ['Model', 'LightGBM, 300 pohon, kedalaman 4'],
       ['Masukan', 'Kehijauan dan kebasahan Sentinel-2, nilai sekitar, ketinggian, tutupan lahan'],
@@ -280,7 +292,7 @@ const T = {
       ['Cuaca dan kualitas udara', 'Open-Meteo dengan Copernicus CAMS'],
       ['Kebakaran', 'NASA FIRMS'],
       ['Gempa', 'USGS'],
-      ['Kode', 'Ditulis dengan alat pemrograman AI'],
+      ['Kode', 'Ditulis oleh asisten coding AI, Claude (Anthropic), dijalankan oleh ayah Akmal, Agus Abdullah. Lihat README dan makalah Bagian 10'],
     ],
     since: [
       ['Wilayah', '11 km di sekitar Indramayu, 1.600 petak contoh', 'Seluruh Jawa, {cells} sel sawah', 'Sepuluh wilayah di Jawa, {cells} sel sawah'],
@@ -297,7 +309,7 @@ const CUT_LABEL_ID = Object.assign({}, CUT_LABEL, { '0815': '15 Agu', '0831': '3
 
 const S = {
   year: 2026, mode: 'chance', base: 'sat', fitted: false,
-  raw: {}, area: null, tool: false,   // cell files kept for area counts; the selected box; box tool on
+  raw: {}, why: {}, whyMeta: null, area: null, tool: false,   // cell files kept for area counts; the selected box; box tool on
   data: null, index: null, dist: null, map: null,
   sel: null,           // selected kecamatan {k: code, n: name}
   find: null,          // district search box
@@ -403,8 +415,10 @@ function drawTable() {
   $('adds').querySelector('tbody').innerHTML = [row('adds.jun1', 'adds.test', m1), L ? row('adds.jun1', 'adds.later', L['0601']) : '',
     row('adds.jun30', 'adds.test', m2), L ? row('adds.jun30', 'adds.later', L['0630']) : ''].join('');
   $('adds-kv').innerHTML = '<dt>' + t('adds.yes') + '</dt><dd>' + t('adds.yesv') + '</dd><dt>' + t('adds.no') + '</dt><dd>' + t('adds.nov') + '</dd>';
-  if ($('headline')) $('headline').innerHTML = '<b>' + t('head.early') + '</b> AUC ' + num(m1.m, 2) + ' ' + t('head.vs') + ' ' + num(m1.r, 2) + ', ' + t('head.won') + ' ' + m1.won + ' ' + t('head.of') + ' ' + m1.T + ' ' + t('head.reg')
-    + (L ? '; ' + L['0601'].won + ' ' + t('head.of') + ' ' + L['0601'].T + ' ' + t('head.later') : '') + '.';
+  if ($('headline')) $('headline').innerHTML = '<table class="t flat jv-head"><thead><tr><th>' + t('head.cut') + '</th><th class="num">' + t('head.m') + '</th><th class="num">' + t('head.r') + '</th><th class="num">' + t('head.w') + '</th></tr></thead><tbody>'
+    + '<tr><td>' + t('head.1') + '</td><td class="num">' + num(m1.m, 2) + '</td><td class="num">' + num(m1.r, 2) + '</td><td class="num">' + m1.won + ' ' + t('head.of') + ' ' + m1.T
+    + (L ? '<span class="sub">' + L['0601'].won + ' ' + t('head.of') + ' ' + L['0601'].T + ' ' + t('head.l') + '</span>' : '') + '</td></tr>'
+    + '<tr><td>' + t('head.2') + '</td><td class="num">' + num(m2.m, 2) + '</td><td class="num">' + num(m2.r, 2) + '</td><td class="num">' + m2.won + ' ' + t('head.of') + ' ' + m2.T + '</td></tr></tbody></table>';
   wireRegionRows($('region-table'));
   document.querySelectorAll('.jv-th-year').forEach((el) => { el.textContent = S.year; });
 }
@@ -439,7 +453,7 @@ function drawImpact() {
   const f = (x) => big(x);
   const rows = [['imp.problem', t('imp.problemv')],
     ['imp.ha', t('imp.hav').replace('{exp}', f(e * HA())).replace('{seen}', f(sh * HA()))],
-    ['imp.t', t('imp.tv').replace('{t}', f(Math.round(e * HA() * 5.29 / 1000) * 1000))],
+    ['imp.t', t('imp.tv')],
     ['imp.visit', t('imp.visitv').replace('{both}', sh ? Math.round(100 * both / sh) : '\u2013')],
     ['imp.water', t('imp.waterv')], ['imp.time', t('imp.timev')]];
   $('impact').innerHTML = rows.map((r) => '<tr><td>' + t(r[0]) + '</td><td>' + r[1] + '</td></tr>').join('');
@@ -464,7 +478,7 @@ function drawSel() {
   const kab = S.dist && S.dist.kab[kabOf(S.sel.k)];
   const v = S.dist && S.dist.years[String(S.year)][level][S.sel.k];
   let h = '<p class="path"><span>' + t('prov.' + S.sel.k.slice(0, 2)) + '</span>'
-    + (isKec && kab ? '<button data-go="' + kabOf(S.sel.k) + '">' + kab[0] + '</button>' : '') + '<b>' + S.sel.n + '</b></p>';
+    + (isKec && kab ? '<button data-go="' + kabOf(S.sel.k) + '">' + kab[0] + '</button>' : '') + '<span class="here">' + S.sel.n + '</span></p>';
   const c = S.sel.cell;
   if (c) {
     h += '<h4>' + t('cell.h') + '</h4><dl class="kv">'
@@ -472,7 +486,8 @@ function drawSel() {
       + '<dt>' + t('cell.chance') + ' ' + S.year + '</dt><dd>' + (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance')) + '</dd>'
       + '<dt>' + t('cell.rank') + '</dt><dd>' + t('leg.q')[c.q] + '</dd>'
       + '<dt>' + t('cell.out') + ' ' + S.year + '</dt><dd>' + (c.s ? t('leg.short').split(' (')[0] : t('leg.normal')) + '</dd>'
-      + '<dt>' + t('cell.why') + '</dt><dd>' + t('cell.whyv') + '</dd></dl>';
+      + '</dl>' + (c.key ? whyHtml(c.why) : '<h4>' + t('why.h') + '</h4><p class="quiet">' + t('cell.whyv') + '</p>')
+      + (S.mode === 'rank' ? '<p class="src">' + t('why.rel') + '</p>' : '');
   }
   if (!v) {
     h += '<p class="quiet">' + t('sel.nodata') + '</p>';
@@ -484,10 +499,11 @@ function drawSel() {
       + '<dt>' + t('sel.exp') + '</dt><dd>' + big(v[4] * HA()) + ' ' + t('unit.ha') + '</dd>'
       + seenRows(S.sel.k, level) + '</dl>';
   }
+  if (!c && v) h += '<h4>' + t('why.h') + '</h4><p class="quiet">' + t('why.pick') + '</p>';
   const band = c && c.p <= 4 ? c.p : v && v[0] ? bandOf(v[4] / v[0]) : null;
   if (band !== null) {
     const a = t('adv')[band];
-    h += '<div class="advice b' + band + '"><h4>' + t('adv.h') + '</h4><p><b>' + a[0] + '</b> ' + a[1] + '</p><p class="src">' + t('adv.src') + '</p></div>';
+    h += '<div class="advice b' + band + '"><h4>' + t('adv.h') + '</h4><p>' + a[0] + ' ' + a[1] + '</p><p class="src">' + t('adv.src') + '</p></div>';
   }
   h += '<div class="btnrow">' + (v ? '<button class="btn" id="jv-sel-open">' + t('sel.open') + '</button>' : '')
     + '<button class="btn" id="jv-share-wa">' + t('share.wa') + '</button><button class="btn" id="jv-share-print">' + t('share.print') + '</button></div>';
@@ -501,10 +517,10 @@ function drawSel() {
 const bandOf = (x) => { const e = S.index.chance.edges; let b = 0; while (b < e.length && x >= e[b]) b++; return b; };
 function shareText(v, c) {
   const kab = S.dist.kab[kabOf(S.sel.k)];
-  const L = ['TailGuard: ' + S.sel.n + (S.sel.k.length > 5 && kab ? ', ' + kab[0] : '')];
-  if (v) L.push(t('sel.chance') + ' ' + S.year + ': ' + t('f.about') + ' ' + in100(v[4] / v[0]) + ' (' + t('share.avg') + ' ' + in100(javaRate()) + ')',
-    t('sel.exp') + ': ' + big(v[4] * HA()) + ' ' + t('unit.ha'));
-  if (c) L.push(t('cell.h') + ' ' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + ': ' + (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance')));
+  const L = ['TailGuard, ' + S.sel.n + (S.sel.k.length > 5 && kab ? ', ' + kab[0] : '')];
+  if (v) L.push(t('sel.chance') + ' ' + S.year + ', ' + t('f.about') + ' ' + in100(v[4] / v[0]) + ' (' + t('share.avg') + ' ' + in100(javaRate()) + ')',
+    t('sel.exp') + ' ' + big(v[4] * HA()) + ' ' + t('unit.ha'));
+  if (c) L.push(t('cell.h') + ' ' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + ', ' + (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance')));
   const band = c && c.p <= 4 ? c.p : v && v[0] ? bandOf(v[4] / v[0]) : null;
   if (band !== null) L.push(t('adv')[band].join(' '));
   L.push(t('share.src') + ' ' + S.year + '. ' + location.href.split('#')[0]);
@@ -569,14 +585,41 @@ const fold = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,
 function initFind(input, list) {
   S.find = { input, list, hits: [], at: 0 };
   const F = S.find;
-  const close = () => { list.hidden = true; F.hits = []; };
-  const pick = (code) => { close(); input.value = ''; input.blur(); goDistrict(code); };
+  const close = () => { list.hidden = true; F.hits = []; F.places = []; };
+  const pick = (code) => {
+    const h = F.hits.concat(F.places).find((x) => x.code === code);
+    close(); input.value = ''; input.blur();
+    if (h && h.place) goPlace(h.place); else goDistrict(code);
+  };
   const draw = () => {
-    list.innerHTML = F.hits.length
-      ? F.hits.map((h, i) => '<li role="option" data-go="' + h.code + '" aria-selected="' + (i === F.at) + '"><span>' + h.name
-        + '</span><span class="kind">' + (h.parent || t('find.kab')) + '</span></li>').join('')
-      : '<li class="none">' + t('find.none') + '</li>';
+    const all = F.hits.concat(F.places);
+    list.innerHTML = all.length
+      ? all.map((h, i) => (h.place && (i === 0 || !all[i - 1].place) ? '<li class="sect">' + t('find.places') + '</li>' : '')
+        + '<li role="option" data-go="' + h.code + '" aria-selected="' + (i === F.at) + '"><span>' + esc(h.name)
+        + '</span><span class="kind">' + esc(h.parent || t('find.kab')) + '</span></li>').join('')
+        + (F.busy ? '<li class="none">' + t('find.busy') + '</li>' : '')
+      : '<li class="none">' + t(F.busy ? 'find.busy' : 'find.none') + '</li>';
     list.hidden = false;
+  };
+  F.places = [];
+  /* Streets, villages and addresses come from OpenStreetMap through Photon
+     (komoot), limited to Java. Asked only after a short pause in typing. */
+  const geocode = (q) => {
+    clearTimeout(F.timer);
+    if (F.ctrl) F.ctrl.abort();
+    F.places = []; F.busy = false;
+    if (q.length < 3) return;
+    F.busy = true;
+    F.timer = setTimeout(async () => {
+      F.ctrl = new AbortController();
+      try {
+        const r = await fetch('https://photon.komoot.io/api/?limit=6&bbox=105.0,-8.9,114.7,-5.8&q=' + encodeURIComponent(q), { signal: F.ctrl.signal });
+        const j = await r.json();
+        F.places = placeHits(j.features || []);
+      } catch (err) { if (err.name === 'AbortError') return; F.places = []; }
+      F.busy = false;
+      if (fold(input.value.trim()) === fold(q) && document.activeElement === input) draw();
+    }, 350);
   };
   const search = () => {
     const q = fold(input.value.trim());
@@ -588,8 +631,9 @@ function initFind(input, list) {
     });
     scan(S.dist.kab, () => '');
     scan(S.dist.kec, (c) => (S.dist.kab[kabOf(c)] || [''])[0]);
-    F.hits = out.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name)).slice(0, 9);
+    F.hits = out.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name)).slice(0, F.hits.length ? 6 : 6);
     F.at = 0;
+    geocode(input.value.trim());
     draw();
   };
   input.addEventListener('input', search);
@@ -597,19 +641,61 @@ function initFind(input, list) {
   input.addEventListener('blur', () => setTimeout(close, 150));
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { input.value = ''; close(); input.blur(); return; }
-    if (!F.hits.length) return;
+    const all = F.hits.concat(F.places);
+    if (!all.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      F.at = (F.at + (e.key === 'ArrowDown' ? 1 : F.hits.length - 1)) % F.hits.length;
+      F.at = (F.at + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length;
       draw();
     } else if (e.key === 'Enter') {
-      pick(F.hits[F.at].code);
+      pick(all[F.at].code);
     }
   });
   list.addEventListener('mousedown', (e) => {
     const li = e.target.closest('li[data-go]');
     if (li) { e.preventDefault(); pick(li.dataset.go); }
   });
+}
+
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+/* Photon features to search rows. The second line is the street's town and
+   district, so two streets with one name can be told apart. */
+function placeHits(fs) {
+  const seen = new Set();
+  return fs.map((f, i) => {
+    const p = f.properties || {}, c = f.geometry && f.geometry.coordinates;
+    if (!c) return null;
+    const name = [p.name || p.street, p.housenumber].filter(Boolean).join(' ') || p.city || '';
+    const parent = [p.name && p.street && p.street !== p.name ? p.street : '', p.district || p.locality, p.city || p.county, p.state].filter(Boolean)
+      .filter((x, j, a) => a.indexOf(x) === j && x !== name).slice(0, 3).join(', ');
+    const key = name + '|' + parent;
+    if (!name || seen.has(key)) return null;
+    seen.add(key);
+    const zoom = /^(house|street)$/.test(p.type) || p.osm_key === 'highway' || p.housenumber ? 16 : /^(city|county|state|district)$/.test(p.type) ? 12 : 14.5;
+    return { code: 'place' + i, name, parent, place: { lon: c[0], lat: c[1], zoom, name, extent: p.extent } };
+  }).filter(Boolean);
+}
+
+/* Fly to a searched place, pin it, then select the nearest scored cell. */
+function goPlace(pl) {
+  host.showMap();
+  if (!S.map) return;
+  if (!S.pin) {
+    const el = document.createElement('div'); el.className = 'jv-pin'; el.setAttribute('aria-hidden', 'true');
+    S.pin = new maplibregl.Marker({ element: el, anchor: 'bottom' });
+  }
+  S.pin.setLngLat([pl.lon, pl.lat]).addTo(S.map);
+  const e = pl.extent;
+  if (e && pl.zoom < 16 && Math.abs(e[2] - e[0]) < 0.6) S.map.fitBounds([[e[0], e[3]], [e[2], e[1]]], { padding: 40, maxZoom: 15, duration: 900 });
+  else S.map.flyTo({ center: [pl.lon, pl.lat], zoom: pl.zoom, duration: 900 });
+  /* The dots for the new view load after the move, so try a few times. */
+  const tryPick = (n) => {
+    const ok = selectAt(S.map.project([pl.lon, pl.lat]), 40);
+    if (ok && !(S.sel && S.sel.cell) && n < 4) setTimeout(() => tryPick(n + 1), 700);
+    else if (!ok) mapHint(t('find.outside'), false, 4000);
+  };
+  S.map.once('moveend', () => setTimeout(() => tryPick(0), 400));
 }
 
 const SORTS = {
@@ -684,10 +770,19 @@ async function loadAdmin() {
   S.map.addLayer({ id: 'kab-sel', type: 'line', source: 'kab', filter: ['==', ['get', 'k'], ''], paint: { 'line-color': '#ffffff', 'line-width': 2.2 } });
   S.map.on('click', (e) => {
     if (S.tool || (S.skipClick && Date.now() - S.skipClick < 400)) return;
+    selectAt(e.point, 7);
+  });
+  markSel();
+}
+
+/* Select the subdistrict under a screen point and the nearest dot within pad
+   pixels. Used by a click and after a street search lands. */
+function selectAt(point, pad) {
+  const e = { point };
+  {
     const f = S.map.queryRenderedFeatures(e.point, { layers: ['kec-fill'] })[0];
-    if (!f) return;
-    /* The nearest dot within a few pixels, if any, becomes the selected cell. */
-    const pad = 7, box = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];
+    if (!f) return false;
+    const box = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];
     const layers = S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-')).map((l) => l.id);
     let cell = null, best = 1e9;
     S.map.queryRenderedFeatures(box, { layers }).forEach((d) => {
@@ -695,11 +790,13 @@ async function loadAdmin() {
       if (dd < best) { best = dd; cell = d; }
     });
     S.sel = { k: f.properties.k, n: f.properties.n,
-      cell: cell ? { lon: cell.geometry.coordinates[0], lat: cell.geometry.coordinates[1], p: cell.properties.p, q: cell.properties.q, s: cell.properties.s } : null };
+      cell: cell ? { lon: cell.geometry.coordinates[0], lat: cell.geometry.coordinates[1], p: cell.properties.p, q: cell.properties.q, s: cell.properties.s,
+        key: S.index.files[cell.layer.id.slice(5)] ? cell.layer.id.slice(5) : null } : null };
+    if (S.sel.cell && S.sel.cell.key) cellWhy(S.sel.cell);
     drawSel(); markSel();
     if (window.innerWidth < 900) $('sel').previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  });
-  markSel();
+  }
+  return true;
 }
 
 /* ---------------------------------------------------------- place names
@@ -772,7 +869,7 @@ function drawLead() {
   s += '<polyline points="' + d.map((p, i) => x(i) + ',' + y(p.m)).join(' ') + '" fill="none" stroke="' + cm + '" stroke-width="2"/>';
   d.forEach((p, i) => {
     s += '<circle cx="' + x(i) + '" cy="' + y(p.r) + '" r="2.5" fill="' + css('--panel') + '" stroke="' + cr + '" stroke-width="1.5"/>';
-    s += '<circle cx="' + x(i) + '" cy="' + y(p.m) + '" r="3.5" fill="' + cm + '"><title>' + lab[p.cut] + ': ' + num(p.m, 3) + ' / ' + num(p.r, 3) + '</title></circle>';
+    s += '<circle cx="' + x(i) + '" cy="' + y(p.m) + '" r="3.5" fill="' + cm + '"><title>' + lab[p.cut] + ', ' + num(p.m, 3) + ' / ' + num(p.r, 3) + '</title></circle>';
   });
   s += '<text class="val" x="' + (x(0) + 7) + '" y="' + (y(d[0].m) - 8) + '">' + num(d[0].m) + '</text>';
   s += '<text x="' + (x(0) + 7) + '" y="' + (y(d[0].r) + 16) + '">' + num(d[0].r) + '</text>';
@@ -785,6 +882,9 @@ function drawLead() {
 }
 
 /* ------------------------------------------------------------------ map */
+const ROADS = { type: 'raster', tileSize: 256, maxzoom: 18, attribution: 'Esri, HERE, Garmin, OpenStreetMap contributors',
+  tiles: [ESRI + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}'] };
+
 function baseSource(key) {
   const b = BASEMAPS[key];
   return b.tiles ? { type: 'raster', tileSize: 256, tiles: b.tiles, maxzoom: b.maxzoom, attribution: b.attribution } : null;
@@ -807,10 +907,10 @@ function dotPaint() {
     'circle-stroke-color': '#0b0d10',
   };
 }
-/* Rare classes are drawn last so they stay visible: shortfall cells in the
-   outcome view, the higher chance bands in the chance view. The rank view
-   keeps file order, because every rank class is equally common. */
-const sortKey = () => (S.mode === 'rank' ? 0 : S.mode === 'chance' ? ['case', ['>', ['get', 'p'], 4], 0, ['get', 'p']] : ['get', 's']);
+/* Shortfall cells are drawn last in the outcome view so the rare class stays
+   visible. The chance and rank views keep file order, so that no class looks
+   more common on the map than it is. */
+const sortKey = () => (S.mode === 'outcome' ? ['get', 's'] : 0);
 
 function addDotLayer(id, source) {
   S.map.addLayer({ id, type: 'circle', source, layout: { 'circle-sort-key': sortKey() }, paint: dotPaint() }, 'home-line');
@@ -890,11 +990,47 @@ async function rawCells(key) {
   return S.raw[key];
 }
 
+/* The "why" file of one region and season: three bytes per cell, in the
+   order of the cell file (tools/build_why.py). */
+async function rawWhy(key) {
+  if (S.why[key]) return S.why[key];
+  if (!S.whyMeta) S.whyMeta = await (await fetch(BASE + 'data/cells/why.json')).json();
+  const n = S.index.files[key].n;
+  if (!S.whyMeta.files[key]) throw new Error('no why file');
+  const buf = await (await fetch(BASE + 'data/cells/' + key + '.why')).arrayBuffer();
+  S.why[key] = { g: new Uint8Array(buf, 0, n), nd: new Uint8Array(buf, n, n), lw: new Uint8Array(buf, 2 * n, n), typ: S.whyMeta.files[key] };
+  return S.why[key];
+}
+
+async function cellWhy(c) {
+  try {
+    const raw = await rawCells(c.key), w = await rawWhy(c.key), m = raw.meta, step = S.index.step;
+    const i0 = Math.round((c.lat - m.lat0) / step), j0 = Math.round((c.lon - m.lon0) / step);
+    let at = -1;
+    for (let i = 0; i < m.n; i++) if (raw.la[i] === i0 && raw.lo[i] === j0) { at = i; break; }
+    c.why = at < 0 || w.g[at] === 63 ? 'none' : { up: w.g[at] & 7, dn: (w.g[at] >> 3) & 7, nd: w.nd[at], lw: w.lw[at], typ: w.typ };
+  } catch (e) { c.why = 'none'; }
+  if (S.sel && S.sel.cell === c) drawSel();
+}
+
+function whyHtml(w) {
+  if (!w) return '<p class="quiet">' + t('why.wait') + '</p>';
+  if (w === 'none') return '';
+  const g = t('why.g'), v2 = (x) => num(x, 2);
+  return '<h4>' + t('why.h') + '</h4><dl class="kv">'
+    + '<dt>' + t('why.up') + '</dt><dd>' + (w.up < 7 ? g[w.up] + '<br><span class="hint">' + t('why.hint')[w.up] + '</span>' : t('why.nothing')) + '</dd>'
+    + '<dt>' + t('why.dn') + '</dt><dd>' + (w.dn < 7 ? g[w.dn] : t('why.nothing')) + '</dd>'
+    + '<dt>' + t('why.green') + '</dt><dd>' + (w.nd === 255 ? t('why.noimg') : v2(w.nd / 250) + ' (' + t('why.typ') + ' ' + v2(w.typ.ndvi) + ')') + '</dd>'
+    + '<dt>' + t('why.wet') + '</dt><dd>' + (w.lw === 255 ? t('why.noimg') : v2(w.lw / 250 - 0.5) + ' (' + t('why.typ') + ' ' + v2(w.typ.lswi) + ')') + '</dd></dl>'
+    + '<p class="src">' + t('why.src') + '</p>';
+}
+
 function setTool(on) {
   if (!S.map) return;
   S.tool = on;
   $('tool-area').setAttribute('aria-pressed', String(on));
   $('map').classList.toggle('boxing', on);
+  mapHint(on ? t('area.hint') : null, on);
   if (on) { S.map.dragPan.disable(); S.map.touchZoomRotate.disable(); } else { S.map.dragPan.enable(); S.map.touchZoomRotate.enable(); }
 }
 
@@ -913,12 +1049,14 @@ async function countArea() {
     const b = S.index.files[k].bbox;
     return b[0] <= a.e && b[2] >= a.w && b[1] <= a.n && b[3] >= a.s;
   });
-  if (keys.length > AREA_MAX_FILES) { a.state = 'big'; drawArea(); return; }
+  if (keys.length > AREA_MAX_FILES) { a.state = 'big'; drawArea(); mapHint(t('area.big'), false, 5000); return; }
   a.state = 'wait'; drawArea();
-  const step = S.index.step, mean = S.index.chance.mean, res = {};
+  const step = S.index.step, mean = S.index.chance.mean, res = {}, cand = [];
   for (const key of keys) {
     const c = await rawCells(key), m = c.meta, y = key.split('_')[1];
-    const r = res[y] || (res[y] = { n: 0, np: 0, exp: 0, short: 0, bands: [0, 0, 0, 0, 0] });
+    const r = res[y] || (res[y] = { n: 0, np: 0, exp: 0, short: 0, bands: [0, 0, 0, 0, 0], up: [0, 0, 0, 0, 0, 0, 0, 0], nd: 0, nn: 0, typ: 0 });
+    let w = null;
+    if (Number(y) === S.year) { try { w = await rawWhy(key); } catch (e) { w = null; } }
     const i0 = Math.ceil((a.s - m.lat0) / step), i1 = Math.floor((a.n - m.lat0) / step);
     const j0 = Math.ceil((a.w - m.lon0) / step), j1 = Math.floor((a.e - m.lon0) / step);
     for (let i = 0; i < m.n; i++) {
@@ -926,13 +1064,107 @@ async function countArea() {
       const code = c.co[i], band = (code >> 4) & 7;
       r.n++; r.short += (code >> 3) & 1;
       if (band <= 4) { r.np++; r.exp += mean[band]; r.bands[band]++; }
+      /* Candidate scouting points: this season's cells, highest chance band
+         first, then highest rank fifth. */
+      if (Number(y) === S.year && band >= 2 && band <= 4) cand.push([band * 8 + (code & 7), m.lat0 + c.la[i] * step, m.lon0 + c.lo[i] * step, band, code & 7, key]);
+      if (w && w.g[i] !== 63) { r.up[w.g[i] & 7]++; if (w.nd[i] !== 255) { r.nd += w.nd[i] / 250; r.nn++; r.typ += w.typ.ndvi; } }
     }
   }
   if (S.area !== a) return;
-  a.res = res; a.state = 'done'; drawArea();
+  a.res = res; a.pts = scoutPoints(cand); a.state = 'done'; drawArea(); revealArea();
+}
+
+/* The results sit in the side panel, which is easy to miss after drawing a
+   box. Scroll them into view, mark them briefly and say where they are. */
+function revealArea() {
+  const el = $('area'); if (!el) return;
+  el.previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  mapHint(t('area.done'), false, 4000);
+}
+
+/* Up to 10 places to visit: the highest-scored cells in the box, at least
+   300 m apart so the list is not ten neighbours of one hot spot. */
+const SCOUT_N = 10, SCOUT_GAP_M = 300;
+function scoutPoints(cand) {
+  cand.sort((x, y) => y[0] - x[0]);
+  const out = [];
+  for (const c of cand) {
+    if (out.length >= SCOUT_N) break;
+    const far = out.every((o) => {
+      const dx = (c[2] - o.lon) * 111320 * Math.cos(c[1] * Math.PI / 180), dy = (c[1] - o.lat) * 111320;
+      return dx * dx + dy * dy >= SCOUT_GAP_M * SCOUT_GAP_M;
+    });
+    if (far) out.push({ lat: c[1], lon: c[2], band: c[3], q: c[4], region: c[5].split('_')[0] });
+  }
+  return out;
+}
+
+function scoutHtml(pts) {
+  if (!pts) return '';
+  if (!pts.length) return '<h4>' + t('scout.h') + '</h4><p class="quiet">' + t('scout.none') + '</p>';
+  const rows = pts.map((p, i) => '<tr><td class="num">' + (i + 1) + '</td><td>' + t('leg.p')[p.band] + '</td><td>'
+    + '<a href="https://maps.google.com/?q=' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5) + '" target="_blank" rel="noopener">'
+    + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '</a></td></tr>').join('');
+  return '<h4>' + t('scout.h') + '</h4><table class="t"><thead><tr><th class="num">#</th><th>' + t('mode.chance') + '</th><th>' + t('scout.where') + '</th></tr></thead><tbody>'
+    + rows + '</tbody></table><p class="src">' + t('scout.note') + '</p>'
+    + '<div class="jv-exp"><button class="btn" data-exp="wa">' + t('scout.wa') + '</button><button class="btn" data-exp="csv">CSV</button>'
+    + '<button class="btn" data-exp="geojson">GeoJSON</button><button class="btn" data-exp="gpx">GPX</button><button class="btn" data-exp="print">' + t('scout.print') + '</button></div>';
+}
+
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* Exports of the selected box: the scouting list as WhatsApp text, CSV,
+   GeoJSON and GPX (for phone GPS apps), or a printed page. */
+function exportArea(kind) {
+  const a = S.area; if (!a || !a.pts) return;
+  const pts = a.pts, y = S.year, name = 'tailguard_points_' + y;
+  const label = (p) => t('leg.p')[p.band];
+  if (kind === 'csv') {
+    const lines = ['rank,lat,lon,chance_band,rank_fifth,region,season,model'].concat(pts.map((p, i) =>
+      [i + 1, p.lat.toFixed(5), p.lon.toFixed(5), '"' + label(p) + '"', p.q + 1, p.region, y, 'Java-wide LightGBM, data to 30 June'].join(',')));
+    download(name + '.csv', lines.join('\n'), 'text/csv');
+  } else if (kind === 'geojson') {
+    const fc = { type: 'FeatureCollection', properties: { season: y, model: 'TailGuard Java-wide LightGBM, data to 30 June', box: [a.w, a.s, a.e, a.n] },
+      features: pts.map((p, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [+p.lon.toFixed(5), +p.lat.toFixed(5)] },
+        properties: { rank: i + 1, chance_band: label(p), rank_fifth: p.q + 1, region: p.region } })) };
+    download(name + '.geojson', JSON.stringify(fc, null, 1), 'application/geo+json');
+  } else if (kind === 'gpx') {
+    const x = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="TailGuard" xmlns="http://www.topografix.com/GPX/1/1">\n'
+      + pts.map((p, i) => '<wpt lat="' + p.lat.toFixed(5) + '" lon="' + p.lon.toFixed(5) + '"><name>TG ' + (i + 1) + '</name><desc>' + x(label(p)) + '</desc></wpt>').join('\n')
+      + '\n</gpx>\n';
+    download(name + '.gpx', gpx, 'application/gpx+xml');
+  } else if (kind === 'wa') {
+    const msg = t('scout.msg') + ' ' + y + ':\n' + pts.map((p, i) => (i + 1) + '. ' + label(p) + ' https://maps.google.com/?q=' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5)).join('\n')
+      + '\n' + t('scout.honest');
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  } else if (kind === 'print') {
+    const w = window.open('', '_blank'); if (!w) return;
+    w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>TailGuard</title><style>body{font:14px sans-serif;margin:24px}td,th{border:1px solid #999;padding:4px 8px}table{border-collapse:collapse}</style>'
+      + '<h2>' + t('scout.h') + ', ' + y + '</h2><table><tr><th>#</th><th>' + t('leg.chance') + '</th><th>lat, lon</th><th>' + t('scout.done') + '</th></tr>'
+      + pts.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + label(p) + '</td><td>' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '</td><td></td></tr>').join('')
+      + '</table><p>' + t('scout.honest') + '</p>');
+    w.document.close(); w.print();
+  }
 }
 
 function clearArea() { S.area = null; if (S.map) showAreaBox(); drawArea(); }
+
+function areaWhy(r) {
+  const tot = r.up.slice(0, 6).reduce((x, y) => x + y, 0);
+  if (!tot || !r.nn) return '';
+  const g = t('why.g'), top = r.up.slice(0, 6).map((n, i) => [n, i]).sort((x, y) => y[0] - x[0]).filter((x) => x[0] / tot >= 0.1).slice(0, 3);
+  return '<h4>' + t('why.h') + '</h4><dl class="kv"><dt>' + t('why.areaup') + '</dt><dd>'
+    + top.map((x) => g[x[1]] + ' (' + Math.round(100 * x[0] / tot) + '% ' + t('why.cells') + ')').join('<br>') + '</dd>'
+    + '<dt>' + t('why.green') + '</dt><dd>' + num(r.nd / r.nn, 2) + ' (' + t('why.typ') + ' ' + num(r.typ / r.nn, 2) + ')</dd></dl>'
+    + '<p class="src">' + t('why.src') + '</p>';
+}
 
 function drawArea() {
   const el = $('area'); if (!el) return;
@@ -947,14 +1179,33 @@ function drawArea() {
     const seen = Object.keys(a.res).sort().map((y) => (a.res[y].n ? '<dt>' + t('sel.seen') + ' ' + y + '</dt><dd>' + in100(a.res[y].short / a.res[y].n)
       + ' (' + big(a.res[y].short * HA()) + ' ' + t('unit.ha') + ')</dd>' : '')).join('');
     const bands = r.np ? '<div class="bandbar" title="' + t('leg.chance') + '">' + r.bands.map((n, q) => (n ? '<i style="flex:' + n + ';background:' + RISK[q] + '" title="'
-      + t('leg.p')[q] + ': ' + big(n * HA()) + ' ' + t('unit.ha') + '"></i>' : '')).join('') + '</div>' : '';
+      + t('leg.p')[q] + ', ' + big(n * HA()) + ' ' + t('unit.ha') + '"></i>' : '')).join('') + '</div>' : '';
     el.innerHTML = '<dl class="kv"><dt>' + t('sel.cells') + '</dt><dd>' + big(r.n * HA()) + ' ' + t('unit.ha') + '</dd>'
       + '<dt>' + t('sel.chance') + ' ' + S.year + '</dt><dd>' + (r.np ? t('f.about') + ' ' + in100(r.exp / r.np) : '\u2013') + '</dd>'
       + '<dt>' + t('sel.java') + '</dt><dd>' + in100(javaRate()) + '</dd>'
       + '<dt>' + t('sel.exp') + '</dt><dd>' + (r.np ? big(r.exp * HA()) + ' ' + t('unit.ha') : '\u2013') + '</dd>' + seen + '</dl>'
-      + bands + '<button class="btn" id="jv-area-clear">' + t('tool.clear') + '</button>';
+      + bands + areaWhy(r) + scoutHtml(a.pts) + '<button class="btn" id="jv-area-clear">' + t('tool.clear') + '</button>';
   }
   $('area-clear').addEventListener('click', clearArea);
+  el.querySelectorAll('[data-exp]').forEach((b) => b.addEventListener('click', () => exportArea(b.dataset.exp)));
+}
+
+/* A short line over the map while the box tool is on, with a Cancel button,
+   so pressing Select area visibly does something. Also used for "box too
+   large", which used to show only in the side panel. */
+function mapHint(text, cancel, ms) {
+  let el = $('maphint');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'jv-maphint'; el.className = 'maphint'; el.setAttribute('role', 'status');
+    $('map').appendChild(el);
+  }
+  clearTimeout(mapHint.timer);
+  el.hidden = !text;
+  if (!text) return;
+  el.innerHTML = '<span></span>' + (cancel ? ' <button type="button" class="btn">' + t('area.cancel') + '</button>' : '');
+  el.firstChild.textContent = text;
+  if (cancel) el.querySelector('button').addEventListener('click', () => setTool(false));
+  if (ms) mapHint.timer = setTimeout(() => { el.hidden = true; }, ms);
 }
 
 /* Pointer events cover mouse and touch. The box is a plain element while it is
@@ -1048,6 +1299,8 @@ async function setYear(year) {
     S.map.removeLayer(l.id); S.map.removeSource(l.source);
   });
   S.detail = {};
+  if (S.sel) { S.sel.cell = null; drawSel(); }
+  if (S.area) countArea();
   S.map.getSource('overview').setData(await loadOverview(year));
   hideLoaded();
   applyText(); loadVisible();
@@ -1067,8 +1320,9 @@ function setBase(key) {
   const src = baseSource(key);
   if (src) {
     S.map.addSource('base', src);
-    S.map.addLayer({ id: 'base', type: 'raster', source: 'base' }, 'dots-overview');
+    S.map.addLayer({ id: 'base', type: 'raster', source: 'base' }, S.map.getLayer('roads') ? 'roads' : 'dots-overview');
   }
+  if (S.map.getLayer('roads')) S.map.setLayoutProperty('roads', 'visibility', key === 'sat' ? 'visible' : 'none');
 }
 
 async function buildMap() {
@@ -1091,11 +1345,24 @@ async function buildMap() {
     style.sources.base = src;
     style.layers.splice(1, 0, { id: 'base', type: 'raster', source: 'base' });
   }
+  /* Road and street lines with names over the satellite picture from zoom 11,
+     so a place can be found the way it is on Google Maps. */
+  style.sources.roads = ROADS;
+  style.layers.splice(src ? 2 : 1, 0, { id: 'roads', type: 'raster', source: 'roads', minzoom: 11,
+    layout: { visibility: S.base === 'sat' ? 'visible' : 'none' } });
   S.map = new maplibregl.Map({
     container: 'jv-map', style, bounds: JAVA_BOUNDS, fitBoundsOptions: { padding: 20 },
     attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, maxZoom: 16, minZoom: 5,
   });
   S.map.touchZoomRotate.disableRotation();
+  /* Basemap tiles that keep failing (blocked network, ad blocker) switch the
+     map to Plain once, with a note, instead of logging every tile. */
+  let tileFails = 0;
+  S.map.on('error', (ev) => {
+    if (!ev || ev.sourceId !== 'base' || S.base === 'none') return;
+    tileFails += 1;
+    if (tileFails === 12) { setBase('none'); tileFails = 0; if (!S.tool) mapHint(t('map.tilefail'), false, 6000); }
+  });
   S.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   S.map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 
@@ -1107,10 +1374,11 @@ async function buildMap() {
     S.map.getCanvas().style.cursor = hit ? 'pointer' : '';
     if (!hit) { pop.remove(); return; }
     const p = hit.properties;
-    pop.setLngLat(hit.geometry.coordinates).setHTML(
-      (p.p <= 4 ? t('pop.chance') + ': ' + t('leg.p')[p.p].toLowerCase() + '<br>' : '')
-      + t('pop.rank') + ': ' + t('leg.q')[p.q].toLowerCase() + '<br>' + t('pop.out') + ' ' + S.year + ': '
-      + (p.s ? t('leg.short').split(' (')[0].toLowerCase() : t('leg.normal').toLowerCase())).addTo(S.map);
+    const row = (k, v) => '<tr><td>' + k + '</td><td>' + v + '</td></tr>';
+    pop.setLngLat(hit.geometry.coordinates).setHTML('<table class="jv-pop">'
+      + (p.p <= 4 ? row(t('pop.chance'), t('leg.p')[p.p].toLowerCase()) : '')
+      + row(t('pop.rank'), t('leg.q')[p.q].toLowerCase())
+      + row(t('pop.out') + ' ' + S.year, (p.s ? t('leg.short').split(' (')[0] : t('leg.normal')).toLowerCase()) + '</table>').addTo(S.map);
   });
   S.map.on('moveend', loadVisible);
   S.map.on('moveend', placeNames);
@@ -1152,7 +1420,7 @@ const HTML = {
   <div class="box">
     <div class="ph"><h2 data-t="side.legend"></h2></div>
     <div class="body jv-body">
-      <p class="headline" id="jv-headline"></p>
+      <div class="headline" id="jv-headline"></div>
       <div class="legend" id="jv-legend"></div>
       <span class="chip" id="jv-legend-note"></span>
       <p class="note" data-t="map.note"></p>
@@ -1235,7 +1503,7 @@ const HTML = {
       <table class="t kvt"><tbody id="jv-checks"></tbody></table>
       <h3 data-t="side.limits"></h3>
       <table class="t kvt"><tbody id="jv-limits"></tbody></table>
-      <h3><span data-t="imp.title"></span>, <span class="jv-th-year"></span></h3>
+      <h3><span data-t="envi.title"></span>, <span class="jv-th-year"></span></h3>
       <table class="t kvt"><tbody id="jv-impact"></tbody></table>
       <h3 data-t="cost.title"></h3>
       <table class="t kvt"><tbody id="jv-cost"></tbody></table>

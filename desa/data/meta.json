@@ -28,7 +28,7 @@
  "sources": [
   "Sentinel-1 RTC dan Sentinel-2 L2A (ESA Copernicus, lewat Microsoft Planetary Computer)",
   "Copernicus DEM GLO-30 (ESA)",
-  "Saluran: OpenStreetMap contributors (ODbL)",
-  "Batas dan kode desa: cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025"
+  "Saluran dari OpenStreetMap contributors (ODbL)",
+  "Batas dan kode desa dari cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025"
  ]
 }

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TailGuard data files</title>
+<style>
+  body { margin: 0; background: #f2f3f5; color: #1d232b; font: 14px/1.5 "Source Sans 3", system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1, h2 { font-family: Lexend, system-ui, sans-serif; font-weight: 600; }
+  h1 { font-size: 20px; margin: 4px 0 6px; } h2 { font-size: 15px; margin: 22px 0 6px; }
+  a { color: #0f6b7d; }
+  table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid #d5d9de; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #e3e6ea; }
+  th { background: #f4f5f7; font-weight: 600; font-size: 12px; color: #4a525c; }
+  code, pre { font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { background: #fff; border: 1px solid #d5d9de; padding: 10px; overflow: auto; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #0d0f12; color: #d7dce2; } table, pre { background: #15181c; border-color: #2a3038; }
+    th { background: #1a1e23; color: #a8b0ba; } th, td { border-color: #262b32; } a { color: #5fb3c4; }
+  }
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">&larr; TailGuard</a></p>
+<h1>Data files (open, static, no key)</h1>
+<p>Every number on the site is read from these files. They are plain files on GitHub Pages: no account, no key, no rate limit beyond GitHub's. Base URL: <code>https://macrowowowo.github.io/tailguard-terminal/</code></p>
+
+<table>
+<thead><tr><th>Path</th><th>What</th><th>Fields</th><th>Updated</th></tr></thead>
+<tbody>
+<tr><td><code>java/data/java.json</code></td><td>Model test results per region and cutoff</td><td><code>lead[]</code> (cutoff, model AUC <code>m</code>, best rule <code>r</code>, regions won), <code>regions[]</code> (tile, name, bbox, tested, <code>folds[]</code> per season), <code>later</code>, <code>chance</code> (band edges, stated vs observed)</td><td>When the model is re-run</td></tr>
+<tr><td><code>java/data/districts.json</code></td><td>Counts per kabupaten and kecamatan</td><td><code>cell_ha</code>; <code>kab</code>/<code>kec</code>: code &rarr; [name, lat, lon]; <code>years[Y][level][code]</code> = [scored cells, top-fifth cells, shortfall seen, both, sum of chances]</td><td>When the model is re-run</td></tr>
+<tr><td><code>java/data/cells/index.json</code></td><td>Index of the cell files</td><td><code>step</code> (degrees per grid unit), <code>files[TILE_YEAR]</code> = {n, lat0, lon0, bbox, shortfall}, <code>chance.mean</code> per band</td><td>When the model is re-run</td></tr>
+<tr><td><code>java/data/cells/TILE_YEAR.bin</code></td><td>Every scored 80 m rice cell of one region and season</td><td>Binary: n &times; Uint16 lat steps, n &times; Uint16 lon steps, n &times; Uint8 code. lat = lat0 + step &times; value. Code bits 0&ndash;2 rank fifth, bit 3 shortfall seen, bits 4&ndash;6 chance band (0&ndash;4, 7 none)</td><td>When the model is re-run</td></tr>
+<tr><td><code>java/data/cells/TILE_YEAR.why</code>, <code>why.json</code></td><td>The model's own reasons per cell (LightGBM contributions, 30 June version)</td><td>Binary, same cell order: n bytes group (bits 0&ndash;2 raised most, 3&ndash;5 lowered most; 63 none), n bytes NDVI &times; 250, n bytes (LSWI + 0.5) &times; 250; 255 = no clear image. <code>why.json</code>: region typical NDVI and LSWI</td><td>When the model is re-run</td></tr>
+<tr><td><code>java/data/admin/kab.geojson</code>, <code>kec.geojson</code></td><td>Kabupaten and kecamatan outlines</td><td>GeoJSON; Kemendagri 2025 via cahyadsn/wilayah_boundaries (MIT)</td><td>Fixed</td></tr>
+<tr><td><code>desa/data/live/oni.json</code></td><td>El Ni&ntilde;o index</td><td><code>{fetched_utc, source, latest: {season, year, anom}, series[]}</code>, NOAA CPC</td><td>Every 6 hours (GitHub Actions)</td></tr>
+<tr><td><code>desa/data/live/bmkg/KODE.json</code>, <code>status.json</code></td><td>BMKG 3-day forecast per village (the 32 study villages)</td><td><code>{fetched_utc, kode, source, response}</code> (raw BMKG answer)</td><td>Every 6 hours (GitHub Actions)</td></tr>
+<tr><td><code>data/model.json</code>, <code>data/fields.geojson</code></td><td>The 2023 Indramayu pilot (logistic model, 1,600 fields)</td><td>Scores, baselines, ablation; field points with risk and outcome</td><td>Fixed (2023 study)</td></tr>
+<tr><td><code>desa/data/fields.json</code>, <code>wilayah.json</code></td><td>Village app data (pilot)</td><td>See <code>docs/DATA-CONTRACTS.md</code></td><td>Fixed (2023 study)</td></tr>
+</tbody>
+</table>
+
+<h2>Example: chance band of the cell nearest a point</h2>
+<pre>const base = 'https://macrowowowo.github.io/tailguard-terminal/java/data/cells/';
+const ix = await (await fetch(base + 'index.json')).json();
+const key = '48MZS_2026', m = ix.files[key];
+const buf = await (await fetch(base + key + '.bin')).arrayBuffer();
+const la = new Uint16Array(buf, 0, m.n), lo = new Uint16Array(buf, 2 * m.n, m.n), co = new Uint8Array(buf, 4 * m.n, m.n);
+// band = (co[i] >> 4) & 7; lat = m.lat0 + la[i] * ix.step; lon = m.lon0 + lo[i] * ix.step</pre>
+
+<h2>Licence and limits</h2>
+<p>Contains modified Copernicus Sentinel data (ESA). Boundaries MIT (cahyadsn/wilayah_boundaries). BMKG and NOAA data as published by them. The scores are a satellite estimate for 80 m cells, data to 30 June, tested on Java only; the Evidence tab has the test results and failures (Jember).</p>
+</main>
+</body>
+</html>
