@@ -323,3 +323,4 @@ table.t tbody tr { transition: none; }
   .btn, #find-list { transition: none; animation: none; }
   .btn:active:not(:disabled) { transform: none; }
 }
+.jv-exp { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
