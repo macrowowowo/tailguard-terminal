@@ -304,3 +304,6 @@ main p, main li, .note { max-width: 680px; }
 .jt .jr.tot { border-bottom: 0; border-top: 1px solid var(--rule2); font-weight: 600; }
 .more-link { font-weight: 600; color: var(--acc); text-decoration: none; }
 .more-link:hover { text-decoration: underline; }
+h1, h2, .card, .sub, #map, .strip { scroll-margin-top: 110px; }
+@media (min-width: 641px) { h1, h2, .card, .sub, #map, .strip { scroll-margin-top: 64px; } }
+@media (min-width: 1000px) { .dmap { top: 64px; } }

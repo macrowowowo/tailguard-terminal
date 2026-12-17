@@ -320,6 +320,8 @@ function initMap() {
     bounds: [[b[0], b[1]], [b[2], b[3]]],
     fitBoundsOptions: { padding: 24 },
   });
+  // Keep the canvas matched to its box when the layout changes (phone rotation, narrow screens).
+  if (window.ResizeObserver) new ResizeObserver(() => S.map && S.map.resize()).observe(document.getElementById('map'));
   S.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   S.map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
 

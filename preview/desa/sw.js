@@ -1,6 +1,6 @@
 /* Offline cache for TailGuard Desa. App files: cache first, updated in the
  * background. Data files: network first, cached copy when offline. */
-const V = 'tgd-preview-v6';
+const V = 'tgd-preview-v7';
 const APP = ['./', 'index.html', 'style.css', 'i18n.js', 'chart.js', 'store.js', 'app.js', 'icon.svg', 'icon-192.png',
   'manifest.webmanifest', 'data/meta.json', 'data/wilayah.json', 'data/fields.json', 'data/desa_polys.geojson', 'data/series/32.10.15.2009.json', 'data/series/32.12.30.2007.json',
   'vendor/maplibre-gl.js', 'vendor/qrcode.js',

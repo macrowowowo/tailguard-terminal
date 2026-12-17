@@ -423,8 +423,6 @@
         html += `<div class="card"><b>${esc(t('p.belum'))}</b><p class="chips">${belum.slice(0, 60).map((f) =>
           `<button type="button" class="chip" data-field="${esc(f.id)}">${esc(f.id)}</button>`).join('')}</p></div>`;
       }
-    } else {
-      html += `<p class="small muted">${esc(t('p.norend'))}</p>`;
     }
     // 2023: when the radar saw each field planted, against the official golongan schedule.
     const p23 = fl.filter((f) => f.plant23 !== null && f.plant23 !== undefined).map((f) => f.plant23).sort((a, b) => a - b);
@@ -443,6 +441,7 @@
     const gd = g.map((f) => doyToDate(2026, f.plant26));
     const last = S.meta.data_dates && S.meta.data_dates.sentinel1_last_2026;
     html += progressBlock(t('p.gadu'), g.length, fl.length, gd, t('p.src', { d: fmtIso(last) }));
+    if (!r) html += `<p class="small muted">${esc(t('p.norend'))}</p>`;
     html += `<p class="small muted">${esc(t('p.how'))}</p>`;
     box.innerHTML = html;
   }

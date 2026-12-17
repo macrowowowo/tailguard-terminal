@@ -741,3 +741,37 @@ footer a:hover { color: var(--amber); }
 #statusbar .controls {
   box-shadow: -8px 0 10px -8px rgba(22, 27, 34, 0.18);
 }
+
+
+/* ===========================================================================
+   16. PHONE
+   Below 700 px the desk-console layout (fixed-height panels side by side)
+   cannot fit, so the page becomes one scrolling column: status cells and
+   tabs scroll sideways inside their own strips, the active panel takes its
+   natural height, and the map gets a fixed share of the screen.
+   ========================================================================= */
+body { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 700px) {
+  html, body { height: auto; }
+  body { height: auto; min-height: 100vh; overflow: visible; grid-template-rows: auto auto auto auto; }
+  #statusbar { flex-wrap: nowrap; overflow-x: auto; height: 34px; }
+  #statusbar .cell { padding: 0 var(--sp-4); }
+  #statusbar .cell.controls { position: sticky; right: 0; background: var(--panel-alt); }
+  #tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; position: sticky; top: 0; z-index: 30; }
+  #tabs::-webkit-scrollbar { display: none; }
+  #tabs button { flex: none; min-height: 44px; }
+  main { overflow: visible; }
+  .panel[data-active="true"] { position: relative; inset: auto; display: block; overflow: visible; }
+  .panel[data-active="true"] > * { min-width: 0; }
+  #panel-map #map { height: 62vh; min-height: 320px; }
+  .panel .ph { flex-wrap: wrap; }
+  #book-chart, #cum-chart, #field-ndvi, #field-vh, #area-ndvi, #area-book, #roc-chart { min-height: 260px; }
+  table.t { display: block; overflow-x: auto; }
+  footer { flex-wrap: wrap; height: auto; }
+  .ph .right { display: flex; flex-wrap: wrap; gap: 6px; margin-left: 0; width: 100%; }
+  .ph .right > span[style] { display: none; }
+  .ph .src { white-space: normal; overflow-wrap: anywhere; width: 100%; }
+  .box { min-width: 0; }
+  #statusbar .cell.controls { box-shadow: -8px 0 8px -6px rgba(0,0,0,.35); }
+}
+@media (max-width: 700px) { footer > span:first-child { display: none; } }
