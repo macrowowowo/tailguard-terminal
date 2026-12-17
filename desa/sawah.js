@@ -39,18 +39,18 @@
       of100: 'Dari 100 sawah dengan skor seperti ini, sekitar {x} kurang tanam pada kemarau.',
       lt1: 'Dari 100 sawah dengan skor seperti ini, kurang dari 1 yang kurang tanam pada kemarau.',
       whyLo: 'Alasan utama skornya rendah', gN: ['Kehijauan menjelang akhir Juni', 'Tanaman sepanjang musim', 'Kebasahan dan genangan', 'Sawah di sekitarnya', 'Ketinggian dan tutupan lahan', 'Jumlah citra jernih'], normal: 'terlihat normal',
-      when: 'Tayangan ulang kemarau 2026, data satelit sampai 30 Juni 2026. Prakiraan berikutnya: Juni 2027.',
+      when: 'Tayangan ulang kemarau 2026, data satelit sampai 30 Juni 2026. Prakiraan berikutnya pada Juni 2027.',
       why: 'Alasan utama dari model', whyNone: 'Alasan per petak belum tersedia untuk wilayah ini.',
       g: ['Kurang hijau menjelang akhir Juni', 'Tanaman musim ini lemah atau terlambat', 'Tanah kering atau belum ada genangan', 'Sawah di sekitarnya terlihat sama', 'Tanah lebih tinggi atau miring', 'Sedikit citra jernih karena awan'],
-      act: 'Yang bisa dilakukan sekarang',
+      act: 'Langkah yang disarankan',
       actHi: 'Tanyakan PPL Anda soal giliran air dan jadwal tanam kemarau. Cek sawah langsung.',
       actLo: 'Tidak ada tanda khusus. Tetap ikuti jadwal tanam dari PPL atau P3A.',
       actSrc: 'Saran umum, bukan hasil model.',
       honest: 'Ini perkiraan dari satelit, bukan kepastian. Cek langsung di sawah dan tanyakan PPL.',
       region: 'Wilayah', tested: 'diuji dalam uji terkunci', later: 'diperiksa kemudian dengan aturan yang sama', other: 'dinilai, belum diuji',
-      reveal: 'Lihat yang terjadi (Juli–November 2026)', seenS: 'Satelit melihat: kurang tanam pada kemarau 2026.', seenN: 'Satelit melihat: ada tanaman kemarau 2026 seperti biasa.',
+      reveal: 'Lihat yang terjadi (Juli–November 2026)', seenS: 'Satelit melihat kurang tanam pada kemarau 2026.', seenN: 'Satelit melihat ada tanaman kemarau 2026 seperti biasa.',
       say: 'Bacakan', share: 'Kirim ke WhatsApp', check: 'Catat cek lapangan di sini', change: 'Ganti sawah', dist: '{m} m dari titik Anda',
-      msg: 'TailGuard, sawah saya ({ll}): {lvl}. {x100} {when} Peta: {url}',
+      msg: 'TailGuard, sawah saya ({ll}). {lvl}. {x100} {when} Peta {url}',
       uji: 'Uji pengguna (untuk tim)', ujiP: 'Isi bersama petani atau PPL setelah mereka mencoba aplikasi. Tanpa nama, tanpa NIK. Tersimpan di HP ini.',
       consent: 'Orang ini setuju jawabannya dicatat (tanpa nama).', role: 'Peran', roles: ['petani', 'PPL', 'P3A / kelompok tani', 'lainnya'],
       q1: 'Apakah Anda akan memakai daftar seperti ini pada bulan Juni?', q1o: ['ya', 'mungkin', 'tidak'],
@@ -59,14 +59,14 @@
       ask: 'Tanya TailGuard', askP: 'Jawaban diambil dari data aplikasi ini saja, dengan sumbernya. Tidak ada AI yang mengarang jawaban.',
       qs: ['Kenapa sawah saya begini?', 'Seberapa yakin perkiraan ini?', 'Apa yang harus saya lakukan?', 'Bagaimana El Niño sekarang?', 'Apa yang tidak bisa dilakukan TailGuard?'],
       src: 'Sumber', noData: 'Data ini tidak ada di aplikasi, jadi tidak dijawab.',
-      aWhyHi: '{head}: {g}. {hint}', aWhyLo: '{head}: {g}.',
-      aGreen: 'Kehijauan di citra jernih terakhir: {v} (umumnya di wilayah ini {t}).', aWet: 'Kebasahan: {v} (umumnya {t}).',
+      aWhyHi: '{head} adalah {g}. {hint}', aWhyLo: 'Skornya rendah terutama karena {g}.',
+      aGreen: 'Kehijauan di citra jernih terakhir adalah {v} (umumnya di wilayah ini {t}).', aWet: 'Kebasahan adalah {v} (umumnya {t}).',
       hint: ['Biasanya berarti lahan kurang hijau dibanding sekitarnya pada bulan Juni, jadi tanda tanaman baru sedikit.', 'Biasanya berarti tanaman utama musim ini puncaknya terlambat atau lemah.', 'Biasanya berarti tanah lebih kering atau belum digenangi untuk tanam.', 'Biasanya berarti sawah di sekitarnya juga terlihat begitu.', 'Biasanya berarti lahan lebih tinggi atau miring, atau sawah di sekitarnya sedikit.', 'Biasanya berarti awan membuat citra jernih sedikit, jadi model kurang yakin.'],
-      aSure1: '{x100}', aSure2: 'Di wilayah {r}, pada kemarau 2026 model mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}; 1 = sempurna, 0,5 = sama dengan menebak).',
+      aSure1: '{x100}', aSure2: 'Di wilayah {r}, pada kemarau 2026 model mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}, dengan 1 berarti sempurna dan 0,5 berarti sama dengan menebak).',
       aSure2no: 'Wilayah {r} belum punya cukup sawah gagal di 2026 untuk diuji sendiri.',
       aSure3: 'Di 10 wilayah uji, dengan data sampai 1 Juni, model menang dari aturan terbaik di 10 dari 10 wilayah. Belum ada cek lapangan langsung.',
-      aDo: '{act} Bila air kurang: atur giliran air dengan P3A, pertimbangkan varietas tahan kering yang dianjurkan PPL, dan ikuti kalender tanam KATAM. Ini saran umum, bukan hasil model.',
-      aOni: 'Indeks El Niño (ONI) terbaru: {a} ({s} {y}). {txt} Diambil {d}.', oniEl: 'Di atas +0,5 berarti El Niño; kemarau biasanya lebih kering.', oniLa: 'Di bawah −0,5 berarti La Niña.', oniNeu: 'Antara −0,5 dan +0,5 berarti netral.',
+      aDo: '{act} Bila air kurang, atur giliran air dengan P3A, pertimbangkan varietas tahan kering yang dianjurkan PPL, dan ikuti kalender tanam KATAM. Ini saran umum, bukan hasil model.',
+      aOni: 'Indeks El Niño (ONI) terbaru adalah {a} ({s} {y}). {txt} Diambil {d}.', oniEl: 'Di atas +0,5 berarti El Niño. Kemarau biasanya lebih kering.', oniLa: 'Di bawah −0,5 berarti La Niña.', oniNeu: 'Antara −0,5 dan +0,5 berarti netral.',
       aCant: 'Curah hujan bukan masukan model. Angka ini untuk petak satelit 80 m, bukan satu petak sawah. Model memperkirakan kurang tanam musim kemarau, bukan musim hujan, hama atau harga. Di Jember model gagal (nilai 0,51). Belum ada cek lapangan.'
     },
     en: {
@@ -80,18 +80,18 @@
       of100: 'Of 100 fields with a score like this, about {x} had a dry-season planting shortfall.',
       lt1: 'Of 100 fields with a score like this, fewer than 1 had a dry-season planting shortfall.',
       whyLo: 'Main reason the score is low', gN: ['Greenness near the end of June', 'The crop over the season', 'Wetness and flooding', 'Fields around it', 'Height and land cover', 'Number of clear images'], normal: 'looks normal',
-      when: 'Replay of the 2026 dry season, satellite data to 30 June 2026. Next forecast: June 2027.',
+      when: 'Replay of the 2026 dry season, satellite data to 30 June 2026. Next forecast in June 2027.',
       why: 'Main reason from the model', whyNone: 'Per-cell reasons are not available for this region yet.',
       g: ['Less green near the end of June', 'This season\'s crop weak or late', 'Dry soil or no recent flooding', 'Fields around it look the same', 'Higher or sloping ground', 'Few clear images because of cloud'],
-      act: 'What you can do now',
+      act: 'Suggested next step',
       actHi: 'Ask your PPL about water turns and the dry-season planting date. Check the field yourself.',
       actLo: 'No special sign. Keep to the planting schedule from your PPL or P3A.',
       actSrc: 'General guidance, not a model output.',
       honest: 'This is a satellite estimate, not a certainty. Check the field yourself and ask your PPL.',
       region: 'Region', tested: 'tested in the locked test', later: 'checked later with the same rules', other: 'scored, not tested',
-      reveal: 'See what happened (July–November 2026)', seenS: 'Satellites saw: a planting shortfall in the 2026 dry season.', seenN: 'Satellites saw: a dry-season crop in 2026 as usual.',
+      reveal: 'See what happened (July–November 2026)', seenS: 'Satellites saw a planting shortfall in the 2026 dry season.', seenN: 'Satellites saw a dry-season crop in 2026 as usual.',
       say: 'Read aloud', share: 'Send to WhatsApp', check: 'Record a field check here', change: 'Change field', dist: '{m} m from your point',
-      msg: 'TailGuard, my field ({ll}): {lvl}. {x100} {when} Map: {url}',
+      msg: 'TailGuard, my field ({ll}). {lvl}. {x100} {when} Map {url}',
       uji: 'User test (for the team)', ujiP: 'Fill in with the farmer or PPL after they try the app. No name, no NIK. Saved on this phone.',
       consent: 'This person agrees to their answers being recorded (no name).', role: 'Role', roles: ['farmer', 'PPL', 'P3A / farmer group', 'other'],
       q1: 'Would you use a list like this in June?', q1o: ['yes', 'maybe', 'no'],
@@ -100,14 +100,14 @@
       ask: 'Ask TailGuard', askP: 'Answers come only from this app\'s own data, with the source shown. No AI makes up an answer.',
       qs: ['Why does my field show this?', 'How sure is this?', 'What should I do?', 'What is El Niño doing now?', 'What can TailGuard not do?'],
       src: 'Source', noData: 'This data is not in the app, so there is no answer.',
-      aWhyHi: '{head}: {g}. {hint}', aWhyLo: '{head}: {g}.',
-      aGreen: 'Greenness in the last clear image: {v} (typical for this region {t}).', aWet: 'Wetness: {v} (typical {t}).',
-      hint: ['Usually: less green than the land around it in June, so little sign of a new crop.', 'Usually: this season\'s main crop peaked late or weakly.', 'Usually: drier soil or no flooding for planting yet.', 'Usually: the fields around it look the same way.', 'Usually: higher or sloping ground, or little rice land around it.', 'Usually: clouds left few clear images, so the model is less sure.'],
-      aSure1: '{x100}', aSure2: 'In the {r} region in the 2026 dry season, the model ranked fields better than the best simple rule (AUC {m} vs {rr}; 1 = perfect, 0.5 = guessing).',
+      aWhyHi: '{head} is {g}. {hint}', aWhyLo: 'The score is low mainly because {g}.',
+      aGreen: 'Greenness in the last clear image was {v} (typical for this region {t}).', aWet: 'Wetness was {v} (typical {t}).',
+      hint: ['This usually means less green than the land around it in June, so little sign of a new crop.', 'This usually means this season\'s main crop peaked late or weakly.', 'This usually means drier soil or no flooding for planting yet.', 'This usually means the fields around it look the same way.', 'This usually means higher or sloping ground, or little rice land around it.', 'This usually means clouds left few clear images, so the model is less sure.'],
+      aSure1: '{x100}', aSure2: 'In the {r} region in the 2026 dry season, the model ranked fields better than the best simple rule (AUC {m} vs {rr}, where 1 is perfect and 0.5 is guessing).',
       aSure2no: 'The {r} region did not have enough shortfall fields in 2026 to be tested on its own.',
       aSure3: 'Across the 10 test regions, with data to 1 June, the model beat the best rule in 10 of 10. There is no ground-level field check yet.',
-      aDo: '{act} If water is short: agree water turns with the P3A, consider a drought-tolerant variety your PPL recommends, and follow the KATAM planting calendar. This is general guidance, not a model output.',
-      aOni: 'Latest El Niño index (ONI): {a} ({s} {y}). {txt} Fetched {d}.', oniEl: 'Above +0.5 means El Niño; the dry season is usually drier.', oniLa: 'Below −0.5 means La Niña.', oniNeu: 'Between −0.5 and +0.5 means neutral.',
+      aDo: '{act} If water is short, agree water turns with the P3A, consider a drought-tolerant variety your PPL recommends, and follow the KATAM planting calendar. This is general guidance, not a model output.',
+      aOni: 'The latest El Niño index (ONI) is {a} ({s} {y}). {txt} Fetched {d}.', oniEl: 'Above +0.5 means El Niño. The dry season is usually drier.', oniLa: 'Below −0.5 means La Niña.', oniNeu: 'Between −0.5 and +0.5 means neutral.',
       aCant: 'Rainfall is not a model input. The number is for an 80 m satellite cell, not one paddy plot. The model estimates dry-season planting shortfall, not the wet season, pests or prices. It failed in Jember (AUC 0.51). There is no field check yet.'
     }
   };
@@ -285,10 +285,10 @@
     card.innerHTML = `<div class="card sw-card ${hi ? 'hi' : 'lo'}">
         <p class="sw-lvl">${hi ? '⚠️' : '✅'} <b>${esc(lvl)}</b></p>
         <p class="sw-x">${esc(chanceText(c.band))}</p>
-        <p><b>${esc(reasonHead)}:</b> ${esc(reason)}</p>
-        <p><b>${esc(T('act'))}:</b> ${esc(hi ? T('actHi') : T('actLo'))} <span class="small muted">(${esc(T('actSrc'))})</span></p>
+        <p><span class="small muted">${esc(reasonHead)}</span><br>${esc(reason)}</p>
+        <p><span class="small muted">${esc(T('act'))}</span><br>${esc(hi ? T('actHi') : T('actLo'))} <span class="small muted">(${esc(T('actSrc'))})</span></p>
         <p class="sw-honest">${esc(T('honest'))}</p>
-        <p class="small muted">${esc(T('when'))}<br>${esc(T('region'))}: ${esc(regionText(c.tile))} · ${esc(T('dist', { m: Math.round(c.d) }))}</p>
+        <p class="small muted">${esc(T('when'))}<br>${esc(T('region'))} ${esc(regionText(c.tile))} · ${esc(T('dist', { m: Math.round(c.d) }))}</p>
         <div class="row">
           <button class="btn" id="sw-say" type="button">🔊 ${esc(T('say'))}</button>
           <button class="btn" id="sw-share" type="button">💬 ${esc(T('share'))}</button>
@@ -300,7 +300,7 @@
         <p id="sw-seen" hidden></p>
       </div>
       ${askHtml()}`;
-    const text = () => [lvl + '.', chanceText(c.band), reasonHead + ': ' + reason + '.', T('honest')].join(' ');
+    const text = () => [lvl + '.', chanceText(c.band), reasonHead + '. ' + reason + '.', T('honest')].join(' ');
     $('sw-say').onclick = () => {
       step('read_aloud');
       if (!('speechSynthesis' in window)) return;
@@ -345,7 +345,8 @@
       if (!c.why) return { a: T('whyNone'), src: 'java/data/cells/why.json' };
       const g = hi ? (w.up != null ? T('g')[w.up] : null) : (w.dn != null ? T('gN')[w.dn] + ' ' + T('normal') : null);
       if (!g) return { a: T('whyNone'), src: 'java/data/cells/why.json' };
-      let a = hi ? T('aWhyHi', { head: T('why'), g, hint: T('hint')[w.up] }) : T('aWhyLo', { head: T('whyLo'), g });
+      const gl = g.charAt(0).toLowerCase() + g.slice(1);
+      let a = hi ? T('aWhyHi', { head: T('why'), g: gl, hint: T('hint')[w.up] }) : T('aWhyLo', { head: T('whyLo'), g: gl });
       if (w.typ) {
         a += ' ' + T('aGreen', { v: n2(w.ndvi), t: n2(w.typ.ndvi) }) + ' ' + T('aWet', { v: n2(w.lswi), t: n2(w.typ.lswi) });
       }
@@ -361,7 +362,7 @@
         src: 'java/data/cells/index.json (chance), java/data/java.json (regions, lead)' };
     }
     if (q === 2) {
-      return { a: T('aDo', { act: hi ? T('actHi') : T('actLo') }), src: 'KATAM Terpadu (katam.litbang.pertanian.go.id); IRRI, alternate wetting and drying' };
+      return { a: T('aDo', { act: hi ? T('actHi') : T('actLo') }), src: 'KATAM Terpadu (katam.litbang.pertanian.go.id), IRRI alternate wetting and drying' };
     }
     if (q === 3) {
       let o = null;
@@ -382,7 +383,7 @@
         document.querySelectorAll('.sw-qs [data-q]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         const r = await answer(+b.dataset.q, c, hi);
         $('sw-ans').innerHTML = `<p class="sw-a"><b>${esc(T('qs')[+b.dataset.q])}</b><br>${esc(r.a)}</p>
-          <p class="small muted">${esc(T('src'))}: ${esc(r.src)}</p>
+          <p class="small muted">${esc(T('src'))} ${esc(r.src)}</p>
           <button class="btn ghost" type="button" id="sw-asay">🔊 ${esc(T('say'))}</button>`;
         $('sw-asay').onclick = () => {
           if (!('speechSynthesis' in window)) return;
@@ -415,7 +416,7 @@
   function wireUji() {
     const f = $('sw-uji');
     const count = () => { $('sw-ujin').textContent = T('nU', { n: ujiAll().length }); };
-    const stepsLine = () => { $('sw-steps').textContent = T('steps') + ': ' + (Object.keys(D.steps).join(', ') || '—'); };
+    const stepsLine = () => { $('sw-steps').textContent = T('steps') + ' ' + (Object.keys(D.steps).join(', ') || '—'); };
     f.closest('details').addEventListener('toggle', stepsLine);
     count();
     f.onsubmit = (e) => {
