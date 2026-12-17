@@ -26,6 +26,7 @@
 
 <nav class="tabs" aria-label="Menu">
   <a href="#beranda" data-tab="beranda" data-i="nav.home">Beranda</a>
+  <a href="#sawah" data-tab="sawah" data-i="nav.sawah">Sawah saya</a>
   <a href="#desa" data-tab="desa" data-i="nav.desa">Desa</a>
   <a href="#lahan" data-tab="lahan" data-i="nav.field">Lahan</a>
   <a href="#cek" data-tab="cek" data-i="nav.check">Cek lapangan</a>
@@ -42,6 +43,7 @@
       <p class="modelnote" data-i="home.model">Model di sini: uji coba 2023 (regresi logistik, 6 masukan, satu area 11 km). Peta Jawa di situs utama memakai model LightGBM seluruh Jawa dari makalah.</p>
       <p data-i="home.p">TailGuard membaca radar dan citra satelit Sentinel untuk setiap petak contoh: kapan ditanam, apakah gagal pada El Niño 2023, dan seberapa jauh dari air irigasi. Pilih desa untuk melihat daftar kunjungan untuk PPL.</p>
     </div>
+    <a class="btn sw-big sw-home" href="#sawah" data-i="home.sawah">📍 Sawah saya: cek satu sawah di Jawa</a>
     <div id="res" class="card res"></div>
     <div id="oni" class="card oni" hidden></div>
     <label class="search">
@@ -50,6 +52,11 @@
     </label>
     <ul id="results" class="results" aria-live="polite"></ul>
     <p class="small muted" id="home-note"></p>
+  </section>
+
+  <!-- SAWAH SAYA: one farmer, one field, Java-wide model (sawah.js) -->
+  <section id="v-sawah" class="view" hidden>
+    <div id="sw-body"></div>
   </section>
 
   <!-- DESA -->
@@ -112,6 +119,7 @@
 <script src="i18n.js"></script>
 <script src="chart.js"></script>
 <script src="store.js"></script>
+<script src="sawah.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
