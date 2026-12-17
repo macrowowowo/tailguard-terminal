@@ -525,6 +525,14 @@
 
   function byYear(points, y) { return (points || []).filter((p) => p[0].slice(0, 4) === String(y)); }
 
+  function adviceHtml(f) {
+    const tr = tier(f);
+    if (!tr) return '';
+    const items = (t('adv.' + tr) || []).slice();
+    if (tr < 3 && f.hac !== null && f.hac > 0.5) items.push(t('adv.hac', { m: num(f.hac, 1) }));
+    return `<div class="card advice"><b>${esc(t('adv.h'))}</b><ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="small muted">${esc(t('adv.src'))}</p></div>`;
+  }
+
   async function renderField() {
     const box = $('f-body');
     const f = S.byId[S.field];
@@ -559,6 +567,7 @@
         <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
           `<li class="${r.up ? 'up' : 'dn'}">${r.up ? '▲' : '▼'} ${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">—</p>`}</div>
       </div>
+      ${adviceHtml(f)}
       <div class="card"><b>${esc(t('f.chart1'))}</b><div id="c-vh" class="chart"></div></div>
       <div class="card"><b>${esc(t('f.chart2'))}</b><div id="c-nd" class="chart"></div></div>
       <p class="small muted">Sentinel-1 RTC, Sentinel-2 L2A (ESA Copernicus)</p>`;
