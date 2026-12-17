@@ -59,7 +59,7 @@ const T = {
     'sel.none': 'Click a dot or a subdistrict on the map, or search for a district',
     'cell.h': 'Cell (80 m)', 'cell.at': 'Location', 'cell.chance': 'Chance', 'cell.rank': 'Rank in its region', 'cell.out': 'Seen', 'cell.nochance': 'not stated', 'cell.why': 'What drives the score', 'cell.whyv': 'Wetness and greenness of the latest images, see Model tab',
     'adv.h': 'What can be done', 'adv.src': 'General guidance, not a model output. Sources: IRRI (alternate wetting and drying); Balitbangtan, Kementan (Inpari Tadah Hujan varieties); Kementan KATAM Terpadu (planting calendar).',
-    'adv': [['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Check water reaches it.', 'Ask the P3A whether water turns reach this area. Alternate wetting and drying (AWD) stretches the water that does arrive.'], ['Visit early.', 'Check whether the land is planted and whether water reaches it. If planting is late, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or a palawija crop may fit better. Use AWD.'], ['Visit first.', 'Check whether the land is planted and whether water reaches it. If planting is late, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or a palawija crop may fit better. Use AWD.']],
+    'adv': [['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Ask about the plan.', 'Ask whether a dry-season rice crop is planned here, or palawija or a rest. If water is the reason, ask the P3A whether water turns reach this area; AWD stretches the water that does arrive.'], ['Visit early.', 'Ask whether a dry-season rice crop is planned, or palawija or a rest. If water is the reason: check whether it reaches the land, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or palawija may fit better, and use AWD.'], ['Visit first.', 'Ask whether a dry-season rice crop is planned, or palawija or a rest. If water is the reason: check whether it reaches the land, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or palawija may fit better, and use AWD.']],
     'share.wa': 'Share to WhatsApp', 'share.print': 'Print', 'share.avg': 'Java average', 'share.src': 'Sentinel-2, data to 30 June', 'lim.to': 'to', 'lim.tiles': 'tiles',
     'lim.l1': 'Later check, margin at 1 June', 'lim.l2': 'Later check, margin at 30 June', 'lim.inel': 'Later tiles too small to score', 'lim.spread': 'Shortfall seen where 3 to 10 in 100 was stated, by tile', 'lim.mid': 'middle 80% of tiles', 'lim.max': 'Highest chance the model states',
     'sel.nodata': 'No rice cells scored',
@@ -80,7 +80,7 @@ const T = {
     'adds.jun1': '1 June, a month before the season', 'adds.jun30': '30 June, season starting', 'adds.test': '10 tested', 'adds.later': '13 more, checked later',
     'adds.yes': 'Adds', 'adds.yesv': 'A clear early warning on 1 June, one model for all of Java, a chance for every 80 m cell',
     'adds.no': 'Does not add', 'adds.nov': 'At 30 June the lead is small and not clear in the later check. Jember scores 0.51 (no skill).',
-    'head.early': 'Early warning, 1 June:', 'head.vs': 'vs best rule', 'head.won': 'ahead in', 'head.of': 'of', 'head.reg': 'tested regions', 'head.later': 'in the later check',
+    'head.early': 'Early warning, 1 June:', 'head.vs': 'vs best rule', 'head.won': 'ahead in', 'head.of': 'of', 'head.reg': 'tested regions', 'head.later': 'in the later check', 'head.map': 'Map shows the 30 June version:',
     'later.note': 'These tiles were scored on 17 December 2026, after the test, with the same rules and no change to the model. No tile here was used for training.',
     'lead.note': 'Mean of the ten tested regions. The band is the 95% range. From 15 July the season being scored has started, so those points are monitoring, not forecasts.',
     'lead.model': 'Model', 'lead.rule': 'Best single rule', 'lead.fc': 'Before the season', 'lead.nc': 'Season under way',
@@ -105,17 +105,17 @@ const T = {
       ['Rest of Java', 'Scored after the test, same rules', 'later'],
       ['Indramayu study area', 'Scored, not counted in the test'],
     ],
-    'imp.title': 'Environmental impact', 'cost.title': 'Cost and scale',
-    'imp.problem': 'Problem', 'imp.problemv': 'In El Niño dry seasons, irrigated rice land is left unplanted or lost because water does not reach every block.',
+    'envi.title': 'Environmental impact', 'cost.title': 'Cost and scale',
+    'imp.problem': 'Problem', 'imp.problemv': 'In El Niño dry seasons, more irrigated rice land has no dry-season rice crop, or is planted and then lost. The satellite cannot tell whether water, a farmer\'s choice or a palawija crop is the reason.',
     'imp.ha': 'Rice land at risk', 'imp.hav': '{exp} ha expected, {seen} ha seen (sum of 104 districts)',
-    'imp.t': 'Rice at risk (estimate)', 'imp.tv': 'about {t} tonnes of unhusked rice (GKG): expected ha \u00d7 5.29 t/ha (BPS 2023: 53.98 Mt GKG on 10.21 Mha harvested)',
-    'imp.visit': 'Field visits', 'imp.visitv': 'Checking the highest fifth of cells first finds {both}% of the shortfall cells, so visits and water go where they are needed',
-    'imp.water': 'Water', 'imp.waterv': 'Alternate wetting and drying in flagged areas can cut irrigation water by up to about 30% (IRRI)',
+    'imp.t': 'What this is not', 'imp.tv': 'Not a harvest-loss estimate. 84% of shortfall cells had no dry-season crop seen, so there was no crop to lose. The chance values add only a little over one flat average (Brier skill 0.059); ranking is the stronger result (30 June AUC 0.83 in the tested regions).',
+    'imp.visit': 'Field visits', 'imp.visitv': 'With the 30 June scores, checking the highest fifth of cells first finds {both}% of the shortfall cells seen',
+    'imp.water': 'Water', 'imp.waterv': 'Where a flagged field is planted and short of water, alternate wetting and drying can cut irrigation water by up to about 30% (IRRI)',
     'imp.time': 'Adaptation time', 'imp.timev': 'The 1 June version of the model warns about a month before the dry-season crop: time to change planting date, variety or water turns',
     cost: [
       ['Satellite data', 'Free (Copernicus Sentinel-2, public AWS bucket)'],
       ['Hosting and live data', 'Free (GitHub Pages, GitHub Actions every 6 hours)'],
-      ['Compute per season, all of Java', 'About 1 to 2 hours on one 4-core computer, mostly downloading imagery (measured 17 Dec 2026)'],
+      ['Compute per season, all of Java', 'Several hours on one 4-core computer, mostly downloading imagery; the ten-region test took about 3 hours'],
       ['Area covered', '{area} ha of rice land, 104 districts, 80 m cells'],
       ['Cost per hectare', 'Close to zero beyond one computer and staff time'],
       ['Extension staff time', 'One fifth of the land to check first instead of all of it'],
@@ -154,7 +154,7 @@ const T = {
       ['Weather and air quality', 'Open-Meteo with Copernicus CAMS'],
       ['Fires', 'NASA FIRMS'],
       ['Earthquakes', 'USGS'],
-      ['Code', 'Written with AI coding tools'],
+      ['Code', 'Written by an AI coding assistant, Claude (Anthropic), run by Akmal\'s father, Agus Abdullah; see README and paper Section 10'],
     ],
     since: [
       ['Area', '11 km around Indramayu, 1,600 sampled fields', 'All of Java, {cells} rice cells', 'Ten regions of Java, {cells} rice cells'],
@@ -185,7 +185,7 @@ const T = {
     'sel.none': 'Klik titik atau kecamatan di peta, atau cari kabupaten',
     'cell.h': 'Sel (80 m)', 'cell.at': 'Lokasi', 'cell.chance': 'Peluang', 'cell.rank': 'Peringkat di wilayahnya', 'cell.out': 'Teramati', 'cell.nochance': 'tidak dinyatakan', 'cell.why': 'Yang menentukan skor', 'cell.whyv': 'Kebasahan dan kehijauan citra terakhir, lihat tab Model',
     'adv.h': 'Yang bisa dilakukan', 'adv.src': 'Panduan umum, bukan keluaran model. Sumber: IRRI (pengairan basah kering berselang); Balitbangtan, Kementan (varietas Inpari Tadah Hujan); Kementan KATAM Terpadu (kalender tanam).',
-    'adv': [['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Pastikan air sampai.', 'Tanyakan ke P3A apakah giliran air sampai ke area ini. Pengairan basah kering berselang (AWD) membuat air yang datang lebih awet.'], ['Kunjungi lebih awal.', 'Cek apakah lahan sudah ditanami dan apakah air sampai. Jika tanam terlambat, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok. Gunakan AWD.'], ['Kunjungi pertama.', 'Cek apakah lahan sudah ditanami dan apakah air sampai. Jika tanam terlambat, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok. Gunakan AWD.']],
+    'adv': [['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Tanyakan rencananya.', 'Tanyakan apakah padi musim kemarau direncanakan di sini, atau palawija atau bera. Jika air penyebabnya, tanyakan ke P3A apakah giliran air sampai ke area ini; AWD membuat air yang datang lebih awet.'], ['Kunjungi lebih awal.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya: cek apakah air sampai ke lahan, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dan gunakan AWD.'], ['Kunjungi pertama.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya: cek apakah air sampai ke lahan, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dan gunakan AWD.']],
     'share.wa': 'Bagikan ke WhatsApp', 'share.print': 'Cetak', 'share.avg': 'Rata-rata Jawa', 'share.src': 'Sentinel-2, data sampai 30 Juni', 'lim.to': 'sampai', 'lim.tiles': 'petak',
     'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Petak kemudian yang terlalu kecil untuk dinilai', 'lim.spread': 'Kekurangan teramati saat dinyatakan 3 sampai 10 dari 100, per petak', 'lim.mid': '80% petak di tengah', 'lim.max': 'Peluang tertinggi yang dinyatakan model',
     'sel.nodata': 'Tidak ada sel sawah dinilai',
@@ -206,7 +206,7 @@ const T = {
     'adds.jun1': '1 Juni, sebulan sebelum musim', 'adds.jun30': '30 Juni, musim dimulai', 'adds.test': '10 diuji', 'adds.later': '13 lagi, diperiksa kemudian',
     'adds.yes': 'Menambah', 'adds.yesv': 'Peringatan dini yang jelas pada 1 Juni, satu model untuk seluruh Jawa, peluang untuk setiap sel 80 m',
     'adds.no': 'Tidak menambah', 'adds.nov': 'Pada 30 Juni selisihnya kecil dan tidak jelas di pemeriksaan kemudian. Jember bernilai 0,51 (tanpa kemampuan).',
-    'head.early': 'Peringatan dini, 1 Juni:', 'head.vs': 'vs aturan terbaik', 'head.won': 'unggul di', 'head.of': 'dari', 'head.reg': 'wilayah uji', 'head.later': 'di pemeriksaan kemudian',
+    'head.early': 'Peringatan dini, 1 Juni:', 'head.vs': 'vs aturan terbaik', 'head.won': 'unggul di', 'head.of': 'dari', 'head.reg': 'wilayah uji', 'head.later': 'di pemeriksaan kemudian', 'head.map': 'Peta memakai versi 30 Juni:',
     'later.note': 'Petak-petak ini dinilai pada 17 Desember 2026, sesudah uji, dengan aturan yang sama dan tanpa mengubah model. Tidak ada petak di sini yang dipakai untuk melatih.',
     'lead.note': 'Rata-rata sepuluh wilayah yang diuji. Pita adalah rentang 95%. Mulai 15 Juli musim yang dinilai sudah berjalan, jadi titik itu pemantauan, bukan prakiraan.',
     'lead.model': 'Model', 'lead.rule': 'Aturan tunggal terbaik', 'lead.fc': 'Sebelum musim', 'lead.nc': 'Musim berjalan',
@@ -231,17 +231,17 @@ const T = {
       ['Bagian Jawa lainnya', 'Dinilai sesudah uji, aturan sama', 'later'],
       ['Wilayah studi Indramayu', 'Dinilai, tidak dihitung dalam uji'],
     ],
-    'imp.title': 'Dampak lingkungan', 'cost.title': 'Biaya dan skala',
-    'imp.problem': 'Masalah', 'imp.problemv': 'Pada musim kemarau El Niño, sawah irigasi tidak ditanami atau gagal karena air tidak sampai ke setiap blok.',
+    'envi.title': 'Dampak lingkungan', 'cost.title': 'Biaya dan skala',
+    'imp.problem': 'Masalah', 'imp.problemv': 'Pada musim kemarau El Niño, lebih banyak sawah irigasi tanpa padi musim kemarau, atau ditanami lalu gagal. Satelit tidak bisa membedakan apakah penyebabnya air, pilihan petani atau palawija.',
     'imp.ha': 'Sawah berisiko', 'imp.hav': '{exp} ha perkiraan, {seen} ha teramati (jumlah 104 kabupaten/kota)',
-    'imp.t': 'Padi berisiko (perkiraan)', 'imp.tv': 'sekitar {t} ton gabah kering giling (GKG): perkiraan ha \u00d7 5,29 t/ha (BPS 2023: 53,98 juta ton GKG dari 10,21 juta ha panen)',
-    'imp.visit': 'Kunjungan lapangan', 'imp.visitv': 'Mengecek seperlima sel tertinggi lebih dulu menemukan {both}% sel kekurangan, jadi kunjungan dan air diarahkan ke yang membutuhkan',
-    'imp.water': 'Air', 'imp.waterv': 'Pengairan basah kering berselang di area yang ditandai bisa menghemat air irigasi sampai sekitar 30% (IRRI)',
+    'imp.t': 'Yang bukan', 'imp.tv': 'Bukan perkiraan kehilangan panen. 84% sel kekurangan tidak terlihat ada tanaman musim kemarau, jadi tidak ada tanaman yang hilang. Nilai peluang hanya sedikit lebih baik dari satu rata-rata datar (Brier skill 0,059); urutan adalah hasil yang lebih kuat (AUC 30 Juni 0,83 di wilayah uji).',
+    'imp.visit': 'Kunjungan lapangan', 'imp.visitv': 'Dengan skor 30 Juni, mengecek seperlima sel tertinggi lebih dulu menemukan {both}% sel kekurangan yang teramati',
+    'imp.water': 'Air', 'imp.waterv': 'Jika petak yang ditandai sudah ditanami dan kurang air, pengairan basah kering berselang bisa menghemat air irigasi sampai sekitar 30% (IRRI)',
     'imp.time': 'Waktu adaptasi', 'imp.timev': 'Versi 1 Juni dari model memberi peringatan sekitar sebulan sebelum tanam kemarau: ada waktu mengubah tanggal tanam, varietas atau giliran air',
     cost: [
       ['Data satelit', 'Gratis (Copernicus Sentinel-2, bucket publik AWS)'],
       ['Hosting dan data langsung', 'Gratis (GitHub Pages, GitHub Actions tiap 6 jam)'],
-      ['Komputasi per musim, seluruh Jawa', 'Sekitar 1 sampai 2 jam di satu komputer 4 inti, sebagian besar untuk mengunduh citra (diukur 17 Des 2026)'],
+      ['Komputasi per musim, seluruh Jawa', 'Beberapa jam di satu komputer 4 inti, sebagian besar untuk mengunduh citra; uji sepuluh wilayah memakan sekitar 3 jam'],
       ['Luas tercakup', '{area} ha sawah, 104 kabupaten/kota, sel 80 m'],
       ['Biaya per hektare', 'Hampir nol di luar satu komputer dan waktu staf'],
       ['Waktu penyuluh', 'Seperlima lahan dicek lebih dulu, bukan seluruhnya'],
@@ -280,7 +280,7 @@ const T = {
       ['Cuaca dan kualitas udara', 'Open-Meteo dengan Copernicus CAMS'],
       ['Kebakaran', 'NASA FIRMS'],
       ['Gempa', 'USGS'],
-      ['Kode', 'Ditulis dengan alat pemrograman AI'],
+      ['Kode', 'Ditulis oleh asisten coding AI, Claude (Anthropic), dijalankan oleh ayah Akmal, Agus Abdullah; lihat README dan makalah Bagian 10'],
     ],
     since: [
       ['Wilayah', '11 km di sekitar Indramayu, 1.600 petak contoh', 'Seluruh Jawa, {cells} sel sawah', 'Sepuluh wilayah di Jawa, {cells} sel sawah'],
@@ -404,7 +404,7 @@ function drawTable() {
     row('adds.jun30', 'adds.test', m2), L ? row('adds.jun30', 'adds.later', L['0630']) : ''].join('');
   $('adds-kv').innerHTML = '<dt>' + t('adds.yes') + '</dt><dd>' + t('adds.yesv') + '</dd><dt>' + t('adds.no') + '</dt><dd>' + t('adds.nov') + '</dd>';
   if ($('headline')) $('headline').innerHTML = '<b>' + t('head.early') + '</b> AUC ' + num(m1.m, 2) + ' ' + t('head.vs') + ' ' + num(m1.r, 2) + ', ' + t('head.won') + ' ' + m1.won + ' ' + t('head.of') + ' ' + m1.T + ' ' + t('head.reg')
-    + (L ? '; ' + L['0601'].won + ' ' + t('head.of') + ' ' + L['0601'].T + ' ' + t('head.later') : '') + '.';
+    + (L ? '; ' + L['0601'].won + ' ' + t('head.of') + ' ' + L['0601'].T + ' ' + t('head.later') : '') + '. ' + t('head.map') + ' AUC ' + num(m2.m, 2) + ' ' + t('head.vs') + ' ' + num(m2.r, 2) + '.';
   wireRegionRows($('region-table'));
   document.querySelectorAll('.jv-th-year').forEach((el) => { el.textContent = S.year; });
 }
@@ -439,7 +439,7 @@ function drawImpact() {
   const f = (x) => big(x);
   const rows = [['imp.problem', t('imp.problemv')],
     ['imp.ha', t('imp.hav').replace('{exp}', f(e * HA())).replace('{seen}', f(sh * HA()))],
-    ['imp.t', t('imp.tv').replace('{t}', f(Math.round(e * HA() * 5.29 / 1000) * 1000))],
+    ['imp.t', t('imp.tv')],
     ['imp.visit', t('imp.visitv').replace('{both}', sh ? Math.round(100 * both / sh) : '\u2013')],
     ['imp.water', t('imp.waterv')], ['imp.time', t('imp.timev')]];
   $('impact').innerHTML = rows.map((r) => '<tr><td>' + t(r[0]) + '</td><td>' + r[1] + '</td></tr>').join('');
@@ -1235,7 +1235,7 @@ const HTML = {
       <table class="t kvt"><tbody id="jv-checks"></tbody></table>
       <h3 data-t="side.limits"></h3>
       <table class="t kvt"><tbody id="jv-limits"></tbody></table>
-      <h3><span data-t="imp.title"></span>, <span class="jv-th-year"></span></h3>
+      <h3><span data-t="envi.title"></span>, <span class="jv-th-year"></span></h3>
       <table class="t kvt"><tbody id="jv-impact"></tbody></table>
       <h3 data-t="cost.title"></h3>
       <table class="t kvt"><tbody id="jv-cost"></tbody></table>
