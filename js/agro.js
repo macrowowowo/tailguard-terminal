@@ -881,14 +881,16 @@
 
     function askOne(p) {
       return getJSON(soilURL(lat, lon, [p], depths),
-        { tries: 1, timeout: 9000, backoff: 600 })
+        { tries: 1, timeout: 30000, backoff: 600 })
         .then(take)
         .catch(function (e) { out.missing.push({ prop: p, why: reason(e) }); });
     }
 
     return groups.reduce(function (chain, g) {
       return chain.then(function () {
-        return getJSON(soilURL(lat, lon, g, depths), { tries: 2, timeout: 9000, backoff: 600 })
+        /* Measured 17 Dec 2026 from Indonesia: one SoilGrids answer took about
+         * 15 s, so the old 9 s limit gave up on every request. */
+        return getJSON(soilURL(lat, lon, g, depths), { tries: 2, timeout: 40000, backoff: 1500 })
           .then(take)
           .catch(function (e) {
             /* The batch failed. One broken property can sink the whole batch,
