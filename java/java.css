@@ -1,6 +1,6 @@
 /* Java risk map, the first tab of the main page. */
 
-#panel-java { grid-template-columns: minmax(0, 1fr) 420px; }
+#panel-java { grid-template-columns: minmax(0, 1fr) 360px; }
 #panel-java .ph { flex-wrap: wrap; row-gap: 6px; }
 #panel-java .ph .right { margin-left: 0; flex-basis: 100%; flex-wrap: wrap; gap: 6px; }
 #panel-java .ph .gap { width: 10px; }
@@ -13,28 +13,26 @@
   border-radius: 4px; padding: 4px 10px; font-size: 12.5px;
 }
 
-#jv-side .body { padding: 12px 14px 24px; }
-#jv-side h3 {
-  margin: 22px 0 8px; padding-top: 14px; border-top: 1px solid var(--line);
-  font-family: var(--display); font-size: 13px; font-weight: 500; color: var(--text-hi);
+.jv-body { padding: 12px 14px 24px; }
+.jv-body h3 {
+  margin: 18px 0 6px; padding-top: 12px; border-top: 1px solid var(--line);
+  font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--faint);
 }
-#jv-side .note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--faint); }
-#jv-side ul.plain { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text); }
-#jv-side ul.plain li { margin-bottom: 6px; }
+.jv-body .note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--faint); }
 
 #jv-legend .row { gap: 10px; padding: 2px 0; }
 #jv-legend .dot { border-radius: 50%; flex: none; display: inline-block; }
 #jv-legend .slot { width: 18px; display: inline-flex; justify-content: center; }
 #jv-legend .line { width: 18px; height: 0; border-top: 2px dashed var(--warn); display: inline-block; }
 
-#jv-region-table td, #jv-region-table th { padding: 4px 6px 4px 0; }
-#jv-region-table td.num { padding-right: 6px; white-space: nowrap; }
-#jv-region-table .rule { color: var(--faint); }
-#jv-region-table tbody tr { cursor: pointer; }
-#jv-region-table tbody tr.mean { cursor: default; font-weight: 600; }
-#jv-region-table tbody tr.mean td { border-top: 1px solid var(--line-bright); }
+.jv-regions td, .jv-regions th { padding: 4px 6px 4px 0; }
+.jv-regions td.num { padding-right: 6px; white-space: nowrap; }
+.jv-regions .rule { color: var(--faint); }
+.jv-regions tbody tr { cursor: pointer; }
+.jv-regions tbody tr.mean { cursor: default; font-weight: 600; }
+.jv-regions tbody tr.mean td { border-top: 1px solid var(--line-bright); }
 
-#jv-lead-chart svg { width: 100%; height: auto; display: block; }
+#jv-lead-chart svg { width: 100%; max-width: 470px; height: auto; display: block; }
 #jv-lead-chart text { font-family: var(--sans); font-size: 11.5px; fill: var(--faint); }
 #jv-lead-chart text.val { font-weight: 600; fill: var(--text-hi); }
 
@@ -52,3 +50,86 @@
 @media (max-width: 1000px) {
   #panel-java { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 55%) minmax(0, 45%); }
 }
+
+/* ---- panels that share the Java-wide look ---- */
+#panel-jdist { grid-template-columns: minmax(0, 1fr); }
+#panel-jmodel, #panel-jevid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+#panel-jdist .ph, #panel-jmodel .ph, #panel-jevid .ph { flex-wrap: wrap; row-gap: 6px; }
+#panel-jdist .ph .right { margin-left: 0; flex-basis: 100%; flex-wrap: wrap; gap: 6px; }
+#panel-jdist .ph .gap { width: 10px; }
+#jv-prov { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.jv-body { overflow-y: auto; }
+.jv-body h3.first { margin-top: 0; padding-top: 0; border-top: 0; }
+.jv-body a { color: var(--amber); }
+#jv-legend .line.solid { border-top: 1px solid var(--dim); }
+
+#jv-sel dl.kv { margin: 0 0 10px; }
+#jv-sel dl.kv dt { text-transform: none; }
+
+#jv-dist-table { width: 100%; }
+#jv-dist-table th, #jv-dist-table td { padding: 5px 10px 5px 0; }
+#jv-dist-table th[data-sort] { cursor: pointer; }
+#jv-dist-table th[aria-sort="descending"] { color: var(--text-hi); box-shadow: inset 0 -2px 0 var(--amber); }
+#jv-dist-table tr.kab { cursor: pointer; }
+#jv-dist-table tr.kab td:first-child { color: var(--text-hi); }
+#jv-dist-table tr.kec td:first-child { padding-left: 26px; color: var(--text); }
+#jv-dist-table tr.kec td { background: var(--sunk); }
+#jv-dist-table tr.mean { font-weight: 600; }
+#jv-dist-table tr.mean td { border-top: 1px solid var(--line-bright); }
+#jv-dist-table .tw { display: inline-block; width: 18px; color: var(--faint); }
+#jv-dist-table .sub { margin-left: 10px; font-size: 12px; color: var(--faint); }
+#jv-dist-table .btn.go { height: 20px; padding: 0 8px; }
+
+#jv-since td, #jv-since th { padding: 6px 12px 6px 0; vertical-align: top; }
+#jv-since td:first-child { color: var(--faint); }
+#jv-since td:last-child { color: var(--text-hi); }
+
+.bar-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 40px; gap: 10px; align-items: center; padding: 3px 0; font-size: 13px; }
+.bar { display: block; height: 8px; background: var(--sunk); border-radius: 2px; }
+.bar span { display: block; height: 100%; background: #338ced; border-radius: 2px; }
+.bar-val { text-align: right; color: var(--faint); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1000px) {
+  #panel-jmodel, #panel-jevid { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+}
+#jv-since { width: 100%; table-layout: fixed; }
+#jv-since td, #jv-since th { white-space: normal; }
+#jv-since th:first-child { width: 30%; }
+
+/* ---- labels, values and pick lists ---- */
+.jv-body .quiet { margin: 0; font-size: 13px; color: var(--faint); }
+.jv-body .chip {
+  display: inline-block; margin-top: 8px; padding: 1px 8px; border: 1px solid var(--line-bright);
+  border-radius: 10px; font-size: 12px; color: var(--dim);
+}
+.jv-body .more { margin: 10px 0 0; }
+.jv-body .more a.btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--text); }
+
+/* Province, district, subdistrict */
+.path { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; font-size: 13px; color: var(--faint); }
+.path > * + *::before { content: "\203A"; margin: 0 7px; color: var(--null); }
+.path button { background: none; border: 0; padding: 0; font: inherit; color: var(--amber); cursor: pointer; }
+.path button:hover { text-decoration: underline; }
+.path b { font-family: var(--display); font-size: 14px; font-weight: 500; color: var(--text-hi); }
+
+.jv-body dl.kv { margin: 0; }
+.jv-body dl.kv dt { text-transform: none; }
+
+table.pick { width: 100%; }
+table.pick td, table.pick th { padding: 4px 8px 4px 0; }
+table.pick td.num, table.pick th.num { padding-right: 0; padding-left: 8px; }
+table.pick tbody tr { cursor: pointer; }
+table.pick tbody tr:hover td { background: var(--row-hover); }
+table.pick td:first-child { color: var(--text-hi); }
+
+/* Two-column label and value tables on the Evidence tab */
+table.kvt { width: 100%; }
+table.kvt td { padding: 5px 12px 5px 0; vertical-align: top; white-space: normal; height: auto; }
+table.kvt td:first-child { width: 46%; color: var(--faint); }
+table.kvt td:last-child { color: var(--text-hi); padding-right: 0; }
+
+.keyline { display: flex; gap: 14px; align-items: baseline; margin: 0 0 12px; font-size: 12px; color: var(--faint); }
+.keyline b { font-weight: 600; color: var(--text-hi); }
+.keyline .rule { color: var(--faint); }
+.keyline .rule::before, .keyline b::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: currentColor; }
+.jv-later[hidden] { display: none !important; }

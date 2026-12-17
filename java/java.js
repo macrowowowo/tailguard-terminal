@@ -1,5 +1,5 @@
-/* Java risk map: every cell scored in the held-out test, with the regional
- * scores beside it. It is the first tab of the main page.
+/* Java-wide part of the site: the risk map of every scored cell, the district
+ * table, and the model and evidence panels.
  *
  * Data files (see tools/build_java_map.py):
  *   data/java.json              scores per region, cutoff and season
@@ -7,9 +7,12 @@
  *   data/cells/overview_Y.bin   a sample of every region, for the wide view
  *   data/cells/TILE_Y.bin       every scored cell of one region and season
  *
- * Use: JavaMap.mount(panelElement, { base: 'java/', lang: () => 'en', openStudy: fn })
+ *   data/admin/*.geojson        kabupaten and kecamatan outlines
+ *   data/districts.json         cell counts per kabupaten and kecamatan
+ *
+ * Use: JavaMap.mount({ panels: {map, districts, model, evidence}, base: 'java/', lang, showMap, showDistricts, openStudy })
  *      JavaMap.refresh()  after a language or theme change
- *      JavaMap.resize()   after the panel becomes visible
+ *      JavaMap.resize()   after the map panel becomes visible
  */
 (function () {
 'use strict';
@@ -17,6 +20,7 @@
 let BASE = '';
 let getLang = () => 'en';
 let openStudy = null;
+const host = { showMap: () => {}, showDistricts: () => {} };
 /* Centre of the 11 km Indramayu study area (data/manifest.json, aoi_bbox). */
 const STUDY = [108.27, -6.55];
 
@@ -36,69 +40,187 @@ const BASEMAPS = {
 
 const T = {
   en: {
-    'sb.where': 'Java, dry-season crop shortfall', 'sb.regions': 'Regions', 'sb.seasons': 'Seasons tested',
-    'sb.cells': 'Cells scored', 'sb.frozen': 'Test rules fixed',
-    'map.title': 'Risk map, 10 regions of Java', 'map.src': 'Sentinel-2, Copernicus DEM, ESA WorldCover. Ranking uses data to 30 June.',
+    'sb.where': 'Java, dry-season crop shortfall', 'sb.cells': 'Cells on the map', 'sb.kab': 'Districts',
+    'sb.tested': 'Tiles in the test', 'sb.later': 'Tiles checked afterwards', 'sb.frozen': 'Test rules fixed',
+    'sb.cellsize': 'Cell size', 'sb.cut': 'Data cutoff', 'v.cut': '30 June',
+    'map.title': 'Risk map of Java', 'map.src': 'Sentinel-2, data to 30 June',
     'mode.rank': 'Model ranking', 'mode.outcome': 'Observed outcome', 'map.all': 'All of Java',
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.dark': 'Dark', 'base.none': 'Plain',
-    'side.legend': 'Legend', 'side.regions': 'Regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
-    'leg.rank': 'Model rank within the region', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
-    'leg.outcome': 'Dry-season crop, July to November', 'leg.short': 'Shortfall (peak greenness below 60% of usual)', 'leg.normal': 'Normal',
-    'leg.home': 'Home study area, not scored', 'home.open': 'Indramayu field study',
-    'leg.note.wide': 'Zoomed out, the map shows a sample of 3,500 cells per region. Zoom into a region to load every scored cell (80 m).',
-    'leg.note.detail': 'Showing every scored cell in view. Each dot is one 80 m cell of rice land.',
-    'tbl.region': 'Region', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Mean of 10',
-    'tbl.note': 'AUC of the model, with the best single-feature rule in grey. The last column is the model at 30 June in the season shown. Click a region to zoom to it.',
-    'lead.note': 'Mean of 10 regions; the band is the 95% range. From 15 July the season being scored has started, so those points are monitoring, not forecasts.',
+    'side.legend': 'Legend', 'side.sel': 'Subdistrict', 'side.top': 'Largest flagged area', 'side.cover': 'Coverage', 'side.sources': 'Sources',
+    'side.regions': 'Ten tested regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
+    'leg.rank': 'Rank within region', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
+    'leg.outcome': 'Dry-season crop', 'leg.short': 'Shortfall', 'leg.normal': 'Normal',
+    'leg.home': 'First study area', 'leg.kab': 'District boundary', 'home.open': 'Indramayu field study',
+    'leg.note.wide': 'Sample of cells',
+    'leg.note.detail': 'Every cell in view',
+    'sel.none': 'None selected',
+    'sel.nodata': 'No rice cells scored',
+    'sel.cells': 'Rice area scored', 'sel.top': 'Highest fifth', 'sel.short': 'Shortfall', 'sel.hit': 'Flagged with shortfall',
+    'sel.open': 'Districts table', 'top.ha': 'Highest fifth (ha)', 'top.share': 'Share', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'unit.ha': 'ha', 'unit.cells': 'cells',
+    'dist.title': 'Districts', 'dist.src': 'Kemendagri 2025 boundaries, simplified',
+    'dist.name': 'District', 'dist.cells': 'Rice area scored (ha)', 'dist.top': 'Highest fifth (ha)', 'dist.share': 'Share',
+    'dist.short': 'Shortfall (ha)', 'dist.hit': 'Flagged with shortfall', 'dist.map': 'Map', 'dist.sub': 'subdistricts',
+    'prov.all': 'All of Java', 'prov.36': 'Banten', 'prov.31': 'Jakarta', 'prov.32': 'West Java', 'prov.33': 'Central Java', 'prov.34': 'Yogyakarta', 'prov.35': 'East Java',
+    'dist.note': 'The highest fifth is counted inside each region, so it compares best between districts in the same part of Java. One cell is 0.64 ha. Click a district to list its subdistricts, or a column heading to sort.',
+    'model.title': 'Model', 'model.src': 'LightGBM, AUC by region',
+    'tbl.region': 'Region', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Mean of 10', 'tbl.meanl': 'Mean', 'tbl.won': 'Ahead of rule',
+    'tbl.note': 'AUC of the model, with the best single-feature rule in grey. The last column is the model at 30 June in the season shown on the map. Click a region to open it on the map.',
+    'later.title': 'Rest of Java, checked afterwards', 'side.tested': 'Fixed test',
+    'later.note': 'These tiles were scored on 17 December 2026, after the test, with the same rules and no change to the model. No tile here was used for training.',
+    'lead.note': 'Mean of the ten tested regions. The band is the 95% range. From 15 July the season being scored has started, so those points are monitoring, not forecasts.',
     'lead.model': 'Model', 'lead.rule': 'Best single rule', 'lead.fc': 'Before the season', 'lead.nc': 'Season under way',
-    'pop.rank': 'Model rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'note.none': 'This region was not scored in',
-    'foot.data': 'Contains modified Copernicus Sentinel data (ESA). Copernicus DEM. ESA WorldCover 2021. Basemap: Esri.',
-    'foot.ai': 'Code written with an AI coding assistant. Results are shown as they came out of one run.',
+    'imp.title': 'Feature importance', 'imp.note': 'Share of the total gain across the trees, averaged over the test folds.',
+    imp: {
+      lswi_last: 'Wetness, last clear image', ndvi_slope_45: 'Greenness trend, 45 days', elev: 'Elevation',
+      doy_max_season: 'Date of peak greenness', age_last: 'Days since last clear image', nb_flood_share: 'Flooded share nearby',
+    },
+    'ev.title': 'Evidence', 'ev.checks': 'Checks', 'ev.since': 'Since the first version', 'ev.first': 'First version', 'ev.now': 'Now',
+    'ev.open': 'First version',
+    'pop.rank': 'Model rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'note.none': 'This region has no scores for',
     limits: [
-      '84% of flagged cells had no July to November crop at all. 16% were planted and then lost.',
-      'In a normal year the model scores about the same (0.83). It finds land that skips the dry-season crop, not drought damage in particular.',
-      'Labels come from satellite only. A blind ground check of 60 spots near Tasikmalaya is planned.',
-      'At 30 June the margin over the best single rule is small (+0.033, range +0.001 to +0.066), and the season window opens the next day. The 1 June result has a month of gap.',
-      'Jember scored 0.51 at 30 June (one season, 109 shortfall cells).',
+      ['Flagged cells never planted', '84%'],
+      ['Flagged cells planted, then lost', '16%'],
+      ['Score in a normal year', '0.83'],
+      ['Specific to drought damage', 'No'],
+      ['Ground check', 'Planned, 60 spots near Tasikmalaya'],
+      ['Margin over the rule, 30 June', '+0.033 (+0.001 to +0.066)'],
+      ['Gap before the season, 30 June cutoff', '1 day'],
+      ['Gap before the season, 1 June cutoff', '30 days'],
+      ['Lowest region, 30 June', 'Jember, 0.51'],
+      ['Rest of Java', 'Scored after the test, same rules', 'later'],
+      ['Indramayu study area', 'Scored, not counted in the test'],
     ],
     method: [
-      'The test rules were written to a dated file on 16 December 2026, before any result existed.',
-      'Each region and season is scored by a model trained only on other regions and other seasons. Training cells within 20 km are removed.',
-      'The comparison is the best single-feature rule, chosen on the training regions.',
-      'The model sees greenness and wetness up to the cutoff, neighbourhood values and elevation. It gets no coordinates.',
+      ['Test rules fixed', '16 Dec 2026, before any result'],
+      ['Model', 'LightGBM, 300 trees, depth 4'],
+      ['Inputs', 'Sentinel-2 greenness and wetness, neighbourhood values, elevation, land cover'],
+      ['Coordinates as input', 'None'],
+      ['Training data', 'Other regions and other seasons'],
+      ['Buffer around the scored region', '20 km'],
+      ['Comparison', 'Best single-feature rule, chosen on training regions'],
+      ['Label', 'July to November peak greenness below 60% of usual'],
+      ['Seasons', '2019, 2023, 2026'],
+      ['Cell size', '80 m (0.64 ha)'],
+    ],
+    checks: [
+      ['Shuffled labels', 'AUC 0.50 (0.48 to 0.53)'],
+      ['Features recomputed from raw files', 'Match'],
+      ['Scenes dated after the cutoff', 'Blocked by a unit test'],
+      ['Code hashed before the run', 'Yes'],
+      ['Runs of the test', '1'],
+    ],
+    sources: [
+      ['Optical imagery', 'Copernicus Sentinel-2 (ESA), modified'],
+      ['Elevation', 'Copernicus DEM (ESA)'],
+      ['Land cover', 'ESA WorldCover'],
+      ['Boundaries', 'Kemendagri 2025 codes, cahyadsn/wilayah_boundaries (MIT)'],
+      ['Basemap', 'Esri with HERE, Garmin, Maxar, OpenStreetMap contributors'],
+      ['Radar, Indramayu study', 'Copernicus Sentinel-1 (ESA), modified'],
+      ['Canals, Indramayu study', 'OpenStreetMap contributors, ODbL'],
+      ['Weather and air quality', 'Open-Meteo with Copernicus CAMS'],
+      ['Fires', 'NASA FIRMS'],
+      ['Earthquakes', 'USGS'],
+      ['Code', 'Written with AI coding tools'],
+    ],
+    since: [
+      ['Area', '11 km around Indramayu, 1,600 sampled fields', 'All of Java, {cells} rice cells', 'Ten regions of Java, {cells} rice cells'],
+      ['Seasons', '2023', '2019, 2023 and 2026'],
+      ['Score on places it never saw', 'About 0.55 on 40 nearby areas', '0.73 at 1 June and 0.83 at 30 June, ten regions'],
+      ['Against the best simple rule', 'A map-position rule did as well', 'Ahead in 10 of 10 regions at 1 June'],
+      ['Earliest ranking', '31 August', '1 June, a month before the season'],
+      ['Inputs', 'Satellite, canal map and radar planting dates', 'Satellite, elevation and land cover'],
     ],
   },
   id: {
-    'sb.where': 'Jawa, kekurangan tanam musim kemarau', 'sb.regions': 'Wilayah', 'sb.seasons': 'Musim diuji',
-    'sb.cells': 'Sel dinilai', 'sb.frozen': 'Aturan uji ditetapkan',
-    'map.title': 'Peta risiko, 10 wilayah Jawa', 'map.src': 'Sentinel-2, Copernicus DEM, ESA WorldCover. Peringkat memakai data sampai 30 Juni.',
+    'sb.where': 'Jawa, kekurangan tanam musim kemarau', 'sb.cells': 'Sel di peta', 'sb.kab': 'Kabupaten/kota',
+    'sb.tested': 'Petak dalam uji', 'sb.later': 'Petak diperiksa kemudian', 'sb.frozen': 'Aturan uji ditetapkan',
+    'sb.cellsize': 'Ukuran sel', 'sb.cut': 'Batas data', 'v.cut': '30 Juni',
+    'map.title': 'Peta risiko Jawa', 'map.src': 'Sentinel-2, data sampai 30 Juni',
     'mode.rank': 'Peringkat model', 'mode.outcome': 'Hasil teramati', 'map.all': 'Seluruh Jawa',
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.dark': 'Gelap', 'base.none': 'Polos',
-    'side.legend': 'Legenda', 'side.regions': 'Wilayah', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
-    'leg.rank': 'Peringkat model di dalam wilayah', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
-    'leg.outcome': 'Tanaman musim kemarau, Juli sampai November', 'leg.short': 'Kekurangan (puncak kehijauan di bawah 60% dari biasanya)', 'leg.normal': 'Normal',
-    'leg.home': 'Wilayah studi awal, tidak dinilai', 'home.open': 'Studi petak Indramayu',
-    'leg.note.wide': 'Pada tampilan jauh, peta menampilkan contoh 3.500 sel per wilayah. Perbesar satu wilayah untuk memuat semua sel yang dinilai (80 m).',
-    'leg.note.detail': 'Menampilkan semua sel yang dinilai di layar. Satu titik adalah satu sel sawah 80 m.',
-    'tbl.region': 'Wilayah', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Rata-rata 10',
-    'tbl.note': 'AUC model, dengan aturan satu fitur terbaik berwarna abu-abu. Kolom terakhir adalah model pada 30 Juni untuk musim yang ditampilkan. Klik wilayah untuk memperbesar.',
-    'lead.note': 'Rata-rata 10 wilayah; pita adalah rentang 95%. Mulai 15 Juli musim yang dinilai sudah berjalan, jadi titik itu pemantauan, bukan prakiraan.',
+    'side.legend': 'Legenda', 'side.sel': 'Kecamatan', 'side.top': 'Luas ditandai terbesar', 'side.cover': 'Cakupan', 'side.sources': 'Sumber',
+    'side.regions': 'Sepuluh wilayah yang diuji', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
+    'leg.rank': 'Peringkat di dalam wilayah', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
+    'leg.outcome': 'Tanaman musim kemarau', 'leg.short': 'Kekurangan', 'leg.normal': 'Normal',
+    'leg.home': 'Wilayah studi pertama', 'leg.kab': 'Batas kabupaten/kota', 'home.open': 'Studi petak Indramayu',
+    'leg.note.wide': 'Contoh sel',
+    'leg.note.detail': 'Semua sel di layar',
+    'sel.none': 'Belum dipilih',
+    'sel.nodata': 'Tidak ada sel sawah dinilai',
+    'sel.cells': 'Luas sawah dinilai', 'sel.top': 'Seperlima tertinggi', 'sel.short': 'Kekurangan', 'sel.hit': 'Ditandai dan kekurangan',
+    'sel.open': 'Tabel kabupaten', 'top.ha': 'Seperlima tertinggi (ha)', 'top.share': 'Porsi', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'unit.ha': 'ha', 'unit.cells': 'sel',
+    'dist.title': 'Kabupaten', 'dist.src': 'Batas Kemendagri 2025, disederhanakan',
+    'dist.name': 'Kabupaten/kota', 'dist.cells': 'Luas sawah dinilai (ha)', 'dist.top': 'Seperlima tertinggi (ha)', 'dist.share': 'Porsi',
+    'dist.short': 'Kekurangan (ha)', 'dist.hit': 'Ditandai dan kekurangan', 'dist.map': 'Peta', 'dist.sub': 'kecamatan',
+    'prov.all': 'Seluruh Jawa', 'prov.36': 'Banten', 'prov.31': 'Jakarta', 'prov.32': 'Jawa Barat', 'prov.33': 'Jawa Tengah', 'prov.34': 'Yogyakarta', 'prov.35': 'Jawa Timur',
+    'dist.note': 'Seperlima tertinggi dihitung di dalam tiap wilayah, sehingga paling tepat untuk membandingkan kabupaten di bagian Jawa yang sama. Satu sel seluas 0,64 ha. Klik kabupaten untuk melihat kecamatannya, atau judul kolom untuk mengurutkan.',
+    'model.title': 'Model', 'model.src': 'LightGBM, AUC per wilayah',
+    'tbl.region': 'Wilayah', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Rata-rata 10', 'tbl.meanl': 'Rata-rata', 'tbl.won': 'Unggul atas aturan',
+    'tbl.note': 'AUC model, dengan aturan satu fitur terbaik berwarna abu-abu. Kolom terakhir adalah model pada 30 Juni untuk musim yang ditampilkan di peta. Klik wilayah untuk membukanya di peta.',
+    'later.title': 'Bagian Jawa lainnya, diperiksa kemudian', 'side.tested': 'Uji tetap',
+    'later.note': 'Petak-petak ini dinilai pada 17 Desember 2026, sesudah uji, dengan aturan yang sama dan tanpa mengubah model. Tidak ada petak di sini yang dipakai untuk melatih.',
+    'lead.note': 'Rata-rata sepuluh wilayah yang diuji. Pita adalah rentang 95%. Mulai 15 Juli musim yang dinilai sudah berjalan, jadi titik itu pemantauan, bukan prakiraan.',
     'lead.model': 'Model', 'lead.rule': 'Aturan tunggal terbaik', 'lead.fc': 'Sebelum musim', 'lead.nc': 'Musim berjalan',
-    'pop.rank': 'Peringkat model', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'note.none': 'Wilayah ini tidak dinilai pada',
-    'foot.data': 'Memuat data Copernicus Sentinel yang diolah (ESA). Copernicus DEM. ESA WorldCover 2021. Peta dasar: Esri.',
-    'foot.ai': 'Kode ditulis dengan bantuan asisten AI. Hasil ditampilkan apa adanya dari satu kali uji.',
+    'imp.title': 'Kepentingan fitur', 'imp.note': 'Porsi dari total gain seluruh pohon, dirata-ratakan pada semua lipatan uji.',
+    imp: {
+      lswi_last: 'Kebasahan, citra cerah terakhir', ndvi_slope_45: 'Tren kehijauan, 45 hari', elev: 'Ketinggian',
+      doy_max_season: 'Tanggal puncak kehijauan', age_last: 'Hari sejak citra cerah terakhir', nb_flood_share: 'Porsi tergenang di sekitar',
+    },
+    'ev.title': 'Bukti', 'ev.checks': 'Pemeriksaan', 'ev.since': 'Sejak versi pertama', 'ev.first': 'Versi pertama', 'ev.now': 'Sekarang',
+    'ev.open': 'Versi pertama',
+    'pop.rank': 'Peringkat model', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
     limits: [
-      '84% sel yang ditandai tidak memiliki tanaman Juli sampai November sama sekali. 16% ditanami lalu tidak sampai panen.',
-      'Pada tahun normal skor model hampir sama (0,83). Model menemukan lahan yang melewatkan tanam musim kemarau, bukan khusus kerusakan akibat kekeringan.',
-      'Label hanya dari satelit. Pemeriksaan lapangan buta di 60 titik dekat Tasikmalaya sudah direncanakan.',
-      'Pada 30 Juni selisih terhadap aturan tunggal terbaik kecil (+0,033, rentang +0,001 sampai +0,066), dan jendela musim dibuka keesokan harinya. Hasil 1 Juni berjarak satu bulan.',
-      'Jember mendapat 0,51 pada 30 Juni (satu musim, 109 sel kekurangan).',
+      ['Sel ditandai yang tidak pernah ditanami', '84%'],
+      ['Sel ditandai yang ditanami lalu gagal', '16%'],
+      ['Skor pada tahun normal', '0,83'],
+      ['Khusus kerusakan akibat kekeringan', 'Tidak'],
+      ['Pemeriksaan lapangan', 'Direncanakan, 60 titik dekat Tasikmalaya'],
+      ['Selisih atas aturan, 30 Juni', '+0,033 (+0,001 sampai +0,066)'],
+      ['Jarak ke awal musim, batas 30 Juni', '1 hari'],
+      ['Jarak ke awal musim, batas 1 Juni', '30 hari'],
+      ['Wilayah terendah, 30 Juni', 'Jember, 0,51'],
+      ['Bagian Jawa lainnya', 'Dinilai sesudah uji, aturan sama', 'later'],
+      ['Wilayah studi Indramayu', 'Dinilai, tidak dihitung dalam uji'],
     ],
     method: [
-      'Aturan uji ditulis ke berkas bertanggal pada 16 Desember 2026, sebelum ada hasil.',
-      'Setiap wilayah dan musim dinilai oleh model yang hanya dilatih pada wilayah lain dan musim lain. Sel latih dalam jarak 20 km dibuang.',
-      'Pembandingnya adalah aturan satu fitur terbaik, dipilih pada wilayah latih.',
-      'Model melihat kehijauan dan kebasahan sampai batas data, nilai sekitar, dan elevasi. Model tidak diberi koordinat.',
+      ['Aturan uji ditetapkan', '16 Des 2026, sebelum ada hasil'],
+      ['Model', 'LightGBM, 300 pohon, kedalaman 4'],
+      ['Masukan', 'Kehijauan dan kebasahan Sentinel-2, nilai sekitar, ketinggian, tutupan lahan'],
+      ['Koordinat sebagai masukan', 'Tidak ada'],
+      ['Data latih', 'Wilayah lain dan musim lain'],
+      ['Penyangga di sekitar wilayah yang dinilai', '20 km'],
+      ['Pembanding', 'Aturan satu fitur terbaik, dipilih pada wilayah latih'],
+      ['Label', 'Puncak kehijauan Juli sampai November di bawah 60% dari biasanya'],
+      ['Musim', '2019, 2023, 2026'],
+      ['Ukuran sel', '80 m (0,64 ha)'],
+    ],
+    checks: [
+      ['Label diacak', 'AUC 0,50 (0,48 sampai 0,53)'],
+      ['Fitur dihitung ulang dari berkas mentah', 'Sama'],
+      ['Citra bertanggal sesudah batas data', 'Ditolak oleh uji unit'],
+      ['Kode di-hash sebelum dijalankan', 'Ya'],
+      ['Jumlah uji dijalankan', '1'],
+    ],
+    sources: [
+      ['Citra optik', 'Copernicus Sentinel-2 (ESA), dimodifikasi'],
+      ['Ketinggian', 'Copernicus DEM (ESA)'],
+      ['Tutupan lahan', 'ESA WorldCover'],
+      ['Batas wilayah', 'Kode Kemendagri 2025, cahyadsn/wilayah_boundaries (MIT)'],
+      ['Peta dasar', 'Esri dengan HERE, Garmin, Maxar, kontributor OpenStreetMap'],
+      ['Radar, studi Indramayu', 'Copernicus Sentinel-1 (ESA), dimodifikasi'],
+      ['Saluran, studi Indramayu', 'Kontributor OpenStreetMap, ODbL'],
+      ['Cuaca dan kualitas udara', 'Open-Meteo dengan Copernicus CAMS'],
+      ['Kebakaran', 'NASA FIRMS'],
+      ['Gempa', 'USGS'],
+      ['Kode', 'Ditulis dengan alat pemrograman AI'],
+    ],
+    since: [
+      ['Wilayah', '11 km di sekitar Indramayu, 1.600 petak contoh', 'Seluruh Jawa, {cells} sel sawah', 'Sepuluh wilayah di Jawa, {cells} sel sawah'],
+      ['Musim', '2023', '2019, 2023, dan 2026'],
+      ['Skor di tempat yang belum pernah dilihat', 'Sekitar 0,55 di 40 area terdekat', '0,73 pada 1 Juni dan 0,83 pada 30 Juni, sepuluh wilayah'],
+      ['Dibanding aturan sederhana terbaik', 'Aturan posisi di peta sama baiknya', 'Unggul di 10 dari 10 wilayah pada 1 Juni'],
+      ['Peringkat paling awal', '31 Agustus', '1 Juni, sebulan sebelum musim'],
+      ['Masukan', 'Satelit, peta saluran, dan tanggal tanam dari radar', 'Satelit, ketinggian, dan tutupan lahan'],
     ],
   },
 };
@@ -107,7 +229,10 @@ const CUT_LABEL_ID = Object.assign({}, CUT_LABEL, { '0815': '15 Agu', '0831': '3
 
 const S = {
   year: 2026, mode: 'rank', base: 'sat', fitted: false,
-  data: null, index: null, map: null,
+  data: null, index: null, dist: null, map: null,
+  sel: null,           // selected kecamatan {k: code, n: name}
+  find: null,          // district search box
+  prov: 'all', sort: 'top', open: new Set(),   // district table
   overview: {},        // year -> FeatureCollection
   detail: {},          // "TILE_YEAR" -> 'loading' | 'ready' | 'none'
   labels: [],
@@ -126,17 +251,19 @@ const isLight = () => {
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
 /* ----------------------------------------------------------------- text */
+const big = (v) => (v === null || v === undefined ? '\u2013' : Math.round(v).toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US'));
+const pct = (a, b) => (b > 0 ? Math.round((100 * a) / b) + '%' : '\u2013');
+const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+
 function applyText() {
   if (!$('limits')) return;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.getAttribute('data-t')); });
-  $('limits').innerHTML = t('limits').map((x) => '<li>' + x + '</li>').join('');
-  $('method').innerHTML = t('method').map((x) => '<li>' + x + '</li>').join('');
-  if (S.data) {
-    const cells = $('cells');
-    if (cells) cells.textContent = S.data.n_eval.toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US');
-    drawTable(); drawLead(); drawLegend();
-    S.labels.forEach((l) => { if (l.key) l.el.textContent = t(l.key); });
-  }
+  ['limits', 'method', 'checks', 'sources'].forEach((k) => {
+    $(k).innerHTML = t(k).filter((r) => r[2] !== 'later' || hasLater()).map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
+  });
+  if (!S.data) return;
+  drawTable(); drawLater(); drawLead(); drawLegend(); drawImportance(); drawSince(); drawSel(); drawTop(); drawCover(); drawDistricts();
+  S.labels.forEach((l) => { if (l.key) l.el.textContent = t(l.key); });
 }
 
 function drawLegend() {
@@ -150,27 +277,241 @@ function drawLegend() {
     rows.push('<div class="row">' + dot(RISK[4], 1.4) + t('leg.short') + '</div>');
     rows.push('<div class="row">' + dot(RISK[1], 0.8) + t('leg.normal') + '</div>');
   }
-  rows.push('<div class="row"><span class="line"></span>' + t('leg.home') + '</div>');
+  rows.push('<div class="row"><span class="line solid"></span>' + t('leg.kab') + '</div>');
   $('legend').innerHTML = rows.join('');
   const detail = S.map && S.map.getZoom() >= DETAIL_ZOOM;
   $('legend-note').textContent = t(detail ? 'leg.note.detail' : 'leg.note.wide');
 }
 
-function drawTable() {
-  const pair = (c) => (c ? num(c.m) + ' <span class="rule">' + num(c.r) + '</span>' : '\u2013');
-  const body = S.data.regions.map((r) => {
+const pair = (c) => (c ? num(c.m) + ' <span class="rule">' + num(c.r) + '</span>' : '\u2013');
+
+function regionRows(regions) {
+  return regions.map((r) => {
     const f = (r.folds || []).find((x) => x.year === S.year && x.ok);
     return '<tr data-tile="' + r.tile + '"><td>' + r.name + '</td><td class="num">' + pair(r.cut['0601'])
       + '</td><td class="num">' + pair(r.cut['0630']) + '</td><td class="num">' + (f ? num(f.m) : '\u2013') + '</td></tr>';
   });
+}
+
+function wireRegionRows(table) {
+  table.querySelectorAll('tr[data-tile]').forEach((tr) => {
+    tr.addEventListener('click', () => { host.showMap(); flyTo(tr.getAttribute('data-tile')); });
+  });
+}
+
+function drawTable() {
+  const body = regionRows(S.data.regions.filter((r) => r.tested));
   const m1 = S.data.lead.find((p) => p.cut === '0601');
   const m2 = S.data.lead.find((p) => p.cut === '0630');
   body.push('<tr class="mean"><td>' + t('tbl.mean') + '</td><td class="num">' + pair(m1) + '</td><td class="num">' + pair(m2) + '</td><td></td></tr>');
+  body.push('<tr class="mean"><td>' + t('tbl.won') + '</td><td class="num">' + m1.won + ' / ' + m1.T + '</td><td class="num">' + m2.won + ' / ' + m2.T + '</td><td></td></tr>');
   $('region-table').querySelector('tbody').innerHTML = body.join('');
-  $('th-year').textContent = S.year;
-  $('region-table').querySelectorAll('tr[data-tile]').forEach((tr) => {
-    tr.addEventListener('click', () => flyTo(tr.getAttribute('data-tile')));
+  wireRegionRows($('region-table'));
+  document.querySelectorAll('.jv-th-year').forEach((el) => { el.textContent = S.year; });
+}
+
+/* The rest of Java is added by a later build. Until then its table stays hidden. */
+const hasLater = () => !!(S.data && S.data.later && S.data.later.tiles > 0);
+
+function drawLater() {
+  document.querySelectorAll('.jv-later').forEach((el) => { el.hidden = !hasLater(); });
+  const L = S.data.later, a = L.cut['0601'], b = L.cut['0630'];
+  const body = regionRows(S.data.regions.filter((r) => !r.tested));
+  if (a && b) {
+    body.push('<tr class="mean"><td>' + t('tbl.meanl') + '</td><td class="num">' + pair(a) + '</td><td class="num">' + pair(b) + '</td><td></td></tr>');
+    body.push('<tr class="mean"><td>' + t('tbl.won') + '</td><td class="num">' + a.won + ' / ' + a.T + '</td><td class="num">' + b.won + ' / ' + b.T + '</td><td></td></tr>');
+  }
+  $('later-table').querySelector('tbody').innerHTML = body.join('');
+  wireRegionRows($('later-table'));
+}
+
+function drawImportance() {
+  const imp = S.data.importance || [];
+  const max = imp.length ? imp[0][1] : 1;
+  $('imp').innerHTML = imp.map(([k, v]) => '<div class="bar-row"><span class="bar-name">' + (t('imp')[k] || k)
+    + '</span><span class="bar"><span style="width:' + Math.max(2, (100 * v) / max) + '%"></span></span><span class="bar-val">'
+    + Math.round(100 * v) + '%</span></div>').join('');
+}
+
+function drawSince() {
+  const cells = big(Math.max(S.data.n_map['2023'], S.data.n_map['2026']));
+  $('since').querySelector('tbody').innerHTML = t('since').map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1]
+    + '</td><td>' + (r[3] && !hasLater() ? r[3] : r[2]).replace('{cells}', cells) + '</td></tr>').join('');
+}
+
+/* ------------------------------------------------------------ districts */
+const HA = () => (S.dist ? S.dist.cell_ha : 0.64);
+const kabOf = (kec) => kec.slice(0, 5);
+
+function drawSel() {
+  const el = $('sel');
+  if (!S.sel) { el.innerHTML = '<p class="quiet">' + t('sel.none') + '</p>'; return; }
+  const kab = S.dist && S.dist.kab[kabOf(S.sel.k)];
+  const v = S.dist && S.dist.years[String(S.year)].kec[S.sel.k];
+  let h = '<p class="path"><span>' + t('prov.' + S.sel.k.slice(0, 2)) + '</span>'
+    + (kab ? '<button data-go="' + kabOf(S.sel.k) + '">' + kab[0] + '</button>' : '') + '<b>' + S.sel.n + '</b></p>';
+  if (!v) {
+    h += '<p class="quiet">' + t('sel.nodata') + '</p>';
+  } else {
+    h += '<dl class="kv">'
+      + '<dt>' + t('sel.cells') + '</dt><dd>' + big(v[0] * HA()) + ' ' + t('unit.ha') + '</dd>'
+      + '<dt>' + t('sel.top') + '</dt><dd>' + big(v[1] * HA()) + ' ' + t('unit.ha') + ' (' + pct(v[1], v[0]) + ')</dd>'
+      + '<dt>' + t('sel.short') + ' ' + S.year + '</dt><dd>' + big(v[2] * HA()) + ' ' + t('unit.ha') + ' (' + pct(v[2], v[0]) + ')</dd>'
+      + '<dt>' + t('sel.hit') + '</dt><dd>' + pct(v[3], v[1]) + '</dd></dl>'
+      + '<button class="btn" id="jv-sel-open">' + t('sel.open') + '</button>';
+  }
+  el.innerHTML = h;
+  el.querySelectorAll('.path button').forEach((x) => x.addEventListener('click', () => goDistrict(x.dataset.go)));
+  const b = $('sel-open');
+  if (b) b.addEventListener('click', () => { S.open.add(kabOf(S.sel.k)); S.prov = 'all'; host.showDistricts(); drawDistricts(kabOf(S.sel.k)); });
+}
+
+/* Districts with the most rice land in the highest fifth, for the season shown. */
+function drawTop() {
+  if (!S.dist || !$('top')) return;
+  const Y = S.dist.years[String(S.year)].kab;
+  const rows = Object.keys(Y).sort((a, b) => Y[b][1] - Y[a][1]).slice(0, 8).map((k) => '<tr data-go="' + k + '"><td>'
+    + S.dist.kab[k][0] + '</td><td class="num">' + big(Y[k][1] * HA()) + '</td><td class="num">' + pct(Y[k][1], Y[k][0]) + '</td></tr>');
+  $('top').querySelector('tbody').innerHTML = rows.join('');
+  $('top').querySelectorAll('tr[data-go]').forEach((tr) => tr.addEventListener('click', () => goDistrict(tr.dataset.go)));
+}
+
+function drawCover() {
+  if (!$('cover')) return;
+  const kv = [
+    ['sb.cells', big(S.data.n_map[String(S.year)])],
+    ['sb.kab', S.dist ? Object.keys(S.dist.years[String(S.year)].kab).length : '\u2013'],
+    ['sb.tested', S.index.tested ? S.index.tested.length : 10],
+    ...(hasLater() ? [['sb.later', S.data.later.tiles]] : []),
+    ['sb.cellsize', '80 m'],
+    ['sb.cut', t('v.cut')],
+  ];
+  $('cover').innerHTML = kv.map(([k, v]) => '<dt>' + t(k) + '</dt><dd>' + v + '</dd>').join('');
+}
+
+/* ----------------------------------------------------------------- find */
+const fold = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+function initFind(input, list) {
+  S.find = { input, list, hits: [], at: 0 };
+  const F = S.find;
+  const close = () => { list.hidden = true; F.hits = []; };
+  const pick = (code) => { close(); input.value = ''; input.blur(); goDistrict(code); };
+  const draw = () => {
+    list.innerHTML = F.hits.length
+      ? F.hits.map((h, i) => '<li role="option" data-go="' + h.code + '" aria-selected="' + (i === F.at) + '"><span>' + h.name
+        + '</span><span class="kind">' + (h.parent || t('find.kab')) + '</span></li>').join('')
+      : '<li class="none">' + t('find.none') + '</li>';
+    list.hidden = false;
+  };
+  const search = () => {
+    const q = fold(input.value.trim());
+    if (!q || !S.dist) { close(); return; }
+    const out = [];
+    const scan = (table, parentOf) => Object.keys(table).forEach((code) => {
+      const name = table[code][0], at = fold(name).indexOf(q);
+      if (at >= 0) out.push({ code, name, parent: parentOf(code), rank: (at === 0 ? 0 : 2) + (parentOf(code) ? 1 : 0) });
+    });
+    scan(S.dist.kab, () => '');
+    scan(S.dist.kec, (c) => (S.dist.kab[kabOf(c)] || [''])[0]);
+    F.hits = out.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name)).slice(0, 9);
+    F.at = 0;
+    draw();
+  };
+  input.addEventListener('input', search);
+  input.addEventListener('focus', search);
+  input.addEventListener('blur', () => setTimeout(close, 150));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { input.value = ''; close(); input.blur(); return; }
+    if (!F.hits.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      F.at = (F.at + (e.key === 'ArrowDown' ? 1 : F.hits.length - 1)) % F.hits.length;
+      draw();
+    } else if (e.key === 'Enter') {
+      pick(F.hits[F.at].code);
+    }
   });
+  list.addEventListener('mousedown', (e) => {
+    const li = e.target.closest('li[data-go]');
+    if (li) { e.preventDefault(); pick(li.dataset.go); }
+  });
+}
+
+const SORTS = {
+  cells: (v) => v[0], top: (v) => v[1], share: (v) => (v[0] ? v[1] / v[0] : 0), short: (v) => v[2], hit: (v) => (v[1] ? v[3] / v[1] : 0),
+};
+
+function drawDistricts(scrollTo) {
+  if (!S.dist) return;
+  const Y = S.dist.years[String(S.year)];
+  const key = SORTS[S.sort];
+  const cellsOf = (v, cls, code, name, sub) => '<tr class="' + cls + '" data-k="' + code + '"><td>' + name + '</td>'
+    + '<td class="num">' + big(v[0] * HA()) + '</td><td class="num">' + big(v[1] * HA()) + '</td><td class="num">' + pct(v[1], v[0]) + '</td>'
+    + '<td class="num">' + big(v[2] * HA()) + '</td><td class="num">' + pct(v[3], v[1]) + '</td>'
+    + '<td class="num"><button class="btn go" data-go="' + code + '">' + t('dist.map') + '</button></td></tr>' + (sub || '');
+  const kabs = Object.keys(Y.kab).filter((k) => S.prov === 'all' || k.startsWith(S.prov)).sort((a, b) => key(Y.kab[b]) - key(Y.kab[a]));
+  const tot = [0, 0, 0, 0];
+  const rows = kabs.map((k) => {
+    Y.kab[k].forEach((x, i) => { tot[i] += x; });
+    let sub = '';
+    const kecs = Object.keys(Y.kec).filter((c) => c.startsWith(k + '.'));
+    if (S.open.has(k)) {
+      sub = kecs.sort((a, b) => key(Y.kec[b]) - key(Y.kec[a])).map((c) => cellsOf(Y.kec[c], 'kec', c, S.dist.kec[c][0])).join('');
+    }
+    const name = '<span class="tw">' + (S.open.has(k) ? '\u2212' : '+') + '</span>' + S.dist.kab[k][0]
+      + '<span class="sub">' + kecs.length + ' ' + t('dist.sub') + '</span>';
+    return cellsOf(Y.kab[k], 'kab', k, name, sub);
+  });
+  rows.push('<tr class="mean"><td>' + t('prov.' + S.prov) + '</td><td class="num">' + big(tot[0] * HA()) + '</td><td class="num">'
+    + big(tot[1] * HA()) + '</td><td class="num">' + pct(tot[1], tot[0]) + '</td><td class="num">' + big(tot[2] * HA())
+    + '</td><td class="num">' + pct(tot[3], tot[1]) + '</td><td></td></tr>');
+  const table = $('dist-table');
+  table.querySelector('tbody').innerHTML = rows.join('');
+  table.querySelectorAll('th[data-sort]').forEach((th) => th.setAttribute('aria-sort', th.dataset.sort === S.sort ? 'descending' : 'none'));
+  table.querySelectorAll('tr.kab').forEach((tr) => tr.addEventListener('click', (e) => {
+    if (e.target.closest('button')) return;
+    const k = tr.dataset.k;
+    if (S.open.has(k)) S.open.delete(k); else S.open.add(k);
+    drawDistricts();
+  }));
+  table.querySelectorAll('button.go').forEach((b) => b.addEventListener('click', () => goDistrict(b.dataset.go)));
+  ['2023', '2026'].forEach((y) => $('dyear-' + y).setAttribute('aria-pressed', String(String(S.year) === y)));
+  document.querySelectorAll('#jv-prov button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.prov === S.prov)));
+  if (scrollTo) {
+    const tr = table.querySelector('tr.kab[data-k="' + scrollTo + '"]');
+    if (tr) tr.scrollIntoView({ block: 'start' });
+  }
+}
+
+function goDistrict(code) {
+  const isKec = code.length > 5;
+  const d = (isKec ? S.dist.kec : S.dist.kab)[code];
+  host.showMap();
+  if (isKec) { S.sel = { k: code, n: d[0] }; drawSel(); markSel(); }
+  if (S.map) S.map.flyTo({ center: [d[2], d[1]], zoom: isKec ? 11.2 : 9.6, duration: 900 });
+}
+
+function markSel() {
+  if (S.map && S.map.getLayer('kec-sel')) S.map.setFilter('kec-sel', ['==', ['get', 'k'], S.sel ? S.sel.k : '']);
+}
+
+async function loadAdmin() {
+  const [kab, kec] = await Promise.all(['kab', 'kec'].map((l) => fetch(BASE + 'data/admin/' + l + '.geojson').then((r) => r.json())));
+  if (!S.map.style || !S.map.style._loaded) await new Promise((r) => S.map.once('style.load', r));
+  S.map.addSource('kab', { type: 'geojson', data: kab });
+  S.map.addSource('kec', { type: 'geojson', data: kec });
+  S.map.addLayer({ id: 'kec-fill', type: 'fill', source: 'kec', paint: { 'fill-color': '#000', 'fill-opacity': 0.001 } }, 'dots-overview');
+  S.map.addLayer({ id: 'kec-line', type: 'line', source: 'kec', minzoom: 9.5, paint: { 'line-color': 'rgba(255,255,255,0.28)', 'line-width': 0.6 } }, 'home-line');
+  S.map.addLayer({ id: 'kab-line', type: 'line', source: 'kab', paint: { 'line-color': 'rgba(255,255,255,0.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 1.2] } }, 'home-line');
+  S.map.addLayer({ id: 'kec-sel', type: 'line', source: 'kec', filter: ['==', ['get', 'k'], ''], paint: { 'line-color': '#ffffff', 'line-width': 2 } });
+  S.map.on('click', (e) => {
+    const f = S.map.queryRenderedFeatures(e.point, { layers: ['kec-fill'] })[0];
+    if (!f) return;
+    S.sel = { k: f.properties.k, n: f.properties.n };
+    drawSel(); markSel();
+  });
+  markSel();
 }
 
 function drawLead() {
@@ -309,10 +650,25 @@ function showNote(text) {
   if (text) el.textContent = text;
 }
 
+/* At most a few regions keep their full cell set in memory: the ones out of view are dropped. */
+function dropFar(b) {
+  const keys = Object.keys(S.detail).filter((k) => S.detail[k] === 'ready');
+  if (keys.length <= 4) return;
+  keys.forEach((k) => {
+    const bb = S.index.files[k].bbox;
+    const out = bb[2] < b.getWest() || bb[0] > b.getEast() || bb[3] < b.getSouth() || bb[1] > b.getNorth();
+    if (out && S.map.getLayer('dots-' + k)) {
+      S.map.removeLayer('dots-' + k); S.map.removeSource('cells-' + k); delete S.detail[k];
+    }
+  });
+  hideLoaded();
+}
+
 function loadVisible() {
   drawLegend();
   if (S.map.getZoom() < DETAIL_ZOOM) return;
   const b = S.map.getBounds();
+  dropFar(b);
   S.data.regions.forEach((r) => {
     const [w, s, e, n] = r.bbox;
     const ox = Math.min(e, b.getEast()) - Math.max(w, b.getWest());
@@ -335,6 +691,7 @@ function flyTo(tile) {
 
 async function setYear(year) {
   S.year = year;
+  if (!S.map) { applyText(); return; }
   $('year-2023').setAttribute('aria-pressed', String(year === 2023));
   $('year-2026').setAttribute('aria-pressed', String(year === 2026));
   S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-') && l.id !== 'dots-overview').forEach((l) => {
@@ -343,7 +700,7 @@ async function setYear(year) {
   S.detail = {};
   S.map.getSource('overview').setData(await loadOverview(year));
   hideLoaded();
-  drawTable(); drawLegend(); loadVisible();
+  applyText(); loadVisible();
 }
 
 function setMode(mode) {
@@ -378,7 +735,7 @@ async function buildMap() {
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': '#0d0f12' } },
       { id: 'dots-overview', type: 'circle', source: 'overview', paint: dotPaint() },
-      { id: 'home-line', type: 'line', source: 'home', paint: { 'line-color': '#e0a030', 'line-width': 1.5, 'line-dasharray': [3, 2] } },
+      { id: 'home-line', type: 'line', source: 'home', paint: { 'line-opacity': 0 } },   // not drawn; kept as the layer the dots sit under
     ],
   };
   if (src) {
@@ -393,20 +750,6 @@ async function buildMap() {
   S.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   S.map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
 
-  S.data.regions.forEach((r) => {
-    const el = document.createElement('div');
-    el.className = 'region-label'; el.textContent = r.short;
-    el.addEventListener('click', () => flyTo(r.tile));
-    new maplibregl.Marker({ element: el, anchor: 'bottom-left' }).setLngLat([r.bbox[0], r.bbox[3]]).addTo(S.map);
-    S.labels.push({ el });
-  });
-  if (openStudy) {
-    const el = document.createElement('button');
-    el.className = 'region-label study'; el.textContent = t('home.open');
-    el.addEventListener('click', openStudy);
-    new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(STUDY).addTo(S.map);
-    S.labels.push({ el, key: 'home.open' });
-  }
 
   const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
   S.map.on('mousemove', (e) => {
@@ -420,11 +763,19 @@ async function buildMap() {
       + (p.s ? t('leg.short').split(' (')[0].toLowerCase() : t('leg.normal').toLowerCase())).addTo(S.map);
   });
   S.map.on('moveend', loadVisible);
+  /* Not tied to the map's load event: that event waits for the basemap tiles. */
+  loadAdmin().catch(() => {});
   new ResizeObserver(() => resize()).observe($('map'));
 }
 
 /* ----------------------------------------------------------------- mount */
-const PANEL_HTML = `
+const yearBtns = (p) => '<button class="btn" id="jv-' + p + '-2023" aria-pressed="false">2023</button>'
+  + '<button class="btn" id="jv-' + p + '-2026" aria-pressed="true">2026</button>';
+const regionHead = '<thead><tr><th data-t="tbl.region"></th><th class="num" data-t="tbl.c1"></th>'
+  + '<th class="num" data-t="tbl.c2"></th><th class="num jv-th-year">2026</th></tr></thead><tbody></tbody>';
+
+const HTML = {
+  map: `
   <div class="box">
     <div class="ph">
       <h2 data-t="map.title"></h2>
@@ -432,10 +783,7 @@ const PANEL_HTML = `
       <span class="right">
         <button class="btn" id="jv-mode-rank" aria-pressed="true" data-t="mode.rank"></button>
         <button class="btn" id="jv-mode-outcome" aria-pressed="false" data-t="mode.outcome"></button>
-        <span class="gap"></span>
-        <button class="btn" id="jv-year-2023" aria-pressed="false">2023</button>
-        <button class="btn" id="jv-year-2026" aria-pressed="true">2026</button>
-        <span class="gap"></span>
+        <span class="gap"></span>${yearBtns('year')}<span class="gap"></span>
         <button class="btn" id="jv-base-sat" aria-pressed="true" data-t="base.sat"></button>
         <button class="btn" id="jv-base-street" aria-pressed="false" data-t="base.street"></button>
         <button class="btn" id="jv-base-dark" aria-pressed="false" data-t="base.dark"></button>
@@ -446,47 +794,119 @@ const PANEL_HTML = `
     </div>
     <div class="body nopad"><div id="jv-map"></div><div id="jv-map-note" hidden></div></div>
   </div>
-  <div class="box" id="jv-side">
+  <div class="box">
     <div class="ph"><h2 data-t="side.legend"></h2></div>
-    <div class="body">
+    <div class="body jv-body">
       <div class="legend" id="jv-legend"></div>
-      <p class="note" id="jv-legend-note"></p>
-      <h3 data-t="side.regions"></h3>
-      <table class="t" id="jv-region-table">
+      <span class="chip" id="jv-legend-note"></span>
+      <h3 data-t="side.sel"></h3>
+      <div id="jv-sel"></div>
+      <h3 data-t="side.top"></h3>
+      <table class="t pick" id="jv-top">
+        <thead><tr><th data-t="dist.name"></th><th class="num" data-t="top.ha"></th><th class="num" data-t="top.share"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h3 data-t="side.cover"></h3>
+      <dl class="kv" id="jv-cover"></dl>
+    </div>
+  </div>`,
+  districts: `
+  <div class="box">
+    <div class="ph">
+      <h2 data-t="dist.title"></h2>
+      <span class="src" data-t="dist.src"></span>
+      <span class="right">${yearBtns('dyear')}<span class="gap"></span>
+        <span id="jv-prov">${['all', '36', '31', '32', '33', '34', '35'].map((p) => '<button class="btn" data-prov="' + p + '" data-t="prov.' + p + '"></button>').join('')}</span>
+      </span>
+    </div>
+    <div class="body jv-body">
+      <table class="t" id="jv-dist-table">
         <thead><tr>
-          <th data-t="tbl.region"></th><th class="num" data-t="tbl.c1"></th>
-          <th class="num" data-t="tbl.c2"></th><th class="num" id="jv-th-year">2026</th>
+          <th data-t="dist.name"></th>
+          <th class="num" data-sort="cells" data-t="dist.cells"></th>
+          <th class="num" data-sort="top" data-t="dist.top"></th>
+          <th class="num" data-sort="share" data-t="dist.share"></th>
+          <th class="num" data-sort="short" data-t="dist.short"></th>
+          <th class="num" data-sort="hit" data-t="dist.hit"></th>
+          <th></th>
         </tr></thead>
         <tbody></tbody>
       </table>
+      <p class="note" data-t="dist.note"></p>
+    </div>
+  </div>`,
+  model: `
+  <div class="box">
+    <div class="ph"><h2 data-t="model.title"></h2><span class="src" data-t="model.src"></span></div>
+    <div class="body jv-body">
+      <div class="keyline"><span>AUC</span><b data-t="lead.model"></b><span class="rule" data-t="lead.rule"></span></div>
+      <h3 class="first" data-t="side.tested"></h3>
+      <table class="t jv-regions" id="jv-region-table">${regionHead}</table>
       <p class="note" data-t="tbl.note"></p>
-      <h3 data-t="side.lead"></h3>
+      <h3 class="jv-later" data-t="later.title"></h3>
+      <table class="t jv-regions jv-later" id="jv-later-table">${regionHead}</table>
+      <p class="note jv-later" data-t="later.note"></p>
+    </div>
+  </div>
+  <div class="box">
+    <div class="ph"><h2 data-t="side.lead"></h2></div>
+    <div class="body jv-body">
       <div id="jv-lead-chart"></div>
       <p class="note" data-t="lead.note"></p>
-      <h3 data-t="side.limits"></h3>
-      <ul class="plain" id="jv-limits"></ul>
-      <h3 data-t="side.method"></h3>
-      <ul class="plain" id="jv-method"></ul>
+      <h3 data-t="imp.title"></h3>
+      <div id="jv-imp"></div>
+      <p class="note" data-t="imp.note"></p>
     </div>
-  </div>`;
+  </div>`,
+  evidence: `
+  <div class="box">
+    <div class="ph"><h2 data-t="ev.title"></h2></div>
+    <div class="body jv-body">
+      <h3 class="first" data-t="side.method"></h3>
+      <table class="t kvt"><tbody id="jv-method"></tbody></table>
+      <h3 data-t="ev.checks"></h3>
+      <table class="t kvt"><tbody id="jv-checks"></tbody></table>
+      <h3 data-t="side.limits"></h3>
+      <table class="t kvt"><tbody id="jv-limits"></tbody></table>
+    </div>
+  </div>
+  <div class="box">
+    <div class="ph"><h2 data-t="ev.since"></h2></div>
+    <div class="body jv-body">
+      <table class="t" id="jv-since">
+        <thead><tr><th></th><th data-t="ev.first"></th><th data-t="ev.now"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="more"><a class="btn" id="jv-before" href="before/" data-t="ev.open"></a></p>
+      <h3 data-t="side.sources"></h3>
+      <table class="t kvt"><tbody id="jv-sources"></tbody></table>
+    </div>
+  </div>`,
+};
 
-async function mount(panel, opts) {
-  BASE = (opts && opts.base) || '';
-  if (opts && opts.lang) getLang = opts.lang;
-  if (opts && opts.openStudy) openStudy = opts.openStudy;
-  panel.innerHTML = PANEL_HTML;
+/* opts: panels {map, districts, model, evidence}, find {input, list}, base, lang(), showMap(), showDistricts(), openStudy() */
+async function mount(opts) {
+  BASE = opts.base || '';
+  if (opts.lang) getLang = opts.lang;
+  if (opts.openStudy) openStudy = opts.openStudy;
+  host.showMap = opts.showMap || host.showMap;
+  host.showDistricts = opts.showDistricts || host.showDistricts;
+  if (opts.find && opts.find.input) initFind(opts.find.input, opts.find.list);
+  Object.keys(HTML).forEach((k) => { opts.panels[k].innerHTML = HTML[k]; });
   applyText();
-  const [data, index] = await Promise.all([
-    fetch(BASE + 'data/java.json').then((r) => r.json()),
-    fetch(BASE + 'data/cells/index.json').then((r) => r.json()),
-  ]);
-  S.data = data; S.index = index;
+  const get = (f) => fetch(BASE + 'data/' + f).then((r) => r.json());
+  [S.data, S.index, S.dist] = await Promise.all([get('java.json'), get('cells/index.json'), get('districts.json')]);
   applyText();
+
+  ['2023', '2026'].forEach((y) => $('dyear-' + y).addEventListener('click', () => setYear(Number(y))));
+  document.querySelectorAll('#jv-prov button').forEach((b) => b.addEventListener('click', () => { S.prov = b.dataset.prov; drawDistricts(); }));
+  $('dist-table').querySelectorAll('th[data-sort]').forEach((th) => th.addEventListener('click', () => { S.sort = th.dataset.sort; drawDistricts(); }));
+
   try {
     await buildMap();
   } catch (err) {
     $('map').innerHTML = '<div class="empty"><span class="tag">Map unavailable</span>'
-      + '<p>This browser has WebGL turned off, so the map cannot be drawn. The table and chart still work.</p></div>';
+      + '<p>This browser has WebGL turned off, so the map cannot be drawn. The tables and charts still work.</p></div>';
     return;
   }
   $('mode-rank').addEventListener('click', () => setMode('rank'));

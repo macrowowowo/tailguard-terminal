@@ -130,15 +130,6 @@ table.t th::first-letter, .kv dt::first-letter, .ph .src::first-letter { text-tr
   color: var(--faint); background: none; border: none;
 }
 #tabs .tabsep { width: 1px; background: var(--line); margin: 9px 6px; }
-#tabs .tabgroup {
-  display: flex; align-items: center; padding: 0 6px 0 8px;
-  font-size: var(--fs-1); color: var(--faint); white-space: nowrap;
-}
-
-/* The status bar has one set of cells for the Java map and one for the
-   Indramayu study. showPanel() sets data-scope on the body. */
-body[data-scope="java"] #statusbar .sc-ind,
-body[data-scope="indramayu"] #statusbar .sc-java { display: none; }
 #tabs .filterchip { font-size: var(--fs-1); border-radius: 12px; padding: 0 10px; }
 
 /* Panel headers */
@@ -202,6 +193,74 @@ footer a:hover { color: var(--amber-ink); }
 #panel-map .ph { flex-wrap: wrap; row-gap: 6px; }
 #panel-map .ph .right { margin-left: 0; flex-basis: 100%; flex-wrap: wrap; gap: 6px; }
 
-/* Tabs stay on one line; the strip scrolls sideways on a narrow window. */
-#tabs { overflow-x: auto; scrollbar-width: none; }
-#tabs button, #tabs a.tab { white-space: nowrap; flex: none; }
+/* ------------------------------------------------------------------
+   Header: brand, tabs, district search, controls. One row.
+   The Indramayu study adds a second row with its own tabs and figures.
+   ------------------------------------------------------------------ */
+body { grid-template-rows: 44px minmax(0, 1fr); }
+body[data-scope="indramayu"] { grid-template-rows: 44px 34px minmax(0, 1fr); }
+footer { display: none; }
+
+#statusbar { align-items: stretch; overflow: visible; padding: 0 0 0 14px; background: var(--panel); position: relative; z-index: 30; }
+#statusbar .brand { display: flex; align-items: center; padding: 0 18px 0 0; border-right: 0; font-size: 15px; }
+#statusbar .spacer { flex: 1 1 12px; min-width: 12px; }
+#statusbar .controls { position: static; display: flex; align-items: center; gap: 4px; padding: 0 12px; border-left: 0; box-shadow: none; background: none; }
+#statusbar .controls .ctl-sep { align-self: center; height: 18px; margin: 0 4px; }
+
+#tabs { flex: 0 1 auto; min-width: 0; height: 100%; border-bottom: 0; background: none; overflow-x: auto; scrollbar-width: none; }
+#tabs button, #tabs a.tab { white-space: nowrap; flex: none; padding: 0 13px; }
+
+#find { position: relative; display: flex; align-items: center; flex: 0 1 250px; min-width: 150px; }
+#find-input {
+  width: 100%; height: 28px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--text-hi);
+  background: var(--sunk); border: 1px solid var(--line-bright); border-radius: var(--radius);
+}
+#find-input::placeholder { color: var(--faint); }
+#find-input:focus { outline: none; border-color: var(--amber); box-shadow: none; }
+body[data-scope="indramayu"] #find { visibility: hidden; }
+#find-list {
+  position: absolute; top: 38px; left: 0; right: 0; z-index: 40; margin: 0; padding: 4px 0; list-style: none;
+  background: var(--panel); border: 1px solid var(--line-ctl); border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+#find-list[hidden] { display: none; }
+#find-list li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 10px; font-size: 13px; color: var(--text-hi); cursor: pointer; white-space: nowrap; }
+#find-list li .kind { color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+#find-list li[aria-selected="true"], #find-list li:hover { background: var(--row-hover); }
+#find-list li.none { color: var(--faint); cursor: default; }
+
+#subtabs {
+  display: none; align-items: stretch; gap: 0; padding: 0 12px 0 6px;
+  background: var(--bg); border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+}
+body[data-scope="indramayu"] #subtabs { display: flex; }
+#subtabs button[role="tab"] {
+  background: none; border: 0; padding: 0 11px; font: inherit; font-size: var(--fs-2); color: var(--dim);
+  cursor: pointer; white-space: nowrap; flex: none;
+}
+#subtabs button[role="tab"]:hover { color: var(--text-hi); }
+#subtabs button[role="tab"][aria-selected="true"] { color: var(--text-hi); box-shadow: inset 0 -2px 0 var(--amber); }
+#subtabs button[role="tab"]:focus-visible { box-shadow: inset 0 0 0 2px var(--amber); outline: none; }
+#subtabs .spacer { flex: 1 1 16px; min-width: 16px; }
+#subtabs .cell { display: flex; align-items: center; gap: 6px; padding: 0 10px; font-size: var(--fs-1); flex: none; }
+#subtabs .cell .k { color: var(--faint); display: inline-block; }
+#subtabs .cell .k::first-letter { text-transform: uppercase; }
+#subtabs .cell .v { color: var(--text); font-variant-numeric: tabular-nums; }
+#subtabs .cell .v.missing { color: var(--faint); }
+body[data-scope="java"] #export-csv { display: none; }
+#subtabs .filterchip {
+  align-self: center; margin-left: 10px; padding: 1px 10px; font-size: var(--fs-1); border-radius: 12px;
+  border: 1px solid var(--amber-edge); color: var(--amber-ink); background: var(--amber-wash); cursor: pointer;
+}
+#subtabs .filterchip[hidden] { display: none; }
+
+/* Explanatory notes are off until the Notes button is pressed. */
+body[data-notes="off"] .note, body[data-notes="off"] .ar-note:not(.keep), body[data-notes="off"] p.hz-note { display: none !important; }
+
+@media (max-width: 900px) {
+  body, body[data-scope="indramayu"] { grid-template-rows: auto auto minmax(0, 1fr); }
+  #statusbar { flex-wrap: wrap; padding: 4px 8px; row-gap: 4px; }
+  #statusbar .brand { height: 36px; }
+  #tabs { order: 3; flex: 1 0 100%; height: 40px; }
+  #find { flex: 1 1 140px; }
+  #subtabs { height: 40px; }
+}

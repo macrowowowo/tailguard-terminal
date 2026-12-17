@@ -6,62 +6,70 @@
 <title>TailGuard</title>
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.min.css" rel="stylesheet">
-<link href="styles.css?v=1217e" rel="stylesheet">
-<link href="theme.css?v=1217e" rel="stylesheet">
-<link href="ui.css?v=1217e" rel="stylesheet">
-<link href="java/java.css?v=1217e" rel="stylesheet">
+<link href="styles.css?v=1217g" rel="stylesheet">
+<link href="theme.css?v=1217g" rel="stylesheet">
+<link href="ui.css?v=1217g" rel="stylesheet">
+<link href="java/java.css?v=1217g" rel="stylesheet">
 </head>
-<body data-scope="java">
+<body data-scope="java" data-notes="off">
 
-<!-- ------------------------------------------------------- status bar -->
-<div id="statusbar">
-  <div class="cell brand">TailGuard</div>
-  <div class="cell sc-java"><span class="v" data-t="sb.where">Java, dry-season crop shortfall</span></div>
-  <div class="cell sc-java"><span class="k" data-t="sb.regions">Regions</span><span class="v">10</span></div>
-  <div class="cell sc-java"><span class="k" data-t="sb.seasons">Seasons tested</span><span class="v">2019, 2023, 2026</span></div>
-  <div class="cell sc-java"><span class="k" data-t="sb.cells">Cells scored</span><span class="v" id="jv-cells">&mdash;</span></div>
-  <div class="cell sc-java"><span class="k" data-t="sb.frozen">Test rules fixed</span><span class="v">2026-12-16</span></div>
-  <div class="cell sc-ind"><span class="v" id="sb-area">&mdash;</span></div>
-  <div class="cell sc-ind"><span class="k" data-i18n="sb.auc">model auc</span><span class="v missing" id="sb-auc">&mdash;</span></div>
-  <div class="cell sc-ind"><span class="k" data-i18n="sb.fields">fields</span><span class="v" id="sb-n">&mdash;</span></div>
-  <div class="cell sc-ind"><span class="k" data-i18n="sb.labelled">labelled</span><span class="v missing" id="sb-lab">&mdash;</span></div>
-  <div class="cell sc-ind"><span class="k" data-i18n="sb.failed">failed</span><span class="v missing" id="sb-fail">&mdash;</span></div>
-  <div class="cell sc-ind"><span class="k" data-i18n="sb.cutoff">cutoff</span><span class="v" id="sb-cutoff">&mdash;</span></div>
-  <div class="cell sc-ind"><span class="k" data-i18n="sb.dataage">data age</span><span class="v" id="sb-datadate">&mdash;</span></div>
-  <div class="cell spacer"></div>
-  <div class="cell controls">
+<!-- ----------------------------------------------------------- header -->
+<header id="statusbar">
+  <div class="brand">TailGuard</div>
+  <nav id="tabs" role="tablist">
+    <button role="tab" data-panel="panel-java" aria-selected="true" data-i18n="tab.java">Risk map</button>
+    <button role="tab" data-panel="panel-jdist" data-i18n="tab.jdist">Districts</button>
+    <button role="tab" data-panel="panel-jmodel" data-i18n="tab.jmodel">Model</button>
+    <button role="tab" data-panel="panel-jevid" data-i18n="tab.jevid">Evidence</button>
+    <button role="tab" data-group="indramayu" data-i18n="tab.group">Indramayu study</button>
+    <a class="tab" href="desa/" data-i18n="tab.desa">Village app</a>
+  </nav>
+  <div class="spacer"></div>
+  <div id="find">
+    <input id="find-input" type="search" autocomplete="off" spellcheck="false"
+           placeholder="Find a district" data-i18n-placeholder="find.ph" aria-label="Find a district">
+    <ul id="find-list" role="listbox" hidden></ul>
+  </div>
+  <div class="controls">
+    <button class="btn" id="export-csv" title="Download the ranked risk list as a spreadsheet"
+            data-i18n-title="ui.exportCsv" data-i18n="ui.export">Export CSV</button>
+    <button class="btn" id="notes-toggle" aria-pressed="false" data-i18n="ui.notes">Notes</button>
+    <span class="ctl-sep" aria-hidden="true"></span>
     <button class="btn lang" id="lang-en" aria-pressed="true">EN</button>
     <button class="btn lang" id="lang-id" aria-pressed="false">ID</button>
     <span class="ctl-sep" aria-hidden="true"></span>
     <button class="btn" id="theme-toggle" aria-pressed="false"
             title="Switch between the dark and light palette"
             data-i18n-title="ui.themeToggle">Light</button>
-    <button class="btn sc-ind" id="export-csv"
-            title="Download the ranked risk list as a spreadsheet"
-            data-i18n-title="ui.exportCsv" data-i18n="ui.export">Export CSV</button>
   </div>
-</div>
+</header>
 
-<!-- ------------------------------------------------------------- tabs -->
-<div id="tabs" role="tablist">
-  <button role="tab" data-panel="panel-java" aria-selected="true"><span class="idx">1</span><span data-i18n="tab.java">Risk map</span></button>
-  <span class="tabsep" aria-hidden="true"></span>
-  <span class="tabgroup" data-i18n="tab.group">Indramayu study</span>
-  <button role="tab" data-panel="panel-map"><span class="idx">2</span><span data-i18n="tab.map">Field map</span></button>
-  <button role="tab" data-panel="panel-book"><span class="idx">3</span><span data-i18n="tab.book">Planting dates</span></button>
-  <button role="tab" data-panel="panel-field"><span class="idx">4</span><span data-i18n="tab.field">Field</span></button>
-  <button role="tab" data-panel="panel-area"><span class="idx">5</span><span data-i18n="tab.area">Area</span></button>
-  <button role="tab" data-panel="panel-context"><span class="idx">6</span><span data-i18n="tab.context">Conditions</span></button>
-  <button role="tab" data-panel="panel-model"><span class="idx">7</span><span data-i18n="tab.model">Model</span></button>
-  <button role="tab" data-panel="panel-evidence"><span class="idx">8</span><span data-i18n="tab.evidence">Evidence</span></button>
-  <span class="tabsep" aria-hidden="true"></span>
-  <a class="tab" href="desa/"><span data-i18n="tab.desa">Village app</span></a>
+<!-- The Indramayu study has its own row: its tabs on the left, its key figures on the right. -->
+<div id="subtabs" role="tablist">
+  <button role="tab" data-panel="panel-map" data-i18n="tab.map">Field map</button>
+  <button role="tab" data-panel="panel-book" data-i18n="tab.book">Planting dates</button>
+  <button role="tab" data-panel="panel-field" data-i18n="tab.field">Field</button>
+  <button role="tab" data-panel="panel-area" data-i18n="tab.area">Area</button>
+  <button role="tab" data-panel="panel-context" data-i18n="tab.context">Conditions</button>
+  <button role="tab" data-panel="panel-model" data-i18n="tab.model">Model</button>
+  <button role="tab" data-panel="panel-evidence" data-i18n="tab.evidence">Evidence</button>
   <span class="filterchip" id="filterchip" hidden></span>
+  <div class="spacer"></div>
+  <div class="cell"><span class="v" id="sb-area">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.auc">model auc</span><span class="v missing" id="sb-auc">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.fields">fields</span><span class="v" id="sb-n">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.labelled">labelled</span><span class="v missing" id="sb-lab">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.failed">failed</span><span class="v missing" id="sb-fail">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.cutoff">cutoff</span><span class="v" id="sb-cutoff">&mdash;</span></div>
+  <div class="cell"><span class="k" data-i18n="sb.dataage">data age</span><span class="v" id="sb-datadate">&mdash;</span></div>
 </div>
 
 <main>
-  <!-- The Java risk map. Its contents are built by java/java.js. -->
+  <!-- Java-wide panels. Their contents are built by java/java.js. -->
   <section class="panel" id="panel-java" data-active="true" role="tabpanel"></section>
+  <section class="panel" id="panel-jdist" data-active="false" role="tabpanel"></section>
+  <section class="panel" id="panel-jmodel" data-active="false" role="tabpanel"></section>
+  <section class="panel" id="panel-jevid" data-active="false" role="tabpanel"></section>
 
   <!-- Indramayu study: field map -->
   <section class="panel" id="panel-map" data-active="false" role="tabpanel">
@@ -199,29 +207,18 @@
   </div>
 </main>
 
-<footer>
-  <span id="foot-keys"></span>
-  <span>Contains modified Copernicus Sentinel data (ESA)</span>
-  <span>Copernicus DEM, ESA</span>
-  <span>Canals, OpenStreetMap contributors, ODbL</span>
-  <span>Land cover, ESA WorldCover</span>
-  <span>Basemap, Esri with HERE, Garmin, Maxar and OpenStreetMap contributors</span>
-  <span>Weather and air quality, Open-Meteo with Copernicus CAMS</span>
-  <span>Fires, NASA FIRMS</span>
-  <span>Earthquakes, USGS</span>
-  <span id="foot-build"></span>
-</footer>
+<footer hidden><span id="foot-keys"></span><span id="foot-build"></span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.iife.min.js"></script>
-<script src="i18n.js?v=1217e"></script>
+<script src="i18n.js?v=1217g"></script>
 <!-- agro.js builds window.Agro and must load before area-report.js, which
      reads it for soil, weather, water and sunshine. Omitting it was why the
      report showed "live data module missing" in three panels. -->
-<script src="js/agro.js?v=1217e"></script>
-<script src="js/hazards.js?v=1217e"></script>
-<script src="js/area-report.js?v=1217e"></script>
-<script src="java/java.js?v=1217e"></script>
-<script src="app.js?v=1217e"></script>
+<script src="js/agro.js?v=1217g"></script>
+<script src="js/hazards.js?v=1217g"></script>
+<script src="js/area-report.js?v=1217g"></script>
+<script src="java/java.js?v=1217g"></script>
+<script src="app.js?v=1217g"></script>
 </body>
 </html>

@@ -582,7 +582,7 @@ function renderSide() {
     + kv(t('leg.onnet'), cell(net.points_on_main_network, t('missing')))
     + kv(t('leg.poselev'), cell(fmt(net.corr_position_elevation, 3), t('missing')))
     + '</dl>'
-    + '<p style="color:var(--faint);font-size:11px;margin-top:14px;line-height:1.6">'
+    + '<p class="note" style="color:var(--faint);font-size:11px;margin-top:14px;line-height:1.6">'
     + esc(t('leg.headnote')) + '</p>'
     + (S.selected
       ? '<div style="margin-top:12px"><button class="btn" id="side-open">'
@@ -846,7 +846,7 @@ function renderModel() {
         + '<dt>shuffles</dt><dd>' + cell(M.best.permutation_refit_shuffles) + '</dd>'
         + '<dt>null AUC mean</dt><dd>' + cell(fmt(M.best.permutation_refit_null_auc_mean, 3)) + '</dd>'
         + '</dl>' : '')
-    + '<p style="color:var(--faint);font-size:11px;margin:10px 0 0;line-height:1.6">'
+    + '<p class="note" style="color:var(--faint);font-size:11px;margin:10px 0 0;line-height:1.6">'
     + esc(M.validation_note || '') + '</p>';
 
   if (M.roc && M.roc.length) {
@@ -939,7 +939,7 @@ function renderEvidence() {
       ? '<div class="ph" style="padding:12px 0 4px;background:none"><h2>Planting timing</h2>'
         + '<span class="src">observational, not causal</span></div>'
         + rateTable(E.timing.groups)
-        + '<p style="color:var(--faint);font-size:11px;margin:8px 0 0;line-height:1.6">'
+        + '<p class="note" style="color:var(--faint);font-size:11px;margin:8px 0 0;line-height:1.6">'
         + esc(E.timing.note || '') + '</p>'
       : '');
 
@@ -1154,7 +1154,7 @@ function renderArea() {
     + statRow(t('area.dist'), stat(f.map((p) => p.distance_to_canal_m), 0), 'm')
     + statRow(t('area.plant'), stat(f.map((p) => p.planting_doy_2023), 0), 'doy')
     + '</dl>'
-    + '<p style="color:var(--faint);font-size:11px;margin-top:12px;line-height:1.6">'
+    + '<p class="note" style="color:var(--faint);font-size:11px;margin-top:12px;line-height:1.6">'
     + esc(t('area.note')) + ' ' + esc(t('area.dens')) + ' '
     + (f.length ? (ha / f.length).toFixed(1) : '?') + ' ha.</p>'
     + '<table class="t" style="margin-top:10px"><thead><tr>'
@@ -1236,7 +1236,7 @@ function renderContext() {
     return;
   }
   const kv = (k, v) => '<dt>' + k + '</dt><dd>' + v + '</dd>';
-  const note = (s) => '<p style="color:var(--faint);font-size:11px;margin-top:10px;'
+  const note = (s) => '<p class="note" style="color:var(--faint);font-size:11px;margin-top:10px;'
     + 'line-height:1.6">' + esc(s) + '</p>';
 
   // Readings carry a timestamp and are flagged when they go stale. Calling a
@@ -1251,7 +1251,7 @@ function renderContext() {
         : '<span style="color:' + (stale ? 'var(--warn)' : 'var(--ok)') + '">'
           + (ageH < 1 ? Math.round(ageH * 60) + ' min' : ageH.toFixed(1) + ' h') + '</span>')
     + '</dl>'
-    + (stale ? note(t('ctx.stale')) : note(t('ctx.snapshot')));
+    + (stale ? note(t('ctx.stale')).replace('class="note"', 'class="warn-note"') : note(t('ctx.snapshot')));
 
   // ---- water balance and weather
   const w = C.weather;
@@ -1371,16 +1371,23 @@ window.TG = {
 };
 
 /* ------------------------------------------------------- panels and keys */
-const PANELS = ['panel-java', 'panel-map', 'panel-book', 'panel-field', 'panel-area',
-  'panel-context', 'panel-model', 'panel-evidence'];
+/* Tabs 1 to 4 cover all of Java. Tab 5 opens the Indramayu study, which has
+   its own row of tabs. */
+const JAVA_PANELS = ['panel-java', 'panel-jdist', 'panel-jmodel', 'panel-jevid'];
+const openStudy = () => showPanel(S.studyPanel || 'panel-map');
+const openTab = (n) => { if (n >= 1 && n <= 4) showPanel(JAVA_PANELS[n - 1]); else if (n === 5) openStudy(); };
 
 function showPanel(id) {
   document.querySelectorAll('.panel').forEach((p) =>
     p.setAttribute('data-active', String(p.id === id)));
+  const study = !JAVA_PANELS.includes(id);
+  if (study) S.studyPanel = id;
   document.querySelectorAll('#tabs button').forEach((b) =>
+    b.setAttribute('aria-selected', String(b.dataset.group ? study : b.dataset.panel === id)));
+  document.querySelectorAll('#subtabs button').forEach((b) =>
     b.setAttribute('aria-selected', String(b.dataset.panel === id)));
-  // The status bar shows the numbers of the part of the site that is open.
-  document.body.dataset.scope = id === 'panel-java' ? 'java' : 'indramayu';
+  // The status bar and the second row of tabs follow the part of the site that is open.
+  document.body.dataset.scope = study ? 'indramayu' : 'java';
   resizeCharts();
   if (id === 'panel-java' && window.JavaMap) JavaMap.resize();
   if (id === 'panel-map' && S.map) {
@@ -1545,8 +1552,8 @@ function wire() {
   }
   const ex = $('export-csv');
   if (ex) ex.addEventListener('click', exportCsv);
-  document.querySelectorAll('#tabs button').forEach((b) =>
-    b.addEventListener('click', () => showPanel(b.dataset.panel)));
+  document.querySelectorAll('#tabs button, #subtabs button').forEach((b) =>
+    b.addEventListener('click', () => (b.dataset.group ? openStudy() : showPanel(b.dataset.panel))));
   ['risk', 'outcome', 'position'].forEach((m) =>
     $('mode-' + m).addEventListener('click', () => setMode(m)));
   BASEMAP_KEYS.forEach((k) => {
@@ -1585,16 +1592,30 @@ function wire() {
   const open = () => { wrap.setAttribute('data-open', 'true'); input.value = ''; input.focus(); };
   const close = () => { wrap.setAttribute('data-open', 'false'); input.blur(); };
 
+  /* Notes: the explanatory paragraphs under tables and charts. Off by default. */
+  const notesBtn = $('notes-toggle');
+  const setNotes = (on) => {
+    document.body.dataset.notes = on ? 'on' : 'off';
+    notesBtn.setAttribute('aria-pressed', String(on));
+    try { localStorage.setItem('tg-notes', on ? 'on' : 'off'); } catch (e) { /* private window */ }
+  };
+  let notesSaved = null;
+  try { notesSaved = localStorage.getItem('tg-notes'); } catch (e) { /* private window */ }
+  setNotes(notesSaved === 'on');
+  notesBtn.addEventListener('click', () => setNotes(document.body.dataset.notes !== 'on'));
+
+  const find = $('find-input');
   document.addEventListener('keydown', (e) => {
     if (e.target === input) {
       if (e.key === 'Enter') { applyCommand(input.value); close(); }
       if (e.key === 'Escape') close();
       return;
     }
+    if (e.target === find || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === '/' && document.body.dataset.scope === 'java') { e.preventDefault(); find.focus(); return; }
     if (e.key === '/') { e.preventDefault(); open(); return; }
     if (e.key === 'Escape') { close(); return; }
-    const i = ['1', '2', '3', '4', '5', '6', '7', '8'].indexOf(e.key);
-    if (i >= 0) showPanel(PANELS[i]);
+    if (e.key >= '1' && e.key <= '5' && !e.metaKey && !e.ctrlKey && !e.altKey) openTab(Number(e.key));
   });
   wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
   window.addEventListener('resize', resizeCharts);
@@ -1603,12 +1624,16 @@ function wire() {
 wire();
 load();
 if (window.JavaMap) {
-  JavaMap.mount($('panel-java'), { base: 'java/', lang: () => LANG, openStudy: () => showPanel('panel-map') });
+  JavaMap.mount({
+    panels: { map: $('panel-java'), districts: $('panel-jdist'), model: $('panel-jmodel'), evidence: $('panel-jevid') },
+    base: 'java/', lang: () => LANG, openStudy,
+    find: { input: $('find-input'), list: $('find-list') },
+    showMap: () => showPanel('panel-java'), showDistricts: () => showPanel('panel-jdist'),
+  });
 }
-/* A link such as index.html#7 opens that tab. */
+/* A link such as index.html#3 opens that tab. */
 function openFromHash() {
-  const n = Number((window.location.hash || '').slice(1));
-  if (n >= 1 && n <= PANELS.length) showPanel(PANELS[n - 1]);
+  openTab(Number((window.location.hash || '').slice(1)));
 }
 openFromHash();
 window.addEventListener('hashchange', openFromHash);

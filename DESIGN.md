@@ -81,12 +81,26 @@ Spacing is tight inside a group and wider between groups.
 
 ## Layout
 
-- The site opens on the Java risk map (tab 1). It is the widest result, so it
-  comes first. Its code is `java/java.js`, mounted into `#panel-java`.
-- Tabs 2 to 8 are the Indramayu study, grouped under one label. Planting
-  dates, canal position and single-field detail exist only for that 11 km
-  area, so those tabs are not offered for the rest of Java.
-- The status bar shows the numbers of whichever part is open (`data-scope` on
-  the body, cells marked `sc-java` or `sc-ind`).
+- One header row: name, tabs, district search, then Notes, language and theme.
+  There is no footer and no row of headline numbers.
+- Tabs: Risk map, Districts, Model, Evidence (all four cover Java and are built
+  by `java/java.js`), then Indramayu study, then the village app.
+- The Indramayu study has a second row with its seven tabs on the left and its
+  own figures on the right. Planting dates, canal position and single-field
+  detail exist only for that 11 km area, so they are not offered for the rest
+  of Java. `data-scope` on the body says which part is open.
+- Keys 1 to 5 switch tabs. `/` focuses the district search on the Java tabs and
+  opens the field command box inside the study.
 - `java/index.html` only redirects to the main page, so old links still work.
 
+## Words on screen
+
+- Labels and values, not sentences. A panel is a table, a chart, a map or a
+  list of label and value pairs.
+- A caveat that needs a sentence is a `.note`. Notes are hidden until the
+  Notes button is pressed (`data-notes` on the body), so the default view has
+  no paragraphs. Warnings about stale or missing data are not notes and always
+  show.
+- Sources are a table on the Evidence tab, and each panel header names its own
+  source in a few words.
+- Empty states are one short line that says what to click.

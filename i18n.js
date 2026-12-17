@@ -13,13 +13,16 @@
 const I18N = {
   en: {
     'ui.export': 'Export CSV',
+    'ui.notes': 'Notes', 'find.ph': 'Find a district',
     'ui.exportCsv': 'Download the fields now shown as a spreadsheet, highest risk first',
     'ui.themeToggle': 'Switch between the dark and light palette',
     'sb.auc': 'Model AUC', 'sb.fields': 'fields', 'sb.labelled': 'labelled',
     'sb.failed': 'failed', 'sb.cutoff': 'Data cutoff', 'sb.dataage': 'Latest scene',
     'sb.built': 'built',
 
-    'tab.java': 'Risk map', 'tab.group': 'Indramayu study', 'tab.desa': 'Village app',
+    'tab.java': 'Risk map', 'tab.jdist': 'Districts', 'tab.jmodel': 'Model', 'tab.jevid': 'Evidence',
+    'tab.group': 'Indramayu study', 'tab.desa': 'Village app',
+    'tab.subnote': 'One 11 km area studied field by field, with canals and radar planting dates.',
     'tab.map': 'Field map', 'tab.book': 'Planting dates',
     'tab.field': 'Field', 'tab.area': 'Area',
     'tab.context': 'Conditions', 'tab.model': 'Model', 'tab.evidence': 'Evidence',
@@ -58,7 +61,7 @@ const I18N = {
     'leg.headnote': 'The ring marks the head of the supply network, the highest point on the mapped canals. Drains are dashed and are not part of the flow path. Marker size increases with risk.',
 
     'fld.none': 'No field selected',
-    'fld.nonehelp': 'Click a point on the map, or press / and type a field ID such as P0001.',
+    'fld.nonehelp': 'Click a field on the map, or press / for a field ID',
     'fld.id': 'field id', 'fld.lon': 'longitude', 'fld.lat': 'latitude',
     'fld.pos': 'canal position', 'fld.dist': 'distance to canal', 'fld.elev': 'elevation',
     'fld.hac': 'height above the canal', 'fld.plant23': 'planted in 2023',
@@ -68,7 +71,7 @@ const I18N = {
     'fld.reasons': 'Main factors', 'fld.noreasons': 'Not available until the model has been trained.',
 
     'area.none': 'No area selected',
-    'area.nonehelp': 'Use Select area on the risk map and drag a box. This tab then summarises the sampled fields inside it.',
+    'area.nonehelp': 'Drag a box with Select area on the field map',
     'area.fields': 'sampled fields', 'area.labelled': 'labelled',
     'area.failed': 'failed', 'area.rate': 'failure rate', 'area.never': 'never transplanted',
     'area.meanrisk': 'mean predicted risk', 'area.maxrisk': 'highest risk field',
@@ -100,8 +103,7 @@ const I18N = {
       + 'not estimate intensity from magnitude and distance.',
     'ctx.unavailable': 'This feed could not be reached when the page data was built.',
     'ctx.fetched': 'readings taken', 'ctx.age': 'age',
-    'ctx.stale': 'These readings are more than six hours old. Run make context to refresh '
-      + 'them. They are a snapshot taken when the page data was built, not a live stream.',
+    'ctx.stale': 'These readings are more than six hours old. They are a snapshot taken when the page data was built, not a live stream.',
     'ctx.snapshot': 'A snapshot taken when the page data was built, not a live stream.',
 
     'ev.alllabelled': 'All labelled fields. Fields never transplanted by the cut-off count '
@@ -116,21 +118,24 @@ const I18N = {
     'tbl.ci': '95% CI', 'tbl.model': 'model', 'tbl.kind': 'kind',
     'tbl.feature': 'feature', 'tbl.removed': 'feature removed', 'tbl.change': 'change',
     'tbl.ratio': 'ratio', 'tbl.nfailed': 'n failed',
-    'cmd.help': 'Type a field ID to open it. Type head, middle, tail, failed or healthy to filter, and clear to reset. Esc closes.',
+    'cmd.help': 'Field ID, or head, middle, tail, failed, healthy, clear',
     'cmd.ph': 'Field ID, or head / middle / tail / failed / healthy / clear',
-    'foot.keys': 'Keys 1 to 8 switch tabs. Press / to search.',
+    'foot.keys': 'Keys 1 to 5 switch tabs.',
     'missing': 'not computed yet',
   },
 
   id: {
     'ui.export': 'Unduh CSV',
+    'ui.notes': 'Catatan', 'find.ph': 'Cari kabupaten atau kecamatan',
     'ui.exportCsv': 'Unduh petak yang sedang ditampilkan sebagai lembar sebar, risiko tertinggi dahulu',
     'ui.themeToggle': 'Ganti antara tampilan gelap dan terang',
     'sb.auc': 'AUC model', 'sb.fields': 'petak', 'sb.labelled': 'berlabel',
     'sb.failed': 'puso', 'sb.cutoff': 'Batas data', 'sb.dataage': 'Citra terbaru',
     'sb.built': 'dibuat',
 
-    'tab.java': 'Peta risiko', 'tab.group': 'Studi Indramayu', 'tab.desa': 'Aplikasi desa',
+    'tab.java': 'Peta risiko', 'tab.jdist': 'Kabupaten', 'tab.jmodel': 'Model', 'tab.jevid': 'Bukti',
+    'tab.group': 'Studi Indramayu', 'tab.desa': 'Aplikasi desa',
+    'tab.subnote': 'Satu area 11 km yang dikaji petak demi petak, dengan saluran dan tanggal tanam dari radar.',
     'tab.map': 'Peta petak', 'tab.book': 'Tanggal tanam',
     'tab.field': 'Petak', 'tab.area': 'Wilayah',
     'tab.context': 'Kondisi', 'tab.model': 'Model', 'tab.evidence': 'Bukti',
@@ -170,7 +175,7 @@ const I18N = {
     'leg.headnote': 'Lingkaran menandai hulu jaringan irigasi, yaitu titik tertinggi pada saluran yang terpetakan. Saluran pembuang digambar putus-putus dan tidak termasuk jalur aliran. Ukuran titik membesar sesuai risiko.',
 
     'fld.none': 'Belum ada petak dipilih',
-    'fld.nonehelp': 'Klik satu titik di peta, atau tekan / lalu ketik ID petak, misalnya P0001.',
+    'fld.nonehelp': 'Klik petak di peta, atau tekan / untuk ID petak',
     'fld.id': 'nomor petak', 'fld.lon': 'bujur', 'fld.lat': 'lintang',
     'fld.pos': 'posisi di saluran', 'fld.dist': 'jarak ke saluran', 'fld.elev': 'elevasi',
     'fld.hac': 'tinggi terhadap saluran', 'fld.plant23': 'tanam 2023',
@@ -180,7 +185,7 @@ const I18N = {
     'fld.reasons': 'Faktor utama', 'fld.noreasons': 'Belum tersedia sebelum model dilatih.',
 
     'area.none': 'Belum ada wilayah dipilih',
-    'area.nonehelp': 'Gunakan Pilih wilayah di peta risiko lalu seret kotak. Tab ini merangkum petak contoh di dalamnya.',
+    'area.nonehelp': 'Seret kotak dengan Pilih wilayah di peta petak',
     'area.fields': 'petak contoh', 'area.labelled': 'berlabel',
     'area.failed': 'puso', 'area.rate': 'tingkat gagal',
     'area.never': 'tidak tertanam', 'area.meanrisk': 'rata-rata prediksi risiko',
@@ -214,9 +219,7 @@ const I18N = {
       + 'Kami tidak memperkirakan intensitas dari magnitudo dan jarak.',
     'ctx.unavailable': 'Sumber data ini tidak dapat dihubungi saat data halaman dibuat.',
     'ctx.fetched': 'data diambil', 'ctx.age': 'umur',
-    'ctx.stale': 'Data ini sudah lebih dari enam jam. Jalankan make context untuk '
-      + 'memperbaruinya. Ini adalah rekaman sesaat ketika data halaman dibuat, bukan aliran '
-      + 'langsung.',
+    'ctx.stale': 'Data ini sudah lebih dari enam jam. Ini potret saat data halaman dibuat, bukan aliran langsung.',
     'ctx.snapshot': 'Rekaman sesaat ketika data halaman dibuat, bukan aliran langsung.',
 
     'ev.alllabelled': 'Semua petak berlabel. Petak yang tidak tertanam sampai batas data '
@@ -231,9 +234,9 @@ const I18N = {
     'tbl.ci': 'SK 95%', 'tbl.model': 'model', 'tbl.kind': 'jenis',
     'tbl.feature': 'fitur', 'tbl.removed': 'fitur dihapus', 'tbl.change': 'perubahan',
     'tbl.ratio': 'rasio', 'tbl.nfailed': 'jumlah puso',
-    'cmd.help': 'Ketik ID petak untuk membukanya. Ketik head, middle, tail, failed atau healthy untuk menyaring, dan clear untuk mengatur ulang. Esc menutup.',
+    'cmd.help': 'ID petak, atau head, middle, tail, failed, healthy, clear',
     'cmd.ph': 'ID petak, atau head / middle / tail / failed / healthy / clear',
-    'foot.keys': 'Tombol 1 sampai 8 berpindah tab. Tekan / untuk mencari.',
+    'foot.keys': 'Tombol 1 sampai 5 berpindah tab.',
     'missing': 'belum dihitung',
   },
 };
@@ -262,6 +265,13 @@ function setLang(lang, onChange) {
 function applyStaticText() {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.getAttribute('data-i18n'));
+  });
+  document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    el.title = t(el.getAttribute('data-i18n-title'));
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+    el.setAttribute('aria-label', el.placeholder);
   });
   ['en', 'id'].forEach((l) => {
     const b = document.getElementById('lang-' + l);

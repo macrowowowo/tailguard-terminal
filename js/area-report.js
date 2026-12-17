@@ -1211,7 +1211,7 @@
       return emptyState(T('noagro.tag'), T('noagro.body'));
     }
     return emptyState(T('err.tag'), T('err.body'))
-      + '<p class="ar-note" style="color:var(--bad)">' + esc(String(ST.error || '')) + '</p>'
+      + '<p class="ar-note keep" style="color:var(--bad)">' + esc(String(ST.error || '')) + '</p>'
       + '<p style="margin-top:10px"><button class="btn" id="ar-retry">'
       + esc(T('retry')) + '</button></p>';
   }
@@ -1922,7 +1922,7 @@
         ? String(crop.source_url) : null;
       html += note(T('s5.reqsrc') + ' ' + String(crop.source || url));
       if (url) {
-        html += '<p class="ar-note"><a href="' + esc(url) + '" target="_blank" '
+        html += '<p class="ar-note keep"><a href="' + esc(url) + '" target="_blank" '
           + 'rel="noopener noreferrer" style="color:var(--dim)">' + esc(url) + '</a></p>';
       }
     }
