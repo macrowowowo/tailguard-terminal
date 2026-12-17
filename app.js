@@ -92,7 +92,14 @@ async function load() {
   }));
   applyStaticText();
   renderStatus();
-  initMap();
+  /* The tables and charts must still render where WebGL is unavailable. */
+  try {
+    initMap();
+  } catch (err) {
+    S.map = null;
+    $('map').innerHTML = emptyState('Map unavailable',
+      'This browser has WebGL turned off, so the map cannot be drawn. The other tabs work.');
+  }
   renderBook();
   renderField();
   renderArea();
@@ -100,8 +107,10 @@ async function load() {
   renderModel();
   renderEvidence();
   // Default to the most informative colour mode the data supports.
-  setMode(manifest.available.predictions === true ? 'risk'
-    : (manifest.available.labels === true ? 'outcome' : 'position'));
+  try {
+    setMode(manifest.available.predictions === true ? 'risk'
+      : (manifest.available.labels === true ? 'outcome' : 'position'));
+  } catch (err) { /* no map to colour */ }
 }
 
 /* ------------------------------------------------------------ status bar */

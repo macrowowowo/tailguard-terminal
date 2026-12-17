@@ -452,7 +452,13 @@ function syncThemeButton() {
   ]);
   S.data = data; S.index = index;
   applyText();
-  await buildMap();
+  try {
+    await buildMap();
+  } catch (err) {
+    $('map').innerHTML = '<div class="empty"><span class="tag">Map unavailable</span>'
+      + '<p>This browser has WebGL turned off, so the map cannot be drawn. The table and chart still work.</p></div>';
+    return;
+  }
 
   $('mode-rank').addEventListener('click', () => setMode('rank'));
   $('mode-outcome').addEventListener('click', () => setMode('outcome'));
