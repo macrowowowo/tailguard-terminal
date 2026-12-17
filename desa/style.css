@@ -27,7 +27,7 @@ main { max-width: 860px; margin: 0 auto; padding: .8rem .9rem 2rem; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-height: 44px; padding: .5rem .95rem; border-radius: 8px; border: 1px solid var(--acc); background: var(--acc); color: #fff; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
 .btn.ghost { background: #fff; color: var(--acc); }
-.btn.sm { min-height: 36px; min-width: 40px; padding: .2rem .5rem; }
+.btn.sm { min-height: 44px; min-width: 44px; padding: .2rem .5rem; }
 .btn.file { position: relative; overflow: hidden; } .btn.file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .6rem 0; }
 
@@ -69,15 +69,15 @@ ul.why li.up { color: #8a2a1c; } ul.why li.dn { color: var(--muted); }
 .bar { height: 14px; background: #e7ece9; border-radius: 7px; overflow: hidden; margin: .5rem 0; }
 .bar i { display: block; height: 100%; background: var(--acc); }
 .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
-.chip { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: .25rem .6rem; font: inherit; font-size: .85rem; cursor: pointer; min-height: 32px; }
+.chip { border: 1px solid var(--line); background: #fff; border-radius: 14px; padding: .25rem .6rem; font: inherit; font-size: .85rem; cursor: pointer; min-height: 44px; }
 
 .wx { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; }
 .wx .card { margin: .3rem 0; } .wx p { margin: .2rem 0; }
 
 textarea.out { width: 100%; font: .9rem/1.4 ui-monospace, monospace; border: 1px solid var(--line); border-radius: 8px; padding: .6rem; margin: .5rem 0; }
-.inl input { width: 4.5rem; font: inherit; padding: .3rem; margin-left: .3rem; }
+.inl input { width: 5.5rem; min-height: 44px; font: inherit; padding: .3rem; margin-left: .3rem; }
 
-.back { display: inline-block; padding: .4rem 0; }
+.back { display: inline-flex; align-items: center; min-height: 48px; padding: .4rem 0; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
 .grid2 .card { margin: .3rem 0; }
 table.kv { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: .3rem; }
@@ -132,3 +132,22 @@ table.kv td { padding: .2rem 0; text-align: right; }
 .card.match p { margin: .3rem 0; }
 
 @media (max-width: 600px) { .map { height: 36vh; min-height: 240px; } }
+
+/* Round-2 design pass (ui-ux-pro-max and apple-design references):
+   visible focus, instant press feedback, 14 px text floor, steady numbers,
+   readable rank badges, phone safe areas. */
+a, button, .opt, .chip { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.btn, .chip, .visit button { transition: transform 100ms cubic-bezier(.23, 1, .32, 1); }
+.btn:active, .chip:active, .visit button:active { transform: scale(.97); }
+.visit button { min-height: 48px; }
+.small { font-size: .9rem; }
+.src { font-size: .875rem; }
+table.kv td, .dstats b, .bv, .oni-v { font-variant-numeric: tabular-nums; }
+.rk.light { color: #14201b; text-shadow: none; }
+.search input, .form input, .form textarea { border-color: #7f8d86; }
+.top { padding-top: max(.5rem, env(safe-area-inset-top)); }
+main { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+h1 { letter-spacing: -0.01em; line-height: 1.2; }
+.modelnote { font-size: .9rem; color: var(--muted); margin: -.2rem 0 .6rem; }
+@media (prefers-reduced-motion: reduce) { .btn, .chip, .visit button { transition: none; } .btn:active, .chip:active, .visit button:active { transform: none; } }

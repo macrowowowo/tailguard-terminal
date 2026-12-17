@@ -36,7 +36,7 @@
   --text-hi: #f1f3f5;
   --dim: #a4abb4;
   --faint: #8a919b;
-  --null: #6f7782;
+  --null: #7f8792;
   --line-soft: #23262b;
   --line: #2b2f35;
   --line-bright: #383d45;
@@ -58,10 +58,10 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #f2f3f5;  --panel: #ffffff;  --panel-alt: #f7f8f9;  --sunk: #f0f1f3;
+  --bg: #f2f3f5;  --panel: #ffffff;  --panel-alt: #f7f8f9;  --sunk: #f4f5f7;
   --row-hover: #f0f2f5;  --row-sel: #e1f0f3;
   --text: #22262b;  --text-hi: #0e1114;  --dim: #515964;  --faint: #69717c;
-  --null: #98a0aa;
+  --null: #7d8590;
   --line-soft: #eceef1;  --line: #dfe2e6;  --line-bright: #cdd2d8;
   --line-strong: #bcc2ca;  --line-ctl: #8f97a2;
   --amber: #0f6b7d;  --amber-edge: #6fa9b5;  --amber-dim: #bcd9df;
@@ -71,10 +71,10 @@
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #f2f3f5;  --panel: #ffffff;  --panel-alt: #f7f8f9;  --sunk: #f0f1f3;
+    --bg: #f2f3f5;  --panel: #ffffff;  --panel-alt: #f7f8f9;  --sunk: #f4f5f7;
     --row-hover: #f0f2f5;  --row-sel: #e1f0f3;
     --text: #22262b;  --text-hi: #0e1114;  --dim: #515964;  --faint: #69717c;
-    --null: #98a0aa;
+    --null: #7d8590;
     --line-soft: #eceef1;  --line: #dfe2e6;  --line-bright: #cdd2d8;
     --line-strong: #bcc2ca;  --line-ctl: #8f97a2;
     --amber: #0f6b7d;  --amber-edge: #6fa9b5;  --amber-dim: #bcd9df;
@@ -305,3 +305,21 @@ body[data-notes="off"] .note, body[data-notes="off"] .ar-note:not(.keep), body[d
 .maphint[hidden] { display: none; }
 .maphint .btn { flex: none; }
 #map, #jv-map { position: relative; }
+
+/* Motion and press feedback (from the apple-design reference): respond on
+   press, short ease-out, never animate layout. */
+:root { --ease-out: cubic-bezier(.23, 1, .32, 1); --t-fast: 120ms; }
+.btn { transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out), transform 100ms var(--ease-out); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+:focus-visible { outline: 2px solid var(--amber, #2a9d8f); outline-offset: 2px; }
+#find-list:not([hidden]) { transform-origin: top center; animation: tg-drop 150ms var(--ease-out); }
+@keyframes tg-drop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+table.t tbody tr { transition: none; }
+@media (prefers-contrast: more) {
+  :root { --line: var(--line-ctl); --faint: var(--dim); }
+  .btn { border-color: var(--text-hi); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, #find-list { transition: none; animation: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}

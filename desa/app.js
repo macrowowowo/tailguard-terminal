@@ -268,7 +268,7 @@
         const rc = riskClass(f);
         const out = f.out23 || 'null';
         return `<li><button type="button" data-field="${esc(f.id)}">
-          <span class="rk" style="background:${RC[rc]}">${i + 1}</span>
+          <span class="rk${rc >= 1 && rc <= 3 ? ' light' : ''}" style="background:${RC[rc]}">${i + 1}</span>
           <span class="vb"><b>${esc(f.id)}</b> <span class="muted small">${esc(prioText(f))} · ${esc(t('v.out'))}: <span class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span>${checkedCount(f.id) ? ' · ✓' : ''}</span>
           ${reasonsHtml(f, 2)}</span></button></li>`;
       }).join('')}</ol>
