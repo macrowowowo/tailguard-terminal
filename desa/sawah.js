@@ -66,6 +66,7 @@
       aGreen: 'Kehijauan di citra jernih terakhir adalah {v} (umumnya di wilayah ini {t}).', aWet: 'Kebasahan adalah {v} (umumnya {t}).',
       hint: ['Biasanya berarti lahan kurang hijau dibanding sekitarnya pada bulan Juni, jadi tanda tanaman baru sedikit.', 'Biasanya berarti tanaman utama musim ini puncaknya terlambat atau lemah.', 'Biasanya berarti tanah lebih kering atau belum digenangi untuk tanam.', 'Biasanya berarti sawah di sekitarnya juga terlihat begitu.', 'Biasanya berarti lahan lebih tinggi atau miring, atau sawah di sekitarnya sedikit.', 'Biasanya berarti awan membuat citra jernih sedikit, jadi model kurang yakin.'],
       aSure1: '{x100}', aSure2: 'Di wilayah {r}, pada kemarau 2026 model mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}, dengan 1 berarti sempurna dan 0,5 berarti sama dengan menebak).',
+      aSure2lo: 'Di wilayah {r}, pada kemarau 2026 model tidak mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}, dengan 1 berarti sempurna dan 0,5 berarti sama dengan menebak).',
       aSure2no: 'Wilayah {r} belum punya cukup sawah gagal di 2026 untuk diuji sendiri.',
       aSure3: 'Di 10 wilayah uji, dengan data sampai 1 Juni, model menang dari aturan terbaik di 10 dari 10 wilayah. Belum ada cek lapangan langsung.',
       aDo: '{act} Bila air kurang, atur giliran air dengan P3A, pertimbangkan varietas tahan kering yang dianjurkan PPL, dan ikuti kalender tanam KATAM. Ini saran umum, bukan hasil model.',
@@ -107,6 +108,7 @@
       aGreen: 'Greenness in the last clear image was {v} (typical for this region {t}).', aWet: 'Wetness was {v} (typical {t}).',
       hint: ['This usually means less green than the land around it in June, so little sign of a new crop.', 'This usually means this season\'s main crop peaked late or weakly.', 'This usually means drier soil or no flooding for planting yet.', 'This usually means the fields around it look the same way.', 'This usually means higher or sloping ground, or little rice land around it.', 'This usually means clouds left few clear images, so the model is less sure.'],
       aSure1: '{x100}', aSure2: 'In the {r} region in the 2026 dry season, the model ranked fields better than the best simple rule (AUC {m} vs {rr}, where 1 is perfect and 0.5 is guessing).',
+      aSure2lo: 'In the {r} region in the 2026 dry season, the model did not rank fields better than the best simple rule (AUC {m} vs {rr}, where 1 is perfect and 0.5 is guessing).',
       aSure2no: 'The {r} region did not have enough shortfall fields in 2026 to be tested on its own.',
       aSure3: 'Across the 10 test regions, with data to 1 June, the model beat the best rule in 10 of 10. There is no ground-level field check yet.',
       aDo: '{act} If water is short, agree water turns with the P3A, consider a drought-tolerant variety your PPL recommends, and follow the KATAM planting calendar. This is general guidance, not a model output.',
@@ -368,7 +370,7 @@
       const f = r && (r.folds || []).find((x) => x.year === YEAR);
       const name = r ? (r.short || r.name) : c.tile;
       const part2 = f && f.ok && f.m != null
-        ? T('aSure2', { r: name, m: n2(f.m), rr: n2(f.r) }) : T('aSure2no', { r: name });
+        ? T(f.m > f.r ? 'aSure2' : 'aSure2lo', { r: name, m: n2(f.m), rr: n2(f.r) }) : T('aSure2no', { r: name });
       return { a: [chanceText(c.band), part2, T('aSure3')].join(' '),
         src: 'java/data/cells/index.json (chance), java/data/java.json (regions, lead)' };
     }
