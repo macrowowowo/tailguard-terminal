@@ -109,7 +109,7 @@
     const phase = a >= 0.5 ? 'el' : (a <= -0.5 ? 'la' : 'neu');
     const bars = (o.series || []).slice(-24).map((s) => {
       const v = Number(s.anom), h = Math.min(100, Math.abs(v) / 2.5 * 100);
-      return `<i class="${v >= 0 ? 'p' : 'n'}" style="height:${h.toFixed(0)}%" title="${esc(s.season + ' ' + s.year + ': ' + v)}"></i>`;
+      return `<i class="${v >= 0 ? 'p' : 'n'}" style="height:${h.toFixed(0)}%" title="${esc(s.season + ' ' + s.year + ' ' + v)}"></i>`;
     }).join('');
     box.innerHTML = `<b>${esc(t('oni.h'))}</b>
       <div class="oni-row"><span class="oni-v ${phase}">${esc(t('oni.' + phase))} ${a > 0 ? '+' : ''}${esc(num(a, 1))}</span>
@@ -211,7 +211,7 @@
     $('d-stats').innerHTML = `<div><b>${num(fl.length)}</b><span>${esc(t('d.fields'))}</span></div>
       <div><b>${num(mod)}</b><span>${esc(t('d.modelled'))}</span></div>
       <div><b class="${bad ? 'bad' : ''}">${num(bad)}</b><span>${esc(t('d.failed'))}</span></div>`;
-    $('legend').innerHTML = `<span>${esc(t('leg.risk'))}:</span>` +
+    $('legend').innerHTML = `<span>${esc(t('leg.risk'))}</span>` +
       RC.map((c, i) => `<i style="background:${c}"></i>`).join('') +
       `<span class="small">${esc(t('leg.lo'))} → ${esc(t('leg.hi'))}</span>
        <i style="background:#9aa3ad"></i><span class="small">${esc(t('leg.na'))}</span>
@@ -275,7 +275,7 @@
         const out = f.out23 || 'null';
         return `<li><button type="button" data-field="${esc(f.id)}">
           <span class="rk${rc >= 1 && rc <= 3 ? ' light' : ''}" style="background:${RC[rc]}">${i + 1}</span>
-          <span class="vb"><b>${esc(f.id)}</b> <span class="muted small">${esc(prioText(f))} · ${esc(t('v.out'))}: <span class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span>${checkedCount(f.id) ? ' · ✓' : ''}</span>
+          <span class="vb"><b>${esc(f.id)}</b> <span class="muted small">${esc(prioText(f))} · ${esc(t('v.out'))} <span class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</span>${checkedCount(f.id) ? ' · ✓' : ''}</span>
           ${reasonsHtml(f, 2)}</span></button></li>`;
       }).join('')}</ol>
       ${!S.showAll && list.length > 10 ? `<button class="btn ghost" id="v-more" type="button">${esc(t('v.more', { n: list.length }))}</button>` : ''}
@@ -371,7 +371,7 @@
     box.innerHTML = `<div class="wx">${days.map((d) => `<div class="card">
         <b>${esc(fmtIso(d.d))}</b><p>${esc(d.desc)}</p>
         <p class="big">${esc(num(d.tmin))}–${esc(num(d.tmax))}°C</p>
-        <p>${esc(t('w.rain'))}: <b>${esc(num(d.rain, 1))} mm</b></p></div>`).join('')}</div>
+        <p>${esc(t('w.rain'))} <b>${esc(num(d.rain, 1))} mm</b></p></div>`).join('')}</div>
       <p class="card ${total < 5 ? 'warn' : ''}">${esc(total < 5 ? t('w.dry3') : t('w.wet'))}</p>
       ${old ? `<p class="bad small">${esc(t('w.stale'))}</p>` : ''}
       <p class="src">${esc(t('w.src'))} · ${esc(t('w.fetched', { d: fmtIso(b.fetched_utc) }))}</p>`;
@@ -384,12 +384,12 @@
     const lines = [t('s.msg.h', { desa: w.nama, kec: w.kec }), '', t('s.msg.p')];
     list.forEach((f, i) => {
       const r = (f.why || []).map(reason).filter((x) => x.up)[0];
-      lines.push(`${i + 1}. ${f.id}: https://maps.google.com/?q=${f.lat},${f.lon}${r ? ' (' + r.text + ')' : ''}`);
+      lines.push(`${i + 1}. ${f.id} https://maps.google.com/?q=${f.lat},${f.lon}${r ? ' (' + r.text + ')' : ''}`);
     });
     const b = S.bmkg[S.desa];
     if (b && b.response) {
       const days = wxSummary(bmkgSteps(b.response));
-      lines.push('', t('s.msg.wx', { w: days.map((d) => `${fmtIso(d.d)} ${num(d.rain, 1)} mm`).join(', ') }) + ' (Sumber: BMKG)');
+      lines.push('', t('s.msg.wx', { w: days.map((d) => `${fmtIso(d.d)} ${num(d.rain, 1)} mm`).join(', ') }) + ' (Sumber BMKG)');
     }
     lines.push('', t('s.msg.f'));
     return lines.join('\n');
@@ -567,7 +567,7 @@
         <a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}" target="_blank" rel="noopener">${esc(t('f.nav'))}</a>
       </div>
       ${nck ? `<div class="card match"><b>${esc(t('m.h'))}</b>${S.checks.filter((c) => c.point_id === f.id).map((c) =>
-        `<p>${esc(t('m.farmer'))}: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(t('m.sat'))}: <b>${esc(t('out.' + out))}</b> ${matchBadge(c)}</p>`).join('')}</div>` : ''}
+        `<p>${esc(t('m.farmer'))} <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(t('m.sat'))} <b>${esc(t('out.' + out))}</b> ${matchBadge(c)}</p>`).join('')}</div>` : ''}
       <div class="grid2">
         <div class="card"><b>${esc(t('f.facts'))}</b><table class="kv">${rows.map((r) => `<tr><th>${esc(r[0])}</th><td>${r[1]}</td></tr>`).join('')}</table></div>
         <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
@@ -719,7 +719,7 @@
       <div class="card rec">
         ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : ''}
         <div class="ri"><b>${esc(c.point_id || '—')}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))}${c.pengamat ? ' · ' + esc(c.pengamat) : ''}</span><br>
-        2023: <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(c.sumber_air ? t('opt.' + c.sumber_air) : '—')} · ${esc(c.keyakinan ? t('opt.' + c.keyakinan) : '')}
+        2023 <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(c.sumber_air ? t('opt.' + c.sumber_air) : '—')} · ${esc(c.keyakinan ? t('opt.' + c.keyakinan) : '')}
         ${c.catatan ? `<br><span class="small">${esc(c.catatan)}</span>` : ''}</div>
         <div class="col"><button class="btn ghost sm" data-edit="${esc(c.record_id)}" type="button">✎</button>
         <button class="btn ghost sm" data-del="${esc(c.record_id)}" type="button" aria-label="${esc(t('chk.del'))}">✕</button></div>
@@ -788,34 +788,34 @@
       ${id ? `
       <h2>Apa yang dihitung</h2>
       <ol>
-        <li><b>Tanggal tanam</b> dari radar Sentinel-1 (VH): sawah yang digenangi untuk tanam pindah membuat sinyal turun tajam. Radar menembus awan, jadi bekerja di musim hujan.</li>
-        <li><b>Gagal atau tidak</b> dari Sentinel-2 (NDVI): puncak kehijauan musim kemarau 2023 dibandingkan 2022 di petak yang sama.</li>
-        <li><b>Risiko</b>: regresi logistik dengan 6 masukan (tanggal tanam, posisi di saluran, jarak ke saluran, ketinggian, tinggi dari saluran, bagian hulu yang tanam lebih dulu), semua diukur sampai 31 Agustus 2023, sebelum panen gadu. Tanggal tanam juga butuh tanaman tumbuh lagi setelah genangan, yang untuk sawah tanam akhir baru terlihat di bulan September. Tetapi 74% sawah yang gagal sudah mencapai puncak hijaunya pada tanggal itu, jadi untuk banyak petak ini lebih mirip konfirmasi daripada peringatan dini.</li>
+        <li>Tanggal tanam dihitung dari radar Sentinel-1 (VH). Sawah yang digenangi untuk tanam pindah membuat sinyal turun tajam. Radar menembus awan, jadi bekerja di musim hujan.</li>
+        <li>Gagal atau tidak dilihat dari Sentinel-2 (NDVI), yaitu puncak kehijauan musim kemarau 2023 dibandingkan 2022 di petak yang sama.</li>
+        <li>Risiko dihitung dengan regresi logistik dengan 6 masukan (tanggal tanam, posisi di saluran, jarak ke saluran, ketinggian, tinggi dari saluran, bagian hulu yang tanam lebih dulu), semua diukur sampai 31 Agustus 2023, sebelum panen gadu. Tanggal tanam juga butuh tanaman tumbuh lagi setelah genangan, yang untuk sawah tanam akhir baru terlihat di bulan September. Tetapi 74% sawah yang gagal sudah mencapai puncak hijaunya pada tanggal itu, jadi untuk banyak petak ini lebih mirip konfirmasi daripada peringatan dini.</li>
       </ol>
       <h2>Seberapa bagus, dengan jujur</h2>
       <ul>
-        <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan): AUC 0,915 pada 925 petak, 33 gagal.</li>
-        <li>Model yang hanya diberi koordinat: 0,931. Mengurutkan sawah menurut ketinggian tanah tanpa model: 0,925. Jadi model <b>tidak</b> lebih akurat dari lokasi di kotak ini. Nilainya hanya alasannya yang bisa dijelaskan ke PPL.</li>
-        <li>Temuan utama: kegagalan 2023 terjadi di tanah tinggi dekat <b>hulu</b> saluran, bukan di hilir seperti yang biasanya diyakini.</li>
-        <li>Pola ini tidak berlaku di 40 wilayah sekitar yang kami uji (AUC 0,55 sampai 0,58, hampir acak). Pola ini lokal untuk kotak dan musim ini. Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Jika memungkinkan: cek lapangan di Tasikmalaya, dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
+        <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan) menghasilkan AUC 0,915 pada 925 petak, 33 gagal.</li>
+        <li>Model yang hanya diberi koordinat mencapai 0,931. Mengurutkan sawah menurut ketinggian tanah tanpa model mencapai 0,925. Jadi model tidak lebih akurat dari lokasi di kotak ini. Nilainya hanya alasannya yang bisa dijelaskan ke PPL.</li>
+        <li>Temuan utamanya, kegagalan 2023 terjadi di tanah tinggi dekat hulu saluran, bukan di hilir seperti yang biasanya diyakini.</li>
+        <li>Pola ini tidak berlaku di 40 wilayah sekitar yang kami uji (AUC 0,55 sampai 0,58, hampir acak). Pola ini lokal untuk kotak dan musim ini. Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Langkah berikutnya, bila memungkinkan, adalah cek lapangan di Tasikmalaya dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
       </ul>
       <h2>Data</h2>` : `
       <h2>What is computed</h2>
       <ol>
-        <li><b>Planting date</b> from Sentinel-1 radar (VH): a paddy flooded for transplanting makes the signal drop sharply. Radar sees through cloud, so it works in the wet season.</li>
-        <li><b>Failed or not</b> from Sentinel-2 (NDVI): the 2023 dry-season greenness peak compared with 2022 on the same field.</li>
-        <li><b>Risk</b>: logistic regression on 6 inputs (planting date, canal position, distance to canal, elevation, height above canal, share of upstream fields planted earlier), all measured by 31 August 2023, before the gadu harvest. The planting date also needs the crop to regrow after the flooding dip, which for late-planted fields is only visible in September. But 74% of failed fields had already reached their greenness peak by that date, so for many fields this is closer to a confirmation than an early warning.</li>
+        <li>Planting date comes from Sentinel-1 radar (VH). A paddy flooded for transplanting makes the signal drop sharply. Radar sees through cloud, so it works in the wet season.</li>
+        <li>Failed or not comes from Sentinel-2 (NDVI), comparing the 2023 dry-season greenness peak with 2022 on the same field.</li>
+        <li>Risk comes from logistic regression on 6 inputs (planting date, canal position, distance to canal, elevation, height above canal, share of upstream fields planted earlier), all measured by 31 August 2023, before the gadu harvest. The planting date also needs the crop to regrow after the flooding dip, which for late-planted fields is only visible in September. But 74% of failed fields had already reached their greenness peak by that date, so for many fields this is closer to a confirmation than an early warning.</li>
       </ol>
       <h2>How good it is, honestly</h2>
       <ul>
-        <li>Spatial cross-validation (2 km blocks, 5 folds): AUC 0.915 on 925 fields, 33 failed.</li>
-        <li>A model given only map coordinates: 0.931. Sorting fields by ground height, with no model: 0.925. So the model is <b>not</b> more accurate than location in this box. Its only added value is reasons a PPL can understand.</li>
-        <li>Main finding: 2023 failures were on high ground near the canal <b>head</b>, not at the tail as commonly believed.</li>
-        <li>This pattern did not hold in 40 nearby areas we tested (AUC 0.55 to 0.58, close to random). It is local to this box and this season. An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. If possible: field checks in Tasikmalaya, and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
+        <li>Spatial cross-validation (2 km blocks, 5 folds) gives AUC 0.915 on 925 fields, 33 failed.</li>
+        <li>A model given only map coordinates scores 0.931. Sorting fields by ground height, with no model, scores 0.925. So the model is not more accurate than location in this box. Its only added value is reasons a PPL can understand.</li>
+        <li>The main finding is that 2023 failures were on high ground near the canal head, not at the tail as commonly believed.</li>
+        <li>This pattern did not hold in 40 nearby areas we tested (AUC 0.55 to 0.58, close to random). It is local to this box and this season. An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. The next steps, if possible, are field checks in Tasikmalaya and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
       </ul>
       <h2>Data</h2>`}
-      <ul>${(id ? m.sources : ['Sentinel-1 RTC and Sentinel-2 L2A (ESA Copernicus, via Microsoft Planetary Computer)', 'Copernicus DEM GLO-30 (ESA)', 'Canals: OpenStreetMap contributors (ODbL)', 'Village boundaries and codes: cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025']).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
-      <p class="small muted">Sentinel-1: ${esc(fmtIso(m.data_dates.sentinel1_last_2026))} · Sentinel-2: ${esc(fmtIso(m.data_dates.sentinel2_last_2026))} · build ${esc(fmtIso(m.built_utc))}</p>
+      <ul>${(id ? m.sources : ['Sentinel-1 RTC and Sentinel-2 L2A (ESA Copernicus, via Microsoft Planetary Computer)', 'Copernicus DEM GLO-30 (ESA)', 'Canals from OpenStreetMap contributors (ODbL)', 'Village boundaries and codes from cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025']).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
+      <p class="small muted">Sentinel-1 ${esc(fmtIso(m.data_dates.sentinel1_last_2026))} · Sentinel-2 ${esc(fmtIso(m.data_dates.sentinel2_last_2026))} · build ${esc(fmtIso(m.built_utc))}</p>
       <p><a href="../">TailGuard Scheme Terminal (research view)</a> · <a href="nilai/">Nilai (blinded rating, demo)</a></p>`;
   }
 
@@ -856,7 +856,7 @@
     try {
       await load();
     } catch (e) {
-      $('boot').textContent = 'Data tidak dapat dimuat: ' + e.message;
+      $('boot').textContent = 'Data tidak dapat dimuat. ' + e.message;
       return;
     }
     $('boot').hidden = true;
