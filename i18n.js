@@ -20,7 +20,7 @@ const I18N = {
     'sb.failed': 'failed', 'sb.cutoff': 'Data cutoff', 'sb.dataage': 'Latest scene',
     'sb.built': 'built',
 
-    'tab.java': 'Risk map', 'tab.jdist': 'Districts', 'tab.jmodel': 'Model', 'tab.jevid': 'Evidence',
+    'tab.java': 'Shortfall map', 'tab.jdist': 'Districts', 'tab.jmodel': 'Model', 'tab.jevid': 'Evidence',
     'tab.group': 'Indramayu study', 'tab.desa': 'Village app',
     'tab.subnote': 'One 11 km area studied field by field, with canals and radar planting dates.',
     'tab.map': 'Field map', 'tab.book': 'Planting dates',
@@ -32,8 +32,8 @@ const I18N = {
     'tool.select': 'Select area', 'tool.fires': 'Hazards',
     'season.2023': '2023 (El Niño)', 'season.2026': '2026',
     'season.label': 'season shown',
-    'season.note2026': 'The season that has just finished. The model was trained on 2023 and '
-      + 'scored on this one without ever seeing it.',
+    'season.note2026': '2026 dry season, outcome window not complete when scored. Scores from the '
+      + 'LightGBM version trained on 2023. Only 7 of 82 failures could be tested, so this view is a demonstration.',
     'season.note2023': 'The El Nino drought season the model was trained and tested on.',
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.topo': 'Terrain',
     'base.dark': 'Dark', 'base.none': 'Plain',
@@ -133,7 +133,7 @@ const I18N = {
     'sb.failed': 'puso', 'sb.cutoff': 'Batas data', 'sb.dataage': 'Citra terbaru',
     'sb.built': 'dibuat',
 
-    'tab.java': 'Peta risiko', 'tab.jdist': 'Kabupaten', 'tab.jmodel': 'Model', 'tab.jevid': 'Bukti',
+    'tab.java': 'Peta kekurangan', 'tab.jdist': 'Kabupaten', 'tab.jmodel': 'Model', 'tab.jevid': 'Bukti',
     'tab.group': 'Studi Indramayu', 'tab.desa': 'Aplikasi desa',
     'tab.subnote': 'Satu area 11 km yang dikaji petak demi petak, dengan saluran dan tanggal tanam dari radar.',
     'tab.map': 'Peta petak', 'tab.book': 'Tanggal tanam',
@@ -145,8 +145,8 @@ const I18N = {
     'tool.select': 'Pilih wilayah', 'tool.fires': 'Bencana',
     'season.2023': '2023 (El Niño)', 'season.2026': '2026',
     'season.label': 'musim ditampilkan',
-    'season.note2026': 'Musim yang baru saja selesai. Model dilatih pada 2023 lalu diuji pada '
-      + 'musim ini tanpa pernah melihatnya.',
+    'season.note2026': 'Musim kemarau 2026, jendela hasil belum lengkap saat dinilai. Skor dari versi '
+      + 'LightGBM yang dilatih pada 2023. Hanya 7 dari 82 kegagalan bisa diuji, jadi tampilan ini hanya peragaan.',
     'season.note2023': 'Musim kekeringan El Nino tempat model dilatih dan diuji.',
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.topo': 'Topografi',
     'base.dark': 'Gelap', 'base.none': 'Polos',

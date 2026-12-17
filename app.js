@@ -137,7 +137,8 @@ function renderStatus() {
   const el = $('sb-auc');
   if (best && isNum(best.auc)) {
     el.classList.remove('missing');
-    const ci = best.ci95 ? ' (' + fmt(best.ci95[0], 3) + CI_SEP + fmt(best.ci95[1], 3) + ')' : '';
+    /* The paper's range resamples whole 2 km blocks (robustness.py); model.json holds the narrower field bootstrap. */
+    const ci = best.ci95_block ? ' (' + fmt(best.ci95_block[0], 3) + CI_SEP + fmt(best.ci95_block[1], 3) + ')' : best.ci95 ? ' (' + fmt(best.ci95[0], 3) + CI_SEP + fmt(best.ci95[1], 3) + ', field bootstrap)' : '';
     el.textContent = fmt(best.auc, 3) + ci;
     el.title = best.model;
   } else {
@@ -741,7 +742,7 @@ function renderField() {
   const ex = S.model && S.model.explanations ? S.model.explanations[p.point_id] : null;
   if (ex && ex.length) {
     reasons.innerHTML = '<div class="ph" style="padding:4px 0;background:none">'
-      + '<h2>Top reasons</h2><span class="src">shap</span></div>'
+      + '<h2>Top reasons</h2><span class="src">coefficient × input</span></div>'
       + '<ol style="padding-left:18px;margin:8px 0;font-size:12px;line-height:1.6">'
       + ex.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ol>';
   } else {
@@ -882,7 +883,7 @@ function renderModel() {
   if (M.shap && M.shap.length) {
     const mx = Math.max.apply(null, M.shap.map((s) => s.mean_abs));
     html += '<table class="t" style="margin-top:14px"><thead><tr><th>feature</th>'
-      + '<th class="num">mean |SHAP|</th><th style="width:110px"></th></tr></thead><tbody>'
+      + '<th class="num">mean |coef × input|</th><th style="width:110px"></th></tr></thead><tbody>'
       + M.shap.map((s) => '<tr><td>' + esc(s.feature) + '</td>'
         + '<td class="num">' + cell(fmt(s.mean_abs, 4)) + '</td>'
         + '<td><span style="display:block;height:7px;background:var(--amber);width:'
@@ -1512,19 +1513,19 @@ const CSV_COLUMNS = [
 function exportCsv() {
   const rows = (S.props || []).filter((p) => (S.filter ? S.filter(p) : true));
   if (!rows.length) { alert('No fields are currently shown.'); return; }
-  const ranked = rows.slice().sort((a, b) => {
-    const ar = a.risk === null || a.risk === undefined ? -1 : a.risk;
-    const br = b.risk === null || b.risk === undefined ? -1 : b.risk;
-    return br - ar;
-  });
-  const head = CSV_COLUMNS.map((c) => csvCell(c[1])).join(',');
-  const body = ranked.map((p) =>
-    CSV_COLUMNS.map((c) => csvCell(p[c[0]])).join(',')).join('\n');
+  const score = (p) => { const v = riskOf(p); return v === null || v === undefined ? -1 : v; };
+  const ranked = rows.slice().sort((a, b) => score(b) - score(a));
+  const season = S.season || '2023';
+  const cols = CSV_COLUMNS.map((c) => (c[0] === 'risk' ? ['risk', season === '2026' ? 'predicted risk 2026 (LightGBM)' : 'predicted risk 2023 (logistic regression)'] : c))
+    .filter((c) => season === '2026' || c[0] !== 'risk_rank');
+  const head = cols.map((c) => csvCell(c[1])).join(',');
+  const body = ranked.map((p, i) =>
+    cols.map((c) => csvCell(c[0] === 'risk' ? riskOf(p) : c[0] === 'risk_rank' && season === '2026' ? i + 1 : p[c[0]])).join(',')).join('\n');
   // A short provenance header, so the file still explains itself once it has
   // been mailed on and separated from the interface that produced it.
   const note = [
     '# TailGuard risk ranking, ' + ranked.length + ' fields',
-    '# Indramayu, West Java. Scores use only data available on 31 August 2023.',
+    '# Indramayu, West Java. Features dated up to 31 August 2023; planting dates are confirmed with radar up to 60 days later. The outcome window opens 1 July 2023.',
     '# Higher risk means more likely to fail. Generated ' + new Date().toISOString(),
   ].join('\n');
   const blob = new Blob([note + '\n' + head + '\n' + body + '\n'],

@@ -230,7 +230,7 @@
   }
 
   function ranked() {
-    return desaFields().filter((f) => f.risk !== null).sort((a, b) => b.risk - a.risk);
+    return desaFields().filter((f) => f.risk !== null).sort((a, b) => a.rank - b.rank);
   }
 
   const N_MOD = () => S.nMod || (S.nMod = S.fields.filter((f) => f.risk !== null).length);
@@ -569,7 +569,7 @@
       { label: t('f.y23'), color: '#c2272d', points: byYear(s.old.ndvi, 2023) },
       { label: t('f.y26'), color: '#2b6cff', dash: '5 3', points: byYear(s.now.ndvi, 2026) }];
     const marks = [{ x: f.plant22, color: '#6b7a8f', label: t('f.p22') }, { x: f.plant23, color: '#c2272d', label: t('f.p23') }];
-    const band = [244, 334, I18N.lang === 'en' ? 'gadu peak' : 'puncak gadu'];
+    const band = [182, 334, I18N.lang === 'en' ? 'label window, 1 Jul to 30 Nov' : 'jendela label, 1 Jul sampai 30 Nov'];
     if (!MiniChart.draw($('c-vh'), { series: vhS, marks, months, yLabel: 'VH dB' })) $('c-vh').textContent = t('f.noseries');
     if (!MiniChart.draw($('c-nd'), { series: ndS, marks, months, yLabel: 'NDVI', yMin: 0, yMax: 0.9, band })) $('c-nd').textContent = t('f.noseries');
   }
@@ -765,33 +765,33 @@
       <ol>
         <li><b>Tanggal tanam</b> dari radar Sentinel-1 (VH): sawah yang digenangi untuk tanam pindah membuat sinyal turun tajam. Radar menembus awan, jadi bekerja di musim hujan.</li>
         <li><b>Gagal atau tidak</b> dari Sentinel-2 (NDVI): puncak kehijauan musim kemarau 2023 dibandingkan 2022 di petak yang sama.</li>
-        <li><b>Risiko</b>: regresi logistik dengan 6 masukan (tanggal tanam, posisi di saluran, jarak ke saluran, ketinggian, tinggi dari saluran, bagian hulu yang tanam lebih dulu), semua diukur sampai 31 Agustus 2023, sebelum panen gadu. Tetapi 74% sawah yang gagal sudah mencapai puncak hijaunya pada tanggal itu, jadi untuk banyak petak ini lebih mirip konfirmasi daripada peringatan dini.</li>
+        <li><b>Risiko</b>: regresi logistik dengan 6 masukan (tanggal tanam, posisi di saluran, jarak ke saluran, ketinggian, tinggi dari saluran, bagian hulu yang tanam lebih dulu), semua diukur sampai 31 Agustus 2023, sebelum panen gadu. Tanggal tanam juga butuh tanaman tumbuh lagi setelah genangan, yang untuk sawah tanam akhir baru terlihat di bulan September. Tetapi 74% sawah yang gagal sudah mencapai puncak hijaunya pada tanggal itu, jadi untuk banyak petak ini lebih mirip konfirmasi daripada peringatan dini.</li>
       </ol>
       <h2>Seberapa bagus, dengan jujur</h2>
       <ul>
         <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan): AUC 0,915 pada 925 petak, 33 gagal.</li>
-        <li>Koordinat saja: 0,931. Elevasi saja: 0,925. Jadi model <b>tidak</b> lebih akurat dari lokasi di kotak ini. Nilainya hanya alasannya yang bisa dijelaskan ke PPL.</li>
+        <li>Model yang hanya diberi koordinat: 0,931. Mengurutkan sawah menurut ketinggian tanah tanpa model: 0,925. Jadi model <b>tidak</b> lebih akurat dari lokasi di kotak ini. Nilainya hanya alasannya yang bisa dijelaskan ke PPL.</li>
         <li>Temuan utama: kegagalan 2023 terjadi di tanah tinggi dekat <b>hulu</b> saluran, bukan di hilir seperti yang biasanya diyakini.</li>
-        <li>Pola ini belum terbukti di wilayah lain (uji di wilayah lain sedang diperiksa ulang). Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Jika memungkinkan: cek lapangan di Tasikmalaya, dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
+        <li>Pola ini tidak berlaku di 40 wilayah sekitar yang kami uji (AUC 0,55 sampai 0,58, hampir acak). Pola ini lokal untuk kotak dan musim ini. Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Jika memungkinkan: cek lapangan di Tasikmalaya, dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
       </ul>
       <h2>Data</h2>` : `
       <h2>What is computed</h2>
       <ol>
         <li><b>Planting date</b> from Sentinel-1 radar (VH): a paddy flooded for transplanting makes the signal drop sharply. Radar sees through cloud, so it works in the wet season.</li>
         <li><b>Failed or not</b> from Sentinel-2 (NDVI): the 2023 dry-season greenness peak compared with 2022 on the same field.</li>
-        <li><b>Risk</b>: logistic regression on 6 inputs (planting date, canal position, distance to canal, elevation, height above canal, share of upstream fields planted earlier), all measured by 31 August 2023, before the gadu harvest. But 74% of failed fields had already reached their greenness peak by that date, so for many fields this is closer to a confirmation than an early warning.</li>
+        <li><b>Risk</b>: logistic regression on 6 inputs (planting date, canal position, distance to canal, elevation, height above canal, share of upstream fields planted earlier), all measured by 31 August 2023, before the gadu harvest. The planting date also needs the crop to regrow after the flooding dip, which for late-planted fields is only visible in September. But 74% of failed fields had already reached their greenness peak by that date, so for many fields this is closer to a confirmation than an early warning.</li>
       </ol>
       <h2>How good it is, honestly</h2>
       <ul>
         <li>Spatial cross-validation (2 km blocks, 5 folds): AUC 0.915 on 925 fields, 33 failed.</li>
-        <li>Coordinates alone: 0.931. Elevation alone: 0.925. So the model is <b>not</b> more accurate than location in this box. Its only added value is reasons a PPL can understand.</li>
+        <li>A model given only map coordinates: 0.931. Sorting fields by ground height, with no model: 0.925. So the model is <b>not</b> more accurate than location in this box. Its only added value is reasons a PPL can understand.</li>
         <li>Main finding: 2023 failures were on high ground near the canal <b>head</b>, not at the tail as commonly believed.</li>
-        <li>This pattern has not yet been shown elsewhere (the test in other areas is being rechecked). An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. If possible: field checks in Tasikmalaya, and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
+        <li>This pattern did not hold in 40 nearby areas we tested (AUC 0.55 to 0.58, close to random). It is local to this box and this season. An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. If possible: field checks in Tasikmalaya, and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
       </ul>
       <h2>Data</h2>`}
       <ul>${(id ? m.sources : ['Sentinel-1 RTC and Sentinel-2 L2A (ESA Copernicus, via Microsoft Planetary Computer)', 'Copernicus DEM GLO-30 (ESA)', 'Canals: OpenStreetMap contributors (ODbL)', 'Village boundaries and codes: cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025']).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
       <p class="small muted">Sentinel-1: ${esc(fmtIso(m.data_dates.sentinel1_last_2026))} · Sentinel-2: ${esc(fmtIso(m.data_dates.sentinel2_last_2026))} · build ${esc(fmtIso(m.built_utc))}</p>
-      <p><a href="../">TailGuard Scheme Terminal (research view)</a> · <a href="nilai/">Nilai (blinded rating)</a></p>`;
+      <p><a href="../">TailGuard Scheme Terminal (research view)</a> · <a href="nilai/">Nilai (blinded rating, demo)</a></p>`;
   }
 
   /* ================================================================ WIRE */
