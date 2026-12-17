@@ -123,6 +123,7 @@ function rerenderAll() {
   renderContext();
   renderModel();
   renderEvidence();
+  if (window.JavaMap) JavaMap.refresh();
 }
 
 function renderStatus() {
@@ -1370,7 +1371,7 @@ window.TG = {
 };
 
 /* ------------------------------------------------------- panels and keys */
-const PANELS = ['panel-map', 'panel-book', 'panel-field', 'panel-area',
+const PANELS = ['panel-java', 'panel-map', 'panel-book', 'panel-field', 'panel-area',
   'panel-context', 'panel-model', 'panel-evidence'];
 
 function showPanel(id) {
@@ -1378,8 +1379,20 @@ function showPanel(id) {
     p.setAttribute('data-active', String(p.id === id)));
   document.querySelectorAll('#tabs button').forEach((b) =>
     b.setAttribute('aria-selected', String(b.dataset.panel === id)));
+  // The status bar shows the numbers of the part of the site that is open.
+  document.body.dataset.scope = id === 'panel-java' ? 'java' : 'indramayu';
   resizeCharts();
-  if (id === 'panel-map' && S.map) S.map.resize();
+  if (id === 'panel-java' && window.JavaMap) JavaMap.resize();
+  if (id === 'panel-map' && S.map) {
+    S.map.resize();
+    // The field map is created while its tab is hidden, so it is fitted to
+    // the study area the first time it is shown.
+    if (!S.mapFitted && S.manifest) {
+      S.mapFitted = true;
+      const b = S.manifest.aoi_bbox_w_s_e_n;
+      S.map.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 24, duration: 0 });
+    }
+  }
 }
 
 function applyCommand(raw) {
@@ -1445,6 +1458,7 @@ function setTheme(mode) {
   }
   if (S.map && S.map.resize) setTimeout(() => S.map.resize(), 60);
   Object.values(S.charts || {}).forEach((c) => { if (c && c.redraw) c.redraw(false); });
+  if (window.JavaMap) JavaMap.refresh();
 }
 
 /** Restore the saved palette.
@@ -1579,8 +1593,7 @@ function wire() {
     }
     if (e.key === '/') { e.preventDefault(); open(); return; }
     if (e.key === 'Escape') { close(); return; }
-    if (e.key === '8') { window.location.href = 'java/'; return; }
-    const i = ['1', '2', '3', '4', '5', '6', '7'].indexOf(e.key);
+    const i = ['1', '2', '3', '4', '5', '6', '7', '8'].indexOf(e.key);
     if (i >= 0) showPanel(PANELS[i]);
   });
   wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
@@ -1589,8 +1602,13 @@ function wire() {
 
 wire();
 load();
-/* A link such as index.html#6 opens that tab. The Java test page uses this. */
-(() => {
+if (window.JavaMap) {
+  JavaMap.mount($('panel-java'), { base: 'java/', lang: () => LANG, openStudy: () => showPanel('panel-map') });
+}
+/* A link such as index.html#7 opens that tab. */
+function openFromHash() {
   const n = Number((window.location.hash || '').slice(1));
   if (n >= 1 && n <= PANELS.length) showPanel(PANELS[n - 1]);
-})();
+}
+openFromHash();
+window.addEventListener('hashchange', openFromHash);

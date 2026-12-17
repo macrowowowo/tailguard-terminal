@@ -19,8 +19,8 @@ const I18N = {
     'sb.failed': 'failed', 'sb.cutoff': 'Data cutoff', 'sb.dataage': 'Latest scene',
     'sb.built': 'built',
 
-    'tab.java': 'Java test', 'tab.desa': 'Village app',
-    'tab.map': 'Risk map', 'tab.book': 'Planting dates',
+    'tab.java': 'Risk map', 'tab.group': 'Indramayu study', 'tab.desa': 'Village app',
+    'tab.map': 'Field map', 'tab.book': 'Planting dates',
     'tab.field': 'Field', 'tab.area': 'Area',
     'tab.context': 'Conditions', 'tab.model': 'Model', 'tab.evidence': 'Evidence',
 
@@ -130,8 +130,8 @@ const I18N = {
     'sb.failed': 'puso', 'sb.cutoff': 'Batas data', 'sb.dataage': 'Citra terbaru',
     'sb.built': 'dibuat',
 
-    'tab.java': 'Uji Jawa', 'tab.desa': 'Aplikasi desa',
-    'tab.map': 'Peta risiko', 'tab.book': 'Tanggal tanam',
+    'tab.java': 'Peta risiko', 'tab.group': 'Studi Indramayu', 'tab.desa': 'Aplikasi desa',
+    'tab.map': 'Peta petak', 'tab.book': 'Tanggal tanam',
     'tab.field': 'Petak', 'tab.area': 'Wilayah',
     'tab.context': 'Kondisi', 'tab.model': 'Model', 'tab.evidence': 'Bukti',
 

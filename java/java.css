@@ -1,5 +1,4 @@
-/* Java test page. Uses the same shell as the main site (styles.css,
-   theme.css, ui.css); only the page-specific pieces are here. */
+/* Java risk map, the first tab of the main page. */
 
 #panel-java { grid-template-columns: minmax(0, 1fr) 420px; }
 #panel-java .ph { flex-wrap: wrap; row-gap: 6px; }
@@ -7,47 +6,49 @@
 #panel-java .ph .gap { width: 10px; }
 
 #panel-java .body.nopad { position: relative; }
-#map { width: 100%; height: 100%; }
-#map-note {
+#jv-map { width: 100%; height: 100%; }
+#jv-map-note {
   position: absolute; left: 12px; bottom: 12px; z-index: 2;
   background: var(--panel); color: var(--text); border: 1px solid var(--line-bright);
   border-radius: 4px; padding: 4px 10px; font-size: 12.5px;
 }
 
-#side .body { padding: 12px 14px 24px; }
-#side h3 {
+#jv-side .body { padding: 12px 14px 24px; }
+#jv-side h3 {
   margin: 22px 0 8px; padding-top: 14px; border-top: 1px solid var(--line);
   font-family: var(--display); font-size: 13px; font-weight: 500; color: var(--text-hi);
 }
-#side .note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--faint); }
-#side ul.plain { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text); }
-#side ul.plain li { margin-bottom: 6px; }
+#jv-side .note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--faint); }
+#jv-side ul.plain { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text); }
+#jv-side ul.plain li { margin-bottom: 6px; }
 
-#legend .row { gap: 10px; padding: 2px 0; }
-#legend .dot { border-radius: 50%; flex: none; display: inline-block; }
-#legend .slot { width: 18px; display: inline-flex; justify-content: center; }
-#legend .line { width: 18px; height: 0; border-top: 2px dashed var(--warn); display: inline-block; }
+#jv-legend .row { gap: 10px; padding: 2px 0; }
+#jv-legend .dot { border-radius: 50%; flex: none; display: inline-block; }
+#jv-legend .slot { width: 18px; display: inline-flex; justify-content: center; }
+#jv-legend .line { width: 18px; height: 0; border-top: 2px dashed var(--warn); display: inline-block; }
 
-#region-table td, #region-table th { padding: 4px 6px 4px 0; }
-#region-table td.num { padding-right: 6px; white-space: nowrap; }
-#region-table .rule { color: var(--faint); }
-#region-table tbody tr { cursor: pointer; }
-#region-table tbody tr.mean { cursor: default; font-weight: 600; }
-#region-table tbody tr.mean td { border-top: 1px solid var(--line-bright); }
+#jv-region-table td, #jv-region-table th { padding: 4px 6px 4px 0; }
+#jv-region-table td.num { padding-right: 6px; white-space: nowrap; }
+#jv-region-table .rule { color: var(--faint); }
+#jv-region-table tbody tr { cursor: pointer; }
+#jv-region-table tbody tr.mean { cursor: default; font-weight: 600; }
+#jv-region-table tbody tr.mean td { border-top: 1px solid var(--line-bright); }
 
-#lead-chart svg { width: 100%; height: auto; display: block; }
-#lead-chart text { font-family: var(--sans); font-size: 11.5px; fill: var(--faint); }
-#lead-chart text.val { font-weight: 600; fill: var(--text-hi); }
+#jv-lead-chart svg { width: 100%; height: auto; display: block; }
+#jv-lead-chart text { font-family: var(--sans); font-size: 11.5px; fill: var(--faint); }
+#jv-lead-chart text.val { font-weight: 600; fill: var(--text-hi); }
 
 .region-label {
   font-family: var(--sans); font-size: 12px; font-weight: 600; color: #fff;
   background: rgba(20, 22, 25, 0.78); padding: 1px 7px; border-radius: 3px;
   cursor: pointer; white-space: nowrap;
 }
-.region-label.home { font-weight: 400; cursor: default; }
+.region-label.study {
+  border: 1px solid #e0a030; background: rgba(20, 22, 25, 0.9); font-weight: 500;
+  padding: 2px 8px; line-height: 1.3;
+}
+.region-label.study:hover { background: #e0a030; color: #14161a; }
 
 @media (max-width: 1000px) {
-  body { height: auto; overflow: auto; }
-  #panel-java { position: static; grid-template-columns: minmax(0, 1fr); }
-  #panel-java .body.nopad { height: 62vh; }
+  #panel-java { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 55%) minmax(0, 45%); }
 }

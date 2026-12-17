@@ -1,15 +1,27 @@
-/* Java test page: a map of every cell scored in the held-out test, with the
- * regional scores beside it.
+/* Java risk map: every cell scored in the held-out test, with the regional
+ * scores beside it. It is the first tab of the main page.
  *
  * Data files (see tools/build_java_map.py):
  *   data/java.json              scores per region, cutoff and season
  *   data/cells/index.json       origin and size of each cell file
  *   data/cells/overview_Y.bin   a sample of every region, for the wide view
  *   data/cells/TILE_Y.bin       every scored cell of one region and season
+ *
+ * Use: JavaMap.mount(panelElement, { base: 'java/', lang: () => 'en', openStudy: fn })
+ *      JavaMap.refresh()  after a language or theme change
+ *      JavaMap.resize()   after the panel becomes visible
  */
+(function () {
 'use strict';
 
-const $ = (id) => document.getElementById(id);
+let BASE = '';
+let getLang = () => 'en';
+let openStudy = null;
+/* Centre of the 11 km Indramayu study area (data/manifest.json, aoi_bbox). */
+const STUDY = [108.27, -6.55];
+
+
+const $ = (id) => document.getElementById('jv-' + id);
 const RISK = ['#1f6f54', '#35997a', '#ffb000', '#f0701e', '#ff5a5f'];
 const SIZE = [0.7, 0.8, 1.0, 1.25, 1.5];
 const DETAIL_ZOOM = 8.6;
@@ -26,15 +38,13 @@ const T = {
   en: {
     'sb.where': 'Java, dry-season crop shortfall', 'sb.regions': 'Regions', 'sb.seasons': 'Seasons tested',
     'sb.cells': 'Cells scored', 'sb.frozen': 'Test rules fixed',
-    'tab.map': 'Risk map', 'tab.book': 'Planting dates', 'tab.field': 'Field', 'tab.area': 'Area',
-    'tab.context': 'Conditions', 'tab.model': 'Model', 'tab.evidence': 'Evidence', 'tab.java': 'Java test', 'tab.desa': 'Village app',
-    'map.title': 'Java test map', 'map.src': 'Sentinel-2, Copernicus DEM, ESA WorldCover. Ranking uses data to 30 June.',
+    'map.title': 'Risk map, 10 regions of Java', 'map.src': 'Sentinel-2, Copernicus DEM, ESA WorldCover. Ranking uses data to 30 June.',
     'mode.rank': 'Model ranking', 'mode.outcome': 'Observed outcome', 'map.all': 'All of Java',
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.dark': 'Dark', 'base.none': 'Plain',
     'side.legend': 'Legend', 'side.regions': 'Regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
     'leg.rank': 'Model rank within the region', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
     'leg.outcome': 'Dry-season crop, July to November', 'leg.short': 'Shortfall (peak greenness below 60% of usual)', 'leg.normal': 'Normal',
-    'leg.home': 'Home study area, not scored',
+    'leg.home': 'Home study area, not scored', 'home.open': 'Indramayu field study',
     'leg.note.wide': 'Zoomed out, the map shows a sample of 3,500 cells per region. Zoom into a region to load every scored cell (80 m).',
     'leg.note.detail': 'Showing every scored cell in view. Each dot is one 80 m cell of rice land.',
     'tbl.region': 'Region', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Mean of 10',
@@ -61,15 +71,13 @@ const T = {
   id: {
     'sb.where': 'Jawa, kekurangan tanam musim kemarau', 'sb.regions': 'Wilayah', 'sb.seasons': 'Musim diuji',
     'sb.cells': 'Sel dinilai', 'sb.frozen': 'Aturan uji ditetapkan',
-    'tab.map': 'Peta risiko', 'tab.book': 'Tanggal tanam', 'tab.field': 'Petak', 'tab.area': 'Wilayah',
-    'tab.context': 'Kondisi', 'tab.model': 'Model', 'tab.evidence': 'Bukti', 'tab.java': 'Uji Jawa', 'tab.desa': 'Aplikasi desa',
-    'map.title': 'Peta uji Jawa', 'map.src': 'Sentinel-2, Copernicus DEM, ESA WorldCover. Peringkat memakai data sampai 30 Juni.',
+    'map.title': 'Peta risiko, 10 wilayah Jawa', 'map.src': 'Sentinel-2, Copernicus DEM, ESA WorldCover. Peringkat memakai data sampai 30 Juni.',
     'mode.rank': 'Peringkat model', 'mode.outcome': 'Hasil teramati', 'map.all': 'Seluruh Jawa',
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.dark': 'Gelap', 'base.none': 'Polos',
     'side.legend': 'Legenda', 'side.regions': 'Wilayah', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
     'leg.rank': 'Peringkat model di dalam wilayah', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
     'leg.outcome': 'Tanaman musim kemarau, Juli sampai November', 'leg.short': 'Kekurangan (puncak kehijauan di bawah 60% dari biasanya)', 'leg.normal': 'Normal',
-    'leg.home': 'Wilayah studi awal, tidak dinilai',
+    'leg.home': 'Wilayah studi awal, tidak dinilai', 'home.open': 'Studi petak Indramayu',
     'leg.note.wide': 'Pada tampilan jauh, peta menampilkan contoh 3.500 sel per wilayah. Perbesar satu wilayah untuk memuat semua sel yang dinilai (80 m).',
     'leg.note.detail': 'Menampilkan semua sel yang dinilai di layar. Satu titik adalah satu sel sawah 80 m.',
     'tbl.region': 'Wilayah', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Rata-rata 10',
@@ -98,22 +106,18 @@ const CUT_LABEL = { '0601': '1 Jun', '0615': '15 Jun', '0630': '30 Jun', '0715':
 const CUT_LABEL_ID = Object.assign({}, CUT_LABEL, { '0815': '15 Agu', '0831': '31 Agu' });
 
 const S = {
-  lang: 'en', year: 2026, mode: 'rank', base: 'sat',
+  year: 2026, mode: 'rank', base: 'sat', fitted: false,
   data: null, index: null, map: null,
   overview: {},        // year -> FeatureCollection
   detail: {},          // "TILE_YEAR" -> 'loading' | 'ready' | 'none'
   labels: [],
 };
-try {
-  const l = localStorage.getItem('tailguard-lang');
-  if (l && T[l]) S.lang = l;
-} catch (e) { /* storage blocked */ }
-
-const t = (k) => (T[S.lang][k] !== undefined ? T[S.lang][k] : T.en[k]);
+const lang = () => (T[getLang()] ? getLang() : 'en');
+const t = (k) => (T[lang()][k] !== undefined ? T[lang()][k] : T.en[k]);
 const num = (v, d) => {
   if (v === null || v === undefined || Number.isNaN(v)) return '\u2013';
   const s = (Math.round(v * 10 ** (d || 2) + 1e-9) / 10 ** (d || 2)).toFixed(d || 2);
-  return S.lang === 'id' ? s.replace('.', ',') : s;
+  return lang() === 'id' ? s.replace('.', ',') : s;
 };
 const isLight = () => {
   const a = document.documentElement.getAttribute('data-theme');
@@ -123,14 +127,13 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 
 /* ----------------------------------------------------------------- text */
 function applyText() {
-  document.documentElement.lang = S.lang;
+  if (!$('limits')) return;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.getAttribute('data-t')); });
-  $('lang-en').setAttribute('aria-pressed', String(S.lang === 'en'));
-  $('lang-id').setAttribute('aria-pressed', String(S.lang === 'id'));
   $('limits').innerHTML = t('limits').map((x) => '<li>' + x + '</li>').join('');
   $('method').innerHTML = t('method').map((x) => '<li>' + x + '</li>').join('');
   if (S.data) {
-    $('sb-cells').textContent = S.data.n_eval.toLocaleString(S.lang === 'id' ? 'id-ID' : 'en-US');
+    const cells = $('cells');
+    if (cells) cells.textContent = S.data.n_eval.toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US');
     drawTable(); drawLead(); drawLegend();
     S.labels.forEach((l) => { if (l.key) l.el.textContent = t(l.key); });
   }
@@ -176,7 +179,7 @@ function drawLead() {
   const y = (v) => m.t + ((1.0 - v) * (H - m.t - m.b)) / 0.5;
   const cm = isLight() ? '#257de0' : '#338ced';
   const cr = css('--faint'), grid = css('--line');
-  const lab = S.lang === 'id' ? CUT_LABEL_ID : CUT_LABEL;
+  const lab = lang() === 'id' ? CUT_LABEL_ID : CUT_LABEL;
   const first = d.findIndex((p) => p.nowcast);
   const xs = (x(first - 1) + x(first)) / 2;
   let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + t('side.lead') + '">';
@@ -259,7 +262,7 @@ function featuresFrom(lat, lon, code, region) {
 async function loadOverview(year) {
   if (S.overview[year]) return S.overview[year];
   const n = S.index.overview[String(year)];
-  const buf = await (await fetch('data/cells/overview_' + year + '.bin')).arrayBuffer();
+  const buf = await (await fetch(BASE + 'data/cells/overview_' + year + '.bin')).arrayBuffer();
   const la = new Int32Array(buf, 0, n), lo = new Int32Array(buf, 4 * n, n);
   const co = new Uint8Array(buf, 8 * n, n), rg = new Uint8Array(buf, 9 * n, n);
   const lat = new Float64Array(n), lon = new Float64Array(n);
@@ -275,7 +278,7 @@ async function loadDetail(tile, year) {
   if (!meta) { S.detail[key] = 'none'; return; }
   S.detail[key] = 'loading';
   showNote(t('note.loading'));
-  const buf = await (await fetch('data/cells/' + key + '.bin')).arrayBuffer();
+  const buf = await (await fetch(BASE + 'data/cells/' + key + '.bin')).arrayBuffer();
   const n = meta.n, step = S.index.step;
   const la = new Uint16Array(buf, 0, n), lo = new Uint16Array(buf, 2 * n, n), co = new Uint8Array(buf, 4 * n, n);
   const lat = new Float64Array(n), lon = new Float64Array(n);
@@ -383,7 +386,7 @@ async function buildMap() {
     style.layers.splice(1, 0, { id: 'base', type: 'raster', source: 'base' });
   }
   S.map = new maplibregl.Map({
-    container: 'map', style, bounds: JAVA_BOUNDS, fitBoundsOptions: { padding: 20 },
+    container: 'jv-map', style, bounds: JAVA_BOUNDS, fitBoundsOptions: { padding: 20 },
     attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, maxZoom: 16, minZoom: 5,
   });
   S.map.touchZoomRotate.disableRotation();
@@ -397,6 +400,13 @@ async function buildMap() {
     new maplibregl.Marker({ element: el, anchor: 'bottom-left' }).setLngLat([r.bbox[0], r.bbox[3]]).addTo(S.map);
     S.labels.push({ el });
   });
+  if (openStudy) {
+    const el = document.createElement('button');
+    el.className = 'region-label study'; el.textContent = t('home.open');
+    el.addEventListener('click', openStudy);
+    new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(STUDY).addTo(S.map);
+    S.labels.push({ el, key: 'home.open' });
+  }
 
   const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
   S.map.on('mousemove', (e) => {
@@ -410,45 +420,65 @@ async function buildMap() {
       + (p.s ? t('leg.short').split(' (')[0].toLowerCase() : t('leg.normal').toLowerCase())).addTo(S.map);
   });
   S.map.on('moveend', loadVisible);
-  new ResizeObserver(() => S.map.resize()).observe($('map'));
+  new ResizeObserver(() => resize()).observe($('map'));
 }
 
-/* ---------------------------------------------------------------- theme */
-function setTheme(mode) {
-  document.documentElement.setAttribute('data-theme', mode);
-  try { localStorage.setItem('tg-theme', mode); } catch (e) { /* storage blocked */ }
-  syncThemeButton();
-  if (S.data) drawLead();
-}
-function syncThemeButton() {
-  const light = isLight();
-  $('theme-toggle').textContent = light ? 'Dark' : 'Light';
-  $('theme-toggle').setAttribute('aria-pressed', String(light));
-}
+/* ----------------------------------------------------------------- mount */
+const PANEL_HTML = `
+  <div class="box">
+    <div class="ph">
+      <h2 data-t="map.title"></h2>
+      <span class="src" data-t="map.src"></span>
+      <span class="right">
+        <button class="btn" id="jv-mode-rank" aria-pressed="true" data-t="mode.rank"></button>
+        <button class="btn" id="jv-mode-outcome" aria-pressed="false" data-t="mode.outcome"></button>
+        <span class="gap"></span>
+        <button class="btn" id="jv-year-2023" aria-pressed="false">2023</button>
+        <button class="btn" id="jv-year-2026" aria-pressed="true">2026</button>
+        <span class="gap"></span>
+        <button class="btn" id="jv-base-sat" aria-pressed="true" data-t="base.sat"></button>
+        <button class="btn" id="jv-base-street" aria-pressed="false" data-t="base.street"></button>
+        <button class="btn" id="jv-base-dark" aria-pressed="false" data-t="base.dark"></button>
+        <button class="btn" id="jv-base-none" aria-pressed="false" data-t="base.none"></button>
+        <span class="gap"></span>
+        <button class="btn" id="jv-zoom-all" data-t="map.all"></button>
+      </span>
+    </div>
+    <div class="body nopad"><div id="jv-map"></div><div id="jv-map-note" hidden></div></div>
+  </div>
+  <div class="box" id="jv-side">
+    <div class="ph"><h2 data-t="side.legend"></h2></div>
+    <div class="body">
+      <div class="legend" id="jv-legend"></div>
+      <p class="note" id="jv-legend-note"></p>
+      <h3 data-t="side.regions"></h3>
+      <table class="t" id="jv-region-table">
+        <thead><tr>
+          <th data-t="tbl.region"></th><th class="num" data-t="tbl.c1"></th>
+          <th class="num" data-t="tbl.c2"></th><th class="num" id="jv-th-year">2026</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note" data-t="tbl.note"></p>
+      <h3 data-t="side.lead"></h3>
+      <div id="jv-lead-chart"></div>
+      <p class="note" data-t="lead.note"></p>
+      <h3 data-t="side.limits"></h3>
+      <ul class="plain" id="jv-limits"></ul>
+      <h3 data-t="side.method"></h3>
+      <ul class="plain" id="jv-method"></ul>
+    </div>
+  </div>`;
 
-/* ----------------------------------------------------------------- boot */
-(async function boot() {
-  try {
-    const saved = localStorage.getItem('tg-theme');
-    if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
-  } catch (e) { /* storage blocked */ }
-  syncThemeButton();
+async function mount(panel, opts) {
+  BASE = (opts && opts.base) || '';
+  if (opts && opts.lang) getLang = opts.lang;
+  if (opts && opts.openStudy) openStudy = opts.openStudy;
+  panel.innerHTML = PANEL_HTML;
   applyText();
-
-  $('theme-toggle').addEventListener('click', () => setTheme(isLight() ? 'dark' : 'light'));
-  ['en', 'id'].forEach((l) => $('lang-' + l).addEventListener('click', () => {
-    S.lang = l;
-    try { localStorage.setItem('tailguard-lang', l); } catch (e) { /* storage blocked */ }
-    applyText();
-  }));
-  document.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key >= '1' && e.key <= '7') window.location.href = '../#' + e.key;
-  });
-
   const [data, index] = await Promise.all([
-    fetch('data/java.json').then((r) => r.json()),
-    fetch('data/cells/index.json').then((r) => r.json()),
+    fetch(BASE + 'data/java.json').then((r) => r.json()),
+    fetch(BASE + 'data/cells/index.json').then((r) => r.json()),
   ]);
   S.data = data; S.index = index;
   applyText();
@@ -459,11 +489,26 @@ function syncThemeButton() {
       + '<p>This browser has WebGL turned off, so the map cannot be drawn. The table and chart still work.</p></div>';
     return;
   }
-
   $('mode-rank').addEventListener('click', () => setMode('rank'));
   $('mode-outcome').addEventListener('click', () => setMode('outcome'));
   $('year-2023').addEventListener('click', () => setYear(2023));
   $('year-2026').addEventListener('click', () => setYear(2026));
   ['sat', 'street', 'dark', 'none'].forEach((k) => $('base-' + k).addEventListener('click', () => setBase(k)));
   $('zoom-all').addEventListener('click', () => S.map.fitBounds(JAVA_BOUNDS, { padding: 20, duration: 900 }));
+  resize();
+}
+
+/* The map can be created while its tab is hidden. The first time it has a
+   real size it is fitted to Java again. */
+function resize() {
+  if (!S.map) return;
+  S.map.resize();
+  const el = $('map');
+  if (!S.fitted && el && el.clientWidth > 0) {
+    S.fitted = true;
+    S.map.fitBounds(JAVA_BOUNDS, { padding: 20, duration: 0 });
+  }
+}
+
+window.JavaMap = { mount, refresh: applyText, resize };
 })();

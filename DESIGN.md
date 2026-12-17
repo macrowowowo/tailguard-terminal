@@ -77,4 +77,16 @@ Spacing is tight inside a group and wider between groups.
   aligned, focus visible, dark theme designed separately from light.
 - ui-ux-pro-max (nextlevelbuilder): "Corporate Trust" pairing (Lexend with
   Source Sans 3), data-dense dashboard guidance.
-- Not yet done: a pass with a screen reader, and phone layout for `java/`.
+- Not yet done: a pass with a screen reader, and a phone layout for the Java risk map.
+
+## Layout
+
+- The site opens on the Java risk map (tab 1). It is the widest result, so it
+  comes first. Its code is `java/java.js`, mounted into `#panel-java`.
+- Tabs 2 to 8 are the Indramayu study, grouped under one label. Planting
+  dates, canal position and single-field detail exist only for that 11 km
+  area, so those tabs are not offered for the rest of Java.
+- The status bar shows the numbers of whichever part is open (`data-scope` on
+  the body, cells marked `sc-java` or `sc-ind`).
+- `java/index.html` only redirects to the main page, so old links still work.
+

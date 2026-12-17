@@ -3,106 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TailGuard Java test</title>
-<link href="../desa/vendor/maplibre-gl.css" rel="stylesheet">
-<link href="../styles.css?v=1217d" rel="stylesheet">
-<link href="../theme.css?v=1217d" rel="stylesheet">
-<link href="../ui.css?v=1217d" rel="stylesheet">
-<link href="java.css?v=1217d" rel="stylesheet">
+<title>TailGuard</title>
+<meta http-equiv="refresh" content="0; url=../">
+<link rel="canonical" href="../">
 </head>
 <body>
-
-<div id="statusbar">
-  <div class="cell brand">TailGuard</div>
-  <div class="cell"><span class="v" data-t="sb.where">Java, dry-season crop shortfall</span></div>
-  <div class="cell"><span class="k" data-t="sb.regions">Regions</span><span class="v">10</span></div>
-  <div class="cell"><span class="k" data-t="sb.seasons">Seasons tested</span><span class="v">2019, 2023, 2026</span></div>
-  <div class="cell"><span class="k" data-t="sb.cells">Cells scored</span><span class="v" id="sb-cells">&mdash;</span></div>
-  <div class="cell"><span class="k" data-t="sb.frozen">Test rules fixed</span><span class="v">2026-12-16</span></div>
-  <div class="cell spacer"></div>
-  <div class="cell controls">
-    <button class="btn lang" id="lang-en" aria-pressed="true">EN</button>
-    <button class="btn lang" id="lang-id" aria-pressed="false">ID</button>
-    <span class="ctl-sep" aria-hidden="true"></span>
-    <button class="btn" id="theme-toggle" aria-pressed="false">Light</button>
-  </div>
-</div>
-
-<div id="tabs">
-  <a class="tab" href="../#1"><span class="idx">1</span><span data-t="tab.map">Risk map</span></a>
-  <a class="tab" href="../#2"><span class="idx">2</span><span data-t="tab.book">Planting dates</span></a>
-  <a class="tab" href="../#3"><span class="idx">3</span><span data-t="tab.field">Field</span></a>
-  <a class="tab" href="../#4"><span class="idx">4</span><span data-t="tab.area">Area</span></a>
-  <a class="tab" href="../#5"><span class="idx">5</span><span data-t="tab.context">Conditions</span></a>
-  <a class="tab" href="../#6"><span class="idx">6</span><span data-t="tab.model">Model</span></a>
-  <a class="tab" href="../#7"><span class="idx">7</span><span data-t="tab.evidence">Evidence</span></a>
-  <span class="tabsep" aria-hidden="true"></span>
-  <a class="tab" href="./" aria-current="page"><span class="idx">8</span><span data-t="tab.java">Java test</span></a>
-  <a class="tab" href="../desa/"><span data-t="tab.desa">Village app</span></a>
-</div>
-
-<main>
-  <section class="panel" id="panel-java" data-active="true">
-    <div class="box">
-      <div class="ph">
-        <h2 data-t="map.title">Java test map</h2>
-        <span class="src" data-t="map.src">Sentinel-2, Copernicus DEM, ESA WorldCover. Ranking uses data to 30 June.</span>
-        <span class="right">
-          <button class="btn" id="mode-rank" aria-pressed="true" data-t="mode.rank">Model ranking</button>
-          <button class="btn" id="mode-outcome" aria-pressed="false" data-t="mode.outcome">Observed outcome</button>
-          <span class="gap"></span>
-          <button class="btn" id="year-2023" aria-pressed="false">2023</button>
-          <button class="btn" id="year-2026" aria-pressed="true">2026</button>
-          <span class="gap"></span>
-          <button class="btn" id="base-sat" aria-pressed="true" data-t="base.sat">Satellite</button>
-          <button class="btn" id="base-street" aria-pressed="false" data-t="base.street">Street</button>
-          <button class="btn" id="base-dark" aria-pressed="false" data-t="base.dark">Dark</button>
-          <button class="btn" id="base-none" aria-pressed="false" data-t="base.none">Plain</button>
-          <span class="gap"></span>
-          <button class="btn" id="zoom-all" data-t="map.all">All of Java</button>
-        </span>
-      </div>
-      <div class="body nopad"><div id="map"></div><div id="map-note" hidden></div></div>
-    </div>
-
-    <div class="box" id="side">
-      <div class="ph"><h2 data-t="side.legend">Legend</h2></div>
-      <div class="body">
-        <div class="legend" id="legend"></div>
-        <p class="note" id="legend-note"></p>
-
-        <h3 data-t="side.regions">Regions</h3>
-        <table class="t" id="region-table">
-          <thead><tr>
-            <th data-t="tbl.region">Region</th>
-            <th class="num" data-t="tbl.c1">1 Jun</th>
-            <th class="num" data-t="tbl.c2">30 Jun</th>
-            <th class="num" id="th-year">2026</th>
-          </tr></thead>
-          <tbody></tbody>
-        </table>
-        <p class="note" data-t="tbl.note">AUC of the model, with the best single-feature rule in grey. The last column is the model at 30 June in the season shown. Click a region to zoom to it.</p>
-
-        <h3 data-t="side.lead">Score by data cutoff</h3>
-        <div id="lead-chart"></div>
-        <p class="note" data-t="lead.note">Mean of 10 regions; the band is the 95% range. From 15 July the season being scored has started, so those points are monitoring, not forecasts.</p>
-
-        <h3 data-t="side.limits">Limits</h3>
-        <ul class="plain" id="limits"></ul>
-
-        <h3 data-t="side.method">Method</h3>
-        <ul class="plain" id="method"></ul>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <span data-t="foot.data">Contains modified Copernicus Sentinel data (ESA). Copernicus DEM. ESA WorldCover 2021. Basemap: Esri.</span>
-  <span data-t="foot.ai">Code written with an AI coding assistant. Results are shown as they came out of one run.</span>
-</footer>
-
-<script src="../desa/vendor/maplibre-gl.js"></script>
-<script src="java.js?v=1217d"></script>
+<p>The Java risk map is now the first tab of the main page. <a href="../">Open TailGuard</a>.</p>
+<script>window.location.replace('../');</script>
 </body>
 </html>
