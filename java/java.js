@@ -263,7 +263,7 @@ function applyText() {
   });
   if (!S.data) return;
   drawTable(); drawLater(); drawLead(); drawLegend(); drawImportance(); drawSince(); drawSel(); drawTop(); drawCover(); drawDistricts();
-  S.labels.forEach((l) => { if (l.key) l.el.textContent = t(l.key); });
+  placeNames();
 }
 
 function drawLegend() {
@@ -514,6 +514,52 @@ async function loadAdmin() {
   markSel();
 }
 
+/* ---------------------------------------------------------- place names
+   Province names when zoomed out, kabupaten names from zoom 7.3, kecamatan
+   names from zoom 10.2. A name is skipped where it would overlap one already
+   placed; districts with more scored rice land are placed first. */
+const PROV_AT = { 36: [106.12, -6.52], 31: [106.83, -6.18], 32: [107.55, -7.05], 33: [110.1, -7.3], 34: [110.43, -7.93], 35: [112.55, -7.8] };
+
+function placeNames() {
+  if (!S.map || !S.dist) return;
+  const z = S.map.getZoom(), b = S.map.getBounds(), Y = S.dist.years[String(S.year)];
+  const inView = (d) => d[2] >= b.getWest() && d[2] <= b.getEast() && d[1] >= b.getSouth() && d[1] <= b.getNorth();
+  const want = [];
+  if (z < 7.3) {
+    Object.keys(PROV_AT).forEach((p) => want.push({ id: 'p' + p, cls: 'prov', name: t('prov.' + p), at: PROV_AT[p], w: 1e9 }));
+  } else {
+    Object.keys(S.dist.kab).forEach((k) => {
+      const d = S.dist.kab[k];
+      if (inView(d)) want.push({ id: k, cls: 'kab', name: d[0], at: [d[2], d[1]], w: 1e7 + (Y.kab[k] ? Y.kab[k][0] : 0), go: k });
+    });
+    if (z >= 10.2) {
+      Object.keys(S.dist.kec).forEach((k) => {
+        const d = S.dist.kec[k];
+        if (inView(d)) want.push({ id: k, cls: 'kec', name: d[0], at: [d[2], d[1]], w: Y.kec[k] ? Y.kec[k][0] : 0, go: k });
+      });
+    }
+  }
+  want.sort((a, c) => c.w - a.w);
+  const boxes = [], keep = new Map();
+  want.forEach((n) => {
+    if (keep.size >= 140) return;
+    const p = S.map.project(n.at), wpx = n.name.length * (n.cls === 'kec' ? 6.4 : n.cls === 'kab' ? 7.4 : 9) + 10, h = 18;
+    const box = [p.x - wpx / 2, p.y - h / 2, p.x + wpx / 2, p.y + h / 2];
+    if (boxes.some((o) => box[0] < o[2] && box[2] > o[0] && box[1] < o[3] && box[3] > o[1])) return;
+    boxes.push(box); keep.set(n.id, n);
+  });
+  S.names = S.names || new Map();
+  S.names.forEach((m, id) => { if (!keep.has(id)) { m.remove(); S.names.delete(id); } });
+  keep.forEach((n, id) => {
+    const had = S.names.get(id);
+    if (had) { had.getElement().textContent = n.name; return; }
+    const el = document.createElement('div');
+    el.className = 'place ' + n.cls; el.textContent = n.name;
+    if (n.go) el.addEventListener('click', (e) => { e.stopPropagation(); goDistrict(n.go); });
+    S.names.set(id, new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(n.at).addTo(S.map));
+  });
+}
+
 function drawLead() {
   const d = S.data.lead, W = 392, H = 210, m = { l: 30, r: 12, t: 22, b: 26 };
   const x = (i) => m.l + (i * (W - m.l - m.r)) / (d.length - 1);
@@ -630,12 +676,13 @@ async function loadDetail(tile, year) {
   /* Keep the sample on screen until the full set has been drawn. */
   const done = () => {
     if (S.detail[key] !== 'loading' || !S.map.getSource('cells-' + key) || !S.map.isSourceLoaded('cells-' + key)) return;
-    S.map.off('sourcedata', done);
+    S.map.off('sourcedata', done); S.map.off('idle', done);
     S.detail[key] = 'ready';
     hideLoaded();
     if (!Object.values(S.detail).includes('loading')) showNote(null);
   };
   S.map.on('sourcedata', done);
+  S.map.on('idle', done);
 }
 
 /* The wide-view sample is hidden for regions whose full set is on the map. */
@@ -763,6 +810,7 @@ async function buildMap() {
       + (p.s ? t('leg.short').split(' (')[0].toLowerCase() : t('leg.normal').toLowerCase())).addTo(S.map);
   });
   S.map.on('moveend', loadVisible);
+  S.map.on('moveend', placeNames);
   /* Not tied to the map's load event: that event waits for the basemap tiles. */
   loadAdmin().catch(() => {});
   new ResizeObserver(() => resize()).observe($('map'));
@@ -930,5 +978,5 @@ function resize() {
   }
 }
 
-window.JavaMap = { mount, refresh: applyText, resize };
+window.JavaMap = { mount, refresh: applyText, resize, state: S };
 })();
