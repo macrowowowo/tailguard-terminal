@@ -1,6 +1,6 @@
 {
- "generated_utc": "2026-12-17T13:10:34+00:00",
- "started_utc": "2026-12-17T13:09:56+00:00",
+ "generated_utc": "2026-12-17T22:08:54+00:00",
+ "started_utc": "2026-12-17T22:08:16+00:00",
  "dry_run": false,
  "user_agent": "TailGuardDesa/1.0 student project",
  "attribution": "Sumber: BMKG (prakiraan cuaca); NOAA CPC (ONI)",
@@ -55,9 +55,9 @@
   "phase": "el_nino",
   "n_rows": 922
  },
- "seconds": 38.3,
+ "seconds": 38.1,
  "last_success_utc": {
-  "bmkg": "2026-12-17T13:10:34+00:00",
-  "oni": "2026-12-17T13:10:34+00:00"
+  "bmkg": "2026-12-17T22:08:54+00:00",
+  "oni": "2026-12-17T22:08:54+00:00"
  }
 }
