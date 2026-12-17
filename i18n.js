@@ -21,7 +21,7 @@ const I18N = {
     'sb.built': 'built',
 
     'tab.java': 'Shortfall map', 'tab.jdist': 'Districts', 'tab.jmodel': 'Model', 'tab.jevid': 'Evidence',
-    'tab.group': 'First pilot, Indramayu 2023', 'tab.desa': 'Phone app',
+    'tab.group': 'First pilot, Indramayu 2023', 'tab.desa': 'Phone app', 'tab.jfield': 'My field',
     'tab.subnote': 'One 11 km area studied field by field, with canals and radar planting dates.',
     'tab.map': 'Field map', 'tab.book': 'Planting dates',
     'tab.field': 'Field', 'tab.area': 'Area',
@@ -141,7 +141,7 @@ const I18N = {
     'sb.built': 'dibuat',
 
     'tab.java': 'Peta kekurangan', 'tab.jdist': 'Kabupaten', 'tab.jmodel': 'Model', 'tab.jevid': 'Bukti',
-    'tab.group': 'Uji coba pertama, Indramayu 2023', 'tab.desa': 'Aplikasi HP',
+    'tab.group': 'Uji coba pertama, Indramayu 2023', 'tab.desa': 'Aplikasi HP', 'tab.jfield': 'Sawah saya',
     'tab.subnote': 'Satu area 11 km yang dikaji petak demi petak, dengan saluran dan tanggal tanam dari radar.',
     'tab.map': 'Peta petak', 'tab.book': 'Tanggal tanam',
     'tab.field': 'Petak', 'tab.area': 'Wilayah',

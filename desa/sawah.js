@@ -21,7 +21,10 @@
  */
 (function () {
   'use strict';
-  const BASE = '../java/data/';
+  /* The main site sets window.SAWAH_CFG (data path, language, field-check
+     link). The phone tool in desa/ uses the defaults. */
+  const CFG = window.SAWAH_CFG || {};
+  const BASE = CFG.base || '../java/data/';
   const YEAR = 2026;
   const MAX_M = 120;            // nearest cell must be this close, in metres
   const KEY = 'tgd-sawah';      // saved point
@@ -29,7 +32,7 @@
 
   const STR = {
     id: {
-      h: 'Sawah saya',
+      h: 'Sawah saya', weak: 'Di wilayah ini model tidak lebih baik dari menebak (nilai uji di bawah 0,6). Jangan pakai angka ini sendirian.',
       intro: 'Tandai satu sawah. Aplikasi mencari petak satelit terdekat dan menunjukkan perkiraan model untuk kemarau 2026.',
       gps: 'Pakai lokasi saya', map: 'Pilih di peta', mapHint: 'Ketuk sawah Anda di peta.',
       gpsWait: 'Mencari lokasi…', gpsFail: 'Lokasi tidak didapat. Coba pilih di peta.',
@@ -70,7 +73,7 @@
       aCant: 'Curah hujan bukan masukan model. Angka ini untuk petak satelit 80 m, bukan satu petak sawah. Model memperkirakan kurang tanam musim kemarau, bukan musim hujan, hama atau harga. Di Jember model gagal (nilai 0,51). Belum ada cek lapangan.'
     },
     en: {
-      h: 'My field',
+      h: 'My field', weak: 'In this region the model did no better than guessing (test score under 0.6). Do not rely on this number alone.',
       intro: 'Mark one field. The app finds the nearest satellite cell and shows the model\'s estimate for the 2026 dry season.',
       gps: 'Use my location', map: 'Pick on the map', mapHint: 'Tap your field on the map.',
       gpsWait: 'Finding your location…', gpsFail: 'No location. Try picking on the map.',
@@ -111,7 +114,7 @@
       aCant: 'Rainfall is not a model input. The number is for an 80 m satellite cell, not one paddy plot. The model estimates dry-season planting shortfall, not the wet season, pests or prices. It failed in Jember (AUC 0.51). There is no field check yet.'
     }
   };
-  const L = () => (window.I18N && I18N.lang === 'en' ? 'en' : 'id');
+  const L = () => (CFG.lang ? (CFG.lang() === 'en' ? 'en' : 'id') : (window.I18N && I18N.lang === 'en' ? 'en' : 'id'));
   const T = (k, v) => {
     let s = STR[L()][k];
     if (typeof s === 'string' && v) s = s.replace(/\{(\w+)\}/g, (m, x) => (v[x] !== undefined ? v[x] : m));
@@ -181,6 +184,13 @@
         ndvi: nd === 255 ? null : nd / 250, lswi: lw === 255 ? null : lw / 250 - 0.5,
         typ: D.why.files[c.key] };
     } catch (e) { return null; }
+  }
+
+  /* Regions where the model did no better than chance at 30 June (Jember 0.51). */
+  function weak(tile) {
+    const r = D.java && (D.java.regions || []).find((x) => x.tile === tile);
+    const m = r && r.cut && r.cut['0630'] && r.cut['0630'].m;
+    return typeof m === 'number' && m < 0.6;
   }
 
   function chanceText(band) {
@@ -287,6 +297,7 @@
         <p class="sw-x">${esc(chanceText(c.band))}</p>
         <p><span class="small muted">${esc(reasonHead)}</span><br>${esc(reason)}</p>
         <p><span class="small muted">${esc(T('act'))}</span><br>${esc(hi ? T('actHi') : T('actLo'))} <span class="small muted">(${esc(T('actSrc'))})</span></p>
+        ${weak(c.tile) ? `<p class="card warn">${esc(T('weak'))}</p>` : ''}
         <p class="sw-honest">${esc(T('honest'))}</p>
         <p class="small muted">${esc(T('when'))}<br>${esc(T('region'))} ${esc(regionText(c.tile))} · ${esc(T('dist', { m: Math.round(c.d) }))}</p>
         <div class="row">
@@ -324,7 +335,7 @@
     $('sw-check').onclick = () => {
       step('field_check');
       try { sessionStorage.setItem('tgd-check-at', JSON.stringify({ lat: c.lat, lon: c.lon })); } catch (e) { /* */ }
-      location.hash = '#cek';
+      if (CFG.cekUrl) location.href = CFG.cekUrl; else location.hash = '#cek';
     };
   }
 
@@ -333,10 +344,10 @@
      every number shown is read from a file named under the answer, and a
      missing file gives "no data" instead of a guess. */
   function askHtml() {
-    return `<div class="card sw-ask"><h3>${esc(T('ask'))}</h3>
+    return `<details class="card sw-ask"><summary>${esc(T('ask'))}</summary>
       <p class="small muted">${esc(T('askP'))}</p>
       <div class="sw-qs">${T('qs').map((q, i) => `<button class="btn ghost" type="button" data-q="${i}">${esc(q)}</button>`).join('')}</div>
-      <div id="sw-ans" aria-live="polite"></div></div>`;
+      <div id="sw-ans" aria-live="polite"></div></details>`;
   }
 
   async function answer(q, c, hi) {
@@ -366,7 +377,7 @@
     }
     if (q === 3) {
       let o = null;
-      try { const r = await fetch('data/live/oni.json'); if (r.ok) o = await r.json(); } catch (e) { o = null; }
+      try { const r = await fetch((CFG.oni || 'data/live/oni.json')); if (r.ok) o = await r.json(); } catch (e) { o = null; }
       if (!o || !o.latest) return { a: T('noData'), src: 'data/live/oni.json' };
       const a = Number(o.latest.anom);
       const txt = a >= 0.5 ? T('oniEl') : (a <= -0.5 ? T('oniLa') : T('oniNeu'));

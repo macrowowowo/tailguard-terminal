@@ -330,3 +330,37 @@ table.t tbody tr { transition: none; }
   .btn:active:not(:disabled) { transform: none; }
 }
 .jv-exp { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+
+/* ------------------------------------------------------------ My field
+   One field, one card, from the same cell files as the map (desa/sawah.js).
+   Same tokens as the rest of the site, phone first. */
+#panel-jfield { overflow-y: auto; }
+#panel-jfield .sw-wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 48px; font-size: 15px; line-height: 1.5; color: var(--text); }
+#panel-jfield h1 { font-family: var(--display, inherit); font-size: 20px; font-weight: 500; color: var(--text-hi); margin: 4px 0 6px; }
+#panel-jfield h3 { font-size: 14px; margin: 0 0 6px; color: var(--text-hi); }
+#panel-jfield .sw-intro, #panel-jfield .muted { color: var(--faint); }
+#panel-jfield .small { font-size: 13px; }
+#panel-jfield .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+#panel-jfield .btn { min-height: 44px; padding: 0 14px; font-size: 14px; }
+#panel-jfield .btn.ghost { background: transparent; }
+#panel-jfield .sw-big { flex: 1 1 12rem; min-height: 48px; font-size: 15px; justify-content: center; }
+#panel-jfield .sw-map { height: 340px; margin: 8px 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+#panel-jfield .card { margin: 14px 0 0; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+#panel-jfield .card.warn { border-color: #b8860b; }
+#panel-jfield .sw-card { border-left-width: 4px; }
+#panel-jfield .sw-card.hi { border-left-color: #f0701e; }
+#panel-jfield .sw-card.lo { border-left-color: #2e8b6f; }
+#panel-jfield .sw-card p { margin: 0 0 10px; }
+#panel-jfield .sw-lvl { font-size: 13px; color: var(--faint); margin-bottom: 2px; }
+#panel-jfield .sw-x { font-size: 18px; color: var(--text-hi); font-variant-numeric: tabular-nums; }
+#panel-jfield .sw-honest { font-size: 13px; color: var(--faint); border-top: 1px solid var(--line); padding-top: 8px; }
+#panel-jfield .loading { color: var(--faint); padding: 16px 0; }
+#panel-jfield details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--amber); font-size: 14px; }
+#panel-jfield details summary b { font-weight: 500; }
+#panel-jfield .sw-qs { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+#panel-jfield .sw-qs .btn { justify-content: flex-start; text-align: left; }
+#panel-jfield .sw-a { border-left: 2px solid var(--amber); padding: 6px 10px; margin: 6px 0; }
+#panel-jfield .form label { display: block; margin: 10px 0; font-size: 14px; }
+#panel-jfield .form .opt { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin: 2px 10px 2px 0; }
+#panel-jfield .form textarea, #panel-jfield .form input[type=text] { display: block; width: 100%; margin-top: 4px; padding: 8px; font: inherit; font-size: 16px; color: var(--text-hi); background: var(--sunk); border: 1px solid var(--line-bright); border-radius: var(--radius); }
+#tabs [hidden] { display: none !important; }

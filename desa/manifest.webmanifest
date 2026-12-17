@@ -1,9 +1,9 @@
 {
-  "name": "TailGuard Desa",
+  "name": "TailGuard cek lapangan",
   "short_name": "TailGuard",
-  "description": "Sawah mana yang perlu dikunjungi dulu saat kemarau: peta satelit per desa dan cek lapangan.",
+  "description": "Cek lapangan TailGuard. Catatan, foto dan GPS tersimpan di HP, juga tanpa sinyal.",
   "lang": "id",
-  "start_url": "./#beranda",
+  "start_url": "./#cek",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f6f8f6",
