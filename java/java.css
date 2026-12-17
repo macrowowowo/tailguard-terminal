@@ -182,7 +182,8 @@ table.pick.flat tbody tr { cursor: default; }
 #jv-sel .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 
 .jv-body .headline { margin: 0 0 10px; padding: 0; font-size: 13px; }
-.jv-head { width: 100%; }
+.jv-head { width: 100%; table-layout: auto; }
+.jv-head th, .jv-head td { padding: 3px 6px 3px 0; font-size: 12px; white-space: normal; }
 .jv-head td .sub { display: block; font-size: 11.5px; color: var(--faint); }
 /* Area results are marked for a moment after a box is drawn. */
 #jv-area.flash { animation: jv-flash 1.6s var(--ease-out, ease-out); }
