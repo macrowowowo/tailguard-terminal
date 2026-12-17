@@ -6,7 +6,7 @@
     id: {
       'boot': 'Memuat data…',
       'nav.home': 'Beranda', 'nav.desa': 'Desa', 'nav.field': 'Lahan', 'nav.check': 'Cek lapangan', 'nav.about': 'Metode',
-      'home.h': 'Sawah mana yang perlu dikunjungi dulu saat kemarau?',
+      'home.h': 'Sawah mana yang perlu dikunjungi dulu saat kemarau? (Diputar ulang untuk kemarau 2023)',
       'home.p': 'TailGuard membaca radar dan citra satelit Sentinel untuk setiap petak contoh: kapan ditanam, apakah gagal pada El Niño 2023, dan seberapa jauh dari air irigasi. Pilih desa untuk melihat daftar kunjungan untuk PPL.',
       'home.search': 'Cari desa, kecamatan atau kabupaten',
       'home.ph': 'mis. Sukamulya, Tukdana',
@@ -94,7 +94,7 @@
     en: {
       'boot': 'Loading data…',
       'nav.home': 'Home', 'nav.desa': 'Village', 'nav.field': 'Field', 'nav.check': 'Field check', 'nav.about': 'Method',
-      'home.h': 'Which rice fields should be visited first in a drought?',
+      'home.h': 'Which rice fields should be visited first in a drought? (Shown as a replay of the 2023 dry season)',
       'home.p': 'TailGuard reads Sentinel radar and optical imagery for every sample field: when it was planted, whether it failed in the 2023 El Niño, and how far it is from irrigation water. Pick a village to get a visit list for the extension worker (PPL).',
       'home.search': 'Search village, sub-district or district',
       'home.ph': 'e.g. Sukamulya, Tukdana',
