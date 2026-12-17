@@ -591,10 +591,14 @@ function renderSide() {
 }
 
 /* ------------------------------------------------------------- charting */
+/* Axis colours are read from the stylesheet each time a chart draws, so the
+   charts follow the light and dark themes. */
+const cssVar = (name, fallback) =>
+  getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
 const AXIS = {
-  stroke: '#8a929d',
-  grid: { stroke: '#1b1f25', width: 1 },
-  ticks: { stroke: '#2f353e', width: 1 },
+  stroke: () => cssVar('--faint', '#8a929d'),
+  grid: { stroke: () => cssVar('--chart-grid', '#23262b'), width: 1 },
+  ticks: { stroke: () => cssVar('--chart-tick', '#383d45'), width: 1 },
   font: '11px "Source Sans 3", sans-serif',
   labelFont: '11px "Source Sans 3", sans-serif',
   labelSize: 22,
@@ -1440,6 +1444,7 @@ function setTheme(mode) {
     btn.setAttribute('aria-pressed', String(!dark));
   }
   if (S.map && S.map.resize) setTimeout(() => S.map.resize(), 60);
+  Object.values(S.charts || {}).forEach((c) => { if (c && c.redraw) c.redraw(false); });
 }
 
 /** Restore the saved palette.
