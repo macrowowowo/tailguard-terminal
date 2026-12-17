@@ -775,3 +775,9 @@ body { grid-template-columns: minmax(0, 1fr); }
   #statusbar .cell.controls { box-shadow: -8px 0 8px -6px rgba(0,0,0,.35); }
 }
 @media (max-width: 700px) { footer > span:first-child { display: none; } }
+@media (max-width: 700px) {
+  .ph .src, .ph h2 + .src { white-space: normal; }
+  .panel[data-active="true"] .ph > * { max-width: 100%; }
+  table.t { -webkit-mask-image: linear-gradient(to right, #000 88%, transparent); mask-image: linear-gradient(to right, #000 88%, transparent); }
+  main { min-height: 0; }
+}

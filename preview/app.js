@@ -1268,8 +1268,8 @@ function renderContext() {
     + kv(t('ctx.fetched'), C.generated_utc
         ? esc(C.generated_utc.replace('T', ' ').replace('+00:00', 'Z')) : cell(null))
     + kv(t('ctx.age'), ageH === null ? cell(null)
-        : '<span style="color:' + (stale ? 'var(--amber)' : 'var(--ok)') + '">'
-          + (ageH < 1 ? Math.round(ageH * 60) + ' min' : ageH.toFixed(1) + ' h') + '</span>')
+        : '<span style="color:' + (stale ? 'var(--dim)' : 'var(--ok)') + '">'
+          + (ageH < 1 ? Math.round(ageH * 60) + ' min' : (ageH < 48 ? ageH.toFixed(1) + ' h' : Math.round(ageH / 24) + ' d')) + '</span>')
     + '</dl>'
     + (stale ? note(t('ctx.stale')) : note(t('ctx.snapshot')));
 
@@ -1363,7 +1363,7 @@ function renderContext() {
         + '<td class="num">' + cell(e.distance_km) + '</td>'
         + '<td>' + esc(e.bearing || '') + '</td>'
         + '<td style="white-space:normal">' + esc(e.place || '') + '</td>'
-        + '<td class="num">' + cell(e.usgs_mmi, t('ctx.quakenote')) + '</td></tr>').join('')
+        + '<td class="num">' + cell(isNum(+e.usgs_mmi) && e.usgs_mmi !== null ? (+e.usgs_mmi).toFixed(1) : e.usgs_mmi, t('ctx.quakenote')) + '</td></tr>').join('')
       + '</tbody></table>' + note(t('ctx.quakenote')) + note(t('ctx.scope'));
   }
 }

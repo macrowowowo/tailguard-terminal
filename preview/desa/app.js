@@ -212,6 +212,7 @@
         layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe6df' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-opacity': 0.75 } }] }
     });
     S.jmap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    if (window.ResizeObserver) new ResizeObserver(() => { if (S.jmap) { S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 }); } }).observe($('jmap'));
     S.jmap.on('load', () => {
       S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 });
       S.jmap.addSource('c', { type: 'geojson', data: geo });
@@ -376,7 +377,7 @@
     if (!list.length) { box.innerHTML = `<p>${esc(t('v.none'))}</p>`; return; }
     const show = S.showAll ? list : list.slice(0, 10);
     box.innerHTML = `<p class="muted">${esc(t('v.intro'))}</p>
-      <p class="small"><b>${esc(t('v.hit', { a: list.slice(0, 10).filter((f) => f.out23 && f.out23 !== 'healthy').length, b: Math.min(10, list.length) }))}</b></p>
+      <p class="small"><b>${esc(t('v.hit', { a: list.slice(0, 10).filter((f) => f.out23 && f.out23 !== 'healthy').length, b: Math.min(10, list.length), x: num(Math.min(10, list.length) * list.filter((f) => f.out23 && f.out23 !== 'healthy').length / list.length, 1) }))}</b></p>
       <div class="colh vh" aria-hidden="true"><span>${esc(t('v.rank'))}</span><span>${esc(t('v.out'))}</span></div>
       <ol class="visit">${show.map((f, i) => {
         const rc = riskClass(f);
@@ -1014,9 +1015,9 @@
       <h2>Akurasi dan keterbatasan</h2>
       <ul>
         <li>Diuji dengan validasi silang spasial (blok 2 km, 5 lipatan): AUC 0,915 pada 925 petak, 33 gagal.</li>
-        <li>Koordinat saja: 0,931. Elevasi saja: 0,925. Jadi model <b>tidak</b> lebih akurat dari lokasi di kotak ini. Nilainya hanya alasannya yang bisa dijelaskan ke PPL.</li>
+        <li>Dengan pembagian yang sama: elevasi saja 0,907, posisi hulu–hilir saja 0,887. Jadi di kotak ini model hanya sedikit di atas aturan sederhana. Nilai tambahnya terutama alasan yang bisa dijelaskan ke PPL.</li>
         <li>Temuan utama: kegagalan 2023 terjadi di tanah tinggi dekat <b>hulu</b> saluran, bukan di hilir seperti yang biasanya diyakini.</li>
-        <li>Pola ini belum terbukti di wilayah lain (uji di wilayah lain sedang diperiksa ulang). Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Jika memungkinkan: cek lapangan di Tasikmalaya, dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
+        <li>Pola ini belum terbukti di wilayah lain (uji di 10 wilayah Jawa memakai model lain yang dilatih dari citra satelit; lihat Beranda). Cek mata pada 55 potongan citra cocok dengan label satelit 67% kali (kappa 0,34), jadi labelnya masih berisik. Belum ada cek lapangan. Jika memungkinkan: cek lapangan di Tasikmalaya, dan pemeriksaan mutu label oleh 3 penilai buta (alat <a href="nilai/">Nilai</a>).</li>
       </ul>
       <h2>Data</h2>` : `
       <h2>What is computed</h2>
@@ -1028,9 +1029,9 @@
       <h2>Accuracy and limitations</h2>
       <ul>
         <li>Spatial cross-validation (2 km blocks, 5 folds): AUC 0.915 on 925 fields, 33 failed.</li>
-        <li>Coordinates alone: 0.931. Elevation alone: 0.925. So the model is <b>not</b> more accurate than location in this box. Its only added value is reasons a PPL can understand.</li>
+        <li>With the same split: elevation alone 0.907, head-to-tail position alone 0.887. So in this box the model is only slightly above simple rules. Its main added value is reasons a PPL can understand.</li>
         <li>Main finding: 2023 failures were on high ground near the canal <b>head</b>, not at the tail as commonly believed.</li>
-        <li>This pattern has not yet been shown elsewhere (the test in other areas is being rechecked). An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. If possible: field checks in Tasikmalaya, and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
+        <li>This pattern has not yet been shown elsewhere (the test in 10 Java regions uses a different model trained on satellite imagery; see Home). An eye-check of 55 image chips agreed with the satellite labels 67% of the time (kappa 0.34), so the labels are noisy. No field checks have been done yet. If possible: field checks in Tasikmalaya, and a label-quality check by 3 blinded raters (<a href="nilai/">Nilai</a> tool).</li>
       </ul>
       <h2>Data</h2>`}
       <ul>${(id ? m.sources : ['Sentinel-1 RTC and Sentinel-2 L2A (ESA Copernicus, via Microsoft Planetary Computer)', 'Copernicus DEM GLO-30 (ESA)', 'Canals: OpenStreetMap contributors (ODbL)', 'Village boundaries and codes: cahyadsn/wilayah_boundaries (MIT), Kepmendagri 300.2.2-2430/2025']).map((s) => `<li>${esc(s)}</li>`).join('')}</ul>

@@ -307,3 +307,4 @@ main p, main li, .note { max-width: 680px; }
 h1, h2, .card, .sub, #map, .strip { scroll-margin-top: 110px; }
 @media (min-width: 641px) { h1, h2, .card, .sub, #map, .strip { scroll-margin-top: 64px; } }
 @media (min-width: 1000px) { .dmap { top: 64px; } }
+@media (max-width: 640px) { #jmap { height: 50vh; min-height: 280px; } }

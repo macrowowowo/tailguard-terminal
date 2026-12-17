@@ -109,8 +109,7 @@ const I18N = {
       + 'not estimate intensity from magnitude and distance.',
     'ctx.unavailable': 'This feed could not be reached when the page data was built.',
     'ctx.fetched': 'readings taken', 'ctx.age': 'age',
-    'ctx.stale': 'These readings are more than six hours old. Run make context to refresh '
-      + 'them. They are a snapshot taken when the page data was built, not a live stream.',
+    'ctx.stale': 'A snapshot taken when the page data was built, not a live stream.',
     'ctx.snapshot': 'A snapshot taken when the page data was built, not a live stream.',
 
     'ev.alllabelled': 'All labelled fields. Fields never transplanted by the cut-off count '
@@ -233,9 +232,7 @@ const I18N = {
       + 'Kami tidak memperkirakan intensitas dari magnitudo dan jarak.',
     'ctx.unavailable': 'Sumber data ini tidak dapat dihubungi saat data halaman dibuat.',
     'ctx.fetched': 'data diambil', 'ctx.age': 'umur',
-    'ctx.stale': 'Data ini sudah lebih dari enam jam. Jalankan make context untuk '
-      + 'memperbaruinya. Ini adalah rekaman sesaat ketika data halaman dibuat, bukan aliran '
-      + 'langsung.',
+    'ctx.stale': 'Rekaman sesaat ketika data halaman dibuat, bukan aliran langsung.',
     'ctx.snapshot': 'Rekaman sesaat ketika data halaman dibuat, bukan aliran langsung.',
 
     'ev.alllabelled': 'Semua petak berlabel. Petak yang tidak tertanam sampai batas data '
