@@ -69,7 +69,7 @@ const T = {
     'share.wa': 'Share to WhatsApp', 'share.print': 'Print', 'share.avg': 'Java average', 'share.src': 'Sentinel-2, data to 30 June', 'lim.to': 'to', 'lim.tiles': 'tiles',
     'lim.l1': 'Later check, margin at 1 June', 'lim.l2': 'Later check, margin at 30 June', 'lim.inel': 'Later tiles too small to score', 'lim.spread': 'Shortfall seen where 3 to 10 in 100 was stated, by tile', 'lim.mid': 'middle 80% of tiles', 'lim.max': 'Highest chance the model states',
     'sel.nodata': 'No rice cells scored',
-    'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen',
+    'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen', 'scout.h': 'Places to check first', 'scout.none': 'No cell in this box has a chance of 3 in 100 or more.', 'scout.where': 'Location (opens Google Maps)', 'scout.note': 'Chance 3 in 100 or more, highest first, at least 300 m apart. 80 m satellite cells, not single plots.', 'scout.wa': 'Send to WhatsApp', 'scout.print': 'Print', 'scout.done': 'Checked', 'scout.msg': 'TailGuard places to check, dry season', 'scout.honest': 'Satellite estimate (data to 30 June), not a certainty. Check on the ground.',
     'side.area': 'Selected area', 'area.none': 'Press Select area, then drag a box on the map', 'area.big': 'Box too large. Zoom in and draw a smaller one.', 'area.hint': 'Drag a box on the map to select an area', 'area.cancel': 'Cancel (Esc)', 'map.tilefail': 'Basemap images did not load, so the plain map is shown. The data dots are not affected.', 'area.empty': 'No scored rice land in this box', 'area.wait': 'Counting',
     'side.check': 'Chance stated against shortfall seen', 'chk.band': 'Stated chance', 'chk.seen': 'Seen', 'chk.share': 'Share of land',
     'sel.open': 'Districts table', 'top.ha': 'Expected (ha)', 'top.share': 'In 100', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'unit.ha': 'ha', 'unit.cells': 'cells',
@@ -201,7 +201,7 @@ const T = {
     'share.wa': 'Bagikan ke WhatsApp', 'share.print': 'Cetak', 'share.avg': 'Rata-rata Jawa', 'share.src': 'Sentinel-2, data sampai 30 Juni', 'lim.to': 'sampai', 'lim.tiles': 'petak',
     'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Petak kemudian yang terlalu kecil untuk dinilai', 'lim.spread': 'Kekurangan teramati saat dinyatakan 3 sampai 10 dari 100, per petak', 'lim.mid': '80% petak di tengah', 'lim.max': 'Peluang tertinggi yang dinyatakan model',
     'sel.nodata': 'Tidak ada sel sawah dinilai',
-    'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati',
+    'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati', 'scout.h': 'Tempat yang dicek dulu', 'scout.none': 'Tidak ada sel di kotak ini dengan peluang 3 dari 100 atau lebih.', 'scout.where': 'Lokasi (buka Google Maps)', 'scout.note': 'Peluang 3 dari 100 atau lebih, tertinggi dulu, berjarak minimal 300 m. Sel satelit 80 m, bukan satu petak.', 'scout.wa': 'Kirim ke WhatsApp', 'scout.print': 'Cetak', 'scout.done': 'Sudah dicek', 'scout.msg': 'Tempat yang dicek dulu menurut TailGuard, kemarau', 'scout.honest': 'Perkiraan satelit (data sampai 30 Juni), bukan kepastian. Cek langsung di lapangan.',
     'side.area': 'Area terpilih', 'area.none': 'Tekan Pilih area, lalu seret kotak di peta', 'area.big': 'Kotak terlalu besar. Perbesar peta dan buat kotak yang lebih kecil.', 'area.hint': 'Seret kotak di peta untuk memilih wilayah', 'area.cancel': 'Batal (Esc)', 'map.tilefail': 'Gambar peta dasar tidak termuat, jadi peta polos ditampilkan. Titik data tidak terpengaruh.', 'area.empty': 'Tidak ada sawah yang dinilai di kotak ini', 'area.wait': 'Menghitung',
     'side.check': 'Peluang dinyatakan dibanding kekurangan teramati', 'chk.band': 'Peluang dinyatakan', 'chk.seen': 'Teramati', 'chk.share': 'Porsi lahan',
     'sel.open': 'Tabel kabupaten', 'top.ha': 'Perkiraan (ha)', 'top.share': 'Dari 100', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'unit.ha': 'ha', 'unit.cells': 'sel',
@@ -966,7 +966,7 @@ async function countArea() {
   });
   if (keys.length > AREA_MAX_FILES) { a.state = 'big'; drawArea(); mapHint(t('area.big'), false, 5000); return; }
   a.state = 'wait'; drawArea();
-  const step = S.index.step, mean = S.index.chance.mean, res = {};
+  const step = S.index.step, mean = S.index.chance.mean, res = {}, cand = [];
   for (const key of keys) {
     const c = await rawCells(key), m = c.meta, y = key.split('_')[1];
     const r = res[y] || (res[y] = { n: 0, np: 0, exp: 0, short: 0, bands: [0, 0, 0, 0, 0], up: [0, 0, 0, 0, 0, 0, 0, 0], nd: 0, nn: 0, typ: 0 });
@@ -979,11 +979,85 @@ async function countArea() {
       const code = c.co[i], band = (code >> 4) & 7;
       r.n++; r.short += (code >> 3) & 1;
       if (band <= 4) { r.np++; r.exp += mean[band]; r.bands[band]++; }
+      /* Candidate scouting points: this season's cells, highest chance band
+         first, then highest rank fifth. */
+      if (Number(y) === S.year && band >= 2 && band <= 4) cand.push([band * 8 + (code & 7), m.lat0 + c.la[i] * step, m.lon0 + c.lo[i] * step, band, code & 7, key]);
       if (w && w.g[i] !== 63) { r.up[w.g[i] & 7]++; if (w.nd[i] !== 255) { r.nd += w.nd[i] / 250; r.nn++; r.typ += w.typ.ndvi; } }
     }
   }
   if (S.area !== a) return;
-  a.res = res; a.state = 'done'; drawArea();
+  a.res = res; a.pts = scoutPoints(cand); a.state = 'done'; drawArea();
+}
+
+/* Up to 10 places to visit: the highest-scored cells in the box, at least
+   300 m apart so the list is not ten neighbours of one hot spot. */
+const SCOUT_N = 10, SCOUT_GAP_M = 300;
+function scoutPoints(cand) {
+  cand.sort((x, y) => y[0] - x[0]);
+  const out = [];
+  for (const c of cand) {
+    if (out.length >= SCOUT_N) break;
+    const far = out.every((o) => {
+      const dx = (c[2] - o.lon) * 111320 * Math.cos(c[1] * Math.PI / 180), dy = (c[1] - o.lat) * 111320;
+      return dx * dx + dy * dy >= SCOUT_GAP_M * SCOUT_GAP_M;
+    });
+    if (far) out.push({ lat: c[1], lon: c[2], band: c[3], q: c[4], region: c[5].split('_')[0] });
+  }
+  return out;
+}
+
+function scoutHtml(pts) {
+  if (!pts) return '';
+  if (!pts.length) return '<h4>' + t('scout.h') + '</h4><p class="quiet">' + t('scout.none') + '</p>';
+  const rows = pts.map((p, i) => '<tr><td class="num">' + (i + 1) + '</td><td>' + t('leg.p')[p.band] + '</td><td>'
+    + '<a href="https://maps.google.com/?q=' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5) + '" target="_blank" rel="noopener">'
+    + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '</a></td></tr>').join('');
+  return '<h4>' + t('scout.h') + '</h4><table class="t"><thead><tr><th class="num">#</th><th>' + t('mode.chance') + '</th><th>' + t('scout.where') + '</th></tr></thead><tbody>'
+    + rows + '</tbody></table><p class="src">' + t('scout.note') + '</p>'
+    + '<div class="jv-exp"><button class="btn" data-exp="wa">' + t('scout.wa') + '</button><button class="btn" data-exp="csv">CSV</button>'
+    + '<button class="btn" data-exp="geojson">GeoJSON</button><button class="btn" data-exp="gpx">GPX</button><button class="btn" data-exp="print">' + t('scout.print') + '</button></div>';
+}
+
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* Exports of the selected box: the scouting list as WhatsApp text, CSV,
+   GeoJSON and GPX (for phone GPS apps), or a printed page. */
+function exportArea(kind) {
+  const a = S.area; if (!a || !a.pts) return;
+  const pts = a.pts, y = S.year, name = 'tailguard_points_' + y;
+  const label = (p) => t('leg.p')[p.band];
+  if (kind === 'csv') {
+    const lines = ['rank,lat,lon,chance_band,rank_fifth,region,season,model'].concat(pts.map((p, i) =>
+      [i + 1, p.lat.toFixed(5), p.lon.toFixed(5), '"' + label(p) + '"', p.q + 1, p.region, y, 'Java-wide LightGBM, data to 30 June'].join(',')));
+    download(name + '.csv', lines.join('\n'), 'text/csv');
+  } else if (kind === 'geojson') {
+    const fc = { type: 'FeatureCollection', properties: { season: y, model: 'TailGuard Java-wide LightGBM, data to 30 June', box: [a.w, a.s, a.e, a.n] },
+      features: pts.map((p, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [+p.lon.toFixed(5), +p.lat.toFixed(5)] },
+        properties: { rank: i + 1, chance_band: label(p), rank_fifth: p.q + 1, region: p.region } })) };
+    download(name + '.geojson', JSON.stringify(fc, null, 1), 'application/geo+json');
+  } else if (kind === 'gpx') {
+    const x = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const gpx = '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="TailGuard" xmlns="http://www.topografix.com/GPX/1/1">\n'
+      + pts.map((p, i) => '<wpt lat="' + p.lat.toFixed(5) + '" lon="' + p.lon.toFixed(5) + '"><name>TG ' + (i + 1) + '</name><desc>' + x(label(p)) + '</desc></wpt>').join('\n')
+      + '\n</gpx>\n';
+    download(name + '.gpx', gpx, 'application/gpx+xml');
+  } else if (kind === 'wa') {
+    const msg = t('scout.msg') + ' ' + y + ':\n' + pts.map((p, i) => (i + 1) + '. ' + label(p) + ' https://maps.google.com/?q=' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5)).join('\n')
+      + '\n' + t('scout.honest');
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  } else if (kind === 'print') {
+    const w = window.open('', '_blank'); if (!w) return;
+    w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>TailGuard</title><style>body{font:14px sans-serif;margin:24px}td,th{border:1px solid #999;padding:4px 8px}table{border-collapse:collapse}</style>'
+      + '<h2>' + t('scout.h') + ', ' + y + '</h2><table><tr><th>#</th><th>' + t('leg.chance') + '</th><th>lat, lon</th><th>' + t('scout.done') + '</th></tr>'
+      + pts.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + label(p) + '</td><td>' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '</td><td></td></tr>').join('')
+      + '</table><p>' + t('scout.honest') + '</p>');
+    w.document.close(); w.print();
+  }
 }
 
 function clearArea() { S.area = null; if (S.map) showAreaBox(); drawArea(); }
@@ -1016,9 +1090,10 @@ function drawArea() {
       + '<dt>' + t('sel.chance') + ' ' + S.year + '</dt><dd>' + (r.np ? t('f.about') + ' ' + in100(r.exp / r.np) : '\u2013') + '</dd>'
       + '<dt>' + t('sel.java') + '</dt><dd>' + in100(javaRate()) + '</dd>'
       + '<dt>' + t('sel.exp') + '</dt><dd>' + (r.np ? big(r.exp * HA()) + ' ' + t('unit.ha') : '\u2013') + '</dd>' + seen + '</dl>'
-      + bands + areaWhy(r) + '<button class="btn" id="jv-area-clear">' + t('tool.clear') + '</button>';
+      + bands + areaWhy(r) + scoutHtml(a.pts) + '<button class="btn" id="jv-area-clear">' + t('tool.clear') + '</button>';
   }
   $('area-clear').addEventListener('click', clearArea);
+  el.querySelectorAll('[data-exp]').forEach((b) => b.addEventListener('click', () => exportArea(b.dataset.exp)));
 }
 
 /* A short line over the map while the box tool is on, with a Cancel button,

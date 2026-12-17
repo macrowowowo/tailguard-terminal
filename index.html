@@ -6,10 +6,10 @@
 <title>TailGuard</title>
 <link href="vendor/maplibre-gl.css" rel="stylesheet">
 <link href="vendor/uPlot.min.css" rel="stylesheet">
-<link href="styles.css?v=1217x" rel="stylesheet">
-<link href="theme.css?v=1217x" rel="stylesheet">
-<link href="ui.css?v=1217x" rel="stylesheet">
-<link href="java/java.css?v=1217x" rel="stylesheet">
+<link href="styles.css?v=1217y" rel="stylesheet">
+<link href="theme.css?v=1217y" rel="stylesheet">
+<link href="ui.css?v=1217y" rel="stylesheet">
+<link href="java/java.css?v=1217y" rel="stylesheet">
 </head>
 <body data-scope="java" data-notes="off">
 
@@ -33,6 +33,7 @@
   <div class="controls">
     <button class="btn" id="export-csv" title="Download the ranked risk list as a spreadsheet"
             data-i18n-title="ui.exportCsv" data-i18n="ui.export">Export CSV</button>
+    <a class="btn" href="data.html" data-i18n="ui.data">Data</a>
     <button class="btn" id="notes-toggle" aria-pressed="false" data-i18n="ui.notes">Notes</button>
     <span class="ctl-sep" aria-hidden="true"></span>
     <button class="btn lang" id="lang-en" aria-pressed="true">EN</button>
@@ -213,14 +214,14 @@
 
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/uPlot.iife.min.js"></script>
-<script src="i18n.js?v=1217x"></script>
+<script src="i18n.js?v=1217y"></script>
 <!-- agro.js builds window.Agro and must load before area-report.js, which
      reads it for soil, weather, water and sunshine. Omitting it was why the
      report showed "live data module missing" in three panels. -->
-<script src="js/agro.js?v=1217x"></script>
-<script src="js/hazards.js?v=1217x"></script>
-<script src="js/area-report.js?v=1217x"></script>
-<script src="java/java.js?v=1217x"></script>
-<script src="app.js?v=1217x"></script>
+<script src="js/agro.js?v=1217y"></script>
+<script src="js/hazards.js?v=1217y"></script>
+<script src="js/area-report.js?v=1217y"></script>
+<script src="java/java.js?v=1217y"></script>
+<script src="app.js?v=1217y"></script>
 </body>
 </html>

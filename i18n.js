@@ -13,7 +13,7 @@
 const I18N = {
   en: {
     'ui.export': 'Export CSV',
-    'ui.notes': 'Notes', 'find.ph': 'Find a district',
+    'ui.notes': 'Notes', 'ui.data': 'Data', 'find.ph': 'Find a district',
     'ui.exportCsv': 'Download the fields now shown as a spreadsheet, highest risk first',
     'ui.themeToggle': 'Switch between the dark and light palette',
     'sb.auc': 'Model AUC', 'sb.fields': 'fields', 'sb.labelled': 'labelled', 'sb.mod': 'in model', 'sb.modtip': 'Fields on the mapped canal network that have a radar planting date. Only these can be scored by the model.',
