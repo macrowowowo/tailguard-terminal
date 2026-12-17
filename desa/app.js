@@ -746,6 +746,14 @@
     window.print();
   }
 
+  function adviceHtml(f) {
+    const tr = tier(f);
+    if (!tr) return '';
+    const items = (t('adv.' + tr) || []).slice();
+    if (tr < 3 && f.hac !== null && f.hac > 0.5) items.push(t('adv.hac', { m: num(f.hac, 1) }));
+    return `<div class="card advice"><b>${esc(t('adv.h'))}</b><ul class="why">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="small muted">${esc(t('adv.src'))}</p></div>`;
+  }
+
   async function renderField() {
     const box = $('f-body');
     const f = S.byId[S.field];
@@ -794,6 +802,7 @@
           `<li class="${r.up ? 'up' : 'dn'}">${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">—</p>`}</div></div>
         <div>${evidenceCard(f)}</div>
       </div>
+      ${adviceHtml(f)}
       <div class="card"><b>${esc(t('f.chart1'))}</b><p class="small muted">${esc(t('f.c1n'))}</p><div id="c-vh" class="chart"></div></div>
       <div class="card"><b>${esc(t('f.chart2'))}</b><p class="small muted">${esc(t('f.c2n'))}</p><div id="c-nd" class="chart"></div></div>
       <p class="src">Sentinel-1 RTC, Sentinel-2 L2A (ESA Copernicus)</p>`;

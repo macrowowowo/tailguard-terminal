@@ -180,3 +180,7 @@ table.pick.flat tbody tr { cursor: default; }
 #jv-sel .advice p.src { font-size: 11.5px; color: var(--faint); }
 #jv-sel .advice.b2 { border-left-color: #ffb000; } #jv-sel .advice.b3 { border-left-color: #f0701e; } #jv-sel .advice.b4 { border-left-color: #ff5a5f; }
 #jv-sel .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+.jv-body .headline { margin: 0 0 10px; padding: 6px 8px; font-size: 13px; border-left: 3px solid var(--amber); background: rgba(127,127,127,0.06); }
+#jv-adds { margin-bottom: 8px; }
+#jv-adds td:first-child { white-space: normal; }

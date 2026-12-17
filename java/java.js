@@ -40,7 +40,7 @@ const BASEMAPS = {
 
 const T = {
   en: {
-    'sb.where': 'Java, dry-season crop shortfall', 'sb.cells': 'Cells on the map', 'sb.kab': 'Districts',
+    'sb.where': 'Java, dry-season planting shortfall', 'sb.cells': 'Cells on the map', 'sb.kab': 'Districts',
     'sb.tested': 'Tiles in the test', 'sb.later': 'Tiles checked afterwards', 'sb.frozen': 'Test rules fixed',
     'sb.cellsize': 'Cell size', 'sb.cut': 'Data cutoff', 'v.cut': '30 June',
     'map.title': 'Shortfall map of Java', 'map.note': 'Chance: out of 100 cells given the same score, about how many had no proper dry-season crop from July to November. It is matched on other regions and the other season, never on the same place. Rank: each region split into fifths. Click a dot for its card, or drag a box with Select area.', 'map.src': 'Sentinel-2, data to 30 June',
@@ -49,7 +49,7 @@ const T = {
     'side.legend': 'Legend', 'side.sel': 'Selected', 'side.top': 'Largest expected shortfall', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
     'hit.all': 'Shortfall, all cells', 'hit.top': 'Shortfall, highest fifth', 'hit.rest': 'Shortfall, other cells', 'hit.rec': 'Shortfalls inside the highest fifth', 'side.sources': 'Sources',
     'side.regions': 'Ten tested regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
-    'leg.rank': 'Rank within region', 'leg.chance': 'Chance of shortfall, July to November',
+    'leg.rank': 'Rank within region', 'leg.chance': 'Chance of planting shortfall, July to November',
     'leg.p': ['Under 1 in 100', '1 to 3 in 100', '3 to 10 in 100', '10 to 25 in 100', 'Over 25 in 100'], 'leg.nop': 'No chance stated',
     'f.about': 'about', 'f.in100': 'in 100', 'f.under1': 'under 1 in 100', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
     'leg.outcome': 'Dry-season crop', 'leg.short': 'Shortfall', 'leg.normal': 'Normal',
@@ -76,6 +76,11 @@ const T = {
     'tbl.region': 'Region', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Mean of 10', 'tbl.meanl': 'Mean', 'tbl.won': 'Ahead of rule',
     'tbl.note': 'AUC of the model, with the best single-feature rule in grey. The last column is the model at 30 June in the season shown on the map. Click a region to open it on the map.',
     'later.title': 'Rest of Java, checked afterwards', 'side.tested': 'Fixed test',
+    'adds.title': 'What the model adds over simple rules', 'adds.when': 'Data up to', 'adds.set': 'Regions', 'adds.m': 'Model', 'adds.r': 'Best rule', 'adds.d': 'Lead (95% range)', 'adds.won': 'Ahead in',
+    'adds.jun1': '1 June, a month before the season', 'adds.jun30': '30 June, season starting', 'adds.test': '10 tested', 'adds.later': '13 more, checked later',
+    'adds.yes': 'Adds', 'adds.yesv': 'A clear early warning on 1 June, one model for all of Java, a chance for every 80 m cell',
+    'adds.no': 'Does not add', 'adds.nov': 'At 30 June the lead is small and not clear in the later check. Jember scores 0.51 (no skill).',
+    'head.early': 'Early warning, 1 June:', 'head.vs': 'vs best rule', 'head.won': 'ahead in', 'head.of': 'of', 'head.reg': 'tested regions', 'head.later': 'in the later check',
     'later.note': 'These tiles were scored on 17 December 2026, after the test, with the same rules and no change to the model. No tile here was used for training.',
     'lead.note': 'Mean of the ten tested regions. The band is the 95% range. From 15 July the season being scored has started, so those points are monitoring, not forecasts.',
     'lead.model': 'Model', 'lead.rule': 'Best single rule', 'lead.fc': 'Before the season', 'lead.nc': 'Season under way',
@@ -100,7 +105,25 @@ const T = {
       ['Rest of Java', 'Scored after the test, same rules', 'later'],
       ['Indramayu study area', 'Scored, not counted in the test'],
     ],
+    'imp.title': 'Environmental impact', 'cost.title': 'Cost and scale',
+    'imp.problem': 'Problem', 'imp.problemv': 'In El Niño dry seasons, irrigated rice land is left unplanted or lost because water does not reach every block.',
+    'imp.ha': 'Rice land at risk', 'imp.hav': '{exp} ha expected, {seen} ha seen (sum of 104 districts)',
+    'imp.t': 'Rice at risk (estimate)', 'imp.tv': 'about {t} tonnes of unhusked rice (GKG): expected ha \u00d7 5.29 t/ha (BPS 2023: 53.98 Mt GKG on 10.21 Mha harvested)',
+    'imp.visit': 'Field visits', 'imp.visitv': 'Checking the highest fifth of cells first finds {both}% of the shortfall cells, so visits and water go where they are needed',
+    'imp.water': 'Water', 'imp.waterv': 'Alternate wetting and drying in flagged areas can cut irrigation water by up to about 30% (IRRI)',
+    'imp.time': 'Adaptation time', 'imp.timev': 'The 1 June version of the model warns about a month before the dry-season crop: time to change planting date, variety or water turns',
+    cost: [
+      ['Satellite data', 'Free (Copernicus Sentinel-2, public AWS bucket)'],
+      ['Hosting and live data', 'Free (GitHub Pages, GitHub Actions every 6 hours)'],
+      ['Compute per season, all of Java', 'About 1 to 2 hours on one 4-core computer, mostly downloading imagery (measured 17 Dec 2026)'],
+      ['Area covered', '{area} ha of rice land, 104 districts, 80 m cells'],
+      ['Cost per hectare', 'Close to zero beyond one computer and staff time'],
+      ['Extension staff time', 'One fifth of the land to check first instead of all of it'],
+      ['Scaling to Indonesia', 'Same pipeline per Sentinel-2 tile. Each new island needs its own season calendar and a test under fixed rules before use.'],
+      ['Who would run it', 'District agriculture offices (Dinas Pertanian), extension staff (PPL), water user groups (P3A)'],
+    ],
     method: [
+      ['What is predicted', 'Dry-season planting shortfall: no proper rice crop seen from July to November. Mostly land left unplanted (84%), some planted then lost (16%).'],
       ['Test rules fixed', '16 Dec 2026, before any result'],
       ['Model', 'LightGBM, 300 trees, depth 4'],
       ['Inputs', 'Sentinel-2 greenness and wetness, neighbourhood values, elevation, land cover'],
@@ -143,7 +166,7 @@ const T = {
     ],
   },
   id: {
-    'sb.where': 'Jawa, kekurangan tanam musim kemarau', 'sb.cells': 'Sel di peta', 'sb.kab': 'Kabupaten/kota',
+    'sb.where': 'Jawa, kekurangan tanam musim kemarau (tidak ditanami atau gagal)', 'sb.cells': 'Sel di peta', 'sb.kab': 'Kabupaten/kota',
     'sb.tested': 'Petak dalam uji', 'sb.later': 'Petak diperiksa kemudian', 'sb.frozen': 'Aturan uji ditetapkan',
     'sb.cellsize': 'Ukuran sel', 'sb.cut': 'Batas data', 'v.cut': '30 Juni',
     'map.title': 'Peta kekurangan Jawa', 'map.note': 'Peluang: dari 100 sel dengan skor yang sama, sekitar berapa yang tidak punya tanaman musim kemarau yang layak dari Juli sampai November. Dicocokkan dengan wilayah lain dan musim lain, tidak pernah dengan tempat yang sama. Peringkat: tiap wilayah dibagi lima. Klik titik untuk kartunya, atau seret kotak dengan Pilih area.', 'map.src': 'Sentinel-2, data sampai 30 Juni',
@@ -152,7 +175,7 @@ const T = {
     'side.legend': 'Legenda', 'side.sel': 'Pilihan', 'side.top': 'Perkiraan kekurangan terbesar', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
     'hit.all': 'Kekurangan, semua sel', 'hit.top': 'Kekurangan, seperlima tertinggi', 'hit.rest': 'Kekurangan, sel lainnya', 'hit.rec': 'Kekurangan di dalam seperlima tertinggi', 'side.sources': 'Sumber',
     'side.regions': 'Sepuluh wilayah yang diuji', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
-    'leg.rank': 'Peringkat di dalam wilayah', 'leg.chance': 'Peluang kekurangan, Juli sampai November',
+    'leg.rank': 'Peringkat di dalam wilayah', 'leg.chance': 'Peluang kekurangan tanam, Juli sampai November',
     'leg.p': ['Di bawah 1 dari 100', '1 sampai 3 dari 100', '3 sampai 10 dari 100', '10 sampai 25 dari 100', 'Di atas 25 dari 100'], 'leg.nop': 'Peluang tidak dinyatakan',
     'f.about': 'sekitar', 'f.in100': 'dari 100', 'f.under1': 'di bawah 1 dari 100', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
     'leg.outcome': 'Tanaman musim kemarau', 'leg.short': 'Kekurangan', 'leg.normal': 'Normal',
@@ -179,6 +202,11 @@ const T = {
     'tbl.region': 'Wilayah', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Rata-rata 10', 'tbl.meanl': 'Rata-rata', 'tbl.won': 'Unggul atas aturan',
     'tbl.note': 'AUC model, dengan aturan satu fitur terbaik berwarna abu-abu. Kolom terakhir adalah model pada 30 Juni untuk musim yang ditampilkan di peta. Klik wilayah untuk membukanya di peta.',
     'later.title': 'Bagian Jawa lainnya, diperiksa kemudian', 'side.tested': 'Uji tetap',
+    'adds.title': 'Nilai tambah model dibanding aturan sederhana', 'adds.when': 'Data sampai', 'adds.set': 'Wilayah', 'adds.m': 'Model', 'adds.r': 'Aturan terbaik', 'adds.d': 'Selisih (rentang 95%)', 'adds.won': 'Unggul di',
+    'adds.jun1': '1 Juni, sebulan sebelum musim', 'adds.jun30': '30 Juni, musim dimulai', 'adds.test': '10 diuji', 'adds.later': '13 lagi, diperiksa kemudian',
+    'adds.yes': 'Menambah', 'adds.yesv': 'Peringatan dini yang jelas pada 1 Juni, satu model untuk seluruh Jawa, peluang untuk setiap sel 80 m',
+    'adds.no': 'Tidak menambah', 'adds.nov': 'Pada 30 Juni selisihnya kecil dan tidak jelas di pemeriksaan kemudian. Jember bernilai 0,51 (tanpa kemampuan).',
+    'head.early': 'Peringatan dini, 1 Juni:', 'head.vs': 'vs aturan terbaik', 'head.won': 'unggul di', 'head.of': 'dari', 'head.reg': 'wilayah uji', 'head.later': 'di pemeriksaan kemudian',
     'later.note': 'Petak-petak ini dinilai pada 17 Desember 2026, sesudah uji, dengan aturan yang sama dan tanpa mengubah model. Tidak ada petak di sini yang dipakai untuk melatih.',
     'lead.note': 'Rata-rata sepuluh wilayah yang diuji. Pita adalah rentang 95%. Mulai 15 Juli musim yang dinilai sudah berjalan, jadi titik itu pemantauan, bukan prakiraan.',
     'lead.model': 'Model', 'lead.rule': 'Aturan tunggal terbaik', 'lead.fc': 'Sebelum musim', 'lead.nc': 'Musim berjalan',
@@ -203,7 +231,25 @@ const T = {
       ['Bagian Jawa lainnya', 'Dinilai sesudah uji, aturan sama', 'later'],
       ['Wilayah studi Indramayu', 'Dinilai, tidak dihitung dalam uji'],
     ],
+    'imp.title': 'Dampak lingkungan', 'cost.title': 'Biaya dan skala',
+    'imp.problem': 'Masalah', 'imp.problemv': 'Pada musim kemarau El Niño, sawah irigasi tidak ditanami atau gagal karena air tidak sampai ke setiap blok.',
+    'imp.ha': 'Sawah berisiko', 'imp.hav': '{exp} ha perkiraan, {seen} ha teramati (jumlah 104 kabupaten/kota)',
+    'imp.t': 'Padi berisiko (perkiraan)', 'imp.tv': 'sekitar {t} ton gabah kering giling (GKG): perkiraan ha \u00d7 5,29 t/ha (BPS 2023: 53,98 juta ton GKG dari 10,21 juta ha panen)',
+    'imp.visit': 'Kunjungan lapangan', 'imp.visitv': 'Mengecek seperlima sel tertinggi lebih dulu menemukan {both}% sel kekurangan, jadi kunjungan dan air diarahkan ke yang membutuhkan',
+    'imp.water': 'Air', 'imp.waterv': 'Pengairan basah kering berselang di area yang ditandai bisa menghemat air irigasi sampai sekitar 30% (IRRI)',
+    'imp.time': 'Waktu adaptasi', 'imp.timev': 'Versi 1 Juni dari model memberi peringatan sekitar sebulan sebelum tanam kemarau: ada waktu mengubah tanggal tanam, varietas atau giliran air',
+    cost: [
+      ['Data satelit', 'Gratis (Copernicus Sentinel-2, bucket publik AWS)'],
+      ['Hosting dan data langsung', 'Gratis (GitHub Pages, GitHub Actions tiap 6 jam)'],
+      ['Komputasi per musim, seluruh Jawa', 'Sekitar 1 sampai 2 jam di satu komputer 4 inti, sebagian besar untuk mengunduh citra (diukur 17 Des 2026)'],
+      ['Luas tercakup', '{area} ha sawah, 104 kabupaten/kota, sel 80 m'],
+      ['Biaya per hektare', 'Hampir nol di luar satu komputer dan waktu staf'],
+      ['Waktu penyuluh', 'Seperlima lahan dicek lebih dulu, bukan seluruhnya'],
+      ['Perluasan ke Indonesia', 'Alur yang sama per petak Sentinel-2. Setiap pulau baru butuh kalender musimnya sendiri dan uji dengan aturan tetap sebelum dipakai.'],
+      ['Siapa yang menjalankan', 'Dinas Pertanian kabupaten, penyuluh (PPL), kelompok pemakai air (P3A)'],
+    ],
     method: [
+      ['Yang diprediksi', 'Kekurangan tanam musim kemarau: tidak ada tanaman padi yang layak dari Juli sampai November. Sebagian besar lahan tidak ditanami (84%), sebagian ditanami lalu gagal (16%).'],
       ['Aturan uji ditetapkan', '16 Des 2026, sebelum ada hasil'],
       ['Model', 'LightGBM, 300 pohon, kedalaman 4'],
       ['Masukan', 'Kehijauan dan kebasahan Sentinel-2, nilai sekitar, ketinggian, tutupan lahan'],
@@ -303,7 +349,7 @@ function applyText() {
     $(k).innerHTML = rows.map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
   });
   if (!S.data) return;
-  drawTable(); drawLater(); drawLead(); drawLegend(); drawImportance(); drawSince(); drawSel(); drawTop(); drawHit(); drawArea(); drawCover(); drawDistricts();
+  drawTable(); drawLater(); drawLead(); drawLegend(); drawImportance(); drawSince(); drawImpact(); drawSel(); drawTop(); drawHit(); drawArea(); drawCover(); drawDistricts();
   placeNames();
 }
 
@@ -350,6 +396,15 @@ function drawTable() {
   body.push('<tr class="mean"><td>' + t('tbl.mean') + '</td><td class="num">' + pair(m1) + '</td><td class="num">' + pair(m2) + '</td><td></td></tr>');
   body.push('<tr class="mean"><td>' + t('tbl.won') + '</td><td class="num">' + m1.won + ' / ' + m1.T + '</td><td class="num">' + m2.won + ' / ' + m2.T + '</td><td></td></tr>');
   $('region-table').querySelector('tbody').innerHTML = body.join('');
+  const sg = (v) => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + num(Math.abs(v), 3);
+  const row = (when, set, c, T) => '<tr><td>' + t(when) + '</td><td>' + t(set) + '</td><td class="num">' + num(c.m, 2) + '</td><td class="num">' + num(c.r, 2)
+    + '</td><td class="num">' + sg(c.d) + ' (' + sg(c.dlb) + ' ' + t('lim.to') + ' ' + sg(c.dub) + ')</td><td class="num">' + c.won + ' / ' + (c.T || T) + '</td></tr>';
+  const L = hasLater() ? S.data.later.cut : null;
+  $('adds').querySelector('tbody').innerHTML = [row('adds.jun1', 'adds.test', m1), L ? row('adds.jun1', 'adds.later', L['0601']) : '',
+    row('adds.jun30', 'adds.test', m2), L ? row('adds.jun30', 'adds.later', L['0630']) : ''].join('');
+  $('adds-kv').innerHTML = '<dt>' + t('adds.yes') + '</dt><dd>' + t('adds.yesv') + '</dd><dt>' + t('adds.no') + '</dt><dd>' + t('adds.nov') + '</dd>';
+  if ($('headline')) $('headline').innerHTML = '<b>' + t('head.early') + '</b> AUC ' + num(m1.m, 2) + ' ' + t('head.vs') + ' ' + num(m1.r, 2) + ', ' + t('head.won') + ' ' + m1.won + ' ' + t('head.of') + ' ' + m1.T + ' ' + t('head.reg')
+    + (L ? '; ' + L['0601'].won + ' ' + t('head.of') + ' ' + L['0601'].T + ' ' + t('head.later') : '') + '.';
   wireRegionRows($('region-table'));
   document.querySelectorAll('.jv-th-year').forEach((el) => { el.textContent = S.year; });
 }
@@ -375,6 +430,20 @@ function drawImportance() {
   $('imp').innerHTML = imp.map(([k, v]) => '<div class="bar-row"><span class="bar-name">' + (t('imp')[k] || k)
     + '</span><span class="bar"><span style="width:' + Math.max(2, (100 * v) / max) + '%"></span></span><span class="bar-val">'
     + Math.round(100 * v) + '%</span></div>').join('');
+}
+
+function drawImpact() {
+  if (!$('impact') || !S.dist) return;
+  const K = S.dist.years[String(S.year)].kab; let n = 0, e = 0, sh = 0, both = 0;
+  Object.keys(K).forEach((k) => { n += K[k][0]; e += K[k][4]; sh += K[k][2]; both += K[k][3]; });
+  const f = (x) => big(x);
+  const rows = [['imp.problem', t('imp.problemv')],
+    ['imp.ha', t('imp.hav').replace('{exp}', f(e * HA())).replace('{seen}', f(sh * HA()))],
+    ['imp.t', t('imp.tv').replace('{t}', f(Math.round(e * HA() * 5.29 / 1000) * 1000))],
+    ['imp.visit', t('imp.visitv').replace('{both}', sh ? Math.round(100 * both / sh) : '\u2013')],
+    ['imp.water', t('imp.waterv')], ['imp.time', t('imp.timev')]];
+  $('impact').innerHTML = rows.map((r) => '<tr><td>' + t(r[0]) + '</td><td>' + r[1] + '</td></tr>').join('');
+  $('cost').innerHTML = t('cost').map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1].replace('{area}', f(n * HA())) + '</td></tr>').join('');
 }
 
 function drawSince() {
@@ -1083,6 +1152,7 @@ const HTML = {
   <div class="box">
     <div class="ph"><h2 data-t="side.legend"></h2></div>
     <div class="body jv-body">
+      <p class="headline" id="jv-headline"></p>
       <div class="legend" id="jv-legend"></div>
       <span class="chip" id="jv-legend-note"></span>
       <p class="note" data-t="map.note"></p>
@@ -1133,8 +1203,11 @@ const HTML = {
   <div class="box">
     <div class="ph"><h2 data-t="model.title"></h2><span class="src" data-t="model.src"></span></div>
     <div class="body jv-body">
+      <h3 class="first" data-t="adds.title"></h3>
+      <table class="t" id="jv-adds"><thead><tr><th data-t="adds.when"></th><th data-t="adds.set"></th><th class="num" data-t="adds.m"></th><th class="num" data-t="adds.r"></th><th class="num" data-t="adds.d"></th><th class="num" data-t="adds.won"></th></tr></thead><tbody></tbody></table>
+      <dl class="kv" id="jv-adds-kv"></dl>
       <div class="keyline"><span>AUC</span><b data-t="lead.model"></b><span class="rule" data-t="lead.rule"></span></div>
-      <h3 class="first" data-t="side.tested"></h3>
+      <h3 data-t="side.tested"></h3>
       <table class="t jv-regions" id="jv-region-table">${regionHead}</table>
       <p class="note" data-t="tbl.note"></p>
       <h3 class="jv-later" data-t="later.title"></h3>
@@ -1162,6 +1235,10 @@ const HTML = {
       <table class="t kvt"><tbody id="jv-checks"></tbody></table>
       <h3 data-t="side.limits"></h3>
       <table class="t kvt"><tbody id="jv-limits"></tbody></table>
+      <h3><span data-t="imp.title"></span>, <span class="jv-th-year"></span></h3>
+      <table class="t kvt"><tbody id="jv-impact"></tbody></table>
+      <h3 data-t="cost.title"></h3>
+      <table class="t kvt"><tbody id="jv-cost"></tbody></table>
     </div>
   </div>
   <div class="box">
