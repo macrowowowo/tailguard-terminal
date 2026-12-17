@@ -8,12 +8,13 @@
 <link href="https://cdn.jsdelivr.net/npm/uplot@1.6.31/dist/uPlot.min.css" rel="stylesheet">
 <link href="styles.css" rel="stylesheet">
 <link href="theme.css" rel="stylesheet">
+<link href="ui.css" rel="stylesheet">
 </head>
 <body>
 
 <!-- ------------------------------------------------------- status bar -->
 <div id="statusbar">
-  <div class="cell brand">TAILGUARD</div>
+  <div class="cell brand">TailGuard</div>
   <div class="cell"><span class="v" id="sb-area">&mdash;</span></div>
   <div class="cell"><span class="k" data-i18n="sb.auc">model auc</span><span class="v missing" id="sb-auc">&mdash;</span></div>
   <div class="cell"><span class="k" data-i18n="sb.fields">fields</span><span class="v" id="sb-n">&mdash;</span></div>
@@ -21,8 +22,6 @@
   <div class="cell"><span class="k" data-i18n="sb.failed">failed</span><span class="v missing" id="sb-fail">&mdash;</span></div>
   <div class="cell"><span class="k" data-i18n="sb.cutoff">cutoff</span><span class="v" id="sb-cutoff">&mdash;</span></div>
   <div class="cell"><span class="k" data-i18n="sb.dataage">data age</span><span class="v" id="sb-datadate">&mdash;</span></div>
-  <div class="cell"><a class="v" href="java/" style="color:var(--amber)">Java-wide test &rarr;</a></div>
-  <div class="cell"><a class="v" href="desa/" style="color:inherit">TailGuard Desa &rarr;</a></div>
   <div class="cell spacer"></div>
   <div class="cell controls">
     <button class="btn lang" id="lang-en" aria-pressed="true">EN</button>
@@ -35,7 +34,6 @@
             title="Download the ranked risk list as a spreadsheet"
             data-i18n-title="ui.exportCsv" data-i18n="ui.export">Export CSV</button>
   </div>
-  <div class="cell"><span class="k" data-i18n="sb.built">built</span><span class="v" id="sb-built">&mdash;</span></div>
 </div>
 
 <!-- ------------------------------------------------------------- tabs -->
@@ -47,6 +45,9 @@
   <button role="tab" data-panel="panel-context"><span class="idx">5</span><span data-i18n="tab.context">Conditions</span></button>
   <button role="tab" data-panel="panel-model"><span class="idx">6</span><span data-i18n="tab.model">Model</span></button>
   <button role="tab" data-panel="panel-evidence"><span class="idx">7</span><span data-i18n="tab.evidence">Evidence</span></button>
+  <span class="tabsep" aria-hidden="true"></span>
+  <a class="tab" href="java/"><span class="idx">8</span><span data-i18n="tab.java">Java test</span></a>
+  <a class="tab" href="desa/"><span data-i18n="tab.desa">Village app</span></a>
   <span class="filterchip" id="filterchip" hidden></span>
 </div>
 
@@ -56,7 +57,7 @@
     <div class="box">
       <div class="ph">
         <h2 data-i18n="tab.map">Tail-risk map</h2>
-        <span class="src">sentinel-1 rtc / sentinel-2 l2a / osm canals / copernicus dem</span>
+        <span class="src">Sentinel-1, Sentinel-2, OpenStreetMap canals, Copernicus DEM</span>
         <span class="right">
           <button class="btn" id="mode-risk" aria-pressed="false" data-i18n="mode.risk">Predicted risk</button>
           <button class="btn" id="mode-outcome" aria-pressed="false" data-i18n="mode.outcome">Actual outcome</button>
@@ -89,13 +90,13 @@
     <div class="box">
       <div class="ph">
         <h2 data-i18n="tab.book">Planting order book</h2>
-        <span class="src">sentinel-1 rtc vh, transplanting from the flooding minimum</span>
+        <span class="src">Sentinel-1 radar, transplanting date from the flooding minimum</span>
         <span class="right"><span class="src" id="book-note"></span></span>
       </div>
       <div class="body nopad"><div class="chart" id="book-chart"></div></div>
     </div>
     <div class="box">
-      <div class="ph"><h2 data-i18n="panel.cumulative">Cumulative area planted</h2><span class="src">detected transplanting dates</span></div>
+      <div class="ph"><h2 data-i18n="panel.cumulative">Cumulative area planted</h2><span class="src">Detected transplanting dates</span></div>
       <div class="body nopad"><div class="chart" id="cum-chart"></div></div>
     </div>
   </section>
@@ -103,11 +104,11 @@
   <!-- ---------------------------------------------------- 3. FIELD DETAIL -->
   <section class="panel" id="panel-field" role="tabpanel">
     <div class="box">
-      <div class="ph"><h2 data-i18n="panel.field">Field</h2><span class="src">pipeline outputs</span></div>
+      <div class="ph"><h2 data-i18n="panel.field">Field</h2></div>
       <div class="body" id="field-meta"></div>
     </div>
     <div class="box" style="grid-template-rows:auto 1fr 1fr;">
-      <div class="ph"><h2 data-i18n="panel.series">Time series</h2><span class="src">sentinel-2 ndvi / sentinel-1 vh</span></div>
+      <div class="ph"><h2 data-i18n="panel.series">Time series</h2><span class="src">Sentinel-2 NDVI and Sentinel-1 VH</span></div>
       <div class="body nopad"><div class="chart" id="field-ndvi"></div></div>
       <div class="body nopad" style="border-top:1px solid var(--line)"><div class="chart" id="field-vh"></div></div>
     </div>
@@ -124,7 +125,7 @@
       <div class="body" id="area-summary"></div>
     </div>
     <div class="box" style="grid-template-rows:auto 1fr 1fr;">
-      <div class="ph"><h2 data-i18n="panel.areacurves">Area time series</h2><span class="src">mean across selected fields</span></div>
+      <div class="ph"><h2 data-i18n="panel.areacurves">Area time series</h2><span class="src">Mean of the selected fields</span></div>
       <div class="body nopad"><div class="chart" id="area-ndvi"></div></div>
       <div class="body nopad" style="border-top:1px solid var(--line)"><div class="chart" id="area-book"></div></div>
     </div>
@@ -134,17 +135,17 @@
   <section class="panel" id="panel-context" role="tabpanel">
     <div class="box">
       <div class="ph"><h2 data-i18n="panel.water">Water balance and weather</h2>
-        <span class="src">open-meteo forecast api</span></div>
+        <span class="src">Open-Meteo</span></div>
       <div class="body" id="ctx-weather"></div>
     </div>
     <div class="box">
       <div class="ph"><h2 data-i18n="panel.air">Air quality and smoke</h2>
-        <span class="src">copernicus cams via open-meteo / nasa firms</span></div>
+        <span class="src">Copernicus CAMS, NASA FIRMS</span></div>
       <div class="body" id="ctx-air"></div>
     </div>
     <div class="box">
       <div class="ph"><h2 data-i18n="panel.hazard">Regional hazards</h2>
-        <span class="src">usgs fdsn event catalogue</span></div>
+        <span class="src">USGS earthquake catalogue</span></div>
       <div class="body" id="ctx-hazard"></div>
     </div>
   </section>
@@ -152,15 +153,15 @@
   <!-- ---------------------------------------------------------- 6. MODEL -->
   <section class="panel" id="panel-model" role="tabpanel">
     <div class="box" style="grid-column:1/-1; grid-template-rows:auto auto;">
-      <div class="ph"><h2 data-i18n="panel.disc">Discrimination</h2><span class="src">results/model.json, spatial block cross-validation</span></div>
+      <div class="ph"><h2 data-i18n="panel.disc">Discrimination</h2><span class="src">Spatial block cross-validation</span></div>
       <div class="body" id="model-table"></div>
     </div>
     <div class="box">
-      <div class="ph"><h2>ROC</h2><span class="src">results/model.json</span></div>
+      <div class="ph"><h2>ROC</h2><span class="src">Out-of-fold predictions</span></div>
       <div class="body nopad"><div class="chart" id="roc-chart"></div></div>
     </div>
     <div class="box">
-      <div class="ph"><h2 data-i18n="panel.feat">Feature effect</h2><span class="src">shap and leave-one-out ablation</span></div>
+      <div class="ph"><h2 data-i18n="panel.feat">Feature effect</h2><span class="src">SHAP and leave-one-out ablation</span></div>
       <div class="body" id="model-feats"></div>
     </div>
   </section>
@@ -168,11 +169,11 @@
   <!-- ------------------------------------------------------- 7. EVIDENCE -->
   <section class="panel" id="panel-evidence" role="tabpanel">
     <div class="box">
-      <div class="ph"><h2 data-i18n="panel.headtail">Head, middle and tail</h2><span class="src">results/evidence.json</span></div>
+      <div class="ph"><h2 data-i18n="panel.headtail">Head, middle and tail</h2></div>
       <div class="body" id="ev-headtail"></div>
     </div>
     <div class="box">
-      <div class="ph"><h2 data-i18n="panel.robust">Robustness and provenance</h2><span class="src">results/evidence.json and provenance.md</span></div>
+      <div class="ph"><h2 data-i18n="panel.robust">Robustness and provenance</h2></div>
       <div class="body" id="ev-robust"></div>
     </div>
   </section>

@@ -1,272 +1,463 @@
-/* Java-wide test page. Plain JS, no build step.
- * Data: data/java.json (per-region and per-date scores, exported from the
- * frozen run's results.json) and data/tasik_2026.json (one region's cells).
- * Nothing here is computed in the browser except drawing. */
+/* Java test page: a map of every cell scored in the held-out test, with the
+ * regional scores beside it.
+ *
+ * Data files (see tools/build_java_map.py):
+ *   data/java.json              scores per region, cutoff and season
+ *   data/cells/index.json       origin and size of each cell file
+ *   data/cells/overview_Y.bin   a sample of every region, for the wide view
+ *   data/cells/TILE_Y.bin       every scored cell of one region and season
+ */
 'use strict';
+
+const $ = (id) => document.getElementById(id);
+const RISK = ['#1f6f54', '#35997a', '#ffb000', '#f0701e', '#ff5a5f'];
+const SIZE = [0.7, 0.8, 1.0, 1.25, 1.5];
+const DETAIL_ZOOM = 8.6;
+const JAVA_BOUNDS = [[105.0, -8.9], [114.4, -5.6]];
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const BASEMAPS = {
+  sat: { tiles: [ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}'], attribution: 'Esri, Maxar, Earthstar Geographics', maxzoom: 18 },
+  street: { tiles: [ESRI + 'World_Street_Map/MapServer/tile/{z}/{y}/{x}'], attribution: 'Esri, HERE, Garmin, OpenStreetMap contributors', maxzoom: 18 },
+  dark: { tiles: [ESRI + 'Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'], attribution: 'Esri, HERE, Garmin, OpenStreetMap contributors', maxzoom: 16 },
+  none: { tiles: null, attribution: '', maxzoom: 20 },
+};
 
 const T = {
   en: {
-    'sb.title': 'Java-wide test', 'sb.regions': 'regions', 'sb.seasons': 'dry seasons',
-    'sb.cells': 'cells scored', 'sb.frozen': 'rules frozen', 'sb.back': '\u2190 Scheme terminal',
-    'h.title': 'Result', 'h.src': 'sentinel-2 l2a / copernicus dem / esa worldcover',
-    'h.lede': 'On 1 June, a month before the July to November window, satellite images ranked which rice land would miss its usual dry-season crop, in 10 Java regions and 3 seasons the model never saw.',
-    'h.t1a': '1 June', 'h.t1b': 'model vs best single rule. Model ahead in 10 of 10 regions.',
-    'h.t2a': '30 June', 'h.t2b': 'the main date in the plan. Ahead in 9 of 10, by a borderline margin (+0.033).',
-    'h.auc': 'Score = AUC. Pick one shortfall cell and one normal cell: how often does the method rank the shortfall cell higher? 0.5 is guessing, 1.0 is perfect.',
-    'map.title': 'Ten regions, each hidden from the model', 'map.c1': 'Data to 1 Jun', 'map.c2': 'Data to 30 Jun',
-    'map.home': 'Home area: never scored', 'map.rule': 'rule',
-    'lead.title': 'How early does it work?', 'lead.src': 'mean of 10 regions',
-    'lead.note': 'Shaded band: 95% range over regions. Dates after 30 June sit inside the season being scored, so they are monitoring, not forecasting.',
-    'lead.model': 'Model', 'lead.rule': 'Best single rule', 'lead.fc': 'Forecast', 'lead.nc': 'Season under way: not a forecast',
-    'tab.title': 'Score per region', 'tab.src': 'model / best single rule', 'tab.region': 'Region',
-    'tab.c1': '1 Jun', 'tab.c2': '30 Jun', 'tab.mean': 'Mean of 10 regions',
-    'tab.note': 'Year columns show the model at 30 June. A dash means too few shortfall cells that year to score (Jember 2019 and 2026).',
-    'lim.title': 'Limits we found',
-    'lim.1': '<b>Mostly unplanted land, not crops that died.</b> 84% of flagged cells had no July to November crop seen. 16% were planted, then lost.',
-    'lim.2': '<b>Not drought damage specifically.</b> In a normal year the model scores the same (0.83). It finds land that skips its dry-season crop.',
-    'lim.3': '<b>Satellite labels only.</b> Nobody has checked on the ground yet. A blind check of 60 spots near Tasikmalaya is planned.',
-    'lim.4': '<b>Borderline at 30 June.</b> +0.033 (range +0.001 to +0.066). One number, surface wetness, already reaches 0.79.',
-    'lim.5': '<b>Continuity.</b> The season window opens the day after 30 June, so part of that score is "dry today, dry tomorrow". The 1 June result has a full month of gap.',
-    'lim.6': '<b>It did not work in Jember</b> (0.51 at 30 June, one season, 109 shortfall cells).',
-    'how.title': 'How it was tested',
-    'how.1': 'The rules were written down and frozen in a time-stamped file before any result existed.',
-    'how.2': 'To score one region in one season, the model trains only on other regions in other seasons.',
-    'how.3': 'Training cells within 20 km of the test region are removed.',
-    'how.4': 'The opponent is the best single-number rule, picked on the training regions only.',
-    'how.5': 'One real run. A second reviewer rebuilt all 28 scores from the raw files and got the same numbers.',
-    'tk.title': 'Tasikmalaya tile, 2026: what the model outputs',
-    'tk.src': '17,771 cells of 80 m, data to 30 June, region and season hidden from training',
-    'tk.k1': 'model, 30 Jun', 'tk.k2': 'best rule, 30 Jun', 'tk.k3': 'model, 1 Jun', 'tk.k4': 'best rule, 1 Jun',
-    'tk.l2': 'Top 5%: check first', 'tk.l1': 'Next 15%', 'tk.l0': 'Other rice cells',
-    'tk.p1': 'Visiting the top 20% of cells would have covered 95% of the land that went on to miss its dry-season crop in 2026. The best single rule covers 71%.',
-    'tk.p2': 'This is one of the strongest regions; the Java-wide mean is 0.83 against 0.79. Most flagged land is around Lakbok, Padaherang and Banjar. Satellite only: it shows land likely to skip its usual July to November crop, not proven crop loss.',
-    'ft.1': 'Data: ESA Copernicus Sentinel-2 L2A (AWS open data), Copernicus DEM GLO-30, ESA WorldCover 2021. Basemap: Esri.',
-    'ft.2': 'TailGuard, GENIUS Olympiad Indonesia 2027. An AI coding assistant wrote most of the code and ran this test; the rules, results and limits are shown as they came out.',
-    'theme.light': 'Light', 'theme.dark': 'Dark',
+    'sb.where': 'Java, dry-season crop shortfall', 'sb.regions': 'Regions', 'sb.seasons': 'Seasons tested',
+    'sb.cells': 'Cells scored', 'sb.frozen': 'Test rules fixed',
+    'tab.map': 'Risk map', 'tab.book': 'Planting dates', 'tab.field': 'Field', 'tab.area': 'Area',
+    'tab.context': 'Conditions', 'tab.model': 'Model', 'tab.evidence': 'Evidence', 'tab.java': 'Java test', 'tab.desa': 'Village app',
+    'map.title': 'Java test map', 'map.src': 'Sentinel-2, Copernicus DEM, ESA WorldCover. Ranking uses data to 30 June.',
+    'mode.rank': 'Model ranking', 'mode.outcome': 'Observed outcome', 'map.all': 'All of Java',
+    'base.sat': 'Satellite', 'base.street': 'Street', 'base.dark': 'Dark', 'base.none': 'Plain',
+    'side.legend': 'Legend', 'side.regions': 'Regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
+    'leg.rank': 'Model rank within the region', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
+    'leg.outcome': 'Dry-season crop, July to November', 'leg.short': 'Shortfall (peak greenness below 60% of usual)', 'leg.normal': 'Normal',
+    'leg.home': 'Home study area, not scored',
+    'leg.note.wide': 'Zoomed out, the map shows a sample of 3,500 cells per region. Zoom into a region to load every scored cell (80 m).',
+    'leg.note.detail': 'Showing every scored cell in view. Each dot is one 80 m cell of rice land.',
+    'tbl.region': 'Region', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Mean of 10',
+    'tbl.note': 'AUC of the model, with the best single-feature rule in grey. The last column is the model at 30 June in the season shown. Click a region to zoom to it.',
+    'lead.note': 'Mean of 10 regions; the band is the 95% range. From 15 July the season being scored has started, so those points are monitoring, not forecasts.',
+    'lead.model': 'Model', 'lead.rule': 'Best single rule', 'lead.fc': 'Before the season', 'lead.nc': 'Season under way',
+    'pop.rank': 'Model rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'note.none': 'This region was not scored in',
+    'foot.data': 'Contains modified Copernicus Sentinel data (ESA). Copernicus DEM. ESA WorldCover 2021. Basemap: Esri.',
+    'foot.ai': 'Code written with an AI coding assistant. Results are shown as they came out of one run.',
+    limits: [
+      '84% of flagged cells had no July to November crop at all. 16% were planted and then lost.',
+      'In a normal year the model scores about the same (0.83). It finds land that skips the dry-season crop, not drought damage in particular.',
+      'Labels come from satellite only. A blind ground check of 60 spots near Tasikmalaya is planned.',
+      'At 30 June the margin over the best single rule is small (+0.033, range +0.001 to +0.066), and the season window opens the next day. The 1 June result has a month of gap.',
+      'Jember scored 0.51 at 30 June (one season, 109 shortfall cells).',
+    ],
+    method: [
+      'The test rules were written to a dated file on 16 December 2026, before any result existed.',
+      'Each region and season is scored by a model trained only on other regions and other seasons. Training cells within 20 km are removed.',
+      'The comparison is the best single-feature rule, chosen on the training regions.',
+      'The model sees greenness and wetness up to the cutoff, neighbourhood values and elevation. It gets no coordinates.',
+    ],
   },
   id: {
-    'sb.title': 'Uji se-Jawa', 'sb.regions': 'wilayah', 'sb.seasons': 'musim kemarau',
-    'sb.cells': 'petak dinilai', 'sb.frozen': 'aturan dikunci', 'sb.back': '\u2190 Terminal skema',
-    'h.title': 'Hasil', 'h.src': 'sentinel-2 l2a / copernicus dem / esa worldcover',
-    'h.lede': 'Pada 1 Juni, sebulan sebelum masa Juli sampai November, citra satelit mengurutkan sawah mana yang akan kehilangan tanaman musim kemaraunya, di 10 wilayah Jawa dan 3 musim yang belum pernah dilihat model.',
-    'h.t1a': '1 Juni', 'h.t1b': 'model lawan aturan tunggal terbaik. Model unggul di 10 dari 10 wilayah.',
-    'h.t2a': '30 Juni', 'h.t2b': 'tanggal utama dalam rencana. Unggul di 9 dari 10, dengan selisih tipis (+0,033).',
-    'h.auc': 'Skor = AUC. Ambil satu petak yang kurang tanam dan satu petak normal: seberapa sering metode menaruh petak kurang tanam lebih atas? 0,5 berarti menebak, 1,0 sempurna.',
-    'map.title': 'Sepuluh wilayah, masing-masing disembunyikan dari model', 'map.c1': 'Data s.d. 1 Jun', 'map.c2': 'Data s.d. 30 Jun',
-    'map.home': 'Wilayah asal: tidak pernah dinilai', 'map.rule': 'aturan',
-    'lead.title': 'Seberapa dini bisa dipakai?', 'lead.src': 'rata-rata 10 wilayah',
-    'lead.note': 'Pita berwarna: rentang 95% antarwilayah. Tanggal setelah 30 Juni sudah berada di dalam musim yang dinilai, jadi itu pemantauan, bukan prakiraan.',
-    'lead.model': 'Model', 'lead.rule': 'Aturan tunggal terbaik', 'lead.fc': 'Prakiraan', 'lead.nc': 'Musim sudah berjalan: bukan prakiraan',
-    'tab.title': 'Skor per wilayah', 'tab.src': 'model / aturan tunggal terbaik', 'tab.region': 'Wilayah',
-    'tab.c1': '1 Jun', 'tab.c2': '30 Jun', 'tab.mean': 'Rata-rata 10 wilayah',
-    'tab.note': 'Kolom tahun menunjukkan model pada 30 Juni. Tanda strip berarti petak kurang tanam terlalu sedikit untuk dinilai pada tahun itu (Jember 2019 dan 2026).',
-    'lim.title': 'Keterbatasan yang kami temukan',
-    'lim.1': '<b>Sebagian besar lahan tidak ditanami, bukan tanaman yang mati.</b> 84% petak yang ditandai tidak terlihat bertanam pada Juli sampai November. 16% ditanami lalu tidak sampai panen.',
-    'lim.2': '<b>Bukan khusus kerusakan akibat kekeringan.</b> Pada tahun normal skor model sama (0,83). Model menemukan lahan yang melewatkan tanam musim kemarau.',
-    'lim.3': '<b>Label hanya dari satelit.</b> Belum ada pengecekan di lapangan. Pengecekan buta di 60 titik dekat Tasikmalaya sedang direncanakan.',
-    'lim.4': '<b>Selisih tipis pada 30 Juni.</b> +0,033 (rentang +0,001 sampai +0,066). Satu angka saja, kebasahan permukaan, sudah mencapai 0,79.',
-    'lim.5': '<b>Kesinambungan.</b> Masa penilaian dimulai sehari setelah 30 Juni, jadi sebagian skor itu adalah "kering hari ini, kering besok". Hasil 1 Juni punya jarak sebulan penuh.',
-    'lim.6': '<b>Tidak berhasil di Jember</b> (0,51 pada 30 Juni, satu musim, 109 petak kurang tanam).',
-    'how.title': 'Cara pengujian',
-    'how.1': 'Aturan uji ditulis dan dikunci dalam berkas bercap waktu sebelum ada hasil apa pun.',
-    'how.2': 'Untuk menilai satu wilayah pada satu musim, model hanya dilatih dengan wilayah lain pada musim lain.',
-    'how.3': 'Petak latih yang berjarak kurang dari 20 km dari wilayah uji dibuang.',
-    'how.4': 'Lawannya adalah aturan satu-angka terbaik, yang dipilih hanya dari wilayah latih.',
-    'how.5': 'Satu kali uji sungguhan. Peninjau kedua menghitung ulang 28 skor dari berkas mentah dan mendapat angka yang sama.',
-    'tk.title': 'Petak citra Tasikmalaya, 2026: keluaran model',
-    'tk.src': '17.771 petak 80 m, data s.d. 30 Juni, wilayah dan musim disembunyikan saat latih',
-    'tk.k1': 'model, 30 Jun', 'tk.k2': 'aturan terbaik, 30 Jun', 'tk.k3': 'model, 1 Jun', 'tk.k4': 'aturan terbaik, 1 Jun',
-    'tk.l2': '5% teratas: cek dulu', 'tk.l1': '15% berikutnya', 'tk.l0': 'Petak sawah lain',
-    'tk.p1': 'Mengunjungi 20% petak teratas sudah mencakup 95% lahan yang kemudian kehilangan tanaman musim kemaraunya pada 2026. Aturan tunggal terbaik mencakup 71%.',
-    'tk.p2': 'Ini salah satu wilayah terkuat; rata-rata se-Jawa 0,83 lawan 0,79. Lahan yang ditandai kebanyakan di sekitar Lakbok, Padaherang, dan Banjar. Hanya dari satelit: ini menunjukkan lahan yang kemungkinan melewatkan tanam Juli sampai November, bukan bukti gagal panen.',
-    'ft.1': 'Data: ESA Copernicus Sentinel-2 L2A (data terbuka AWS), Copernicus DEM GLO-30, ESA WorldCover 2021. Peta dasar: Esri.',
-    'ft.2': 'TailGuard, GENIUS Olympiad Indonesia 2027. Asisten AI menulis sebagian besar kode dan menjalankan uji ini; aturan, hasil, dan keterbatasan ditampilkan apa adanya.',
-    'theme.light': 'Terang', 'theme.dark': 'Gelap',
+    'sb.where': 'Jawa, kekurangan tanam musim kemarau', 'sb.regions': 'Wilayah', 'sb.seasons': 'Musim diuji',
+    'sb.cells': 'Sel dinilai', 'sb.frozen': 'Aturan uji ditetapkan',
+    'tab.map': 'Peta risiko', 'tab.book': 'Tanggal tanam', 'tab.field': 'Petak', 'tab.area': 'Wilayah',
+    'tab.context': 'Kondisi', 'tab.model': 'Model', 'tab.evidence': 'Bukti', 'tab.java': 'Uji Jawa', 'tab.desa': 'Aplikasi desa',
+    'map.title': 'Peta uji Jawa', 'map.src': 'Sentinel-2, Copernicus DEM, ESA WorldCover. Peringkat memakai data sampai 30 Juni.',
+    'mode.rank': 'Peringkat model', 'mode.outcome': 'Hasil teramati', 'map.all': 'Seluruh Jawa',
+    'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.dark': 'Gelap', 'base.none': 'Polos',
+    'side.legend': 'Legenda', 'side.regions': 'Wilayah', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
+    'leg.rank': 'Peringkat model di dalam wilayah', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
+    'leg.outcome': 'Tanaman musim kemarau, Juli sampai November', 'leg.short': 'Kekurangan (puncak kehijauan di bawah 60% dari biasanya)', 'leg.normal': 'Normal',
+    'leg.home': 'Wilayah studi awal, tidak dinilai',
+    'leg.note.wide': 'Pada tampilan jauh, peta menampilkan contoh 3.500 sel per wilayah. Perbesar satu wilayah untuk memuat semua sel yang dinilai (80 m).',
+    'leg.note.detail': 'Menampilkan semua sel yang dinilai di layar. Satu titik adalah satu sel sawah 80 m.',
+    'tbl.region': 'Wilayah', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Rata-rata 10',
+    'tbl.note': 'AUC model, dengan aturan satu fitur terbaik berwarna abu-abu. Kolom terakhir adalah model pada 30 Juni untuk musim yang ditampilkan. Klik wilayah untuk memperbesar.',
+    'lead.note': 'Rata-rata 10 wilayah; pita adalah rentang 95%. Mulai 15 Juli musim yang dinilai sudah berjalan, jadi titik itu pemantauan, bukan prakiraan.',
+    'lead.model': 'Model', 'lead.rule': 'Aturan tunggal terbaik', 'lead.fc': 'Sebelum musim', 'lead.nc': 'Musim berjalan',
+    'pop.rank': 'Peringkat model', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'note.none': 'Wilayah ini tidak dinilai pada',
+    'foot.data': 'Memuat data Copernicus Sentinel yang diolah (ESA). Copernicus DEM. ESA WorldCover 2021. Peta dasar: Esri.',
+    'foot.ai': 'Kode ditulis dengan bantuan asisten AI. Hasil ditampilkan apa adanya dari satu kali uji.',
+    limits: [
+      '84% sel yang ditandai tidak memiliki tanaman Juli sampai November sama sekali. 16% ditanami lalu tidak sampai panen.',
+      'Pada tahun normal skor model hampir sama (0,83). Model menemukan lahan yang melewatkan tanam musim kemarau, bukan khusus kerusakan akibat kekeringan.',
+      'Label hanya dari satelit. Pemeriksaan lapangan buta di 60 titik dekat Tasikmalaya sudah direncanakan.',
+      'Pada 30 Juni selisih terhadap aturan tunggal terbaik kecil (+0,033, rentang +0,001 sampai +0,066), dan jendela musim dibuka keesokan harinya. Hasil 1 Juni berjarak satu bulan.',
+      'Jember mendapat 0,51 pada 30 Juni (satu musim, 109 sel kekurangan).',
+    ],
+    method: [
+      'Aturan uji ditulis ke berkas bertanggal pada 16 Desember 2026, sebelum ada hasil.',
+      'Setiap wilayah dan musim dinilai oleh model yang hanya dilatih pada wilayah lain dan musim lain. Sel latih dalam jarak 20 km dibuang.',
+      'Pembandingnya adalah aturan satu fitur terbaik, dipilih pada wilayah latih.',
+      'Model melihat kehijauan dan kebasahan sampai batas data, nilai sekitar, dan elevasi. Model tidak diberi koordinat.',
+    ],
   },
 };
+const CUT_LABEL = { '0601': '1 Jun', '0615': '15 Jun', '0630': '30 Jun', '0715': '15 Jul', '0731': '31 Jul', '0815': '15 Aug', '0831': '31 Aug' };
+const CUT_LABEL_ID = Object.assign({}, CUT_LABEL, { '0815': '15 Agu', '0831': '31 Agu' });
 
-const S = { lang: 'en', cut: '0601', data: null, tasik: null, maps: [] };
-const $ = (s) => document.querySelector(s);
-const t = (k) => (T[S.lang][k] != null ? T[S.lang][k] : T.en[k] || k);
-const num = (v, d = 2) => {
-  if (v == null) return '\u2013';
-  const k = 10 ** d, s = (Math.round((v + 1e-9) * k) / k).toFixed(d);   // 0.825 shows as 0.83, as in the paper
+const S = {
+  lang: 'en', year: 2026, mode: 'rank', base: 'sat',
+  data: null, index: null, map: null,
+  overview: {},        // year -> FeatureCollection
+  detail: {},          // "TILE_YEAR" -> 'loading' | 'ready' | 'none'
+  labels: [],
+};
+try {
+  const l = localStorage.getItem('tailguard-lang');
+  if (l && T[l]) S.lang = l;
+} catch (e) { /* storage blocked */ }
+
+const t = (k) => (T[S.lang][k] !== undefined ? T[S.lang][k] : T.en[k]);
+const num = (v, d) => {
+  if (v === null || v === undefined || Number.isNaN(v)) return '\u2013';
+  const s = (Math.round(v * 10 ** (d || 2) + 1e-9) / 10 ** (d || 2)).toFixed(d || 2);
   return S.lang === 'id' ? s.replace('.', ',') : s;
 };
-const CUTS = { '0601': '1 Jun', '0615': '15 Jun', '0630': '30 Jun', '0715': '15 Jul', '0731': '31 Jul', '0815': '15 Aug', '0831': '31 Aug' };
-const CUTS_ID = { ...CUTS, '0815': '15 Agu', '0831': '31 Agu' };
-
-/* ------------------------------------------------------------ language */
-function applyLang() {
-  document.documentElement.lang = S.lang;
-  document.querySelectorAll('[data-t]').forEach((el) => { el.innerHTML = t(el.dataset.t); });
-  $('#lang-en').setAttribute('aria-pressed', String(S.lang === 'en'));
-  $('#lang-id').setAttribute('aria-pressed', String(S.lang === 'id'));
-  document.title = 'TailGuard: ' + t('sb.title');
-  setThemeLabel();
-  if (S.data) { drawTable(); drawLead(); drawMarkers(); $('#sb-cells').textContent = S.data.n_eval.toLocaleString(S.lang === 'id' ? 'id-ID' : 'en-US'); }
-}
-function setLang(l) {
-  S.lang = l;
-  try { localStorage.setItem('tailguard-lang', l); } catch (e) { /* private window */ }
-  applyLang();
-}
-
-/* --------------------------------------------------------------- theme */
-function isLight() {
+const isLight = () => {
   const a = document.documentElement.getAttribute('data-theme');
-  if (a) return a === 'light';
-  return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-}
-function setThemeLabel() {
-  const b = $('#theme-toggle');
-  b.textContent = isLight() ? t('theme.dark') : t('theme.light');
-  b.setAttribute('aria-pressed', String(isLight()));
-}
-function toggleTheme() {
-  const next = isLight() ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', next);
-  try { localStorage.setItem('tg-theme', next); } catch (e) { /* private window */ }
-  setThemeLabel();
-  buildMaps();
+  return a ? a === 'light' : window.matchMedia('(prefers-color-scheme: light)').matches;
+};
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ----------------------------------------------------------------- text */
+function applyText() {
+  document.documentElement.lang = S.lang;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.getAttribute('data-t')); });
+  $('lang-en').setAttribute('aria-pressed', String(S.lang === 'en'));
+  $('lang-id').setAttribute('aria-pressed', String(S.lang === 'id'));
+  $('limits').innerHTML = t('limits').map((x) => '<li>' + x + '</li>').join('');
+  $('method').innerHTML = t('method').map((x) => '<li>' + x + '</li>').join('');
+  if (S.data) {
+    $('sb-cells').textContent = S.data.n_eval.toLocaleString(S.lang === 'id' ? 'id-ID' : 'en-US');
+    drawTable(); drawLead(); drawLegend();
+    S.labels.forEach((l) => { if (l.key) l.el.textContent = t(l.key); });
+  }
 }
 
-/* --------------------------------------------------------------- table */
-function pair(m, r) {
-  if (m == null) return '<td class="num pair">\u2013</td>';
-  return `<td class="num pair"><span class="m">${num(m)}</span><span class="sl">/</span><span class="r">${num(r)}</span></td>`;
+function drawLegend() {
+  const rows = [];
+  const dot = (c, f) => '<span class="slot"><span class="dot" style="background:' + c + ';width:' + Math.round(8 * f) + 'px;height:' + Math.round(8 * f) + 'px"></span></span>';
+  if (S.mode === 'rank') {
+    rows.push('<div class="row"><b>' + t('leg.rank') + '</b></div>');
+    for (let q = 4; q >= 0; q--) rows.push('<div class="row">' + dot(RISK[q], SIZE[q]) + t('leg.q')[q] + '</div>');
+  } else {
+    rows.push('<div class="row"><b>' + t('leg.outcome') + ' ' + S.year + '</b></div>');
+    rows.push('<div class="row">' + dot(RISK[4], 1.4) + t('leg.short') + '</div>');
+    rows.push('<div class="row">' + dot(RISK[1], 0.8) + t('leg.normal') + '</div>');
+  }
+  rows.push('<div class="row"><span class="line"></span>' + t('leg.home') + '</div>');
+  $('legend').innerHTML = rows.join('');
+  const detail = S.map && S.map.getZoom() >= DETAIL_ZOOM;
+  $('legend-note').textContent = t(detail ? 'leg.note.detail' : 'leg.note.wide');
 }
+
 function drawTable() {
-  const tb = $('#region-table tbody');
-  const rows = S.data.regions.map((g) => {
-    const y = {}; g.folds.forEach((f) => { y[f.year] = f; });
-    const yr = (k) => `<td class="num pair">${y[k] && y[k].ok ? `<span class="m">${num(y[k].m)}</span>` : '\u2013'}</td>`;
-    return `<tr><td>${g.name}</td>${pair(g.cut['0601'] && g.cut['0601'].m, g.cut['0601'] && g.cut['0601'].r)}`
-      + `${pair(g.cut['0630'] && g.cut['0630'].m, g.cut['0630'] && g.cut['0630'].r)}${yr(2019)}${yr(2023)}${yr(2026)}</tr>`;
+  const pair = (c) => (c ? num(c.m) + ' <span class="rule">' + num(c.r) + '</span>' : '\u2013');
+  const body = S.data.regions.map((r) => {
+    const f = (r.folds || []).find((x) => x.year === S.year && x.ok);
+    return '<tr data-tile="' + r.tile + '"><td>' + r.name + '</td><td class="num">' + pair(r.cut['0601'])
+      + '</td><td class="num">' + pair(r.cut['0630']) + '</td><td class="num">' + (f ? num(f.m) : '\u2013') + '</td></tr>';
   });
-  const L = {}; S.data.lead.forEach((l) => { L[l.cut] = l; });
-  rows.push(`<tr class="sel"><td><b>${t('tab.mean')}</b></td>${pair(L['0601'].m, L['0601'].r)}${pair(L['0630'].m, L['0630'].r)}<td></td><td></td><td></td></tr>`);
-  tb.innerHTML = rows.join('');
+  const m1 = S.data.lead.find((p) => p.cut === '0601');
+  const m2 = S.data.lead.find((p) => p.cut === '0630');
+  body.push('<tr class="mean"><td>' + t('tbl.mean') + '</td><td class="num">' + pair(m1) + '</td><td class="num">' + pair(m2) + '</td><td></td></tr>');
+  $('region-table').querySelector('tbody').innerHTML = body.join('');
+  $('th-year').textContent = S.year;
+  $('region-table').querySelectorAll('tr[data-tile]').forEach((tr) => {
+    tr.addEventListener('click', () => flyTo(tr.getAttribute('data-tile')));
+  });
 }
 
-/* ---------------------------------------------------- lead-time chart */
 function drawLead() {
-  const d = S.data.lead, W = 560, H = 300, m = { l: 40, r: 30, t: 26, b: 34 };
+  const d = S.data.lead, W = 392, H = 210, m = { l: 30, r: 12, t: 22, b: 26 };
   const x = (i) => m.l + (i * (W - m.l - m.r)) / (d.length - 1);
   const y = (v) => m.t + ((1.0 - v) * (H - m.t - m.b)) / 0.5;
-  const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  const cm = css('--model'), cr = css('--rule'), line = css('--line-bright');
-  const lab = S.lang === 'id' ? CUTS_ID : CUTS;
-  const firstNow = d.findIndex((p) => p.nowcast);
-  const xs = (x(firstNow - 1) + x(firstNow)) / 2;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('lead.title')}">`;
-  s += `<rect x="${xs}" y="${m.t}" width="${W - m.r - xs}" height="${H - m.t - m.b}" fill="var(--shade)"/>`;
+  const cm = isLight() ? '#257de0' : '#338ced';
+  const cr = css('--faint'), grid = css('--line');
+  const lab = S.lang === 'id' ? CUT_LABEL_ID : CUT_LABEL;
+  const first = d.findIndex((p) => p.nowcast);
+  const xs = (x(first - 1) + x(first)) / 2;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + t('side.lead') + '">';
+  s += '<rect x="' + xs + '" y="' + m.t + '" width="' + (W - m.r - xs) + '" height="' + (H - m.t - m.b) + '" fill="' + css('--sunk') + '"/>';
   [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach((v) => {
-    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${line}" stroke-width="1"/>`;
-    s += `<text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${num(v, 1)}</text>`;
+    s += '<line x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + grid + '"/>';
+    s += '<text x="' + (m.l - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + num(v, 1) + '</text>';
   });
-  d.forEach((p, i) => { s += `<text x="${x(i)}" y="${H - m.b + 16}" text-anchor="middle">${lab[p.cut]}</text>`; });
-  const band = d.map((p, i) => `${x(i)},${y(p.ub)}`).concat(d.map((p, i) => `${x(i)},${y(p.lb)}`).reverse()).join(' ');
-  s += `<polygon points="${band}" fill="var(--band)"/>`;
-  s += `<polyline points="${d.map((p, i) => `${x(i)},${y(p.r)}`).join(' ')}" fill="none" stroke="${cr}" stroke-width="2" stroke-dasharray="6 4"/>`;
-  s += `<polyline points="${d.map((p, i) => `${x(i)},${y(p.m)}`).join(' ')}" fill="none" stroke="${cm}" stroke-width="2.5"/>`;
   d.forEach((p, i) => {
-    s += `<rect x="${x(i) - 4}" y="${y(p.r) - 4}" width="8" height="8" fill="var(--panel)" stroke="${cr}" stroke-width="2"/>`;
-    s += `<circle cx="${x(i)}" cy="${y(p.m)}" r="4.5" fill="${cm}"/>`;
+    if (i % 2 === 0) s += '<text x="' + x(i) + '" y="' + (H - m.b + 15) + '" text-anchor="middle">' + lab[p.cut] + '</text>';
   });
-  [0, 2].forEach((i) => {
-    const p = d[i];
-    s += `<text class="val" x="${x(i) + (i === 0 ? 8 : 0)}" y="${y(p.m) - 10}" text-anchor="${i === 0 ? 'start' : 'middle'}" style="fill:${cm}">${num(p.m)}</text>`;
-    s += `<text class="val" x="${x(i) + (i === 0 ? 8 : 0)}" y="${y(p.r) + 19}" text-anchor="${i === 0 ? 'start' : 'middle'}" style="fill:${cr}">${num(p.r)}</text>`;
+  const band = d.map((p, i) => x(i) + ',' + y(p.ub)).concat(d.map((p, i) => x(i) + ',' + y(p.lb)).reverse()).join(' ');
+  s += '<polygon points="' + band + '" fill="' + cm + '" opacity="0.14"/>';
+  s += '<polyline points="' + d.map((p, i) => x(i) + ',' + y(p.r)).join(' ') + '" fill="none" stroke="' + cr + '" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  s += '<polyline points="' + d.map((p, i) => x(i) + ',' + y(p.m)).join(' ') + '" fill="none" stroke="' + cm + '" stroke-width="2"/>';
+  d.forEach((p, i) => {
+    s += '<circle cx="' + x(i) + '" cy="' + y(p.r) + '" r="2.5" fill="' + css('--panel') + '" stroke="' + cr + '" stroke-width="1.5"/>';
+    s += '<circle cx="' + x(i) + '" cy="' + y(p.m) + '" r="3.5" fill="' + cm + '"><title>' + lab[p.cut] + ': ' + num(p.m, 3) + ' / ' + num(p.r, 3) + '</title></circle>';
   });
-  s += `<text x="${(m.l + xs) / 2}" y="${H - m.b - 8}" text-anchor="middle">${t('lead.fc')}</text>`;
-  s += `<text x="${(xs + W - m.r) / 2}" y="${H - m.b - 8}" text-anchor="middle">${t('lead.nc')}</text>`;
-  s += `<circle cx="${m.l + 6}" cy="12" r="4.5" fill="${cm}"/><text x="${m.l + 16}" y="16">${t('lead.model')}</text>`;
-  s += `<rect x="${m.l + 82}" y="8" width="8" height="8" fill="var(--panel)" stroke="${cr}" stroke-width="2"/><text x="${m.l + 96}" y="16">${t('lead.rule')}</text>`;
+  s += '<text class="val" x="' + (x(0) + 7) + '" y="' + (y(d[0].m) - 8) + '">' + num(d[0].m) + '</text>';
+  s += '<text x="' + (x(0) + 7) + '" y="' + (y(d[0].r) + 16) + '">' + num(d[0].r) + '</text>';
+  s += '<text x="' + (m.l + xs) / 2 + '" y="' + (H - m.b - 7) + '" text-anchor="middle">' + t('lead.fc') + '</text>';
+  s += '<text x="' + (xs + W - m.r) / 2 + '" y="' + (H - m.b - 7) + '" text-anchor="middle">' + t('lead.nc') + '</text>';
+  s += '<circle cx="' + (m.l + 5) + '" cy="9" r="3.5" fill="' + cm + '"/><text x="' + (m.l + 14) + '" y="13">' + t('lead.model') + '</text>';
+  s += '<line x1="' + (m.l + 66) + '" x2="' + (m.l + 84) + '" y1="9" y2="9" stroke="' + cr + '" stroke-width="1.5" stroke-dasharray="5 4"/><text x="' + (m.l + 90) + '" y="13">' + t('lead.rule') + '</text>';
   s += '</svg>';
-  $('#lead-chart').innerHTML = s;
+  $('lead-chart').innerHTML = s;
 }
 
-/* ---------------------------------------------------------------- maps */
-const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/';
-function baseStyle(extraSources, extraLayers) {
-  /* Data layers go into the style itself, so they never wait on a map event
-     (a slow or blocked basemap cannot hide them). */
-  const svc = isLight() ? 'World_Light_Gray_Base' : 'World_Dark_Gray_Base';
+/* ------------------------------------------------------------------ map */
+function baseSource(key) {
+  const b = BASEMAPS[key];
+  return b.tiles ? { type: 'raster', tileSize: 256, tiles: b.tiles, maxzoom: b.maxzoom, attribution: b.attribution } : null;
+}
+
+function dotPaint() {
+  const f = S.mode === 'rank'
+    ? ['match', ['get', 'q'], 0, SIZE[0], 1, SIZE[1], 2, SIZE[2], 3, SIZE[3], SIZE[4]]
+    : ['case', ['==', ['get', 's'], 1], 1.4, 0.8];
+  const color = S.mode === 'rank'
+    ? ['match', ['get', 'q'], 0, RISK[0], 1, RISK[1], 2, RISK[2], 3, RISK[3], RISK[4]]
+    : ['case', ['==', ['get', 's'], 1], RISK[4], RISK[1]];
   return {
-    version: 8,
-    sources: Object.assign({ base: { type: 'raster', tileSize: 256, maxzoom: 16, tiles: [ESRI + svc + '/MapServer/tile/{z}/{y}/{x}'], attribution: 'Esri, HERE, Garmin, OpenStreetMap contributors' } }, extraSources || {}),
-    layers: [{ id: 'bg', type: 'background', paint: { 'background-color': isLight() ? '#e9ecef' : '#0e1115' } }, { id: 'base', type: 'raster', source: 'base' }].concat(extraLayers || []),
+    'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'],
+      6, 1.1, 8.5, 1.5, 10.5, 2.0, 12, ['*', 3.4, f], 15, ['*', 9, f]],
+    'circle-color': color,
+    'circle-opacity': S.mode === 'rank' ? 0.92 : ['case', ['==', ['get', 's'], 1], 0.95, 0.6],
+    'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, 0, 12, 0.6],
+    'circle-stroke-color': '#0b0d10',
   };
 }
-const rect = (b) => ({ type: 'Polygon', coordinates: [[[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]], [b[0], b[1]]]] });
-let markers = [];
-const ANCHOR = { '48MZT': 'top-right', '49MBN': 'bottom-left', '48MZS': 'top', '49MEM': 'top-left', '49MFN': 'bottom-left', '49MDN': 'bottom-left', '49MCM': 'top-left', '48MXU': 'bottom-right', '48MYU': 'bottom', '49LGL': 'top' };
-const JAVA_BOUNDS = [[104.8, -9.1], [114.6, -5.3]];
-function drawMarkers() {
-  const map = S.maps[0];
-  if (!map || !S.data) return;
-  markers.forEach((mk) => mk.remove()); markers = [];
-  S.data.regions.forEach((g) => {
-    const c = g.cut[S.cut]; if (!c) return;
+/* Shortfall cells are rare, so in the outcome view they are drawn last to stay
+   visible. The ranking view keeps file order so no class covers another. */
+const sortKey = () => (S.mode === 'rank' ? 0 : ['get', 's']);
+
+function addDotLayer(id, source) {
+  S.map.addLayer({ id, type: 'circle', source, layout: { 'circle-sort-key': sortKey() }, paint: dotPaint() }, 'home-line');
+}
+
+function restyleDots() {
+  const p = dotPaint();
+  S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-')).forEach((l) => {
+    Object.keys(p).forEach((k) => S.map.setPaintProperty(l.id, k, p[k]));
+    if (l.id !== 'dots-overview') S.map.setLayoutProperty(l.id, 'circle-sort-key', sortKey());
+  });
+}
+
+function featuresFrom(lat, lon, code, region) {
+  const out = new Array(code.length);
+  for (let i = 0; i < code.length; i++) {
+    out[i] = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [lon[i], lat[i]] },
+      properties: { q: code[i] & 7, s: (code[i] >> 3) & 1, r: region ? region[i] : 0 },
+    };
+  }
+  return { type: 'FeatureCollection', features: out };
+}
+
+async function loadOverview(year) {
+  if (S.overview[year]) return S.overview[year];
+  const n = S.index.overview[String(year)];
+  const buf = await (await fetch('data/cells/overview_' + year + '.bin')).arrayBuffer();
+  const la = new Int32Array(buf, 0, n), lo = new Int32Array(buf, 4 * n, n);
+  const co = new Uint8Array(buf, 8 * n, n), rg = new Uint8Array(buf, 9 * n, n);
+  const lat = new Float64Array(n), lon = new Float64Array(n);
+  for (let i = 0; i < n; i++) { lat[i] = la[i] / 1e5; lon[i] = lo[i] / 1e5; }
+  S.overview[year] = featuresFrom(lat, lon, co, rg);
+  return S.overview[year];
+}
+
+async function loadDetail(tile, year) {
+  const key = tile + '_' + year;
+  if (S.detail[key]) return;
+  const meta = S.index.files[key];
+  if (!meta) { S.detail[key] = 'none'; return; }
+  S.detail[key] = 'loading';
+  showNote(t('note.loading'));
+  const buf = await (await fetch('data/cells/' + key + '.bin')).arrayBuffer();
+  const n = meta.n, step = S.index.step;
+  const la = new Uint16Array(buf, 0, n), lo = new Uint16Array(buf, 2 * n, n), co = new Uint8Array(buf, 4 * n, n);
+  const lat = new Float64Array(n), lon = new Float64Array(n);
+  for (let i = 0; i < n; i++) { lat[i] = meta.lat0 + la[i] * step; lon[i] = meta.lon0 + lo[i] * step; }
+  if (year !== S.year) { delete S.detail[key]; return; }
+  S.map.addSource('cells-' + key, { type: 'geojson', data: featuresFrom(lat, lon, co, null) });
+  addDotLayer('dots-' + key, 'cells-' + key);
+  /* Keep the sample on screen until the full set has been drawn. */
+  const done = () => {
+    if (S.detail[key] !== 'loading' || !S.map.getSource('cells-' + key) || !S.map.isSourceLoaded('cells-' + key)) return;
+    S.map.off('sourcedata', done);
+    S.detail[key] = 'ready';
+    hideLoaded();
+    if (!Object.values(S.detail).includes('loading')) showNote(null);
+  };
+  S.map.on('sourcedata', done);
+}
+
+/* The wide-view sample is hidden for regions whose full set is on the map. */
+function hideLoaded() {
+  const loaded = S.index.regions.map((tile, i) => (S.detail[tile + '_' + S.year] === 'ready' ? i : -1)).filter((i) => i >= 0);
+  S.map.setFilter('dots-overview', loaded.length ? ['!', ['in', ['get', 'r'], ['literal', loaded]]] : null);
+}
+
+function showNote(text) {
+  const el = $('map-note');
+  el.hidden = !text;
+  if (text) el.textContent = text;
+}
+
+function loadVisible() {
+  drawLegend();
+  if (S.map.getZoom() < DETAIL_ZOOM) return;
+  const b = S.map.getBounds();
+  S.data.regions.forEach((r) => {
+    const [w, s, e, n] = r.bbox;
+    const ox = Math.min(e, b.getEast()) - Math.max(w, b.getWest());
+    const oy = Math.min(n, b.getNorth()) - Math.max(s, b.getSouth());
+    if (ox <= 0 || oy <= 0) return;
+    /* Skip a region that only clips the edge of the view. */
+    const view = (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth());
+    if ((ox * oy) / view < 0.1) return;
+    loadDetail(r.tile, S.year).catch(() => { delete S.detail[r.tile + '_' + S.year]; showNote(null); });
+  });
+}
+
+function flyTo(tile) {
+  const r = S.data.regions.find((x) => x.tile === tile);
+  const meta = S.index.files[tile + '_' + S.year];
+  const bb = meta ? meta.bbox : r.bbox;
+  S.map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 40, duration: 900 });
+  if (!meta) { showNote(t('note.none') + ' ' + S.year + '.'); setTimeout(() => showNote(null), 3500); }
+}
+
+async function setYear(year) {
+  S.year = year;
+  $('year-2023').setAttribute('aria-pressed', String(year === 2023));
+  $('year-2026').setAttribute('aria-pressed', String(year === 2026));
+  S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-') && l.id !== 'dots-overview').forEach((l) => {
+    S.map.removeLayer(l.id); S.map.removeSource(l.source);
+  });
+  S.detail = {};
+  S.map.getSource('overview').setData(await loadOverview(year));
+  hideLoaded();
+  drawTable(); drawLegend(); loadVisible();
+}
+
+function setMode(mode) {
+  S.mode = mode;
+  $('mode-rank').setAttribute('aria-pressed', String(mode === 'rank'));
+  $('mode-outcome').setAttribute('aria-pressed', String(mode === 'outcome'));
+  restyleDots(); drawLegend();
+}
+
+function setBase(key) {
+  S.base = key;
+  ['sat', 'street', 'dark', 'none'].forEach((k) => $('base-' + k).setAttribute('aria-pressed', String(k === key)));
+  if (S.map.getLayer('base')) S.map.removeLayer('base');
+  if (S.map.getSource('base')) S.map.removeSource('base');
+  const src = baseSource(key);
+  if (src) {
+    S.map.addSource('base', src);
+    S.map.addLayer({ id: 'base', type: 'raster', source: 'base' }, 'dots-overview');
+  }
+}
+
+async function buildMap() {
+  const home = S.data.home_box;   // [west, south, east, north]
+  const ring = [[home[0], home[1]], [home[2], home[1]], [home[2], home[3]], [home[0], home[3]], [home[0], home[1]]];
+  const src = baseSource(S.base);
+  const style = {
+    version: 8,
+    sources: {
+      overview: { type: 'geojson', data: await loadOverview(S.year) },
+      home: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ring } } },
+    },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#0d0f12' } },
+      { id: 'dots-overview', type: 'circle', source: 'overview', paint: dotPaint() },
+      { id: 'home-line', type: 'line', source: 'home', paint: { 'line-color': '#e0a030', 'line-width': 1.5, 'line-dasharray': [3, 2] } },
+    ],
+  };
+  if (src) {
+    style.sources.base = src;
+    style.layers.splice(1, 0, { id: 'base', type: 'raster', source: 'base' });
+  }
+  S.map = new maplibregl.Map({
+    container: 'map', style, bounds: JAVA_BOUNDS, fitBoundsOptions: { padding: 20 },
+    attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false, maxZoom: 16, minZoom: 5,
+  });
+  S.map.touchZoomRotate.disableRotation();
+  S.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+  S.map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
+
+  S.data.regions.forEach((r) => {
     const el = document.createElement('div');
-    el.className = 'rm' + (c.m < 0.6 ? ' low' : '');
-    el.innerHTML = `<span class="nm">${g.short}</span> <b>${num(c.m)}</b><span class="rr">${t('map.rule')} ${num(c.r)}</span>`;
-    markers.push(new maplibregl.Marker({ element: el, anchor: ANCHOR[g.tile] || 'center', offset: [0, 0] }).setLngLat([g.lon, g.lat]).addTo(map));
+    el.className = 'region-label'; el.textContent = r.short;
+    el.addEventListener('click', () => flyTo(r.tile));
+    new maplibregl.Marker({ element: el, anchor: 'bottom-left' }).setLngLat([r.bbox[0], r.bbox[3]]).addTo(S.map);
+    S.labels.push({ el });
   });
-  $('#cut-0601').setAttribute('aria-pressed', String(S.cut === '0601'));
-  $('#cut-0630').setAttribute('aria-pressed', String(S.cut === '0630'));
-}
-function buildMaps() {
-  if (typeof maplibregl === 'undefined' || !S.data) return;
-  S.maps.forEach((mp) => mp.remove()); S.maps = []; markers = [];
-  const amber = getComputedStyle(document.documentElement).getPropertyValue('--rule').trim();
 
-  const java = new maplibregl.Map({
-    container: 'map-java', bounds: JAVA_BOUNDS, fitBoundsOptions: { padding: 10 }, attributionControl: { compact: true }, dragRotate: false,
-    style: baseStyle(
-      { home: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: rect(S.data.home_box) } } },
-      [{ id: 'home', type: 'line', source: 'home', paint: { 'line-color': amber, 'line-width': 1.5, 'line-dasharray': [3, 2] } }]),
+  const pop = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8 });
+  S.map.on('mousemove', (e) => {
+    const layers = S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-')).map((l) => l.id);
+    const hit = S.map.getZoom() >= 10 ? S.map.queryRenderedFeatures(e.point, { layers })[0] : null;
+    S.map.getCanvas().style.cursor = hit ? 'pointer' : '';
+    if (!hit) { pop.remove(); return; }
+    const p = hit.properties;
+    pop.setLngLat(hit.geometry.coordinates).setHTML(
+      t('pop.rank') + ': ' + t('leg.q')[p.q].toLowerCase() + '<br>' + t('pop.out') + ' ' + S.year + ': '
+      + (p.s ? t('leg.short').split(' (')[0].toLowerCase() : t('leg.normal').toLowerCase())).addTo(S.map);
   });
-  java.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
-  S.maps.push(java);
-  drawMarkers();
-
-  if (!S.tasik) return;
-  let lo = [180, 90], hi = [-180, -90];
-  S.tasik.cells.forEach((c) => { lo = [Math.min(lo[0], c[1]), Math.min(lo[1], c[0])]; hi = [Math.max(hi[0], c[1]), Math.max(hi[1], c[0])]; });
-  const TK_BOUNDS = [lo, hi];
-  const feats = S.tasik.cells.map((c) => ({ type: 'Feature', properties: { k: c[2] }, geometry: { type: 'Point', coordinates: [c[1], c[0]] } }));
-  const rad = (base) => ['interpolate', ['exponential', 2], ['zoom'], 9, base, 13, base * 5, 15, base * 16];
-  const tier = (id, k, color, op, base) => ({ id, type: 'circle', source: 'cells', filter: ['==', ['get', 'k'], k], paint: { 'circle-color': color, 'circle-opacity': op, 'circle-radius': rad(base) } });
-  const tk = new maplibregl.Map({
-    container: 'map-tasik', bounds: TK_BOUNDS, fitBoundsOptions: { padding: 14 }, attributionControl: { compact: true }, dragRotate: false,
-    style: baseStyle(
-      { cells: { type: 'geojson', data: { type: 'FeatureCollection', features: feats } } },
-      [tier('c0', 0, '#6c7580', 0.45, 0.9), tier('c1', 1, '#ffb000', 0.9, 1.3), tier('c2', 2, '#ff5a5f', 0.95, 1.6)]),
-  });
-  tk.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
-  S.maps.push(tk);
+  S.map.on('moveend', loadVisible);
+  new ResizeObserver(() => S.map.resize()).observe($('map'));
 }
 
-/* ---------------------------------------------------------------- boot */
-(function boot() {
-  let saved = null;
-  try { saved = localStorage.getItem('tg-theme'); } catch (e) { /* private window */ }
-  if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
-  try { const l = localStorage.getItem('tailguard-lang'); if (l === 'id' || l === 'en') S.lang = l; } catch (e) { /* private window */ }
-  $('#lang-en').addEventListener('click', () => setLang('en'));
-  $('#lang-id').addEventListener('click', () => setLang('id'));
-  $('#theme-toggle').addEventListener('click', () => { toggleTheme(); drawLead(); });
-  $('#cut-0601').addEventListener('click', () => { S.cut = '0601'; drawMarkers(); });
-  $('#cut-0630').addEventListener('click', () => { S.cut = '0630'; drawMarkers(); });
-  applyLang();
-  Promise.all([
+/* ---------------------------------------------------------------- theme */
+function setTheme(mode) {
+  document.documentElement.setAttribute('data-theme', mode);
+  try { localStorage.setItem('tg-theme', mode); } catch (e) { /* storage blocked */ }
+  syncThemeButton();
+  if (S.data) drawLead();
+}
+function syncThemeButton() {
+  const light = isLight();
+  $('theme-toggle').textContent = light ? 'Dark' : 'Light';
+  $('theme-toggle').setAttribute('aria-pressed', String(light));
+}
+
+/* ----------------------------------------------------------------- boot */
+(async function boot() {
+  try {
+    const saved = localStorage.getItem('tg-theme');
+    if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+  } catch (e) { /* storage blocked */ }
+  syncThemeButton();
+  applyText();
+
+  $('theme-toggle').addEventListener('click', () => setTheme(isLight() ? 'dark' : 'light'));
+  ['en', 'id'].forEach((l) => $('lang-' + l).addEventListener('click', () => {
+    S.lang = l;
+    try { localStorage.setItem('tailguard-lang', l); } catch (e) { /* storage blocked */ }
+    applyText();
+  }));
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key >= '1' && e.key <= '7') window.location.href = '../#' + e.key;
+  });
+
+  const [data, index] = await Promise.all([
     fetch('data/java.json').then((r) => r.json()),
-    fetch('data/tasik_2026.json').then((r) => r.json()).catch(() => null),
-  ]).then(([d, tk]) => {
-    S.data = d; S.tasik = tk;
-    applyLang();
-    buildMaps();
-  }).catch((e) => { console.error('java page: data failed to load', e); });
+    fetch('data/cells/index.json').then((r) => r.json()),
+  ]);
+  S.data = data; S.index = index;
+  applyText();
+  await buildMap();
+
+  $('mode-rank').addEventListener('click', () => setMode('rank'));
+  $('mode-outcome').addEventListener('click', () => setMode('outcome'));
+  $('year-2023').addEventListener('click', () => setYear(2023));
+  $('year-2026').addEventListener('click', () => setYear(2026));
+  ['sat', 'street', 'dark', 'none'].forEach((k) => $('base-' + k).addEventListener('click', () => setBase(k)));
+  $('zoom-all').addEventListener('click', () => S.map.fitBounds(JAVA_BOUNDS, { padding: 20, duration: 900 }));
 })();

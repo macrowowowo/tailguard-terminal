@@ -15,18 +15,19 @@ const I18N = {
     'ui.export': 'Export CSV',
     'ui.exportCsv': 'Download the fields now shown as a spreadsheet, highest risk first',
     'ui.themeToggle': 'Switch between the dark and light palette',
-    'sb.auc': 'model auc', 'sb.fields': 'fields', 'sb.labelled': 'labelled',
-    'sb.failed': 'failed', 'sb.cutoff': 'cutoff', 'sb.dataage': 'data age',
+    'sb.auc': 'Model AUC', 'sb.fields': 'fields', 'sb.labelled': 'labelled',
+    'sb.failed': 'failed', 'sb.cutoff': 'Data cutoff', 'sb.dataage': 'Latest scene',
     'sb.built': 'built',
 
+    'tab.java': 'Java test', 'tab.desa': 'Village app',
     'tab.map': 'Risk map', 'tab.book': 'Planting dates',
-    'tab.field': 'One field', 'tab.area': 'My land',
-    'tab.context': 'Conditions', 'tab.model': 'How it predicts', 'tab.evidence': 'Proof',
+    'tab.field': 'Field', 'tab.area': 'Area',
+    'tab.context': 'Conditions', 'tab.model': 'Model', 'tab.evidence': 'Evidence',
 
     'mode.risk': 'Predicted risk', 'mode.outcome': 'Actual outcome',
-    'mode.position': 'Place on canal', 'mode.height': 'Height vs canal',
+    'mode.position': 'Canal position', 'mode.height': 'Height above canal',
     'tool.select': 'Select area', 'tool.fires': 'Hazards',
-    'season.2023': '2023 drought', 'season.2026': '2026 now',
+    'season.2023': '2023 (El Niño)', 'season.2026': '2026',
     'season.label': 'season shown',
     'season.note2026': 'The season that has just finished. The model was trained on 2023 and '
       + 'scored on this one without ever seeing it.',
@@ -34,50 +35,42 @@ const I18N = {
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.topo': 'Terrain',
     'base.dark': 'Dark', 'base.none': 'Plain',
 
-    'panel.legend': 'Key', 'panel.cumulative': 'Total planted so far',
+    'panel.legend': 'Legend', 'panel.cumulative': 'Cumulative area planted',
     'panel.field': 'Field', 'panel.series': 'Time series',
-    'panel.areasel': 'The land you picked', 'panel.areacurves': 'How this land changed',
+    'panel.areasel': 'Selected area', 'panel.areacurves': 'Area time series',
     'panel.water': 'Water and weather', 'panel.air': 'Air quality and smoke',
-    'panel.hazard': 'Dangers nearby', 'panel.disc': 'How well it works',
-    'panel.feat': 'What matters most', 'panel.headtail': 'Top, middle and end of the canal',
-    'panel.robust': 'Checks and sources',
+    'panel.hazard': 'Hazards', 'panel.disc': 'Model performance',
+    'panel.feat': 'Feature importance', 'panel.headtail': 'Failure rate by canal position',
+    'panel.robust': 'Checks and limitations',
     'btn.clear': 'Clear', 'cmd.title': 'Command',
 
-    'leg.position': 'Place on the canal', 'leg.posnote': '0 is the top, 1 is the far end',
-    'leg.risk': 'Chance of failing', 'leg.quintile': 'quintile',
+    'leg.position': 'Canal position', 'leg.posnote': '0 = head, 1 = tail',
+    'leg.risk': 'Predicted risk', 'leg.quintile': 'quintile',
     'leg.highest': 'highest 20%', 'leg.norisk': 'no prediction',
     'leg.outcome': 'Actual outcome', 'leg.healthy': 'healthy', 'leg.failed': 'failed',
     'leg.never': 'never planted', 'leg.nolabel': 'not labelled',
     'leg.height': 'Height above canal', 'leg.above': 'above the canal',
     'leg.below': 'below the canal', 'leg.nopos': 'no position',
-    'leg.supply': 'canal that brings water',
-    'leg.drain': 'drain that takes water away',
+    'leg.supply': 'supply canal',
+    'leg.drain': 'drain',
     'leg.shown': 'shown', 'leg.supplykm': 'supply km', 'leg.drainkm': 'drainage km',
     'leg.onnet': 'on network', 'leg.poselev': 'position vs elevation r',
-    'leg.headnote': 'The amber ring marks the network head, the highest point of the mapped '
-      + 'supply canal graph, where gravity-fed water enters. Ditches and drains are drawn '
-      + 'dashed and excluded from the flow path, because drainage runs the opposite way. '
-      + 'Every band is encoded twice, by colour and by marker size, so the order can be read '
-      + 'without relying on colour vision. All five colours clear the 3 to 1 contrast '
-      + 'threshold against the panel.',
+    'leg.headnote': 'The ring marks the head of the supply network, the highest point on the mapped canals. Drains are dashed and are not part of the flow path. Marker size increases with risk.',
 
     'fld.none': 'No field selected',
-    'fld.nonehelp': 'Click a point on the map, or press the slash key and type a field '
-      + 'identifier such as P0001.',
+    'fld.nonehelp': 'Click a point on the map, or press / and type a field ID such as P0001.',
     'fld.id': 'field id', 'fld.lon': 'longitude', 'fld.lat': 'latitude',
-    'fld.pos': 'place on the canal', 'fld.dist': 'distance to canal', 'fld.elev': 'elevation',
+    'fld.pos': 'canal position', 'fld.dist': 'distance to canal', 'fld.elev': 'elevation',
     'fld.hac': 'height above the canal', 'fld.plant23': 'planted in 2023',
     'fld.plant22': 'planted in 2022', 'fld.pk22': 'peak NDVI 2022',
     'fld.pk23': 'peak NDVI 2023', 'fld.ratio': 'NDVI ratio', 'fld.outcome': 'outcome',
-    'fld.risk': 'chance of failing', 'fld.upstream': 'fields above that planted first',
-    'fld.reasons': 'Top reasons', 'fld.noreasons': 'Top reasons are not available until the '
-      + 'model has been trained.',
+    'fld.risk': 'predicted risk', 'fld.upstream': 'upstream fields planted earlier',
+    'fld.reasons': 'Main factors', 'fld.noreasons': 'Not available until the model has been trained.',
 
     'area.none': 'No area selected',
-    'area.nonehelp': 'Press Select area, then drag a box on the map over the land you want. '
-      + 'Everything known about the fields inside it is reported here.',
-    'area.fields': 'checked spots inside', 'area.labelled': 'labelled',
-    'area.failed': 'failed', 'area.rate': 'how many failed', 'area.never': 'never transplanted',
+    'area.nonehelp': 'Use Select area on the risk map and drag a box. This tab then summarises the sampled fields inside it.',
+    'area.fields': 'sampled fields', 'area.labelled': 'labelled',
+    'area.failed': 'failed', 'area.rate': 'failure rate', 'area.never': 'never transplanted',
     'area.meanrisk': 'mean predicted risk', 'area.maxrisk': 'highest risk field',
     'area.pos': 'canal position', 'area.elev': 'elevation', 'area.hac': 'height above canal',
     'area.dist': 'distance to canal', 'area.plant': 'transplanting dates',
@@ -85,13 +78,11 @@ const I18N = {
       + 'The sample is spaced at least 100 m apart, so a box smaller than roughly one '
       + 'hectare may contain none. Drag a larger box.',
     'area.dens': 'Sampling density is one point per',
-    'area.note': 'Every number here is measured at the sampled fields inside the box. '
-      + 'Nothing is interpolated between them.',
+    'area.note': 'All figures are measured at the sampled fields inside the box. Nothing is interpolated.',
 
-    'ctx.scope': 'Operational context only. None of this feeds the failure model, which uses '
-      + 'satellite and terrain features alone.',
-    'ctx.rain14': 'rainfall, past 14 days', 'ctx.et14': 'water the crop needed, past 14 days',
-    'ctx.bal': 'rain minus what the crop needed', 'ctx.balnote': 'Rainfall minus reference crop water demand. '
+    'ctx.scope': 'Context only. These readings are not inputs to the model, which uses satellite and terrain features.',
+    'ctx.rain14': 'rainfall, past 14 days', 'ctx.et14': 'crop water demand, past 14 days',
+    'ctx.bal': 'rainfall minus crop demand', 'ctx.balnote': 'Rainfall minus reference crop water demand. '
       + 'A negative balance is water the irrigation system has to supply.',
     'ctx.wind': 'wind today', 'ctx.tmax': 'maximum temperature',
     'ctx.pm25': 'PM2.5 now', 'ctx.pm10': 'PM10 now', 'ctx.dust': 'dust',
@@ -120,15 +111,14 @@ const I18N = {
     'ev.sens': 'Label sensitivity', 'ev.sensnote': 'failure threshold swept',
     'ev.val': 'Label validation', 'ev.valnote': 'manual check of Sentinel-2 chips',
     'ev.checked': 'points checked', 'ev.agree': 'agreement',
-    'ev.nolookahead': 'We did not peek at the future', 'ev.limits': 'Limitations',
+    'ev.nolookahead': 'Look-ahead check', 'ev.limits': 'Limitations',
     'tbl.group': 'group', 'tbl.n': 'n', 'tbl.failed': 'failed', 'tbl.rate': 'rate',
     'tbl.ci': '95% CI', 'tbl.model': 'model', 'tbl.kind': 'kind',
     'tbl.feature': 'feature', 'tbl.removed': 'feature removed', 'tbl.change': 'change',
     'tbl.ratio': 'ratio', 'tbl.nfailed': 'n failed',
-    'cmd.help': 'Type a field identifier to jump to it, or head, middle, tail, failed, '
-      + 'healthy to filter, or clear to reset. Escape closes.',
-    'cmd.ph': 'field id, or head / middle / tail / failed / healthy / clear',
-    'foot.keys': 'Keys 1 to 7 switch panels, the slash key opens the command bar',
+    'cmd.help': 'Type a field ID to open it. Type head, middle, tail, failed or healthy to filter, and clear to reset. Esc closes.',
+    'cmd.ph': 'Field ID, or head / middle / tail / failed / healthy / clear',
+    'foot.keys': 'Keys 1 to 8 switch tabs. Press / to search.',
     'missing': 'not computed yet',
   },
 
@@ -136,18 +126,19 @@ const I18N = {
     'ui.export': 'Unduh CSV',
     'ui.exportCsv': 'Unduh petak yang sedang ditampilkan sebagai lembar sebar, risiko tertinggi dahulu',
     'ui.themeToggle': 'Ganti antara tampilan gelap dan terang',
-    'sb.auc': 'auc model', 'sb.fields': 'petak', 'sb.labelled': 'berlabel',
-    'sb.failed': 'puso', 'sb.cutoff': 'batas data', 'sb.dataage': 'umur data',
+    'sb.auc': 'AUC model', 'sb.fields': 'petak', 'sb.labelled': 'berlabel',
+    'sb.failed': 'puso', 'sb.cutoff': 'Batas data', 'sb.dataage': 'Citra terbaru',
     'sb.built': 'dibuat',
 
+    'tab.java': 'Uji Jawa', 'tab.desa': 'Aplikasi desa',
     'tab.map': 'Peta risiko', 'tab.book': 'Tanggal tanam',
-    'tab.field': 'Satu petak', 'tab.area': 'Lahan saya',
-    'tab.context': 'Kondisi', 'tab.model': 'Cara memprediksi', 'tab.evidence': 'Bukti',
+    'tab.field': 'Petak', 'tab.area': 'Wilayah',
+    'tab.context': 'Kondisi', 'tab.model': 'Model', 'tab.evidence': 'Bukti',
 
     'mode.risk': 'Prediksi risiko', 'mode.outcome': 'Hasil sebenarnya',
-    'mode.position': 'Posisi saluran', 'mode.height': 'Beda tinggi saluran',
+    'mode.position': 'Posisi di saluran', 'mode.height': 'Tinggi di atas saluran',
     'tool.select': 'Pilih wilayah', 'tool.fires': 'Bencana',
-    'season.2023': '2023 kekeringan', 'season.2026': '2026 kini',
+    'season.2023': '2023 (El Niño)', 'season.2026': '2026',
     'season.label': 'musim ditampilkan',
     'season.note2026': 'Musim yang baru saja selesai. Model dilatih pada 2023 lalu diuji pada '
       + 'musim ini tanpa pernah melihatnya.',
@@ -155,51 +146,43 @@ const I18N = {
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.topo': 'Topografi',
     'base.dark': 'Gelap', 'base.none': 'Polos',
 
-    'panel.legend': 'Keterangan', 'panel.cumulative': 'Total yang sudah ditanam',
+    'panel.legend': 'Legenda', 'panel.cumulative': 'Luas tanam kumulatif',
     'panel.field': 'Petak', 'panel.series': 'Deret waktu',
-    'panel.areasel': 'Lahan yang Anda pilih', 'panel.areacurves': 'Perubahan lahan ini',
+    'panel.areasel': 'Wilayah terpilih', 'panel.areacurves': 'Deret waktu wilayah',
     'panel.water': 'Air dan cuaca', 'panel.air': 'Kualitas udara dan asap',
-    'panel.hazard': 'Bahaya di sekitar', 'panel.disc': 'Seberapa tepat',
-    'panel.feat': 'Yang paling berpengaruh', 'panel.headtail': 'Hulu, tengah dan ujung saluran',
-    'panel.robust': 'Pemeriksaan dan sumber',
+    'panel.hazard': 'Bahaya', 'panel.disc': 'Kinerja model',
+    'panel.feat': 'Pengaruh fitur', 'panel.headtail': 'Tingkat gagal menurut posisi saluran',
+    'panel.robust': 'Pemeriksaan dan keterbatasan',
     'btn.clear': 'Hapus', 'cmd.title': 'Perintah',
 
-    'leg.position': 'Posisi di saluran', 'leg.posnote': '0 paling hulu, 1 paling ujung',
-    'leg.risk': 'Peluang gagal', 'leg.quintile': 'kuintil',
+    'leg.position': 'Posisi di saluran', 'leg.posnote': '0 = hulu, 1 = hilir',
+    'leg.risk': 'Prediksi risiko', 'leg.quintile': 'kuintil',
     'leg.highest': '20% tertinggi', 'leg.norisk': 'tanpa prediksi',
     'leg.outcome': 'Hasil sebenarnya', 'leg.healthy': 'sehat', 'leg.failed': 'puso',
     'leg.never': 'tidak pernah ditanam', 'leg.nolabel': 'tanpa label',
     'leg.height': 'Tinggi terhadap saluran', 'leg.above': 'di atas saluran',
     'leg.below': 'di bawah saluran', 'leg.nopos': 'tanpa posisi',
-    'leg.supply': 'saluran pembawa air',
-    'leg.drain': 'saluran pembuang air',
+    'leg.supply': 'saluran pembawa',
+    'leg.drain': 'saluran pembuang',
     'leg.shown': 'ditampilkan', 'leg.supplykm': 'km saluran irigasi',
     'leg.drainkm': 'km saluran pembuang', 'leg.onnet': 'di jaringan',
     'leg.poselev': 'r posisi dan elevasi',
-    'leg.headnote': 'Lingkaran kuning menandai hulu jaringan, yaitu titik tertinggi pada '
-      + 'saluran irigasi yang terpetakan, tempat air masuk secara gravitasi. Saluran '
-      + 'pembuang digambar putus-putus dan tidak dipakai dalam jalur aliran, karena arah '
-      + 'alirannya berlawanan. Setiap kelas ditandai dua kali, lewat warna dan lewat ukuran '
-      + 'titik, sehingga urutannya tetap terbaca tanpa bergantung pada penglihatan warna. '
-      + 'Kelima warna memenuhi ambang kontras 3 banding 1 terhadap panel.',
+    'leg.headnote': 'Lingkaran menandai hulu jaringan irigasi, yaitu titik tertinggi pada saluran yang terpetakan. Saluran pembuang digambar putus-putus dan tidak termasuk jalur aliran. Ukuran titik membesar sesuai risiko.',
 
     'fld.none': 'Belum ada petak dipilih',
-    'fld.nonehelp': 'Klik satu titik pada peta, atau tekan tombol garis miring lalu ketik '
-      + 'nomor petak seperti P0001.',
+    'fld.nonehelp': 'Klik satu titik di peta, atau tekan / lalu ketik ID petak, misalnya P0001.',
     'fld.id': 'nomor petak', 'fld.lon': 'bujur', 'fld.lat': 'lintang',
     'fld.pos': 'posisi di saluran', 'fld.dist': 'jarak ke saluran', 'fld.elev': 'elevasi',
     'fld.hac': 'tinggi terhadap saluran', 'fld.plant23': 'tanam 2023',
     'fld.plant22': 'tanam 2022', 'fld.pk22': 'puncak NDVI 2022',
     'fld.pk23': 'puncak NDVI 2023', 'fld.ratio': 'rasio NDVI', 'fld.outcome': 'hasil',
-    'fld.risk': 'peluang gagal', 'fld.upstream': 'petak di atas yang tanam dulu',
-    'fld.reasons': 'Alasan utama', 'fld.noreasons': 'Alasan utama belum tersedia sebelum '
-      + 'model dilatih.',
+    'fld.risk': 'prediksi risiko', 'fld.upstream': 'petak hulu yang tanam lebih dulu',
+    'fld.reasons': 'Faktor utama', 'fld.noreasons': 'Belum tersedia sebelum model dilatih.',
 
     'area.none': 'Belum ada wilayah dipilih',
-    'area.nonehelp': 'Tekan Pilih wilayah, lalu seret kotak pada peta di atas lahan yang '
-      + 'ingin dilihat. Semua yang diketahui tentang petak di dalamnya akan dilaporkan di sini.',
-    'area.fields': 'titik yang diperiksa', 'area.labelled': 'berlabel',
-    'area.failed': 'puso', 'area.rate': 'tingkat kegagalan',
+    'area.nonehelp': 'Gunakan Pilih wilayah di peta risiko lalu seret kotak. Tab ini merangkum petak contoh di dalamnya.',
+    'area.fields': 'petak contoh', 'area.labelled': 'berlabel',
+    'area.failed': 'puso', 'area.rate': 'tingkat gagal',
     'area.never': 'tidak tertanam', 'area.meanrisk': 'rata-rata prediksi risiko',
     'area.maxrisk': 'petak paling berisiko', 'area.pos': 'posisi di saluran',
     'area.elev': 'elevasi', 'area.hac': 'tinggi terhadap saluran',
@@ -209,14 +192,12 @@ const I18N = {
       + 'minimal 100 m, jadi kotak yang lebih kecil dari sekitar satu hektar bisa saja '
       + 'kosong. Seret kotak yang lebih besar.',
     'area.dens': 'Kerapatan contoh adalah satu titik per',
-    'area.note': 'Semua angka di sini diukur pada petak contoh di dalam kotak. Tidak ada '
-      + 'nilai yang diinterpolasi di antaranya.',
+    'area.note': 'Semua angka diukur pada petak contoh di dalam kotak. Tidak ada interpolasi.',
 
-    'ctx.scope': 'Hanya konteks lapangan. Tidak satu pun dari ini menjadi masukan model '
-      + 'prediksi, yang hanya memakai fitur satelit dan rupa bumi.',
+    'ctx.scope': 'Hanya konteks. Data ini bukan masukan model; model memakai fitur satelit dan medan.',
     'ctx.rain14': 'curah hujan, 14 hari terakhir',
-    'ctx.et14': 'air yang dibutuhkan tanaman, 14 hari terakhir',
-    'ctx.bal': 'hujan dikurangi kebutuhan tanaman', 'ctx.balnote': 'Curah hujan dikurangi kebutuhan air tanaman '
+    'ctx.et14': 'kebutuhan air tanaman, 14 hari terakhir',
+    'ctx.bal': 'curah hujan dikurangi kebutuhan tanaman', 'ctx.balnote': 'Curah hujan dikurangi kebutuhan air tanaman '
       + 'acuan. Neraca negatif adalah air yang harus dipasok jaringan irigasi.',
     'ctx.wind': 'angin hari ini', 'ctx.tmax': 'suhu maksimum',
     'ctx.pm25': 'PM2.5 sekarang', 'ctx.pm10': 'PM10 sekarang', 'ctx.dust': 'debu',
@@ -245,15 +226,14 @@ const I18N = {
     'ev.sens': 'Kepekaan label', 'ev.sensnote': 'ambang kegagalan diubah-ubah',
     'ev.val': 'Pemeriksaan label', 'ev.valnote': 'pemeriksaan manual citra Sentinel-2',
     'ev.checked': 'titik diperiksa', 'ev.agree': 'kesesuaian',
-    'ev.nolookahead': 'Pemeriksaan tanpa bocoran masa depan', 'ev.limits': 'Keterbatasan',
+    'ev.nolookahead': 'Pemeriksaan kebocoran data', 'ev.limits': 'Keterbatasan',
     'tbl.group': 'kelompok', 'tbl.n': 'n', 'tbl.failed': 'puso', 'tbl.rate': 'tingkat',
     'tbl.ci': 'SK 95%', 'tbl.model': 'model', 'tbl.kind': 'jenis',
     'tbl.feature': 'fitur', 'tbl.removed': 'fitur dihapus', 'tbl.change': 'perubahan',
     'tbl.ratio': 'rasio', 'tbl.nfailed': 'jumlah puso',
-    'cmd.help': 'Ketik nomor petak untuk melompat ke sana, atau head, middle, tail, failed, '
-      + 'healthy untuk menyaring, atau clear untuk mengatur ulang. Escape menutup.',
-    'cmd.ph': 'nomor petak, atau head / middle / tail / failed / healthy / clear',
-    'foot.keys': 'Tombol 1 sampai 7 berpindah panel, tombol garis miring membuka perintah',
+    'cmd.help': 'Ketik ID petak untuk membukanya. Ketik head, middle, tail, failed atau healthy untuk menyaring, dan clear untuk mengatur ulang. Esc menutup.',
+    'cmd.ph': 'ID petak, atau head / middle / tail / failed / healthy / clear',
+    'foot.keys': 'Tombol 1 sampai 8 berpindah tab. Tekan / untuk mencari.',
     'missing': 'belum dihitung',
   },
 };

@@ -1,67 +1,53 @@
-/* Java-wide test page. Reuses the terminal's styles.css and theme.css;
-   only layout and the two series colours are defined here. */
-:root { --model: #4aa3ff; --rule: #ffb000; --band: rgba(74,163,255,0.16); --shade: rgba(255,255,255,0.045); }
-:root[data-theme="light"] { --model: #0b63c4; --rule: #a35c00; --band: rgba(11,99,196,0.14); --shade: rgba(0,0,0,0.05); }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) { --model: #0b63c4; --rule: #a35c00; --band: rgba(11,99,196,0.14); --shade: rgba(0,0,0,0.05); }
+/* Java test page. Uses the same shell as the main site (styles.css,
+   theme.css, ui.css); only the page-specific pieces are here. */
+
+#panel-java { grid-template-columns: minmax(0, 1fr) 420px; }
+#panel-java .ph { flex-wrap: wrap; row-gap: 6px; }
+#panel-java .ph .right { margin-left: 0; flex-basis: 100%; flex-wrap: wrap; gap: 6px; }
+#panel-java .ph .gap { width: 10px; }
+
+#panel-java .body.nopad { position: relative; }
+#map { width: 100%; height: 100%; }
+#map-note {
+  position: absolute; left: 12px; bottom: 12px; z-index: 2;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line-bright);
+  border-radius: 4px; padding: 4px 10px; font-size: 12.5px;
 }
 
-body.javapage { height: auto; min-height: 100vh; overflow: auto; display: block; }
-#statusbar { min-height: 28px; position: sticky; top: 0; z-index: 5; }
-.jgrid {
-  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 8px; padding: 8px; max-width: 1500px; margin: 0 auto;
-  height: auto; overflow: visible;
+#side .body { padding: 12px 14px 24px; }
+#side h3 {
+  margin: 22px 0 8px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-family: var(--display); font-size: 13px; font-weight: 500; color: var(--text-hi);
 }
-.jgrid .box { display: block; }
-.jgrid .box > .body { overflow: visible; }
-.span2 { grid-column: 1 / -1; }
-@media (max-width: 900px) { .jgrid { grid-template-columns: minmax(0, 1fr); } }
+#side .note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--faint); }
+#side ul.plain { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text); }
+#side ul.plain li { margin-bottom: 6px; }
 
-.hl .lede { font-size: 19px; line-height: 1.35; margin: 2px 0 12px; max-width: 70ch; color: var(--text); }
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 900px) { .tiles { grid-template-columns: minmax(0, 1fr); } }
-.tile { border: 1px solid var(--line-bright); padding: 10px 12px; background: var(--panel-alt); }
-.tile .big { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 34px; font-weight: 600; line-height: 1.1; }
-.tile .big .m { color: var(--model); }
-.tile .big .r { color: var(--rule); }
-.tile .big .vs { font-size: 13px; color: var(--faint); margin: 0 8px; font-weight: 400; }
-.tile .cap { font-size: 12.5px; color: var(--dim); margin-top: 4px; }
-.tile .cap b { color: var(--text); }
-.tile.note .cap { margin-top: 0; }
+#legend .row { gap: 10px; padding: 2px 0; }
+#legend .dot { border-radius: 50%; flex: none; display: inline-block; }
+#legend .slot { width: 18px; display: inline-flex; justify-content: center; }
+#legend .line { width: 18px; height: 0; border-top: 2px dashed var(--warn); display: inline-block; }
 
-.jmap { height: 440px; width: 100%; background: var(--panel-alt); }
-.jmap.tall { height: 460px; }
-.rm { font-family: var(--mono); font-size: 11px; line-height: 1.25; text-align: left; white-space: nowrap;
-      background: var(--panel); color: var(--text); border: 1px solid var(--line-ctl); padding: 2px 6px; }
-.rm b { font-size: 14px; color: var(--model); }
-.rm .rr { display: block; color: var(--rule); font-size: 10px; }
-.rm .nm { color: var(--dim); }
-.rm.low b { color: var(--dim); }
+#region-table td, #region-table th { padding: 4px 6px 4px 0; }
+#region-table td.num { padding-right: 6px; white-space: nowrap; }
+#region-table .rule { color: var(--faint); }
+#region-table tbody tr { cursor: pointer; }
+#region-table tbody tr.mean { cursor: default; font-weight: 600; }
+#region-table tbody tr.mean td { border-top: 1px solid var(--line-bright); }
 
 #lead-chart svg { width: 100%; height: auto; display: block; }
-#lead-chart text { font-family: var(--mono); font-size: 11px; fill: var(--dim); }
-#lead-chart .val { font-size: 12px; font-weight: 600; }
-.fine { font-size: 11.5px; color: var(--faint); margin: 8px 0 0; max-width: 80ch; }
+#lead-chart text { font-family: var(--sans); font-size: 11.5px; fill: var(--faint); }
+#lead-chart text.val { font-weight: 600; fill: var(--text-hi); }
 
-table.t td.pair { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-table.t td.pair .m { color: var(--model); font-weight: 600; }
-table.t td.pair .r { color: var(--rule); }
-table.t td.pair .sl { color: var(--faint); margin: 0 3px; }
+.region-label {
+  font-family: var(--sans); font-size: 12px; font-weight: 600; color: #fff;
+  background: rgba(20, 22, 25, 0.78); padding: 1px 7px; border-radius: 3px;
+  cursor: pointer; white-space: nowrap;
+}
+.region-label.home { font-weight: 400; cursor: default; }
 
-ul.limits, ol.how { margin: 0; padding-left: 18px; font-size: 12.5px; color: var(--dim); }
-ul.limits li, ol.how li { margin: 0 0 6px; }
-ul.limits b { color: var(--text); }
-h3.sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-         color: var(--text); margin: 14px 0 8px; padding-top: 10px; border-top: 1px solid var(--line); }
-
-.tk { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 12px; }
-@media (max-width: 900px) { .tk { grid-template-columns: minmax(0, 1fr); } }
-.tkside p { font-size: 12.5px; color: var(--dim); margin: 10px 0 0; }
-.tkside .kv dd { color: var(--text); }
-.legend { margin-top: 12px; font-size: 12px; color: var(--dim); display: grid; gap: 4px; }
-.legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
-.dot.t2 { background: #ff5a5f; } .dot.t1 { background: #ffb000; } .dot.t0 { background: #6c7580; }
-
-.jfoot { max-width: 1500px; margin: 0 auto; padding: 4px 10px 18px; display: grid; gap: 3px;
-         font-family: var(--mono); font-size: 10px; color: var(--faint); }
+@media (max-width: 1000px) {
+  body { height: auto; overflow: auto; }
+  #panel-java { position: static; grid-template-columns: minmax(0, 1fr); }
+  #panel-java .body.nopad { height: 62vh; }
+}

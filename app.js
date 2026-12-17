@@ -118,8 +118,7 @@ function rerenderAll() {
 
 function renderStatus() {
   const m = S.manifest;
-  $('sb-area').textContent = 'INDRAMAYU / ' + S.season + ' DRY SEASON / '
-    + String(m.aoi_name).toUpperCase();
+  $('sb-area').textContent = 'Indramayu, ' + S.season + ' dry season';
   $('sb-area').title = t(S.season === '2026' ? 'season.note2026' : 'season.note2023');
   $('sb-n').textContent = m.n_points;
   $('sb-cutoff').textContent = m.feature_cutoff;
@@ -128,8 +127,9 @@ function renderStatus() {
   const el = $('sb-auc');
   if (best && isNum(best.auc)) {
     el.classList.remove('missing');
-    const ci = best.ci95 ? ' [' + fmt(best.ci95[0], 3) + CI_SEP + fmt(best.ci95[1], 3) + ']' : '';
-    el.innerHTML = esc(best.model) + ' ' + fmt(best.auc, 3) + ci;
+    const ci = best.ci95 ? ' (' + fmt(best.ci95[0], 3) + CI_SEP + fmt(best.ci95[1], 3) + ')' : '';
+    el.textContent = fmt(best.auc, 3) + ci;
+    el.title = best.model;
   } else {
     el.innerHTML = cell(null, why('model.json'));
   }
@@ -147,15 +147,15 @@ function renderStatus() {
   const dd = m.data_dates || {};
   const latest = [dd.sentinel1_last, dd.sentinel2_last].filter(Boolean).sort().pop();
   if (latest) {
-    const days = Math.round((Date.now() - Date.parse(latest + 'T00:00:00Z')) / 86400000);
-    $('sb-datadate').textContent = latest + '  (' + days + 'd)';
+    $('sb-datadate').textContent = latest;
     $('sb-datadate').title = 'Latest usable scene over this area. Sentinel-1 '
       + (dd.sentinel1_last || 'none') + ', Sentinel-2 ' + (dd.sentinel2_last || 'none')
       + '. Free Sentinel data is published with a lag of a few days.';
   } else {
     $('sb-datadate').textContent = '-';
   }
-  $('sb-built').textContent = m.generated_utc.replace('T', ' ').replace('+00:00', 'Z');
+  const built = $('sb-built');
+  if (built) built.textContent = m.generated_utc.replace('T', ' ').replace('+00:00', 'Z');
   $('foot-build').textContent = 'build ' + m.generated_utc.slice(0, 16).replace('T', ' ') + 'Z';
 }
 
@@ -586,8 +586,8 @@ const AXIS = {
   stroke: '#8a929d',
   grid: { stroke: '#1b1f25', width: 1 },
   ticks: { stroke: '#2f353e', width: 1 },
-  font: '10px "IBM Plex Mono", monospace',
-  labelFont: '10px "IBM Plex Mono", monospace',
+  font: '11px "Source Sans 3", sans-serif',
+  labelFont: '11px "Source Sans 3", sans-serif',
   labelSize: 22,
 };
 
@@ -781,7 +781,7 @@ function renderField() {
           c.stroke();
           c.setLineDash([]);
           c.fillStyle = '#ffb000';
-          c.font = '10px "IBM Plex Mono", monospace';
+          c.font = '11px "Source Sans 3", sans-serif';
           c.fillText('planted DOY ' + pd, x + 4, u.bbox.top + 11);
           c.restore();
         }],
@@ -949,8 +949,7 @@ function renderEvidence() {
     + kv('points checked', cell(lv ? lv.n_checked : null, lvWhy))
     + kv('agreement', cell(lv && isNum(lv.accuracy) ? fmt(lv.accuracy * 100, 1) + '%' : null, lvWhy))
     + '</dl>'
-    + '<div class="ph" style="padding:12px 0 4px;background:none"><h2>No-lookahead check</h2>'
-    + '<span class="src">results/evidence.json</span></div>'
+    + '<div class="ph" style="padding:12px 0 4px;background:none"><h2>' + esc(t('ev.nolookahead')) + '</h2></div>'
     + '<p style="font-size:11.5px;line-height:1.7;color:var(--dim);margin:4px 0">'
     + esc((E.leakage_check || {}).statement || 'not recorded') + '</p>'
     + '<div class="ph" style="padding:12px 0 4px;background:none"><h2>Limitations</h2></div>'
@@ -1235,7 +1234,7 @@ function renderContext() {
     + kv(t('ctx.fetched'), C.generated_utc
         ? esc(C.generated_utc.replace('T', ' ').replace('+00:00', 'Z')) : cell(null))
     + kv(t('ctx.age'), ageH === null ? cell(null)
-        : '<span style="color:' + (stale ? 'var(--amber)' : 'var(--ok)') + '">'
+        : '<span style="color:' + (stale ? 'var(--warn)' : 'var(--ok)') + '">'
           + (ageH < 1 ? Math.round(ageH * 60) + ' min' : ageH.toFixed(1) + ' h') + '</span>')
     + '</dl>'
     + (stale ? note(t('ctx.stale')) : note(t('ctx.snapshot')));
@@ -1278,7 +1277,7 @@ function renderContext() {
     if (a) {
       const ratio = a.pm2_5_vs_who;
       const col = ratio == null ? 'inherit' : (ratio > 3 ? 'var(--bad)'
-        : ratio > 1 ? 'var(--amber)' : 'var(--ok)');
+        : ratio > 1 ? 'var(--warn)' : 'var(--ok)');
       html += kv(t('ctx.pm25'), '<span style="color:' + col + '">'
           + cell(a.pm2_5_now) + ' ug/m3</span>')
         + kv(t('ctx.whoratio'), cell(ratio ? ratio + 'x' : null))
@@ -1391,7 +1390,7 @@ function applyCommand(raw) {
       selectField(hit.point_id, true);
     } else {
       S.filter = { kind: 'none', value: q };
-      note = 'NO MATCH FOR ' + raw.trim().toUpperCase();
+      note = 'No match for ' + raw.trim();
     }
   }
   const chip = $('filterchip');
@@ -1400,7 +1399,7 @@ function applyCommand(raw) {
     chip.textContent = note + '  (/clear)';
   } else if (S.filter) {
     chip.hidden = false;
-    chip.textContent = 'FILTER ' + S.filter.value.toUpperCase() + '   (/clear)';
+    chip.textContent = 'Filter: ' + S.filter.value + '   (/clear)';
   } else {
     chip.hidden = true;
   }
@@ -1566,6 +1565,7 @@ function wire() {
     }
     if (e.key === '/') { e.preventDefault(); open(); return; }
     if (e.key === 'Escape') { close(); return; }
+    if (e.key === '8') { window.location.href = 'java/'; return; }
     const i = ['1', '2', '3', '4', '5', '6', '7'].indexOf(e.key);
     if (i >= 0) showPanel(PANELS[i]);
   });
@@ -1575,3 +1575,8 @@ function wire() {
 
 wire();
 load();
+/* A link such as index.html#6 opens that tab. The Java test page uses this. */
+(() => {
+  const n = Number((window.location.hash || '').slice(1));
+  if (n >= 1 && n <= PANELS.length) showPanel(PANELS[n - 1]);
+})();

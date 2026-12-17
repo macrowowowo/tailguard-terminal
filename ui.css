@@ -1,0 +1,194 @@
+@import url('https://fonts.googleapis.com/css2?family=Lexend:wght@500;600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Code+Pro:wght@400;500&display=swap');
+
+/* TailGuard interface layer. Loaded last, after styles.css and theme.css.
+   The decisions behind it are written down in DESIGN.md.
+   Lexend for titles, Source Sans 3 for everything else, sentence case, no
+   tracking. Colour is kept for the data; the interface is grey with one
+   teal for the control that is switched on. */
+
+:root {
+  --sans: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: "Lexend", "Source Sans 3", -apple-system, "Segoe UI", sans-serif;
+  --mono: var(--sans);
+  --code: "Source Code Pro", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --fs-1: 11.5px;
+  --fs-2: 12.5px;
+  --fs-3: 13px;
+  --fs-4: 13.5px;
+  --fs-5: 15px;
+  --lh-3: 1.5;
+  --tr-1: 0;
+  --tr-2: 0;
+  --tr-3: 0;
+  --tr-4: 0;
+  --row-h: 24px;
+  --ctl-h: 24px;
+  --head-h: 32px;
+
+  --bg: #141619;
+  --panel: #1b1e22;
+  --panel-alt: #181a1e;
+  --sunk: #16181b;
+  --row-hover: #23272c;
+  --row-sel: #1a2c31;
+  --text: #d5d9de;
+  --text-hi: #f1f3f5;
+  --dim: #a4abb4;
+  --faint: #8a919b;
+  --null: #6f7782;
+  --line-soft: #23262b;
+  --line: #2b2f35;
+  --line-bright: #383d45;
+  --line-strong: #40464f;
+  --line-ctl: #59616c;
+
+  /* The accent. The variables keep their old names because styles.css and
+     theme.css refer to them throughout. */
+  --amber: #6fc3d3;
+  --amber-edge: #3f8794;
+  --amber-dim: #2b5a63;
+  --amber-wash: rgba(111, 195, 211, 0.13);
+  --amber-ink: #93d4e1;
+  --warn: #e0a030;
+
+  --chart-grid: #23262b;
+  --chart-tick: #383d45;
+  --radius: 4px;
+}
+
+:root[data-theme="light"] {
+  --bg: #f2f3f5;  --panel: #ffffff;  --panel-alt: #f7f8f9;  --sunk: #f0f1f3;
+  --row-hover: #f0f2f5;  --row-sel: #e1f0f3;
+  --text: #22262b;  --text-hi: #0e1114;  --dim: #515964;  --faint: #69717c;
+  --null: #98a0aa;
+  --line-soft: #eceef1;  --line: #dfe2e6;  --line-bright: #cdd2d8;
+  --line-strong: #bcc2ca;  --line-ctl: #8f97a2;
+  --amber: #0f6b7d;  --amber-edge: #6fa9b5;  --amber-dim: #bcd9df;
+  --amber-wash: rgba(15, 107, 125, 0.09);  --amber-ink: #0c5868;
+  --warn: #a86400;
+  --chart-grid: #eceef1;  --chart-tick: #cdd2d8;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f2f3f5;  --panel: #ffffff;  --panel-alt: #f7f8f9;  --sunk: #f0f1f3;
+    --row-hover: #f0f2f5;  --row-sel: #e1f0f3;
+    --text: #22262b;  --text-hi: #0e1114;  --dim: #515964;  --faint: #69717c;
+    --null: #98a0aa;
+    --line-soft: #eceef1;  --line: #dfe2e6;  --line-bright: #cdd2d8;
+    --line-strong: #bcc2ca;  --line-ctl: #8f97a2;
+    --amber: #0f6b7d;  --amber-edge: #6fa9b5;  --amber-dim: #bcd9df;
+    --amber-wash: rgba(15, 107, 125, 0.09);  --amber-ink: #0c5868;
+    --warn: #a86400;
+    --chart-grid: #eceef1;  --chart-tick: #cdd2d8;
+  }
+}
+
+html, body { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+body { grid-template-rows: 36px 36px 1fr 26px; }
+
+/* Sentence case everywhere. Labels written in lower case get a capital. */
+#statusbar .k, #tabs button, #tabs a, #tabs .filterchip, .ph h2, .ph .src, .btn,
+table.t th, .kv dt, .empty .tag, #cmdbox .hd, .legend .row, footer {
+  text-transform: none;
+  letter-spacing: 0;
+}
+table.t th::first-letter, .kv dt::first-letter, .ph .src::first-letter { text-transform: uppercase; }
+#statusbar .k { display: inline-block; }
+#statusbar .k::first-letter { text-transform: uppercase; }
+
+/* Status bar */
+#statusbar { font-size: var(--fs-2); background: var(--panel); }
+#statusbar .cell { padding: 0 14px; border-right: 1px solid var(--line-soft); }
+#statusbar .brand {
+  font-family: var(--display);
+  color: var(--text-hi); font-weight: 600; font-size: 14px; letter-spacing: 0;
+  padding-right: 16px;
+}
+#statusbar .k { font-size: var(--fs-1); color: var(--faint); }
+#statusbar .v { font-size: var(--fs-2); color: var(--text); }
+#statusbar .v.missing { border-bottom: none; }
+
+/* Tabs */
+#tabs { background: var(--panel); }
+#tabs button, #tabs a.tab {
+  font-family: var(--sans); font-size: 13.5px; font-weight: 500;
+  padding: 0 14px; gap: 7px; color: var(--dim);
+  border-right: none; text-decoration: none;
+  display: flex; align-items: center; height: 100%;
+}
+#tabs a.tab:hover { color: var(--text-hi); background: var(--row-hover); }
+#tabs button[aria-selected="true"], #tabs a.tab[aria-current="page"] {
+  color: var(--text-hi); background: transparent;
+  box-shadow: inset 0 -2px 0 var(--amber);
+}
+#tabs button .idx, #tabs a.tab .idx {
+  min-width: 0; height: auto; padding: 0; border: none; background: none;
+  font-size: 11px; font-weight: 400; color: var(--null);
+}
+#tabs button[aria-selected="true"] .idx, #tabs a.tab[aria-current="page"] .idx {
+  color: var(--faint); background: none; border: none;
+}
+#tabs .tabsep { width: 1px; background: var(--line); margin: 9px 6px; }
+#tabs .filterchip { font-size: var(--fs-1); border-radius: 12px; padding: 0 10px; }
+
+/* Panel headers */
+.ph { align-items: center; padding: 6px 12px; background: var(--panel); min-height: var(--head-h); }
+.ph h2 { font-family: var(--display); font-size: 13px; font-weight: 500; color: var(--text-hi); }
+.ph .src { font-family: var(--sans); font-size: var(--fs-1); color: var(--faint); }
+
+/* Controls */
+.btn {
+  font-family: var(--sans); font-size: 12.5px; font-weight: 500;
+  height: var(--ctl-h); padding: 0 9px; border-radius: var(--radius);
+  background: var(--panel); border: 1px solid var(--line-bright); color: var(--text);
+}
+.btn:hover:not(:disabled) { background: var(--row-hover); border-color: var(--line-ctl); }
+.btn[aria-pressed="true"] {
+  color: var(--amber-ink); background: var(--amber-wash); border-color: var(--amber-edge);
+}
+.btn:active:not(:disabled) { background: var(--sunk); }
+:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--amber); }
+#tabs button:focus-visible, #tabs a.tab:focus-visible { box-shadow: inset 0 0 0 2px var(--amber); }
+
+/* A selected row is marked by its fill alone. */
+table.t tr.sel td, table.t tr.sel td:first-child { box-shadow: none; }
+
+/* Tables and lists */
+table.t { font-size: var(--fs-3); }
+table.t th { font-family: var(--sans); font-size: var(--fs-1); font-weight: 600; color: var(--faint); }
+table.t td { font-family: var(--sans); }
+.kv { font-size: var(--fs-3); }
+.kv dt { font-family: var(--sans); font-size: var(--fs-2); color: var(--faint); }
+.kv dd { font-family: var(--sans); color: var(--text-hi); }
+.legend .row { font-family: var(--sans); font-size: var(--fs-2); color: var(--text); }
+.legend .sw { border-color: transparent; border-radius: 2px; }
+
+.empty .tag {
+  font-family: var(--sans); font-size: var(--fs-3); font-weight: 600;
+  color: var(--text); border: none; padding: 0;
+}
+.empty p { font-size: var(--fs-3); }
+.missing { font-family: var(--sans); }
+
+/* Map */
+.maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib a { font-family: var(--sans) !important; font-size: 10.5px !important; }
+.maplibregl-popup-content {
+  font-family: var(--sans); font-size: var(--fs-2); border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+
+/* Command bar */
+#cmdbox { border: 1px solid var(--line-ctl); border-radius: 8px; overflow: hidden; }
+#cmdbox .hd { font-family: var(--sans); font-size: var(--fs-2); font-weight: 600; color: var(--dim); }
+#cmdinput { font-family: var(--code); }
+#cmdhelp { font-family: var(--sans); font-size: var(--fs-2); }
+
+footer { font-family: var(--sans); font-size: var(--fs-1); }
+footer a:hover { color: var(--amber-ink); }
+.uplot { font-family: var(--sans) !important; }
+.u-legend { font-size: 12px !important; }
+
+/* The map toolbar wraps under its title instead of squeezing beside it. */
+#panel-map .ph { flex-wrap: wrap; row-gap: 6px; }
+#panel-map .ph .right { margin-left: 0; flex-basis: 100%; flex-wrap: wrap; gap: 6px; }

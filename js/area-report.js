@@ -675,8 +675,8 @@
       stroke: '#8a929d',
       grid: { stroke: '#1b1f25', width: 1 },
       ticks: { stroke: '#2f353e', width: 1 },
-      font: '10px "IBM Plex Mono", monospace',
-      labelFont: '10px "IBM Plex Mono", monospace',
+      font: '11px "Source Sans 3", sans-serif',
+      labelFont: '11px "Source Sans 3", sans-serif',
       labelSize: 22,
     };
     return Object.assign({}, base, extra || {});
@@ -1136,7 +1136,7 @@
       '.ar-sec{border:1px solid var(--line);background:var(--panel)}',
       '.ar-sec > .ph{border-bottom:1px solid var(--line);background:var(--panel-alt)}',
       '.ar-sec > .ph h2{font-family:var(--mono);font-size:11px;font-weight:600;',
-      'letter-spacing:.14em;text-transform:uppercase;color:var(--text);margin:0}',
+      'color:var(--text);margin:0}',
       '.ar-ico{display:inline-flex;align-self:center;color:var(--amber)}',
       '.ar-svg{display:block}',
       '.ar-body{padding:10px}',
@@ -1144,8 +1144,8 @@
       '.ar-grid3{display:grid;gap:1px;background:var(--line);',
       'grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}',
       '.ar-cellbox{background:var(--panel);padding:10px}',
-      '.ar-sub{font-family:var(--mono);font-size:10px;letter-spacing:.1em;',
-      'text-transform:uppercase;color:var(--amber);border-bottom:1px solid var(--amber-dim);',
+      '.ar-sub{font-family:var(--mono);font-size:10px;',
+      'color:var(--amber);border-bottom:1px solid var(--amber-dim);',
       'padding-bottom:3px;margin:0 0 8px}',
       '.ar-note{color:var(--faint);font-size:11px;line-height:1.6;margin:8px 0 0;max-width:72ch}',
       '.ar-say{color:var(--text);font-size:12px;line-height:1.65;margin:6px 0 0;max-width:72ch}',
@@ -1154,27 +1154,27 @@
       '.ar-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;',
       'padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px}',
       '.ar-f{display:flex;flex-direction:column;gap:4px}',
-      '.ar-f label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;',
-      'text-transform:uppercase;color:var(--faint)}',
+      '.ar-f label{font-family:var(--mono);font-size:10px;',
+      'color:var(--faint)}',
       '.ar-f select,.ar-f input{background:#151a20;color:var(--text);',
       'border:1px solid var(--line-ctl);font-family:var(--mono);font-size:12px;',
       'padding:4px 6px;min-width:150px;border-radius:0}',
       '.ar-f input{min-width:110px}',
       '.ar-score{display:flex;align-items:baseline;gap:8px;font-family:var(--mono)}',
       '.ar-score b{font-size:22px;font-variant-numeric:tabular-nums;color:var(--text)}',
-      '.ar-score span{font-size:10px;letter-spacing:.1em;text-transform:uppercase;',
+      '.ar-score span{font-size:10px;',
       'color:var(--faint)}',
       '.ar-bar{height:6px;background:#1a1f26;border:1px solid var(--line);margin-top:6px}',
       '.ar-bar i{display:block;height:100%}',
-      '.ar-verdict{border-left:2px solid var(--amber);padding:6px 0 6px 10px;margin-top:10px;',
+      '.ar-verdict{padding:6px 0;margin-top:10px;',
       'font-size:13px;line-height:1.55;color:var(--text)}',
       '.ar-big{font-family:var(--mono);font-size:15px;line-height:1.7;color:var(--text);',
       'max-width:78ch;font-variant-numeric:tabular-nums}',
       '.ar-chip{display:inline-block;font-family:var(--mono);font-size:10px;',
-      'letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line-bright);',
+      'border:1px solid var(--line-bright);',
       'color:var(--dim);padding:1px 6px;margin-right:6px}',
       '.ar-load{display:flex;align-items:center;gap:10px;font-family:var(--mono);',
-      'font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}',
+      'font-size:11px;color:var(--amber)}',
       '.ar-load i{display:block;width:34px;height:4px;background:var(--line);',
       'position:relative;overflow:hidden}',
       '.ar-load i::after{content:"";position:absolute;inset:0;width:40%;',
@@ -1623,7 +1623,7 @@
         : cell(null, T('s3.nopast'))));
       if (isNum(ytd) && isNum(usual)) {
         const diff = ytd - usual;
-        const colr = diff < 0 ? 'var(--amber)' : 'var(--ok)';
+        const colr = diff < 0 ? 'var(--warn)' : 'var(--ok)';
         rows.push(kv(T('s3.ytddiff'), '<span style="color:' + colr + '">'
           + (diff > 0 ? '+' : '') + fmt(diff, 0) + ' mm</span>'));
       }
@@ -1758,7 +1758,7 @@
     if (/unsuit|not suit|too |poor|bad|fail|outside|tidak|buruk|kurang|terlalu/.test(v)) {
       return 'var(--bad)';
     }
-    if (/marginal|border|near|fair|ok\b|cukup|sedang|agak|hampir/.test(v)) return 'var(--amber)';
+    if (/marginal|border|near|fair|ok\b|cukup|sedang|agak|hampir/.test(v)) return 'var(--warn)';
     if (/good|ideal|optimal|best|suitable|within|yes|cocok|baik|sesuai|dalam/.test(v)) {
       return 'var(--ok)';
     }
@@ -1818,7 +1818,7 @@
     let html = '';
 
     if (sc) {
-      const colr = sc.pct >= 75 ? 'var(--ok)' : (sc.pct >= 50 ? 'var(--amber)' : 'var(--bad)');
+      const colr = sc.pct >= 75 ? 'var(--ok)' : (sc.pct >= 50 ? 'var(--warn)' : 'var(--bad)');
       html += '<div class="ar-score"><b>' + fmt(sc.pct, 0) + '</b><span>/ 100 '
         + esc(T('s5.score')) + '</span></div>'
         + '<div class="ar-bar"><i style="width:' + Math.max(0, Math.min(100, sc.pct)).toFixed(0)
@@ -1852,7 +1852,7 @@
         + '</tbody></table>';
     }
     if (suit && suit.limiting) {
-      html += dl([kv(T('s5.limiting'), '<span style="color:var(--amber)">'
+      html += dl([kv(T('s5.limiting'), '<span style="color:var(--warn)">'
         + esc(String(suit.limiting)) + '</span>')], 'margin-top:10px');
     }
 

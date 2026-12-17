@@ -1,6 +1,4 @@
-/* TailGuard Scheme Terminal - dense operations console.
-   Design rules: near-black ground, hairline borders, square corners, one amber
-   accent, monospaced tabular figures for every number. */
+
 
 :root {
   --bg: #0b0d10;
@@ -10,25 +8,13 @@
   --line-bright: #2f353e;
   --text: #d7dce3;
   --dim: #8a929d;
-  /* Lifted from #5b626c, which measured 3.00:1 against the panel and failed
-     WCAG AA for normal text. Captions and source notes use this colour, so the
-     failure covered a lot of the interface. Verified by web/contrast_check.mjs. */
+  
   --faint: #777e88;
   --amber: #ffb000;
   --amber-dim: #6b4a00;
-  /* Borders that delimit a control, as opposed to decorative panel hairlines,
-     have to carry 3:1 under WCAG 1.4.11 because the button fill is nearly the
-     same value as the panel behind it. */
+  
   --line-ctl: #5d6673;
 
-  /* Risk ramp, green through amber to red.
-     An earlier version of this file claimed the ramp rose monotonically in
-     lightness so it would read without colour vision. That was simply untrue:
-     amber is intrinsically the lightest hue here, measuring 0.52 relative
-     luminance against 0.29 for the red at the top of the scale. Rather than
-     keep a false claim, risk is now encoded twice, in colour AND in the size
-     of the marker, which is robust for any colour vision. Every step clears
-     the 3:1 non-text contrast threshold. */
   --risk-1: #1f6f54;
   --risk-2: #35997a;
   --risk-3: #ffb000;
@@ -37,9 +23,7 @@
 
   --ok: #2ea043;
   --bad: #ff5a5f;
-  /* The machine's own fonts. No webfont request, nothing to load, and it
-     looks like the internal tools people actually build rather than a
-     template. Tabular figures still line the numbers up. */
+  
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
           "DejaVu Sans Mono", "Liberation Mono", monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
@@ -64,7 +48,7 @@ body {
 /* numbers always monospaced and tabular so columns align */
 .num, td.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-/* ---------------------------------------------------------- status bar */
+/* status bar */
 #statusbar {
   display: flex; align-items: stretch; gap: 0;
   border-bottom: 1px solid var(--line);
@@ -84,7 +68,7 @@ body {
 #statusbar .v.missing { color: var(--faint); }
 #statusbar .spacer { flex: 1; border-right: none; }
 
-/* ---------------------------------------------------------------- tabs */
+/* tabs */
 #tabs {
   display: flex; align-items: stretch;
   border-bottom: 1px solid var(--line); background: var(--panel-alt);
@@ -114,7 +98,7 @@ body {
 }
 #tabs .filterchip[hidden] { display: none; }
 
-/* -------------------------------------------------------------- panels */
+/* panels */
 main { position: relative; overflow: hidden; }
 .panel { position: absolute; inset: 0; display: none; overflow: hidden; }
 .panel[data-active="true"] { display: grid; }
@@ -140,7 +124,7 @@ main { position: relative; overflow: hidden; }
 .box > .body { overflow: auto; padding: 10px; min-height: 0; }
 .box > .body.nopad { padding: 0; }
 
-/* ------------------------------------------------------------- controls */
+/* controls */
 .btn {
   appearance: none; background: #151a20; color: var(--dim);
   border: 1px solid var(--line-ctl); padding: 2px 8px;
@@ -153,7 +137,7 @@ main { position: relative; overflow: hidden; }
 .btn:disabled { opacity: 0.4; cursor: not-allowed; }
 :focus-visible { outline: 1px solid var(--amber); outline-offset: 1px; }
 
-/* ---------------------------------------------------------------- map */
+/* map */
 #map { width: 100%; height: 100%; background: #0a0c0f; }
 .maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib a {
   background: rgba(11,13,16,.85) !important; color: var(--faint) !important;
@@ -173,7 +157,7 @@ main { position: relative; overflow: hidden; }
 .legend .sw { width: 14px; height: 10px; border: 1px solid #000; flex: none; }
 .legend .swdot { border-radius: 50%; border: 1px solid #05070a; flex: none; }
 
-/* ---------------------------------------------------------------- table */
+/* table */
 table.t { width: 100%; border-collapse: collapse; font-size: 12px; }
 table.t th, table.t td {
   text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line);
@@ -192,7 +176,7 @@ table.t tr.sel { background: #1b1608; }
          text-transform: uppercase; letter-spacing: 0.08em; align-self: center; }
 .kv dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-/* -------------------------------------------------------- empty states */
+/* empty states */
 .empty {
   height: 100%; display: flex; flex-direction: column; justify-content: center;
   align-items: flex-start; gap: 6px; padding: 18px; color: var(--faint);
@@ -206,7 +190,7 @@ table.t tr.sel { background: #1b1608; }
 .missing { color: var(--faint); font-family: var(--mono); }
 .missing[title] { border-bottom: 1px dotted var(--faint); cursor: help; }
 
-/* ------------------------------------------------------------- command */
+/* command */
 #cmdwrap {
   position: absolute; inset: 0; background: rgba(5,6,8,.72);
   display: none; align-items: flex-start; justify-content: center; z-index: 50;
@@ -229,7 +213,7 @@ table.t tr.sel { background: #1b1608; }
 #cmdhelp { padding: 0 10px 8px; font-family: var(--mono); font-size: 11px; color: var(--faint); }
 #cmdhelp b { color: var(--dim); font-weight: 500; }
 
-/* -------------------------------------------------------------- footer */
+/* footer */
 footer {
   display: flex; align-items: center; gap: 14px; padding: 0 12px;
   border-top: 1px solid var(--line); background: var(--panel-alt);
@@ -255,14 +239,7 @@ footer a:hover { color: var(--amber); }
   #panel-map, #panel-field, #panel-model, #panel-evidence { grid-template-columns: 1fr; }
 }
 
-
-/* --------------------------------------------------------------------------
-   Motion preference.
-   Everything here is feedback rather than decoration, but a viewer who has
-   asked their system for reduced motion should still get none of it. Map
-   camera flights are disabled separately in app.js, because MapLibre animates
-   in JavaScript and a media query cannot reach it.
-   -------------------------------------------------------------------------- */
+/* Motion preference. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
@@ -272,14 +249,7 @@ footer a:hover { color: var(--amber); }
   }
 }
 
-
-/* --------------------------------------------------------------------------
-   Touch input.
-   The dense control strip is sized for a mouse, which is right for a desk
-   console, but the same page opens on tablets in a field office. Where the
-   primary pointer is coarse, every control grows to the 44 px minimum and the
-   rows gain breathing room. Nothing moves on a desktop.
-   -------------------------------------------------------------------------- */
+/* Touch input. */
 @media (pointer: coarse) {
   .btn {
     min-height: 44px; min-width: 44px;

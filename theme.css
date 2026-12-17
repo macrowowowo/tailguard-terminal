@@ -1,60 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap');
 
-/* ===========================================================================
-   TailGuard Scheme Terminal, theme layer.
-   Loaded AFTER styles.css. It redefines tokens, adds the scales that were
-   missing, and restyles the components that gave the console an unfinished,
-   machine-poured look. It does not restate rules it is not changing.
+/* TailGuard Scheme Terminal, theme layer. */
 
-   Typeface: IBM Plex Sans and IBM Plex Mono. The interface previously used
-   B612, commissioned by Airbus for aircraft cockpit
-   instrument displays and released open source. Measured from the actual
-   woff2 files served by Google Fonts:
-
-     face         x-height  cap    ascent  descent  advance 0  advance n
-     B612           0.550   0.750   0.965   -0.250    0.650      0.600
-     B612 Mono      0.550   0.750   0.965   -0.250    0.650      0.650
-
-   Two facts drove the choice. First, every digit in the SANS is already
-   0.650 em wide, the same width as every glyph in the MONO, so figures line
-   up in a column whether they are set in the text face or the data face, and
-   no tabular-figures feature is needed to make it happen. Second, both faces
-   share one set of vertical metrics, so a monospaced label and a sentence of
-   prose sit on the same baseline grid with no vertical jitter.
-   Full reasoning in docs/design-system.md.
-   ========================================================================= */
-
-
-/* ---------------------------------------------------------------------------
-   Metric-matched fallbacks.
-   The webfont arrives a moment after the markup, and a dense table that
-   reflows when it lands is the most obvious tell that a page was thrown
-   together. These two faces borrow a local font and stretch it onto B612's
-   metrics so the swap changes the shapes and not the layout.
-
-   Which local names are usable was measured, not assumed. Of nine candidates
-   tested in Chrome on macOS, only Menlo-Regular, Monaco, Arial, ArialMT,
-   Helvetica, Verdana, Tahoma, Courier New and Andale Mono resolved through
-   local(). SF Pro and SF Mono did not, because the browser does not expose
-   the system faces, so a fallback built on them would silently do nothing.
-   Arial and the ~0.600 em monospaces are the portable choice and exist on
-   macOS, Windows and, by metric-compatible substitution, Linux.
-
-     size-adjust      = target / fallback, on the metric that matters most
-     ascent-override  = B612 ascent  (0.9650) / size-adjust
-     descent-override = B612 descent (0.2500) / size-adjust
-
-   For prose the metric that matters is x-height, so the sans is matched on
-   it, 0.5500 / 0.5186 = 106.05%. For data the metric that matters is the
-   advance, because a column that changes width drags every other column with
-   it, so the mono is matched on advance instead, 0.6500 / 0.6021 = 107.96%.
-
-   Measured in the browser afterwards, on a 12 px string of figures, the mono
-   fallback renders 132.55 px against the real face's 132.61 px, a difference
-   of 0.05%, and both produce a 15 px line box. A sample sentence in the sans
-   fallback comes out 5.6% short of the real face, which prose can absorb
-   because it sits in flexible containers rather than fixed columns.
-   ------------------------------------------------------------------------- */
+/* Metric-matched fallbacks. */
 @font-face {
   font-family: "TG Sans Fallback";
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
@@ -73,10 +20,7 @@
   line-gap-override: 0%;
 }
 
-
-/* ===========================================================================
-   1. TOKENS
-   ========================================================================= */
+/* 1. TOKENS */
 :root {
   /* --- type -------------------------------------------------------------- */
   --sans: "IBM Plex Sans", "TG Sans Fallback", -apple-system, BlinkMacSystemFont,
@@ -84,9 +28,6 @@
   --mono: "IBM Plex Mono", "TG Mono Fallback", ui-monospace, "SF Mono",
           SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
 
-  /* Type scale. Fixed pixels on purpose. A console is read at a fixed desk
-     distance and every row has to land on the same rhythm, so there is no
-     fluid clamp() here and no ratio that produces fractional pixels. */
   --fs-1: 10px;   /* column heads, source notes, buttons, footer */
   --fs-2: 11px;   /* status bar, tabs, legend, field labels */
   --fs-3: 12px;   /* table data, definition lists, panel titles */
@@ -104,8 +45,7 @@
   --tr-4: 0.14em; /* brand and panel titles */
 
   /* --- space ------------------------------------------------------------- */
-  /* A 2 px unit with a 4 px rhythm. Nothing in the interface may use a value
-     that is not on this ladder. */
+  
   --sp-1: 2px;
   --sp-2: 4px;
   --sp-3: 6px;
@@ -120,28 +60,19 @@
   --head-h: 26px;     /* panel header */
 
   /* --- ground and ink ---------------------------------------------------- */
-  /* bg, panel and panel-alt are inherited from styles.css unchanged. Every
-     risk colour was tuned against them and the audit margin on risk-1 is only
-     0.04, so they stay exactly where they are. */
+  
   --sunk: #0d1014;        /* table heads and inset wells, below the panel */
   --row-hover: #151a20;
   --row-sel: #1b1608;     /* warm, paired with an amber rule on the left edge */
 
   --text-hi: #e8ecf2;     /* live values, the thing the operator came to read */
-  /* --text stays #d7dce3.
-     --dim and --faint are LIFTED. Measured against the grounds the interface
-     actually paints, the old --faint #777e88 fell to 4.27 on a hovered row,
-     4.40 on a selected row and 4.27 on a button fill, all below the 4.5
-     needed for normal text. The stylesheet audit only tested it against the
-     panel, where it scraped 4.51. The new values clear 4.5 on every ground.
-     --dim rises with it so the three-step grey ladder keeps its spacing. */
+  
   --dim: #9aa2ad;
   --faint: #808791;
   --null: #6b7380;        /* no data. See the note in section 9. */
 
   /* --- lines ------------------------------------------------------------- */
-  /* Four weights, not one. A single hairline used for everything is what
-     makes a dense screen read as graph paper. */
+  
   --line-soft: #191d23;   /* rules inside a panel, between data rows */
   --line: #23272e;        /* seams between panels */
   --line-bright: #2f353e; /* the rule under a column head */
@@ -149,9 +80,7 @@
   --line-ctl: #646d7b;    /* a border that delimits a control */
 
   /* --- accent ------------------------------------------------------------ */
-  /* One accent, three jobs, and a rule about which is which. Amber at full
-     strength means "this is the active context or it needs you". It is not a
-     decoration and it never appears twice in the same glance. */
+  
   --amber: #ffb000;
   --amber-edge: #8a6100;              /* amber border on a control */
   --amber-dim: #6b4a00;               /* amber border, decorative only */
@@ -159,9 +88,7 @@
   --amber-ink: #d99a05;               /* amber text that must not shout */
 
   /* --- charts ------------------------------------------------------------ */
-  /* Six categorical series, each clearing 3:1 on the panel. Red is NOT in the
-     set. Red means a crop failed, and a chart that spends it on "series 6"
-     cannot use it to mean that any more. */
+  
   --c-1: #ffb000;   /* amber,  current season */
   --c-2: #58a6ff;   /* blue,   water and supply */
   --c-3: #808791;   /* grey,   prior season, the reference line */
@@ -176,9 +103,7 @@
   --chart-plot: var(--panel);
 
   /* --- elevation --------------------------------------------------------- */
-  /* A terminal is flat. Depth is a step in ground value plus a border, not a
-     shadow. Exactly one surface floats, the command bar, because it covers
-     live data and has to be read as temporary. */
+  
   --e-flat: none;
   --e-chrome: inset 0 -1px 0 var(--line-strong);
   --e-overlay: 0 16px 44px rgba(0, 0, 0, 0.62);
@@ -186,22 +111,16 @@
   --radius: 0;   /* square. every corner. */
 }
 
-
-/* ===========================================================================
-   2. GLOBAL
-   ========================================================================= */
+/* 2. GLOBAL */
 html, body {
   font-size: var(--fs-4);
   line-height: var(--lh-2);
   font-variant-numeric: tabular-nums;
-  /* B612 ships real 400 and 700. Nothing here needs a faked weight, and a
-     synthesised bold at 10 px is a smear. */
+  
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
 
-/* Numbers are the payload. They are monospaced, which makes them tabular by
-   construction, and they never track open. */
 .num, td.num, .mono, .kv dd, #statusbar .v {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
@@ -211,8 +130,6 @@ html, body {
 
 ::selection { background: var(--amber); color: var(--bg); }
 
-/* Scrollbars. Dense panels scroll constantly and the platform default is a
-   fat pale slab that cuts a stripe through the data. */
 * { scrollbar-width: thin; scrollbar-color: var(--line-ctl) var(--bg); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
@@ -223,19 +140,13 @@ html, body {
 ::-webkit-scrollbar-thumb:hover { background: var(--dim); }
 ::-webkit-scrollbar-corner { background: var(--bg); }
 
-/* Focus. Two pixels, because one pixel of amber on a near-black ground
-   disappears, plus a dark ring so the marker still reads when it lands on an
-   amber-filled control. */
 :focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 1px;
   box-shadow: 0 0 0 1px var(--bg);
 }
 
-
-/* ===========================================================================
-   3. STATUS BAR
-   ========================================================================= */
+/* 3. STATUS BAR */
 #statusbar {
   border-bottom: 1px solid var(--line-strong);
   font-size: var(--fs-2);
@@ -258,18 +169,14 @@ html, body {
   color: var(--faint);
 }
 #statusbar .v { color: var(--text-hi); font-size: var(--fs-2); }
-/* A missing value is a statement, not an empty space. It carries the same
-   dotted underline as every other unavailable figure so the two read alike. */
+
 #statusbar .v.missing {
   color: var(--faint);
   border-bottom: 1px dotted var(--faint);
 }
 #statusbar .spacer { border-right: none; }
 
-
-/* ===========================================================================
-   4. TABS
-   ========================================================================= */
+/* 4. TABS */
 #tabs {
   border-bottom: 1px solid var(--line-strong);
   background: var(--panel-alt);
@@ -285,13 +192,11 @@ html, body {
 #tabs button:hover { color: var(--text-hi); background: var(--row-hover); }
 #tabs button[aria-selected="true"] {
   color: var(--amber);
-  /* The active tab takes the ground of the content beneath it, so the two
-     read as one surface, and the amber rule closes the join. */
+  
   background: var(--panel);
   box-shadow: inset 0 -2px 0 var(--amber);
 }
-/* The index is a key cap. It tells you which number key jumps here, so it is
-   drawn as a key, square and sunk, not as a floating digit. */
+
 #tabs button .idx {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 15px; height: 15px; padding: 0;
@@ -305,9 +210,7 @@ html, body {
   background: var(--amber-wash);
   border-color: var(--amber-edge);
 }
-/* A filter is on, so every number on screen is a subset. That is worth amber,
-   but one notch below a pressed control, so it gets the ink and the edge and
-   not the fill. */
+
 #tabs .filterchip {
   margin-right: var(--sp-5);
   height: var(--ctl-h);
@@ -321,14 +224,8 @@ html, body {
   border: 1px solid var(--amber-edge);
 }
 
+/* 5. PANELS AND SEAMS */
 
-/* ===========================================================================
-   5. PANELS AND SEAMS
-   ========================================================================= */
-/* Every box used to carry its own 1 px border, so two neighbouring boxes drew
-   two lines side by side and the whole console was stitched with 2 px seams
-   that went 3 px thick at the corners. The grid gap draws the seam instead.
-   One line, everywhere, and the corners are clean. */
 .panel {
   gap: 1px;
   background: var(--line);
@@ -342,10 +239,6 @@ html, body {
 .box > .body { padding: var(--sp-5); }
 .box > .body.nopad { padding: 0; }
 
-/* The map header carries nine buttons. Between roughly 1000 px and 1400 px
-   they used to run straight out of the box and paint over the legend panel
-   next door, because the button group cannot shrink and nothing clipped it.
-   The header wraps instead, at every width. */
 .ph {
   min-height: var(--head-h);
   align-items: center;
@@ -362,8 +255,7 @@ html, body {
   color: var(--text-hi);
   white-space: nowrap;
 }
-/* The provenance note is not a subtitle, it is a separate column of the
-   header. A rule separates it so it stops reading as a trailing afterthought. */
+
 .ph .src {
   font-size: var(--fs-1);
   letter-spacing: var(--tr-2);
@@ -374,14 +266,10 @@ html, body {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .ph .right { gap: var(--sp-2); flex-wrap: wrap; row-gap: var(--sp-3); }
-/* app.js reuses .ph as an inline sub-heading with background:none. Those have
-   no source note and must not grow a rule or a header's padding. */
+
 .ph[style*="background:none"] { min-height: 0; border-bottom: 0; }
 
-
-/* ===========================================================================
-   6. CONTROLS
-   ========================================================================= */
+/* 6. CONTROLS */
 .btn {
   height: var(--ctl-h);
   padding: 0 var(--sp-4);
@@ -402,10 +290,7 @@ html, body {
 .btn[aria-pressed="true"]:hover:not(:disabled) { border-color: var(--amber); }
 .btn:disabled { opacity: 0.45; }
 
-
-/* ===========================================================================
-   7. TABLES
-   ========================================================================= */
+/* 7. TABLES */
 table.t { font-size: var(--fs-3); }
 table.t th {
   position: sticky; top: 0; z-index: 1;
@@ -415,11 +300,7 @@ table.t th {
   letter-spacing: var(--tr-2);
   color: var(--faint);
   padding: var(--sp-2) var(--sp-5) var(--sp-2) 0;
-  /* The rule under the column heads is the one line in a table that has to be
-     unambiguous, so it is the only place --line-strong appears inside a panel.
-     It is drawn twice. A collapsed border belongs to the table rather than to
-     the cell, so it is left behind when the head sticks; the inset shadow
-     travels with it. */
+  
   border-bottom: 1px solid var(--line-strong);
   box-shadow: inset 0 -1px 0 var(--line-strong);
 }
@@ -434,13 +315,10 @@ table.t td.num, table.t th.num { padding-right: var(--sp-5); }
 /* The number is what the row is for. It gets the brightest ink on the row. */
 table.t td.num { color: var(--text-hi); }
 table.t tbody tr:hover td { background: var(--row-hover); color: var(--text-hi); }
-/* Selection is carried by an amber rule on the leading edge, not by colour
-   alone, so it survives a monochrome screen and a colour-blind operator. */
+
 table.t tr.sel td { background: var(--row-sel); }
 table.t tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--amber); }
 
-/* A definition list is a spec sheet. Ruling the rows is what lets the eye run
-   across a long label to the value without losing the line. */
 .kv {
   grid-template-columns: max-content 1fr;
   gap: 0 var(--sp-5);
@@ -458,10 +336,7 @@ table.t tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--amber); }
 }
 .kv dd { color: var(--text-hi); }
 
-
-/* ===========================================================================
-   8. LEGEND
-   ========================================================================= */
+/* 8. LEGEND */
 .legend { gap: 0; }
 .legend .row {
   min-height: var(--row-h);
@@ -472,21 +347,12 @@ table.t tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--amber); }
 }
 .legend .row:last-child { border-bottom: 0; }
 .legend .swwrap { width: 38px; }
-/* The swatch was outlined in pure #000, which is not a colour anywhere else
-   in this interface. It is outlined in the page ground instead. */
+
 .legend .sw { width: 16px; height: 10px; border: 1px solid var(--bg); }
 .legend .swdot { border: 1px solid var(--bg); }
 
+/* 9. CHART SURFACES */
 
-/* ===========================================================================
-   9. CHART SURFACES
-   ========================================================================= */
-/* uPlot paints series, gridlines and axis ticks into a canvas from constants
-   in app.js, which this file cannot reach. The --c-* and --chart-* tokens
-   above are the written palette for that code to adopt; only the parts of a
-   chart that are real DOM, the legend and the selection box, are styled here.
-   docs/design-system.md lists exactly which values are live and which are
-   waiting on a change in app.js. */
 .uplot { font-family: var(--mono) !important; }
 .u-legend {
   font-size: var(--fs-1) !important;
@@ -498,10 +364,7 @@ table.t tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--amber); }
 .u-legend .u-value { color: var(--text-hi); }
 .u-select { background: var(--amber-wash); border: 1px solid var(--amber-edge); }
 
-
-/* ===========================================================================
-   10. MAP CHROME
-   ========================================================================= */
+/* 10. MAP CHROME */
 .maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib a {
   background: rgba(11, 13, 16, 0.88) !important;
   color: var(--faint) !important;
@@ -516,15 +379,9 @@ table.t tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--amber); }
   line-height: var(--lh-2);
 }
 
-
-/* ===========================================================================
-   11. EMPTY AND MISSING
-   ========================================================================= */
+/* 11. EMPTY AND MISSING */
 .empty { gap: var(--sp-4); padding: var(--sp-8); color: var(--faint); }
-/* This tag names a state the operator is already in. It is not a warning and
-   it is not a control, so it loses the amber it used to wear. Counting the
-   amber in one screenshot of the map panel found five pieces competing with
-   each other. The accent only works while it is scarce. */
+
 .empty .tag {
   display: inline-flex; align-items: center; height: 18px;
   padding: 0 var(--sp-3);
@@ -543,12 +400,8 @@ table.t tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--amber); }
 .missing { color: var(--faint); }
 .missing[title] { border-bottom: 1px dotted var(--faint); }
 
+/* 12. COMMAND BAR */
 
-/* ===========================================================================
-   12. COMMAND BAR
-   ========================================================================= */
-/* The one floating surface. No blur, no glass. It is a window pulled over the
-   data, so it gets a hard edge, a real shadow and a flat scrim. */
 #cmdwrap { background: rgba(5, 6, 8, 0.78); }
 #cmdbox {
   margin-top: 14vh;
@@ -577,12 +430,8 @@ table.t tr.sel td:first-child { box-shadow: inset 2px 0 0 var(--amber); }
 }
 #cmdhelp b { color: var(--text-hi); font-weight: 700; }
 
+/* 13. FOOTER */
 
-/* ===========================================================================
-   13. FOOTER
-   ========================================================================= */
-/* The attribution row was a string of spans held apart by a gap, which reads
-   as a sentence that ran out of room. Ruled cells make it a register. */
 footer {
   gap: 0;
   padding: 0;
@@ -600,14 +449,7 @@ footer > span:last-child { border-right: 0; }
 footer a { color: var(--dim); }
 footer a:hover { color: var(--amber); }
 
-
-/* ===========================================================================
-   14. TOUCH
-   Restated here on purpose. These rules live in styles.css inside a media
-   query, and a media query adds no specificity, so the plain .btn and #tabs
-   rules written above would otherwise win on a tablet and shrink the targets
-   back below 44 px.
-   ========================================================================= */
+/* 14. TOUCH */
 @media (pointer: coarse) {
   .btn {
     height: auto; min-height: 44px; min-width: 44px;
@@ -629,34 +471,14 @@ footer a:hover { color: var(--amber); }
   footer > span { padding: var(--sp-4) var(--sp-5); }
 }
 
-
-/* ===========================================================================
-   15. NARROW
-   ========================================================================= */
+/* 15. NARROW */
 @media (max-width: 1000px) {
-  /* The header's three parts stop fitting on one line well before the panel
-     grid collapses. Let them wrap rather than clipping the provenance note. */
+  
   .ph { flex-wrap: wrap; row-gap: var(--sp-3); }
   .ph .src { border-left: 0; padding-left: 0; }
 }
 
-
-/* ---------------------------------------------------------------------------
-   10. LIGHT MODE
-
-   The dark palette above is the default and stays the default. This block
-   restates every colour token for a light ground so nothing falls back to a
-   dark value on a white page, which is how half-converted interfaces end up
-   with grey text on grey.
-
-   Two rules were applied throughout. Amber at #ffb000 fails contrast on white,
-   so it darkens to #b26a00 for anything carrying meaning and keeps a lighter
-   tint only for washes and decorative rules. The five-step risk ramp keeps its
-   hue order, green through red, but each step darkens enough to stay legible.
-
-   Selection works three ways. data-theme="light" on the root forces light,
-   data-theme="dark" forces dark, and with neither the operating system decides.
---------------------------------------------------------------------------- */
+/* 10. LIGHT MODE */
 
 :root[data-theme="light"] {
   --bg: #f6f7f9;  --panel: #ffffff;  --panel-alt: #f1f3f6;  --sunk: #eceff3;
@@ -686,8 +508,6 @@ footer a:hover { color: var(--amber); }
   color-scheme: light;
 }
 
-/* Someone whose machine is set to light and who has expressed no preference
-   here gets light, without needing to find the toggle. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
     --bg: #f6f7f9;  --panel: #ffffff;  --panel-alt: #f1f3f6;  --sunk: #eceff3;
@@ -709,16 +529,7 @@ footer a:hover { color: var(--amber); }
   }
 }
 
-
-/* ---------------------------------------------------------------------------
-   11. PINNED CONTROLS
-
-   The status bar scrolls sideways when the readouts are wider than the window,
-   which is normal for a dense instrument strip. The palette and export buttons
-   are controls rather than readouts, so they must not scroll out of reach.
-   Pinning the cell to the right edge keeps them on screen at any width while
-   the numbers behind them still scroll.
---------------------------------------------------------------------------- */
+/* 11. PINNED CONTROLS */
 
 #statusbar .controls .ctl-sep {
   width: 1px; align-self: stretch; margin: 4px 2px;
