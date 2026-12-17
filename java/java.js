@@ -44,26 +44,30 @@ const T = {
     'sb.tested': 'Tiles in the test', 'sb.later': 'Tiles checked afterwards', 'sb.frozen': 'Test rules fixed',
     'sb.cellsize': 'Cell size', 'sb.cut': 'Data cutoff', 'v.cut': '30 June',
     'map.title': 'Risk map of Java', 'map.src': 'Sentinel-2, data to 30 June',
-    'mode.rank': 'Model ranking', 'mode.outcome': 'Observed outcome', 'map.all': 'All of Java',
+    'mode.chance': 'Chance', 'mode.rank': 'Rank', 'mode.outcome': 'Observed outcome', 'tool.area': 'Select area', 'tool.clear': 'Clear', 'map.all': 'All of Java',
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.dark': 'Dark', 'base.none': 'Plain',
-    'side.legend': 'Legend', 'side.sel': 'Subdistrict', 'side.top': 'Largest flagged area', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
+    'side.legend': 'Legend', 'side.sel': 'Subdistrict', 'side.top': 'Largest expected shortfall', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
     'hit.all': 'Shortfall, all cells', 'hit.top': 'Shortfall, highest fifth', 'hit.rest': 'Shortfall, other cells', 'hit.rec': 'Shortfalls inside the highest fifth', 'side.sources': 'Sources',
     'side.regions': 'Ten tested regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
-    'leg.rank': 'Rank within region', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
+    'leg.rank': 'Rank within region', 'leg.chance': 'Chance of shortfall, July to November',
+    'leg.p': ['Under 1 in 100', '1 to 3 in 100', '3 to 10 in 100', '10 to 25 in 100', 'Over 25 in 100'], 'leg.nop': 'No chance stated',
+    'f.about': 'about', 'f.in100': 'in 100', 'f.under1': 'under 1 in 100', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
     'leg.outcome': 'Dry-season crop', 'leg.short': 'Shortfall', 'leg.normal': 'Normal',
     'leg.home': 'First study area', 'leg.kab': 'District boundary', 'home.open': 'Indramayu field study',
     'leg.note.wide': 'Sample of cells',
     'leg.note.detail': 'Every cell in view',
     'sel.none': 'None selected', 'lim.to': 'to', 'lim.tiles': 'tiles',
-    'lim.l1': 'Later check, margin at 1 June', 'lim.l2': 'Later check, margin at 30 June', 'lim.inel': 'Later tiles with too few shortfalls to score',
+    'lim.l1': 'Later check, margin at 1 June', 'lim.l2': 'Later check, margin at 30 June', 'lim.inel': 'Later tiles too small to score', 'lim.spread': 'Shortfall seen where 3 to 10 in 100 was stated, by tile', 'lim.mid': 'middle 80% of tiles', 'lim.max': 'Highest chance the model states',
     'sel.nodata': 'No rice cells scored',
-    'sel.cells': 'Rice area scored', 'sel.top': 'Highest fifth', 'sel.short': 'Shortfall', 'sel.hit': 'Flagged with shortfall',
-    'sel.open': 'Districts table', 'top.ha': 'Highest fifth (ha)', 'top.share': 'Share', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'unit.ha': 'ha', 'unit.cells': 'cells',
+    'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen',
+    'side.area': 'Selected area', 'area.none': 'Press Select area, then drag a box on the map', 'area.big': 'Box too large. Zoom in and draw a smaller one.', 'area.empty': 'No scored rice land in this box', 'area.wait': 'Counting',
+    'side.check': 'Chance stated against shortfall seen', 'chk.band': 'Stated chance', 'chk.seen': 'Seen', 'chk.share': 'Share of land',
+    'sel.open': 'Districts table', 'top.ha': 'Expected (ha)', 'top.share': 'In 100', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'unit.ha': 'ha', 'unit.cells': 'cells',
     'dist.title': 'Districts', 'dist.src': 'Kemendagri 2025 boundaries, simplified',
-    'dist.name': 'District', 'dist.cells': 'Rice area scored (ha)', 'dist.top': 'Highest fifth (ha)', 'dist.share': 'Share',
-    'dist.short': 'Shortfall (ha)', 'dist.hit': 'Flagged with shortfall', 'dist.map': 'Map', 'dist.sub': 'subdistricts',
+    'dist.name': 'District', 'dist.cells': 'Rice area scored (ha)', 'dist.chance': 'Chance (in 100)', 'dist.exp': 'Expected shortfall (ha)', 'dist.seen': 'Seen (in 100)',
+    'dist.short': 'Shortfall seen (ha)', 'dist.map': 'Map', 'dist.sub': 'subdistricts',
     'prov.all': 'All of Java', 'prov.36': 'Banten', 'prov.31': 'Jakarta', 'prov.32': 'West Java', 'prov.33': 'Central Java', 'prov.34': 'Yogyakarta', 'prov.35': 'East Java',
-    'dist.note': 'The highest fifth is counted inside each region, so it compares best between districts in the same part of Java. One cell is 0.64 ha. Click a district to list its subdistricts, or a column heading to sort.',
+    'dist.note': 'Expected shortfall is the sum of the stated chances of the cells. It was matched to outcomes in other tiles and the other season, so one district can be off by a factor of two. One cell is 0.64 ha.',
     'model.title': 'Model', 'model.src': 'LightGBM, AUC by region',
     'tbl.region': 'Region', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Mean of 10', 'tbl.meanl': 'Mean', 'tbl.won': 'Ahead of rule',
     'tbl.note': 'AUC of the model, with the best single-feature rule in grey. The last column is the model at 30 June in the season shown on the map. Click a region to open it on the map.',
@@ -78,7 +82,7 @@ const T = {
     },
     'ev.title': 'Evidence', 'ev.checks': 'Checks', 'ev.since': 'Since the first version', 'ev.first': 'First version', 'ev.now': 'Now',
     'ev.open': 'First version',
-    'pop.rank': 'Model rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'note.none': 'This region has no scores for',
+    'pop.chance': 'Chance', 'pop.rank': 'Rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'note.none': 'This region has no scores for',
     limits: [
       ['Flagged cells never planted', '84%'],
       ['Flagged cells planted, then lost', '16%'],
@@ -103,6 +107,7 @@ const T = {
       ['Label', 'July to November peak greenness below 60% of usual'],
       ['Seasons', '2019, 2023, 2026'],
       ['Cell size', '80 m (0.64 ha)'],
+      ['Chance', 'Score matched to outcomes in other tiles and the other season'],
     ],
     checks: [
       ['Shuffled labels', 'AUC 0.50 (0.48 to 0.53)'],
@@ -138,26 +143,30 @@ const T = {
     'sb.tested': 'Petak dalam uji', 'sb.later': 'Petak diperiksa kemudian', 'sb.frozen': 'Aturan uji ditetapkan',
     'sb.cellsize': 'Ukuran sel', 'sb.cut': 'Batas data', 'v.cut': '30 Juni',
     'map.title': 'Peta risiko Jawa', 'map.src': 'Sentinel-2, data sampai 30 Juni',
-    'mode.rank': 'Peringkat model', 'mode.outcome': 'Hasil teramati', 'map.all': 'Seluruh Jawa',
+    'mode.chance': 'Peluang', 'mode.rank': 'Peringkat', 'mode.outcome': 'Hasil teramati', 'tool.area': 'Pilih area', 'tool.clear': 'Hapus', 'map.all': 'Seluruh Jawa',
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.dark': 'Gelap', 'base.none': 'Polos',
-    'side.legend': 'Legenda', 'side.sel': 'Kecamatan', 'side.top': 'Luas ditandai terbesar', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
+    'side.legend': 'Legenda', 'side.sel': 'Kecamatan', 'side.top': 'Perkiraan kekurangan terbesar', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
     'hit.all': 'Kekurangan, semua sel', 'hit.top': 'Kekurangan, seperlima tertinggi', 'hit.rest': 'Kekurangan, sel lainnya', 'hit.rec': 'Kekurangan di dalam seperlima tertinggi', 'side.sources': 'Sumber',
     'side.regions': 'Sepuluh wilayah yang diuji', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
-    'leg.rank': 'Peringkat di dalam wilayah', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
+    'leg.rank': 'Peringkat di dalam wilayah', 'leg.chance': 'Peluang kekurangan, Juli sampai November',
+    'leg.p': ['Di bawah 1 dari 100', '1 sampai 3 dari 100', '3 sampai 10 dari 100', '10 sampai 25 dari 100', 'Di atas 25 dari 100'], 'leg.nop': 'Peluang tidak dinyatakan',
+    'f.about': 'sekitar', 'f.in100': 'dari 100', 'f.under1': 'di bawah 1 dari 100', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
     'leg.outcome': 'Tanaman musim kemarau', 'leg.short': 'Kekurangan', 'leg.normal': 'Normal',
     'leg.home': 'Wilayah studi pertama', 'leg.kab': 'Batas kabupaten/kota', 'home.open': 'Studi petak Indramayu',
     'leg.note.wide': 'Contoh sel',
     'leg.note.detail': 'Semua sel di layar',
     'sel.none': 'Belum dipilih', 'lim.to': 'sampai', 'lim.tiles': 'petak',
-    'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Petak kemudian dengan terlalu sedikit kekurangan untuk dinilai',
+    'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Petak kemudian yang terlalu kecil untuk dinilai', 'lim.spread': 'Kekurangan teramati saat dinyatakan 3 sampai 10 dari 100, per petak', 'lim.mid': '80% petak di tengah', 'lim.max': 'Peluang tertinggi yang dinyatakan model',
     'sel.nodata': 'Tidak ada sel sawah dinilai',
-    'sel.cells': 'Luas sawah dinilai', 'sel.top': 'Seperlima tertinggi', 'sel.short': 'Kekurangan', 'sel.hit': 'Ditandai dan kekurangan',
-    'sel.open': 'Tabel kabupaten', 'top.ha': 'Seperlima tertinggi (ha)', 'top.share': 'Porsi', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'unit.ha': 'ha', 'unit.cells': 'sel',
+    'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati',
+    'side.area': 'Area terpilih', 'area.none': 'Tekan Pilih area, lalu seret kotak di peta', 'area.big': 'Kotak terlalu besar. Perbesar peta dan buat kotak yang lebih kecil.', 'area.empty': 'Tidak ada sawah yang dinilai di kotak ini', 'area.wait': 'Menghitung',
+    'side.check': 'Peluang dinyatakan dibanding kekurangan teramati', 'chk.band': 'Peluang dinyatakan', 'chk.seen': 'Teramati', 'chk.share': 'Porsi lahan',
+    'sel.open': 'Tabel kabupaten', 'top.ha': 'Perkiraan (ha)', 'top.share': 'Dari 100', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'unit.ha': 'ha', 'unit.cells': 'sel',
     'dist.title': 'Kabupaten', 'dist.src': 'Batas Kemendagri 2025, disederhanakan',
-    'dist.name': 'Kabupaten/kota', 'dist.cells': 'Luas sawah dinilai (ha)', 'dist.top': 'Seperlima tertinggi (ha)', 'dist.share': 'Porsi',
-    'dist.short': 'Kekurangan (ha)', 'dist.hit': 'Ditandai dan kekurangan', 'dist.map': 'Peta', 'dist.sub': 'kecamatan',
+    'dist.name': 'Kabupaten/kota', 'dist.cells': 'Luas sawah dinilai (ha)', 'dist.chance': 'Peluang (dari 100)', 'dist.exp': 'Perkiraan kekurangan (ha)', 'dist.seen': 'Teramati (dari 100)',
+    'dist.short': 'Kekurangan teramati (ha)', 'dist.map': 'Peta', 'dist.sub': 'kecamatan',
     'prov.all': 'Seluruh Jawa', 'prov.36': 'Banten', 'prov.31': 'Jakarta', 'prov.32': 'Jawa Barat', 'prov.33': 'Jawa Tengah', 'prov.34': 'Yogyakarta', 'prov.35': 'Jawa Timur',
-    'dist.note': 'Seperlima tertinggi dihitung di dalam tiap wilayah, sehingga paling tepat untuk membandingkan kabupaten di bagian Jawa yang sama. Satu sel seluas 0,64 ha. Klik kabupaten untuk melihat kecamatannya, atau judul kolom untuk mengurutkan.',
+    'dist.note': 'Perkiraan kekurangan adalah jumlah peluang yang dinyatakan untuk tiap sel. Peluang dicocokkan dengan hasil di petak lain dan musim lain, sehingga satu kabupaten bisa meleset sampai dua kali lipat. Satu sel seluas 0,64 ha.',
     'model.title': 'Model', 'model.src': 'LightGBM, AUC per wilayah',
     'tbl.region': 'Wilayah', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Rata-rata 10', 'tbl.meanl': 'Rata-rata', 'tbl.won': 'Unggul atas aturan',
     'tbl.note': 'AUC model, dengan aturan satu fitur terbaik berwarna abu-abu. Kolom terakhir adalah model pada 30 Juni untuk musim yang ditampilkan di peta. Klik wilayah untuk membukanya di peta.',
@@ -172,7 +181,7 @@ const T = {
     },
     'ev.title': 'Bukti', 'ev.checks': 'Pemeriksaan', 'ev.since': 'Sejak versi pertama', 'ev.first': 'Versi pertama', 'ev.now': 'Sekarang',
     'ev.open': 'Versi pertama',
-    'pop.rank': 'Peringkat model', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
+    'pop.chance': 'Peluang', 'pop.rank': 'Peringkat', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
     limits: [
       ['Sel ditandai yang tidak pernah ditanami', '84%'],
       ['Sel ditandai yang ditanami lalu gagal', '16%'],
@@ -197,6 +206,7 @@ const T = {
       ['Label', 'Puncak kehijauan Juli sampai November di bawah 60% dari biasanya'],
       ['Musim', '2019, 2023, 2026'],
       ['Ukuran sel', '80 m (0,64 ha)'],
+      ['Peluang', 'Skor dicocokkan dengan hasil di petak lain dan musim lain'],
     ],
     checks: [
       ['Label diacak', 'AUC 0,50 (0,48 sampai 0,53)'],
@@ -232,11 +242,12 @@ const CUT_LABEL = { '0601': '1 Jun', '0615': '15 Jun', '0630': '30 Jun', '0715':
 const CUT_LABEL_ID = Object.assign({}, CUT_LABEL, { '0815': '15 Agu', '0831': '31 Agu' });
 
 const S = {
-  year: 2026, mode: 'rank', base: 'sat', fitted: false,
+  year: 2026, mode: 'chance', base: 'sat', fitted: false,
+  raw: {}, area: null, tool: false,   // cell files kept for area counts; the selected box; box tool on
   data: null, index: null, dist: null, map: null,
   sel: null,           // selected kecamatan {k: code, n: name}
   find: null,          // district search box
-  prov: 'all', sort: 'top', open: new Set(),   // district table
+  prov: 'all', sort: 'exp', open: new Set(),   // district table
   overview: {},        // year -> FeatureCollection
   detail: {},          // "TILE_YEAR" -> 'loading' | 'ready' | 'none'
   labels: [],
@@ -258,6 +269,11 @@ const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n
 const big = (v) => (v === null || v === undefined ? '\u2013' : Math.round(v).toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US'));
 const pct = (a, b) => (b > 0 ? Math.round((100 * a) / b) + '%' : '\u2013');
 const setText = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+/* A share as a count in 100, the form farmers read most easily. */
+const in100 = (x) => (x === null || x === undefined || Number.isNaN(x) ? '\u2013'
+  : x < 0.005 ? t('f.under1') : (x < 0.095 ? (Math.round(x * 1000) / 10).toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US') : Math.round(x * 100)) + ' ' + t('f.in100'));
+const n100 = (x) => (x < 0.0005 ? '0' : (Math.round(x * 1000) / 10).toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US'));
+const GREY = '#7a828c';
 
 function applyText() {
   if (!$('limits')) return;
@@ -271,17 +287,25 @@ function applyText() {
       rows = rows.concat([[t('lim.l1'), span(L['0601'])], [t('lim.l2'), span(L['0630'])],
         [t('lim.inel'), String(S.data.later.tiles - L['0601'].T)]]);
     }
+    if (k === 'limits' && S.data && S.data.chance) {
+      const r = S.data.chance.reliability.pooled.table[2];
+      rows = rows.concat([[t('lim.spread'), n100(r.tile_lo) + ' ' + t('lim.to') + ' ' + n100(r.tile_hi) + ' ' + t('f.in100') + ' (' + t('lim.mid') + ')'],
+        [t('lim.max'), t('f.about') + ' ' + in100(S.data.chance.stated[4])]]);
+    }
     $(k).innerHTML = rows.map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
   });
   if (!S.data) return;
-  drawTable(); drawLater(); drawLead(); drawLegend(); drawImportance(); drawSince(); drawSel(); drawTop(); drawHit(); drawCover(); drawDistricts();
+  drawTable(); drawLater(); drawLead(); drawLegend(); drawImportance(); drawSince(); drawSel(); drawTop(); drawHit(); drawArea(); drawCover(); drawDistricts();
   placeNames();
 }
 
 function drawLegend() {
   const rows = [];
   const dot = (c, f) => '<span class="slot"><span class="dot" style="background:' + c + ';width:' + Math.round(8 * f) + 'px;height:' + Math.round(8 * f) + 'px"></span></span>';
-  if (S.mode === 'rank') {
+  if (S.mode === 'chance') {
+    rows.push('<div class="row"><b>' + t('leg.chance') + '</b></div>');
+    for (let q = 4; q >= 0; q--) rows.push('<div class="row">' + dot(RISK[q], SIZE[q]) + t('leg.p')[q] + '</div>');
+  } else if (S.mode === 'rank') {
     rows.push('<div class="row"><b>' + t('leg.rank') + '</b></div>');
     for (let q = 4; q >= 0; q--) rows.push('<div class="row">' + dot(RISK[q], SIZE[q]) + t('leg.q')[q] + '</div>');
   } else {
@@ -367,9 +391,10 @@ function drawSel() {
   } else {
     h += '<dl class="kv">'
       + '<dt>' + t('sel.cells') + '</dt><dd>' + big(v[0] * HA()) + ' ' + t('unit.ha') + '</dd>'
-      + '<dt>' + t('sel.top') + '</dt><dd>' + big(v[1] * HA()) + ' ' + t('unit.ha') + ' (' + pct(v[1], v[0]) + ')</dd>'
-      + '<dt>' + t('sel.short') + ' ' + S.year + '</dt><dd>' + big(v[2] * HA()) + ' ' + t('unit.ha') + ' (' + pct(v[2], v[0]) + ')</dd>'
-      + '<dt>' + t('sel.hit') + '</dt><dd>' + pct(v[3], v[1]) + '</dd></dl>'
+      + '<dt>' + t('sel.chance') + '</dt><dd>' + t('f.about') + ' ' + in100(v[4] / v[0]) + '</dd>'
+      + '<dt>' + t('sel.java') + '</dt><dd>' + in100(javaRate()) + '</dd>'
+      + '<dt>' + t('sel.exp') + '</dt><dd>' + big(v[4] * HA()) + ' ' + t('unit.ha') + '</dd>'
+      + seenRows(S.sel.k, 'kec') + '</dl>'
       + '<button class="btn" id="jv-sel-open">' + t('sel.open') + '</button>';
   }
   el.innerHTML = h;
@@ -378,25 +403,36 @@ function drawSel() {
   if (b) b.addEventListener('click', () => { S.open.add(kabOf(S.sel.k)); S.prov = 'all'; host.showDistricts(); drawDistricts(kabOf(S.sel.k)); });
 }
 
-/* Districts with the most rice land in the highest fifth, for the season shown. */
+/* Stated chance over all scored cells of Java, for the season shown. */
+function javaRate() {
+  const Y = S.dist.years[String(S.year)].kab; let n = 0, e = 0;
+  Object.keys(Y).forEach((k) => { n += Y[k][0]; e += Y[k][4]; });
+  return n ? e / n : null;
+}
+/* Shortfall seen in each season we have, as rows of a label and value list. */
+function seenRows(code, level) {
+  return Object.keys(S.dist.years).sort().map((y) => {
+    const v = S.dist.years[y][level][code];
+    return v ? '<dt>' + t('sel.seen') + ' ' + y + '</dt><dd>' + in100(v[2] / v[0]) + ' (' + big(v[2] * HA()) + ' ' + t('unit.ha') + ')</dd>' : '';
+  }).join('');
+}
+
+/* Districts with the largest expected shortfall, for the season shown. */
 function drawTop() {
   if (!S.dist || !$('top')) return;
   const Y = S.dist.years[String(S.year)].kab;
-  const rows = Object.keys(Y).sort((a, b) => Y[b][1] - Y[a][1]).slice(0, 8).map((k) => '<tr data-go="' + k + '"><td>'
-    + S.dist.kab[k][0] + '</td><td class="num">' + big(Y[k][1] * HA()) + '</td><td class="num">' + pct(Y[k][1], Y[k][0]) + '</td></tr>');
+  const rows = Object.keys(Y).sort((a, b) => Y[b][4] - Y[a][4]).slice(0, 8).map((k) => '<tr data-go="' + k + '"><td>'
+    + S.dist.kab[k][0] + '</td><td class="num">' + big(Y[k][4] * HA()) + '</td><td class="num">' + n100(Y[k][4] / Y[k][0]) + '</td></tr>');
   $('top').querySelector('tbody').innerHTML = rows.join('');
   $('top').querySelectorAll('tr[data-go]').forEach((tr) => tr.addEventListener('click', () => goDistrict(tr.dataset.go)));
 }
 
-/* How the ranking and the observed outcome relate, for the season shown. */
+/* The check behind the chance view: what was stated, and what was then seen. */
 function drawHit() {
-  if (!S.dist || !$('hit')) return;
-  const Y = S.dist.years[String(S.year)].kab, T4 = [0, 0, 0, 0];
-  Object.keys(Y).forEach((k) => Y[k].forEach((x, i) => { T4[i] += x; }));
-  const [n, top, sh, both] = T4;
-  const p1 = (a, b) => (b > 0 ? (Math.round((1000 * a) / b) / 10).toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US') + '%' : '\u2013');
-  const kv = [['hit.all', p1(sh, n)], ['hit.top', p1(both, top)], ['hit.rest', p1(sh - both, n - top)], ['hit.rec', pct(both, sh)]];
-  $('hit').innerHTML = kv.map(([k, v]) => '<dt>' + t(k) + '</dt><dd>' + v + '</dd>').join('');
+  if (!S.data || !S.data.chance || !$('hit')) return;
+  const R = S.data.chance.reliability[String(S.year)] || S.data.chance.reliability.pooled;
+  $('hit').querySelector('tbody').innerHTML = R.table.slice().reverse().map((r, i) => '<tr><td>' + t('leg.p')[4 - i] + '</td><td class="num">'
+    + (r.observed === null ? '\u2013' : n100(r.observed) + ' ' + t('f.in100')) + '</td><td class="num">' + pct(r.n, R.n) + '</td></tr>').join('');
 }
 
 function drawCover() {
@@ -462,7 +498,7 @@ function initFind(input, list) {
 }
 
 const SORTS = {
-  cells: (v) => v[0], top: (v) => v[1], share: (v) => (v[0] ? v[1] / v[0] : 0), short: (v) => v[2], hit: (v) => (v[1] ? v[3] / v[1] : 0),
+  cells: (v) => v[0], chance: (v) => (v[0] ? v[4] / v[0] : 0), exp: (v) => v[4], short: (v) => v[2], seen: (v) => (v[0] ? v[2] / v[0] : 0),
 };
 
 function drawDistricts(scrollTo) {
@@ -470,11 +506,11 @@ function drawDistricts(scrollTo) {
   const Y = S.dist.years[String(S.year)];
   const key = SORTS[S.sort];
   const cellsOf = (v, cls, code, name, sub) => '<tr class="' + cls + '" data-k="' + code + '"><td>' + name + '</td>'
-    + '<td class="num">' + big(v[0] * HA()) + '</td><td class="num">' + big(v[1] * HA()) + '</td><td class="num">' + pct(v[1], v[0]) + '</td>'
-    + '<td class="num">' + big(v[2] * HA()) + '</td><td class="num">' + pct(v[3], v[1]) + '</td>'
+    + '<td class="num">' + big(v[0] * HA()) + '</td><td class="num">' + n100(v[4] / v[0]) + '</td><td class="num">' + big(v[4] * HA()) + '</td>'
+    + '<td class="num">' + big(v[2] * HA()) + '</td><td class="num">' + n100(v[2] / v[0]) + '</td>'
     + '<td class="num"><button class="btn go" data-go="' + code + '">' + t('dist.map') + '</button></td></tr>' + (sub || '');
   const kabs = Object.keys(Y.kab).filter((k) => S.prov === 'all' || k.startsWith(S.prov)).sort((a, b) => key(Y.kab[b]) - key(Y.kab[a]));
-  const tot = [0, 0, 0, 0];
+  const tot = [0, 0, 0, 0, 0];
   const rows = kabs.map((k) => {
     Y.kab[k].forEach((x, i) => { tot[i] += x; });
     let sub = '';
@@ -487,8 +523,8 @@ function drawDistricts(scrollTo) {
     return cellsOf(Y.kab[k], 'kab', k, name, sub);
   });
   rows.push('<tr class="mean"><td>' + t('prov.' + S.prov) + '</td><td class="num">' + big(tot[0] * HA()) + '</td><td class="num">'
-    + big(tot[1] * HA()) + '</td><td class="num">' + pct(tot[1], tot[0]) + '</td><td class="num">' + big(tot[2] * HA())
-    + '</td><td class="num">' + pct(tot[3], tot[1]) + '</td><td></td></tr>');
+    + (tot[0] ? n100(tot[4] / tot[0]) : '\u2013') + '</td><td class="num">' + big(tot[4] * HA()) + '</td><td class="num">' + big(tot[2] * HA())
+    + '</td><td class="num">' + (tot[0] ? n100(tot[2] / tot[0]) : '\u2013') + '</td><td></td></tr>');
   const table = $('dist-table');
   table.querySelector('tbody').innerHTML = rows.join('');
   table.querySelectorAll('th[data-sort]').forEach((th) => th.setAttribute('aria-sort', th.dataset.sort === S.sort ? 'descending' : 'none'));
@@ -529,6 +565,7 @@ async function loadAdmin() {
   S.map.addLayer({ id: 'kab-line', type: 'line', source: 'kab', paint: { 'line-color': 'rgba(255,255,255,0.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 1.2] } }, 'home-line');
   S.map.addLayer({ id: 'kec-sel', type: 'line', source: 'kec', filter: ['==', ['get', 'k'], ''], paint: { 'line-color': '#ffffff', 'line-width': 2 } });
   S.map.on('click', (e) => {
+    if (S.tool || (S.skipClick && Date.now() - S.skipClick < 400)) return;
     const f = S.map.queryRenderedFeatures(e.point, { layers: ['kec-fill'] })[0];
     if (!f) return;
     S.sel = { k: f.properties.k, n: f.properties.n };
@@ -626,24 +663,26 @@ function baseSource(key) {
 }
 
 function dotPaint() {
-  const f = S.mode === 'rank'
-    ? ['match', ['get', 'q'], 0, SIZE[0], 1, SIZE[1], 2, SIZE[2], 3, SIZE[3], SIZE[4]]
-    : ['case', ['==', ['get', 's'], 1], 1.4, 0.8];
-  const color = S.mode === 'rank'
-    ? ['match', ['get', 'q'], 0, RISK[0], 1, RISK[1], 2, RISK[2], 3, RISK[3], RISK[4]]
-    : ['case', ['==', ['get', 's'], 1], RISK[4], RISK[1]];
+  const key = S.mode === 'chance' ? 'p' : 'q';
+  const f = S.mode === 'outcome'
+    ? ['case', ['==', ['get', 's'], 1], 1.4, 0.8]
+    : ['match', ['get', key], 0, SIZE[0], 1, SIZE[1], 2, SIZE[2], 3, SIZE[3], 4, SIZE[4], SIZE[0]];
+  const color = S.mode === 'outcome'
+    ? ['case', ['==', ['get', 's'], 1], RISK[4], RISK[1]]
+    : ['match', ['get', key], 0, RISK[0], 1, RISK[1], 2, RISK[2], 3, RISK[3], 4, RISK[4], GREY];
   return {
     'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'],
       6, 1.1, 8.5, 1.5, 10.5, 2.0, 12, ['*', 3.4, f], 15, ['*', 9, f]],
     'circle-color': color,
-    'circle-opacity': S.mode === 'rank' ? 0.92 : ['case', ['==', ['get', 's'], 1], 0.95, 0.6],
+    'circle-opacity': S.mode !== 'outcome' ? 0.92 : ['case', ['==', ['get', 's'], 1], 0.95, 0.6],
     'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 10, 0, 12, 0.6],
     'circle-stroke-color': '#0b0d10',
   };
 }
-/* Shortfall cells are rare, so in the outcome view they are drawn last to stay
-   visible. The ranking view keeps file order so no class covers another. */
-const sortKey = () => (S.mode === 'rank' ? 0 : ['get', 's']);
+/* Rare classes are drawn last so they stay visible: shortfall cells in the
+   outcome view, the higher chance bands in the chance view. The rank view
+   keeps file order, because every rank class is equally common. */
+const sortKey = () => (S.mode === 'rank' ? 0 : S.mode === 'chance' ? ['case', ['>', ['get', 'p'], 4], 0, ['get', 'p']] : ['get', 's']);
 
 function addDotLayer(id, source) {
   S.map.addLayer({ id, type: 'circle', source, layout: { 'circle-sort-key': sortKey() }, paint: dotPaint() }, 'home-line');
@@ -653,7 +692,7 @@ function restyleDots() {
   const p = dotPaint();
   S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-')).forEach((l) => {
     Object.keys(p).forEach((k) => S.map.setPaintProperty(l.id, k, p[k]));
-    if (l.id !== 'dots-overview') S.map.setLayoutProperty(l.id, 'circle-sort-key', sortKey());
+    S.map.setLayoutProperty(l.id, 'circle-sort-key', sortKey());
   });
 }
 
@@ -663,7 +702,7 @@ function featuresFrom(lat, lon, code, region) {
     out[i] = {
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [lon[i], lat[i]] },
-      properties: { q: code[i] & 7, s: (code[i] >> 3) & 1, r: region ? region[i] : 0 },
+      properties: { q: code[i] & 7, s: (code[i] >> 3) & 1, p: (code[i] >> 4) & 7, r: region ? region[i] : 0 },
     };
   }
   return { type: 'FeatureCollection', features: out };
@@ -706,6 +745,119 @@ async function loadDetail(tile, year) {
   };
   S.map.on('sourcedata', done);
   S.map.on('idle', done);
+}
+
+/* ------------------------------------------------------------ select area
+   Drag a box on the map and count the scored rice cells inside it. The cell
+   files of the tiles the box touches are read for every season, so the card
+   can show the stated chance next to what was seen. */
+const AREA_MAX_FILES = 10;
+
+async function rawCells(key) {
+  if (S.raw[key]) return S.raw[key];
+  const meta = S.index.files[key];
+  const buf = await (await fetch(BASE + 'data/cells/' + key + '.bin')).arrayBuffer();
+  const n = meta.n;
+  S.raw[key] = { meta, la: new Uint16Array(buf, 0, n), lo: new Uint16Array(buf, 2 * n, n), co: new Uint8Array(buf, 4 * n, n) };
+  return S.raw[key];
+}
+
+function setTool(on) {
+  if (!S.map) return;
+  S.tool = on;
+  $('tool-area').setAttribute('aria-pressed', String(on));
+  $('map').classList.toggle('boxing', on);
+  if (on) { S.map.dragPan.disable(); S.map.touchZoomRotate.disable(); } else { S.map.dragPan.enable(); S.map.touchZoomRotate.enable(); }
+}
+
+function showAreaBox() {
+  const a = S.area, src = S.map.getSource('area');
+  const data = { type: 'FeatureCollection', features: a ? [{ type: 'Feature', properties: {},
+    geometry: { type: 'LineString', coordinates: [[a.w, a.s], [a.e, a.s], [a.e, a.n], [a.w, a.n], [a.w, a.s]] } }] : [] };
+  if (src) { src.setData(data); return; }
+  S.map.addSource('area', { type: 'geojson', data });
+  S.map.addLayer({ id: 'area-line', type: 'line', source: 'area', paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-dasharray': [3, 2] } });
+}
+
+async function countArea() {
+  const a = S.area; if (!a) return;
+  const keys = Object.keys(S.index.files).filter((k) => {
+    const b = S.index.files[k].bbox;
+    return b[0] <= a.e && b[2] >= a.w && b[1] <= a.n && b[3] >= a.s;
+  });
+  if (keys.length > AREA_MAX_FILES) { a.state = 'big'; drawArea(); return; }
+  a.state = 'wait'; drawArea();
+  const step = S.index.step, mean = S.index.chance.mean, res = {};
+  for (const key of keys) {
+    const c = await rawCells(key), m = c.meta, y = key.split('_')[1];
+    const r = res[y] || (res[y] = { n: 0, np: 0, exp: 0, short: 0, bands: [0, 0, 0, 0, 0] });
+    const i0 = Math.ceil((a.s - m.lat0) / step), i1 = Math.floor((a.n - m.lat0) / step);
+    const j0 = Math.ceil((a.w - m.lon0) / step), j1 = Math.floor((a.e - m.lon0) / step);
+    for (let i = 0; i < m.n; i++) {
+      if (c.la[i] < i0 || c.la[i] > i1 || c.lo[i] < j0 || c.lo[i] > j1) continue;
+      const code = c.co[i], band = (code >> 4) & 7;
+      r.n++; r.short += (code >> 3) & 1;
+      if (band <= 4) { r.np++; r.exp += mean[band]; r.bands[band]++; }
+    }
+  }
+  if (S.area !== a) return;
+  a.res = res; a.state = 'done'; drawArea();
+}
+
+function clearArea() { S.area = null; if (S.map) showAreaBox(); drawArea(); }
+
+function drawArea() {
+  const el = $('area'); if (!el) return;
+  const a = S.area;
+  if (!a || a.state !== 'done') {
+    el.innerHTML = '<p class="quiet">' + t(!a ? 'area.none' : a.state === 'big' ? 'area.big' : 'area.wait') + '</p>';
+    return;
+  }
+  const r = a.res[String(S.year)];
+  if (!r || !r.n) { el.innerHTML = '<p class="quiet">' + t('area.empty') + '</p><button class="btn" id="jv-area-clear">' + t('tool.clear') + '</button>'; }
+  else {
+    const seen = Object.keys(a.res).sort().map((y) => (a.res[y].n ? '<dt>' + t('sel.seen') + ' ' + y + '</dt><dd>' + in100(a.res[y].short / a.res[y].n)
+      + ' (' + big(a.res[y].short * HA()) + ' ' + t('unit.ha') + ')</dd>' : '')).join('');
+    const bands = r.np ? '<div class="bandbar" title="' + t('leg.chance') + '">' + r.bands.map((n, q) => (n ? '<i style="flex:' + n + ';background:' + RISK[q] + '" title="'
+      + t('leg.p')[q] + ': ' + big(n * HA()) + ' ' + t('unit.ha') + '"></i>' : '')).join('') + '</div>' : '';
+    el.innerHTML = '<dl class="kv"><dt>' + t('sel.cells') + '</dt><dd>' + big(r.n * HA()) + ' ' + t('unit.ha') + '</dd>'
+      + '<dt>' + t('sel.chance') + ' ' + S.year + '</dt><dd>' + (r.np ? t('f.about') + ' ' + in100(r.exp / r.np) : '\u2013') + '</dd>'
+      + '<dt>' + t('sel.java') + '</dt><dd>' + in100(javaRate()) + '</dd>'
+      + '<dt>' + t('sel.exp') + '</dt><dd>' + (r.np ? big(r.exp * HA()) + ' ' + t('unit.ha') : '\u2013') + '</dd>' + seen + '</dl>'
+      + bands + '<button class="btn" id="jv-area-clear">' + t('tool.clear') + '</button>';
+  }
+  $('area-clear').addEventListener('click', clearArea);
+}
+
+/* Pointer events cover mouse and touch. The box is a plain element while it is
+   being dragged and becomes a map line once released. */
+function wireAreaTool() {
+  const host = S.map.getCanvasContainer(), wrap = $('map');
+  const box = document.createElement('div'); box.className = 'dragbox'; box.hidden = true; wrap.appendChild(box);
+  let start = null;
+  const at = (e) => { const r = wrap.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const place = (p) => {
+    box.style.left = Math.min(start[0], p[0]) + 'px'; box.style.top = Math.min(start[1], p[1]) + 'px';
+    box.style.width = Math.abs(p[0] - start[0]) + 'px'; box.style.height = Math.abs(p[1] - start[1]) + 'px';
+  };
+  host.addEventListener('pointerdown', (e) => {
+    if (!S.tool) return;
+    e.preventDefault(); start = at(e); place(start); box.hidden = false;
+    host.setPointerCapture(e.pointerId);
+  });
+  host.addEventListener('pointermove', (e) => { if (start) place(at(e)); });
+  const end = (e) => {
+    if (!start) return;
+    const p = at(e), s0 = start; start = null; box.hidden = true; setTool(false);
+    if (Math.abs(p[0] - s0[0]) < 6 || Math.abs(p[1] - s0[1]) < 6) return;
+    const A = S.map.unproject(s0), B = S.map.unproject(p);
+    S.area = { w: Math.min(A.lng, B.lng), e: Math.max(A.lng, B.lng), s: Math.min(A.lat, B.lat), n: Math.max(A.lat, B.lat), state: 'wait' };
+    S.skipClick = Date.now();
+    showAreaBox(); countArea();
+  };
+  host.addEventListener('pointerup', end);
+  host.addEventListener('pointercancel', () => { start = null; box.hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.tool) { start = null; box.hidden = true; setTool(false); } });
 }
 
 /* The wide-view sample is hidden for regions whose full set is on the map. */
@@ -775,8 +927,7 @@ async function setYear(year) {
 
 function setMode(mode) {
   S.mode = mode;
-  $('mode-rank').setAttribute('aria-pressed', String(mode === 'rank'));
-  $('mode-outcome').setAttribute('aria-pressed', String(mode === 'outcome'));
+  ['chance', 'rank', 'outcome'].forEach((m) => $('mode-' + m).setAttribute('aria-pressed', String(m === mode)));
   restyleDots(); drawLegend();
 }
 
@@ -829,13 +980,15 @@ async function buildMap() {
     if (!hit) { pop.remove(); return; }
     const p = hit.properties;
     pop.setLngLat(hit.geometry.coordinates).setHTML(
-      t('pop.rank') + ': ' + t('leg.q')[p.q].toLowerCase() + '<br>' + t('pop.out') + ' ' + S.year + ': '
+      (p.p <= 4 ? t('pop.chance') + ': ' + t('leg.p')[p.p].toLowerCase() + '<br>' : '')
+      + t('pop.rank') + ': ' + t('leg.q')[p.q].toLowerCase() + '<br>' + t('pop.out') + ' ' + S.year + ': '
       + (p.s ? t('leg.short').split(' (')[0].toLowerCase() : t('leg.normal').toLowerCase())).addTo(S.map);
   });
   S.map.on('moveend', loadVisible);
   S.map.on('moveend', placeNames);
   /* Not tied to the map's load event: that event waits for the basemap tiles. */
   loadAdmin().catch(() => {});
+  wireAreaTool();
   new ResizeObserver(() => resize()).observe($('map'));
 }
 
@@ -852,7 +1005,8 @@ const HTML = {
       <h2 data-t="map.title"></h2>
       <span class="src" data-t="map.src"></span>
       <span class="right">
-        <button class="btn" id="jv-mode-rank" aria-pressed="true" data-t="mode.rank"></button>
+        <button class="btn" id="jv-mode-chance" aria-pressed="true" data-t="mode.chance"></button>
+        <button class="btn" id="jv-mode-rank" aria-pressed="false" data-t="mode.rank"></button>
         <button class="btn" id="jv-mode-outcome" aria-pressed="false" data-t="mode.outcome"></button>
         <span class="gap"></span>${yearBtns('year')}<span class="gap"></span>
         <button class="btn" id="jv-base-sat" aria-pressed="true" data-t="base.sat"></button>
@@ -861,6 +1015,8 @@ const HTML = {
         <button class="btn" id="jv-base-none" aria-pressed="false" data-t="base.none"></button>
         <span class="gap"></span>
         <button class="btn" id="jv-zoom-all" data-t="map.all"></button>
+        <span class="gap"></span>
+        <button class="btn" id="jv-tool-area" aria-pressed="false" data-t="tool.area"></button>
       </span>
     </div>
     <div class="body nopad"><div id="jv-map"></div><div id="jv-map-note" hidden></div></div>
@@ -872,8 +1028,13 @@ const HTML = {
       <span class="chip" id="jv-legend-note"></span>
       <h3 data-t="side.sel"></h3>
       <div id="jv-sel"></div>
-      <h3><span data-t="side.hit"></span> <span class="jv-th-year"></span></h3>
-      <dl class="kv" id="jv-hit"></dl>
+      <h3 data-t="side.area"></h3>
+      <div id="jv-area"></div>
+      <h3><span data-t="side.check"></span>, <span class="jv-th-year"></span></h3>
+      <table class="t pick flat" id="jv-hit">
+        <thead><tr><th data-t="chk.band"></th><th class="num" data-t="chk.seen"></th><th class="num" data-t="chk.share"></th></tr></thead>
+        <tbody></tbody>
+      </table>
       <h3 data-t="side.top"></h3>
       <table class="t pick" id="jv-top">
         <thead><tr><th data-t="dist.name"></th><th class="num" data-t="top.ha"></th><th class="num" data-t="top.share"></th></tr></thead>
@@ -897,10 +1058,10 @@ const HTML = {
         <thead><tr>
           <th data-t="dist.name"></th>
           <th class="num" data-sort="cells" data-t="dist.cells"></th>
-          <th class="num" data-sort="top" data-t="dist.top"></th>
-          <th class="num" data-sort="share" data-t="dist.share"></th>
+          <th class="num" data-sort="chance" data-t="dist.chance"></th>
+          <th class="num" data-sort="exp" data-t="dist.exp"></th>
           <th class="num" data-sort="short" data-t="dist.short"></th>
-          <th class="num" data-sort="hit" data-t="dist.hit"></th>
+          <th class="num" data-sort="seen" data-t="dist.seen"></th>
           <th></th>
         </tr></thead>
         <tbody></tbody>
@@ -982,6 +1143,8 @@ async function mount(opts) {
       + '<p>This browser has WebGL turned off, so the map cannot be drawn. The tables and charts still work.</p></div>';
     return;
   }
+  $('mode-chance').addEventListener('click', () => setMode('chance'));
+  $('tool-area').addEventListener('click', () => setTool(!S.tool));
   $('mode-rank').addEventListener('click', () => setMode('rank'));
   $('mode-outcome').addEventListener('click', () => setMode('outcome'));
   $('year-2023').addEventListener('click', () => setYear(2023));

@@ -6,17 +6,19 @@ Inputs
   --admin DIR   kab.geojson and kec.geojson (cahyadsn/wilayah_boundaries, MIT)
   --json FILE   the existing java/data/java.json (test results); it is extended, not replaced
   --out DIR     java/data
+  --chance FILE score-to-chance curves per tile and season (curves.json; optional)
 
 A cell is kept when it was judged (it has a ranking among judged cells of its region and season).
 
 Outputs in --out
   cells/<TILE>_<YEAR>.bin   uint16 lat offsets, uint16 lon offsets, then one byte per cell
-                            (bits 0-2 rank fifth 0..4, bit 3 shortfall)
+                            (bits 0-2 rank fifth 0..4, bit 3 shortfall, bits 4-6 chance band 0..4, 7 = none)
   cells/overview_<YEAR>.bin a sample of every region for the zoomed-out view
                             int32 lat*1e5, int32 lon*1e5, byte as above, byte region
   cells/index.json          origin, step and cell counts for each file
   admin/kab.geojson, admin/kec.geojson
-  districts.json            cells per kabupaten and kecamatan: scored, highest fifth, shortfall, both
+  districts.json            cells per kabupaten and kecamatan: scored, highest fifth, shortfall, both,
+                            expected shortfall (sum of the stated chances)
   java.json                 regions of the test plus the later tiles and their check
 """
 import argparse
@@ -61,7 +63,9 @@ def main():
     ap = argparse.ArgumentParser()
     for a in ('test', 'later', 'admin', 'json', 'out'):
         ap.add_argument('--' + a, required=True)
+    ap.add_argument('--chance')
     a = ap.parse_args()
+    CH = json.load(open(a.chance)) if a.chance else None
     os.makedirs(a.out + '/cells', exist_ok=True)
     os.makedirs(a.out + '/admin', exist_ok=True)
     for f in glob.glob(a.out + '/cells/*.bin'):
@@ -83,8 +87,10 @@ def main():
         paths[t] = f'{a.later}/{t}_cells.csv'
 
     index = {'step': STEP, 'regions': order, 'tested': TEST, 'files': {}, 'overview': {}}
+    if CH:
+        index['chance'] = {'edges': CH['edges'], 'mean': CH['class_mean']}
     over = {}
-    agg = {}        # (year, level) -> array [n_units + 1, 4]
+    agg = {}        # (year, level) -> array [n_units + 1, 5]: scored, top fifth, shortfall, both, sum of chances
     info = {}       # tile -> bbox, label point, main kabupaten
     cols = ['tile', 'lat', 'lon', 'year', 'label_L0', 'model_score', 'pct_among_judged']
     for tile in order:
@@ -103,7 +109,13 @@ def main():
             year = int(year)
             y = g.label_L0.values.astype(int)
             fifth = np.clip((g.pct_among_judged.values // 20).astype(int), 0, 4)
-            code = (fifth | (y << 3)).astype(np.uint8)
+            curve = CH['curves'].get(f'{tile}_{year}') if CH else None
+            if curve:
+                chance = np.interp(g.model_score.values, curve[0], curve[1])
+                band = np.digitize(chance, CH['edges']).astype(int)
+            else:
+                chance = np.zeros(len(g)); band = np.full(len(g), 7)
+            code = (fifth | (y << 3) | (band << 4)).astype(np.uint8)
             lat0, lon0 = float(g.lat.min()), float(g.lon.min())
             la = np.round((g.lat.values - lat0) / STEP).astype(np.uint16)
             lo = np.round((g.lon.values - lon0) / STEP).astype(np.uint16)
@@ -120,10 +132,11 @@ def main():
                 code[pick], np.full(k, order.index(tile), np.uint8)))
             for level, r, props in (('kab', kab_r, kab_p), ('kec', kec_r, kec_p)):
                 u = lookup(r, g.lat.values, g.lon.values)
-                m = agg.setdefault((year, level), np.zeros((len(props) + 1, 4), np.int64))
+                m = agg.setdefault((year, level), np.zeros((len(props) + 1, 5)))
                 hi = fifth == 4
                 for j, w in enumerate((np.ones(len(u), bool), hi, y == 1, hi & (y == 1))):
                     m[:, j] += np.bincount(u[w], minlength=len(props) + 1)
+                m[:, 4] += np.bincount(u, weights=chance, minlength=len(props) + 1)
         print(tile, info[tile]['kab'], {k: v['n'] for k, v in index['files'].items() if k.startswith(tile)}, flush=True)
 
     for year, parts in over.items():
@@ -147,7 +160,7 @@ def main():
             dj[level][p['k']] = [short_name(p['n']) if level == 'kab' else p['n'], p['lat'], p['lon']]
         for (year, lv), m in agg.items():
             if lv == level:
-                dj['years'].setdefault(str(year), {})[level] = {props[i - 1]['k']: [int(v) for v in m[i]] for i in np.where(keep)[0] if m[i, 0] > 0}
+                dj['years'].setdefault(str(year), {})[level] = {props[i - 1]['k']: [int(round(v)) for v in m[i]] for i in np.where(keep)[0] if m[i, 0] > 0}
                 dj['years'][str(year)].setdefault('unassigned', {})[level] = int(m[0, 0])
     json.dump(dj, open(a.out + '/districts.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     for level in ('kab', 'kec'):
@@ -195,6 +208,9 @@ def main():
         F = json.load(open(fi))
         top = sorted(zip(F['names'], F['gain_share_mean']), key=lambda kv: -kv[1])[:6]
         J['importance'] = [[k, round(float(v), 3)] for k, v in top]
+    if CH:
+        J['chance'] = {'edges': CH['edges'], 'stated': CH['class_mean'], 'observed': CH['class_observed'],
+                       'reliability': CH['reliability']}
     json.dump(J, open(a.out + '/java.json', 'w'), separators=(',', ':'), ensure_ascii=False)
     print(json.dumps(J['later']), J['n_map'])
 

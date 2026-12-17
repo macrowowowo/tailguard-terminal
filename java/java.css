@@ -151,3 +151,14 @@ table.kvt td:last-child { color: var(--text-hi); padding-right: 0; }
 .place.kec { font-size: 11.5px; font-weight: 500; color: rgba(255, 255, 255, 0.92); }
 .place:hover { text-decoration: underline; }
 .place.prov:hover { text-decoration: none; }
+
+/* Select area: the box while dragging, and the band bar in its card. */
+#jv-map { position: relative; }
+#jv-map.boxing, #jv-map.boxing canvas { cursor: crosshair; touch-action: none; }
+.dragbox { position: absolute; z-index: 5; border: 1.5px dashed #fff; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
+.bandbar { display: flex; gap: 2px; height: 8px; margin: 8px 0 10px; }
+.bandbar i { display: block; min-width: 2px; border-radius: 1px; }
+table.pick.flat tbody tr { cursor: default; }
+#jv-area .btn { margin-top: 2px; }
+#jv-area p.quiet { margin: 0 0 6px; }
+.toolbar .gap, .jv-tools .gap { flex: 0 0 10px; }
