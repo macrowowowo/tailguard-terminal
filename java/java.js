@@ -49,7 +49,7 @@ const T = {
     'side.legend': 'Legend', 'side.sel': 'Selected', 'side.top': 'Largest expected shortfall', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
     'hit.all': 'Shortfall, all cells', 'hit.top': 'Shortfall, highest fifth', 'hit.rest': 'Shortfall, other cells', 'hit.rec': 'Shortfalls inside the highest fifth', 'side.sources': 'Sources',
     'side.regions': 'Ten tested regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
-    'leg.rank': 'Rank within region', 'leg.chance': 'Chance of planting shortfall, July to November',
+    'leg.rank': 'Rank within its region (relative)', 'leg.chance': 'Chance of planting shortfall, July to November',
     'leg.p': ['Under 1 in 100', '1 to 3 in 100', '3 to 10 in 100', '10 to 25 in 100', 'Over 25 in 100'], 'leg.nop': 'No chance stated',
     'f.about': 'about', 'f.in100': 'in 100', 'f.under1': 'under 1 in 100', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
     'leg.outcome': 'Dry-season crop', 'leg.short': 'Shortfall', 'leg.normal': 'Normal',
@@ -57,6 +57,12 @@ const T = {
     'leg.note.wide': 'Sample of cells',
     'leg.note.detail': 'Every cell in view',
     'sel.none': 'Click a dot or a subdistrict on the map, or search for a district',
+    'why.h': 'Why this score', 'why.up': 'Raised the score most', 'why.dn': 'Lowered it most', 'why.nothing': 'nothing stands out',
+    'why.g': ['Greenness just before 30 June', 'Greenness over the whole season', 'Wetness and flooding', 'Neighbouring rice land', 'Terrain and land cover', 'Number and age of clear images'],
+    'why.hint': ['Usually: less green than nearby land in June, or greenness falling, so little sign of a new crop.', 'Usually: the main crop peaked late or weakly this season.', 'Usually: drier soil or no recent flooding for planting.', 'Usually: the rice land around it looks the same way.', 'Usually: higher or steeper ground, or less rice land around it.', 'Usually: clouds left few recent images, so the model is less sure.'],
+    'why.green': 'Greenness, last image', 'why.wet': 'Wetness, last image', 'why.typ': 'region typical', 'why.noimg': 'no clear image',
+    'why.src': 'Read from the model itself (LightGBM contributions, 30 June version). Rainfall is not an input.',
+    'why.areaup': 'Main reason for higher scores', 'why.cells': 'of cells', 'why.wait': 'Reading', 'why.rel': 'Rank is relative: one fifth of each region is always in the top class, in good years too.',
     'cell.h': 'Cell (80 m)', 'cell.at': 'Location', 'cell.chance': 'Chance', 'cell.rank': 'Rank in its region', 'cell.out': 'Seen', 'cell.nochance': 'not stated', 'cell.why': 'What drives the score', 'cell.whyv': 'Wetness and greenness of the latest images, see Model tab',
     'adv.h': 'What can be done', 'adv.src': 'General guidance, not a model output. Sources: IRRI (alternate wetting and drying); Balitbangtan, Kementan (Inpari Tadah Hujan varieties); Kementan KATAM Terpadu (planting calendar).',
     'adv': [['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Ask about the plan.', 'Ask whether a dry-season rice crop is planned here, or palawija or a rest. If water is the reason, ask the P3A whether water turns reach this area; AWD stretches the water that does arrive.'], ['Visit early.', 'Ask whether a dry-season rice crop is planned, or palawija or a rest. If water is the reason: check whether it reaches the land, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or palawija may fit better, and use AWD.'], ['Visit first.', 'Ask whether a dry-season rice crop is planned, or palawija or a rest. If water is the reason: check whether it reaches the land, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or palawija may fit better, and use AWD.']],
@@ -175,7 +181,7 @@ const T = {
     'side.legend': 'Legenda', 'side.sel': 'Pilihan', 'side.top': 'Perkiraan kekurangan terbesar', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
     'hit.all': 'Kekurangan, semua sel', 'hit.top': 'Kekurangan, seperlima tertinggi', 'hit.rest': 'Kekurangan, sel lainnya', 'hit.rec': 'Kekurangan di dalam seperlima tertinggi', 'side.sources': 'Sumber',
     'side.regions': 'Sepuluh wilayah yang diuji', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
-    'leg.rank': 'Peringkat di dalam wilayah', 'leg.chance': 'Peluang kekurangan tanam, Juli sampai November',
+    'leg.rank': 'Peringkat di dalam wilayahnya (relatif)', 'leg.chance': 'Peluang kekurangan tanam, Juli sampai November',
     'leg.p': ['Di bawah 1 dari 100', '1 sampai 3 dari 100', '3 sampai 10 dari 100', '10 sampai 25 dari 100', 'Di atas 25 dari 100'], 'leg.nop': 'Peluang tidak dinyatakan',
     'f.about': 'sekitar', 'f.in100': 'dari 100', 'f.under1': 'di bawah 1 dari 100', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
     'leg.outcome': 'Tanaman musim kemarau', 'leg.short': 'Kekurangan', 'leg.normal': 'Normal',
@@ -183,6 +189,12 @@ const T = {
     'leg.note.wide': 'Contoh sel',
     'leg.note.detail': 'Semua sel di layar',
     'sel.none': 'Klik titik atau kecamatan di peta, atau cari kabupaten',
+    'why.h': 'Kenapa skornya begini', 'why.up': 'Paling menaikkan skor', 'why.dn': 'Paling menurunkan', 'why.nothing': 'tidak ada yang menonjol',
+    'why.g': ['Kehijauan menjelang 30 Juni', 'Kehijauan sepanjang musim', 'Kebasahan dan genangan', 'Sawah di sekitarnya', 'Medan dan tutupan lahan', 'Jumlah dan umur citra jernih'],
+    'why.hint': ['Biasanya: kurang hijau dibanding lahan sekitar pada bulan Juni, atau kehijauan menurun, jadi tanda tanaman baru sedikit.', 'Biasanya: puncak tanaman utama musim ini terlambat atau lemah.', 'Biasanya: tanah lebih kering atau belum ada genangan untuk tanam.', 'Biasanya: sawah di sekitarnya terlihat sama.', 'Biasanya: lahan lebih tinggi atau lebih miring, atau sawah di sekitarnya sedikit.', 'Biasanya: awan membuat citra terbaru sedikit, jadi model kurang yakin.'],
+    'why.green': 'Kehijauan, citra terakhir', 'why.wet': 'Kebasahan, citra terakhir', 'why.typ': 'umumnya di wilayah', 'why.noimg': 'tidak ada citra jernih',
+    'why.src': 'Dibaca dari model itu sendiri (kontribusi LightGBM, versi 30 Juni). Curah hujan bukan masukan.',
+    'why.areaup': 'Alasan utama skor lebih tinggi', 'why.cells': 'sel', 'why.wait': 'Membaca', 'why.rel': 'Peringkat bersifat relatif: seperlima tiap wilayah selalu masuk kelas teratas, juga pada tahun yang baik.',
     'cell.h': 'Sel (80 m)', 'cell.at': 'Lokasi', 'cell.chance': 'Peluang', 'cell.rank': 'Peringkat di wilayahnya', 'cell.out': 'Teramati', 'cell.nochance': 'tidak dinyatakan', 'cell.why': 'Yang menentukan skor', 'cell.whyv': 'Kebasahan dan kehijauan citra terakhir, lihat tab Model',
     'adv.h': 'Yang bisa dilakukan', 'adv.src': 'Panduan umum, bukan keluaran model. Sumber: IRRI (pengairan basah kering berselang); Balitbangtan, Kementan (varietas Inpari Tadah Hujan); Kementan KATAM Terpadu (kalender tanam).',
     'adv': [['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Tanyakan rencananya.', 'Tanyakan apakah padi musim kemarau direncanakan di sini, atau palawija atau bera. Jika air penyebabnya, tanyakan ke P3A apakah giliran air sampai ke area ini; AWD membuat air yang datang lebih awet.'], ['Kunjungi lebih awal.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya: cek apakah air sampai ke lahan, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dan gunakan AWD.'], ['Kunjungi pertama.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya: cek apakah air sampai ke lahan, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dan gunakan AWD.']],
@@ -297,7 +309,7 @@ const CUT_LABEL_ID = Object.assign({}, CUT_LABEL, { '0815': '15 Agu', '0831': '3
 
 const S = {
   year: 2026, mode: 'chance', base: 'sat', fitted: false,
-  raw: {}, area: null, tool: false,   // cell files kept for area counts; the selected box; box tool on
+  raw: {}, why: {}, whyMeta: null, area: null, tool: false,   // cell files kept for area counts; the selected box; box tool on
   data: null, index: null, dist: null, map: null,
   sel: null,           // selected kecamatan {k: code, n: name}
   find: null,          // district search box
@@ -472,7 +484,8 @@ function drawSel() {
       + '<dt>' + t('cell.chance') + ' ' + S.year + '</dt><dd>' + (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance')) + '</dd>'
       + '<dt>' + t('cell.rank') + '</dt><dd>' + t('leg.q')[c.q] + '</dd>'
       + '<dt>' + t('cell.out') + ' ' + S.year + '</dt><dd>' + (c.s ? t('leg.short').split(' (')[0] : t('leg.normal')) + '</dd>'
-      + '<dt>' + t('cell.why') + '</dt><dd>' + t('cell.whyv') + '</dd></dl>';
+      + '</dl>' + (c.key ? whyHtml(c.why) : '<dl class="kv"><dt>' + t('cell.why') + '</dt><dd>' + t('cell.whyv') + '</dd></dl>')
+      + (S.mode === 'rank' ? '<p class="src">' + t('why.rel') + '</p>' : '');
   }
   if (!v) {
     h += '<p class="quiet">' + t('sel.nodata') + '</p>';
@@ -695,7 +708,9 @@ async function loadAdmin() {
       if (dd < best) { best = dd; cell = d; }
     });
     S.sel = { k: f.properties.k, n: f.properties.n,
-      cell: cell ? { lon: cell.geometry.coordinates[0], lat: cell.geometry.coordinates[1], p: cell.properties.p, q: cell.properties.q, s: cell.properties.s } : null };
+      cell: cell ? { lon: cell.geometry.coordinates[0], lat: cell.geometry.coordinates[1], p: cell.properties.p, q: cell.properties.q, s: cell.properties.s,
+        key: S.index.files[cell.layer.id.slice(5)] ? cell.layer.id.slice(5) : null } : null };
+    if (S.sel.cell && S.sel.cell.key) cellWhy(S.sel.cell);
     drawSel(); markSel();
     if (window.innerWidth < 900) $('sel').previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -807,10 +822,10 @@ function dotPaint() {
     'circle-stroke-color': '#0b0d10',
   };
 }
-/* Rare classes are drawn last so they stay visible: shortfall cells in the
-   outcome view, the higher chance bands in the chance view. The rank view
-   keeps file order, because every rank class is equally common. */
-const sortKey = () => (S.mode === 'rank' ? 0 : S.mode === 'chance' ? ['case', ['>', ['get', 'p'], 4], 0, ['get', 'p']] : ['get', 's']);
+/* Shortfall cells are drawn last in the outcome view so the rare class stays
+   visible. The chance and rank views keep file order, so that no class looks
+   more common on the map than it is. */
+const sortKey = () => (S.mode === 'outcome' ? ['get', 's'] : 0);
 
 function addDotLayer(id, source) {
   S.map.addLayer({ id, type: 'circle', source, layout: { 'circle-sort-key': sortKey() }, paint: dotPaint() }, 'home-line');
@@ -890,6 +905,41 @@ async function rawCells(key) {
   return S.raw[key];
 }
 
+/* The "why" file of one region and season: three bytes per cell, in the
+   order of the cell file (tools/build_why.py). */
+async function rawWhy(key) {
+  if (S.why[key]) return S.why[key];
+  if (!S.whyMeta) S.whyMeta = await (await fetch(BASE + 'data/cells/why.json')).json();
+  const n = S.index.files[key].n;
+  if (!S.whyMeta.files[key]) throw new Error('no why file');
+  const buf = await (await fetch(BASE + 'data/cells/' + key + '.why')).arrayBuffer();
+  S.why[key] = { g: new Uint8Array(buf, 0, n), nd: new Uint8Array(buf, n, n), lw: new Uint8Array(buf, 2 * n, n), typ: S.whyMeta.files[key] };
+  return S.why[key];
+}
+
+async function cellWhy(c) {
+  try {
+    const raw = await rawCells(c.key), w = await rawWhy(c.key), m = raw.meta, step = S.index.step;
+    const i0 = Math.round((c.lat - m.lat0) / step), j0 = Math.round((c.lon - m.lon0) / step);
+    let at = -1;
+    for (let i = 0; i < m.n; i++) if (raw.la[i] === i0 && raw.lo[i] === j0) { at = i; break; }
+    c.why = at < 0 || w.g[at] === 63 ? 'none' : { up: w.g[at] & 7, dn: (w.g[at] >> 3) & 7, nd: w.nd[at], lw: w.lw[at], typ: w.typ };
+  } catch (e) { c.why = 'none'; }
+  if (S.sel && S.sel.cell === c) drawSel();
+}
+
+function whyHtml(w) {
+  if (!w) return '<p class="quiet">' + t('why.wait') + '</p>';
+  if (w === 'none') return '';
+  const g = t('why.g'), v2 = (x) => num(x, 2);
+  return '<h4>' + t('why.h') + '</h4><dl class="kv">'
+    + '<dt>' + t('why.up') + '</dt><dd>' + (w.up < 7 ? g[w.up] + '<br><span class="hint">' + t('why.hint')[w.up] + '</span>' : t('why.nothing')) + '</dd>'
+    + '<dt>' + t('why.dn') + '</dt><dd>' + (w.dn < 7 ? g[w.dn] : t('why.nothing')) + '</dd>'
+    + '<dt>' + t('why.green') + '</dt><dd>' + (w.nd === 255 ? t('why.noimg') : v2(w.nd / 250) + ' (' + t('why.typ') + ' ' + v2(w.typ.ndvi) + ')') + '</dd>'
+    + '<dt>' + t('why.wet') + '</dt><dd>' + (w.lw === 255 ? t('why.noimg') : v2(w.lw / 250 - 0.5) + ' (' + t('why.typ') + ' ' + v2(w.typ.lswi) + ')') + '</dd></dl>'
+    + '<p class="src">' + t('why.src') + '</p>';
+}
+
 function setTool(on) {
   if (!S.map) return;
   S.tool = on;
@@ -918,7 +968,9 @@ async function countArea() {
   const step = S.index.step, mean = S.index.chance.mean, res = {};
   for (const key of keys) {
     const c = await rawCells(key), m = c.meta, y = key.split('_')[1];
-    const r = res[y] || (res[y] = { n: 0, np: 0, exp: 0, short: 0, bands: [0, 0, 0, 0, 0] });
+    const r = res[y] || (res[y] = { n: 0, np: 0, exp: 0, short: 0, bands: [0, 0, 0, 0, 0], up: [0, 0, 0, 0, 0, 0, 0, 0], nd: 0, nn: 0, typ: 0 });
+    let w = null;
+    if (Number(y) === S.year) { try { w = await rawWhy(key); } catch (e) { w = null; } }
     const i0 = Math.ceil((a.s - m.lat0) / step), i1 = Math.floor((a.n - m.lat0) / step);
     const j0 = Math.ceil((a.w - m.lon0) / step), j1 = Math.floor((a.e - m.lon0) / step);
     for (let i = 0; i < m.n; i++) {
@@ -926,6 +978,7 @@ async function countArea() {
       const code = c.co[i], band = (code >> 4) & 7;
       r.n++; r.short += (code >> 3) & 1;
       if (band <= 4) { r.np++; r.exp += mean[band]; r.bands[band]++; }
+      if (w && w.g[i] !== 63) { r.up[w.g[i] & 7]++; if (w.nd[i] !== 255) { r.nd += w.nd[i] / 250; r.nn++; r.typ += w.typ.ndvi; } }
     }
   }
   if (S.area !== a) return;
@@ -933,6 +986,16 @@ async function countArea() {
 }
 
 function clearArea() { S.area = null; if (S.map) showAreaBox(); drawArea(); }
+
+function areaWhy(r) {
+  const tot = r.up.slice(0, 6).reduce((x, y) => x + y, 0);
+  if (!tot || !r.nn) return '';
+  const g = t('why.g'), top = r.up.slice(0, 6).map((n, i) => [n, i]).sort((x, y) => y[0] - x[0]).filter((x) => x[0] / tot >= 0.1).slice(0, 3);
+  return '<h4>' + t('why.h') + '</h4><dl class="kv"><dt>' + t('why.areaup') + '</dt><dd>'
+    + top.map((x) => g[x[1]] + ' (' + Math.round(100 * x[0] / tot) + '% ' + t('why.cells') + ')').join('<br>') + '</dd>'
+    + '<dt>' + t('why.green') + '</dt><dd>' + num(r.nd / r.nn, 2) + ' (' + t('why.typ') + ' ' + num(r.typ / r.nn, 2) + ')</dd></dl>'
+    + '<p class="src">' + t('why.src') + '</p>';
+}
 
 function drawArea() {
   const el = $('area'); if (!el) return;
@@ -952,7 +1015,7 @@ function drawArea() {
       + '<dt>' + t('sel.chance') + ' ' + S.year + '</dt><dd>' + (r.np ? t('f.about') + ' ' + in100(r.exp / r.np) : '\u2013') + '</dd>'
       + '<dt>' + t('sel.java') + '</dt><dd>' + in100(javaRate()) + '</dd>'
       + '<dt>' + t('sel.exp') + '</dt><dd>' + (r.np ? big(r.exp * HA()) + ' ' + t('unit.ha') : '\u2013') + '</dd>' + seen + '</dl>'
-      + bands + '<button class="btn" id="jv-area-clear">' + t('tool.clear') + '</button>';
+      + bands + areaWhy(r) + '<button class="btn" id="jv-area-clear">' + t('tool.clear') + '</button>';
   }
   $('area-clear').addEventListener('click', clearArea);
 }
@@ -1048,6 +1111,8 @@ async function setYear(year) {
     S.map.removeLayer(l.id); S.map.removeSource(l.source);
   });
   S.detail = {};
+  if (S.sel) { S.sel.cell = null; drawSel(); }
+  if (S.area) countArea();
   S.map.getSource('overview').setData(await loadOverview(year));
   hideLoaded();
   applyText(); loadVisible();

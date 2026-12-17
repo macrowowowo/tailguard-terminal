@@ -184,3 +184,8 @@ table.pick.flat tbody tr { cursor: default; }
 .jv-body .headline { margin: 0 0 10px; padding: 6px 8px; font-size: 13px; border-left: 3px solid var(--amber); background: rgba(127,127,127,0.06); }
 #jv-adds { margin-bottom: 8px; }
 #jv-adds td:first-child { white-space: normal; }
+
+/* "Why this score" on the cell and area cards. */
+#jv-sel > p.src, #jv-area > p.src { font-size: 11.5px; color: var(--faint); margin: 4px 0 8px; }
+#jv-area h4 { margin: 10px 0 4px; }
+#jv-sel .hint { color: var(--faint); font-size: 12px; }
