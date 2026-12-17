@@ -41,7 +41,7 @@ const BASEMAPS = {
 const T = {
   en: {
     'sb.where': 'Java, dry-season planting shortfall', 'sb.cells': 'Cells on the map', 'sb.kab': 'Districts',
-    'sb.tested': 'Tiles in the test', 'sb.later': 'Tiles checked afterwards', 'sb.frozen': 'Test rules fixed',
+    'sb.tested': 'Tiles in the test', 'sb.later': 'Tiles checked afterwards', 'sb.scoredof': 'scored of', 'sb.frozen': 'Test rules fixed',
     'sb.cellsize': 'Cell size', 'sb.cut': 'Data cutoff', 'v.cut': '30 June',
     'map.title': 'Shortfall map of Java', 'map.note': 'Chance means out of 100 cells given the same score, about how many had no proper dry-season crop from July to November. It is matched on other regions and the other season, never on the same place. Rank splits each region into fifths. Click a dot for its card, or drag a box with Select area.', 'map.src': 'Sentinel-2, data to 30 June',
     'mode.chance': 'Chance', 'mode.rank': 'Rank', 'mode.outcome': 'Observed outcome', 'tool.area': 'Select area', 'tool.clear': 'Clear', 'map.all': 'All of Java',
@@ -86,7 +86,7 @@ const T = {
     'adds.jun1': '1 June, a month before the season', 'adds.jun30': '30 June, season starting', 'adds.test': '10 tested', 'adds.later': '13 more, checked later',
     'adds.yes': 'Adds', 'adds.yesv': 'A clear early warning on 1 June, one model for all of Java, a chance for every 80 m cell',
     'adds.no': 'Does not add', 'adds.nov': 'At 30 June the lead is small and not clear in the later check. Jember scores 0.51 (no skill).',
-    'head.cut': 'Data to', 'head.m': 'Model AUC', 'head.r': 'Best rule', 'head.w': 'Ahead', 'head.1': '1 June, early warning', 'head.2': '30 June, on this map', 'head.l': 'later check', 'head.of': 'of',
+    'head.cut': 'Data to', 'head.m': 'Model AUC', 'head.r': 'Best rule', 'head.w': 'Ahead', 'head.1': '1 June, early warning', 'head.2': '30 June, on this map', 'head.l': 'later', 'head.of': 'of',
     'later.note': 'These tiles were scored on 17 December 2026, after the test, with the same rules and no change to the model. No tile here was used for training.',
     'lead.note': 'Mean of the ten tested regions. The band is the 95% range. From 15 July the season being scored has started, so those points are monitoring, not forecasts.',
     'lead.model': 'Model', 'lead.rule': 'Best single rule', 'lead.fc': 'Before the season', 'lead.nc': 'Season under way',
@@ -117,15 +117,16 @@ const T = {
     ],
     'envi.title': 'Environmental impact', 'cost.title': 'Cost and scale',
     'imp.n': 'Rice land scored', 'imp.exp': 'Expected shortfall', 'imp.seen': 'Shortfall seen',
-    'imp.visit': 'Shortfall found by checking the top fifth first', 'imp.time': 'Warning before the season', 'imp.timev': 'About 30 days, 1 June version',
+    'imp.visit': 'Shortfall found by checking the top fifth first, 30 June version', 'imp.time': 'Warning before the season', 'imp.timev': 'About 30 days, 1 June version',
     'imp.water': 'Water saving where planted and short of water', 'imp.waterv': 'Up to about 30% with alternate wetting and drying (IRRI)',
     'imp.t': 'Harvest-loss estimate', 'imp.tv': 'Not made. 84% of shortfall cells had no dry-season crop to lose',
     cost: [
       ['Satellite data', 'Rp 0, Copernicus Sentinel-2 on a public AWS bucket'],
       ['Hosting and live data', 'Rp 0, GitHub Pages and GitHub Actions'],
-      ['Compute per season, all of Java', '3 to 8 hours on one 4-core computer'],
-      ['Compute cost per season', 'About Rp 10,000 to 26,000 at cloud prices (US$0.20 an hour)'],
-      ['Compute cost per 1,000 ha', 'Under Rp {per1000}'],
+      ['Compute, ten-region test', '191 minutes on one 4-core computer'],
+      ['Compute cost, ten-region test', 'Rp 0 on an own computer, about US$0.64 (Rp 12,000) rented at US$0.20 an hour'],
+      ['Compute cost per season, all of Java', 'Under US$7 (Rp 129,000) rented, Rp 18,417 per US$'],
+      ['Compute cost per 1,000 ha, all of Java', 'Under Rp {per1000}'],
       ['Area covered', '{area} ha of rice land, 104 districts, 80 m cells'],
       ['Extension staff time', 'Check one fifth of the land first'],
       ['Scaling to Indonesia', 'Same pipeline per Sentinel-2 tile. Each island needs its own season calendar and a fixed-rule test first'],
@@ -169,14 +170,14 @@ const T = {
       ['Area', '11 km around Indramayu, 1,600 sampled fields', 'All of Java, {cells} rice cells', 'Ten regions of Java, {cells} rice cells'],
       ['Seasons', '2023', '2019, 2023 and 2026'],
       ['Score on places it never saw', 'About 0.55 on 40 nearby areas', '0.73 at 1 June and 0.83 at 30 June, ten regions'],
-      ['Against the best simple rule', 'A map-position rule did as well', 'Ahead in 10 of 10 regions at 1 June'],
+      ['Against the best simple rule', 'A map-position model scored higher, 0.931 against 0.915', 'Ahead in 10 of 10 regions at 1 June'],
       ['Earliest ranking', '31 August', '1 June, a month before the season'],
       ['Inputs', 'Satellite, canal map and radar planting dates', 'Satellite, elevation and land cover'],
     ],
   },
   id: {
     'sb.where': 'Jawa, kekurangan tanam musim kemarau (tidak ditanami atau gagal)', 'sb.cells': 'Sel di peta', 'sb.kab': 'Kabupaten/kota',
-    'sb.tested': 'Petak dalam uji', 'sb.later': 'Petak diperiksa kemudian', 'sb.frozen': 'Aturan uji ditetapkan',
+    'sb.tested': 'Wilayah dalam uji', 'sb.later': 'Wilayah diperiksa kemudian', 'sb.scoredof': 'dinilai dari', 'sb.frozen': 'Aturan uji ditetapkan',
     'sb.cellsize': 'Ukuran sel', 'sb.cut': 'Batas data', 'v.cut': '30 Juni',
     'map.title': 'Peta kekurangan Jawa', 'map.note': 'Peluang berarti dari 100 sel dengan skor yang sama, sekitar berapa yang tidak punya tanaman musim kemarau yang layak dari Juli sampai November. Dicocokkan dengan wilayah lain dan musim lain, tidak pernah dengan tempat yang sama. Peringkat membagi tiap wilayah menjadi lima. Klik titik untuk kartunya, atau seret kotak dengan Pilih area.', 'map.src': 'Sentinel-2, data sampai 30 Juni',
     'mode.chance': 'Peluang', 'mode.rank': 'Peringkat', 'mode.outcome': 'Hasil teramati', 'tool.area': 'Pilih area', 'tool.clear': 'Hapus', 'map.all': 'Seluruh Jawa',
@@ -201,8 +202,8 @@ const T = {
     'cell.h': 'Sel (80 m)', 'cell.at': 'Lokasi', 'cell.chance': 'Peluang', 'cell.rank': 'Peringkat di wilayahnya', 'cell.out': 'Teramati', 'cell.nochance': 'tidak dinyatakan', 'cell.why': 'Yang menentukan skor', 'cell.whyv': 'Kebasahan dan kehijauan citra terakhir, lihat tab Model',
     'adv.h': 'Langkah yang disarankan', 'adv.src': 'Panduan umum, bukan keluaran model. Sumbernya IRRI (pengairan basah kering berselang), Balitbangtan dan Kementan (varietas Inpari Tadah Hujan), serta Kementan KATAM Terpadu (kalender tanam).',
     'adv': [['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Tanyakan rencananya.', 'Tanyakan apakah padi musim kemarau direncanakan di sini, atau palawija atau bera. Jika air penyebabnya, tanyakan ke P3A apakah giliran air sampai ke area ini. AWD membuat air yang datang lebih awet.'], ['Kunjungi lebih awal.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya, cek apakah air sampai ke lahan. Varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dengan AWD.'], ['Kunjungi pertama.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya, cek apakah air sampai ke lahan. Varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dengan AWD.']],
-    'share.wa': 'Bagikan ke WhatsApp', 'share.print': 'Cetak', 'share.avg': 'Rata-rata Jawa', 'share.src': 'Sentinel-2, data sampai 30 Juni', 'lim.to': 'sampai', 'lim.tiles': 'petak',
-    'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Petak kemudian yang terlalu kecil untuk dinilai', 'lim.spread': 'Kekurangan teramati saat dinyatakan 3 sampai 10 dari 100, per petak', 'lim.mid': '80% petak di tengah', 'lim.max': 'Peluang tertinggi yang dinyatakan model',
+    'share.wa': 'Bagikan ke WhatsApp', 'share.print': 'Cetak', 'share.avg': 'Rata-rata Jawa', 'share.src': 'Sentinel-2, data sampai 30 Juni', 'lim.to': 'sampai', 'lim.tiles': 'wilayah',
+    'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Wilayah kemudian yang terlalu kecil untuk dinilai', 'lim.spread': 'Kekurangan teramati saat dinyatakan 3 sampai 10 dari 100, per wilayah', 'lim.mid': '80% wilayah di tengah', 'lim.max': 'Peluang tertinggi yang dinyatakan model',
     'sel.nodata': 'Tidak ada sel sawah dinilai',
     'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati', 'scout.h': 'Tempat yang dicek dulu', 'scout.none': 'Tidak ada sel di kotak ini dengan peluang 3 dari 100 atau lebih.', 'scout.where': 'Lokasi (buka Google Maps)', 'scout.note': 'Peluang 3 dari 100 atau lebih, tertinggi dulu, berjarak minimal 300 m. Sel satelit 80 m, bukan satu petak.', 'scout.wa': 'Kirim ke WhatsApp', 'scout.print': 'Cetak', 'scout.done': 'Sudah dicek', 'scout.msg': 'Tempat yang dicek dulu menurut TailGuard, kemarau', 'scout.honest': 'Perkiraan satelit (data sampai 30 Juni), bukan kepastian. Cek langsung di lapangan.',
     'side.area': 'Area terpilih', 'area.none': 'Tekan Pilih area, lalu seret kotak di peta', 'area.big': 'Kotak terlalu besar. Perbesar peta dan buat kotak yang lebih kecil.', 'area.hint': 'Seret kotak di peta untuk memilih wilayah', 'area.cancel': 'Batal (Esc)', 'map.tilefail': 'Gambar peta dasar tidak termuat, jadi peta polos ditampilkan. Titik data tidak terpengaruh.', 'area.empty': 'Tidak ada sawah yang dinilai di kotak ini', 'area.wait': 'Menghitung', 'area.done': 'Hasil ada di panel, bagian Area terpilih',
@@ -212,7 +213,7 @@ const T = {
     'dist.name': 'Kabupaten/kota', 'dist.cells': 'Luas sawah dinilai (ha)', 'dist.chance': 'Peluang (dari 100)', 'dist.exp': 'Perkiraan kekurangan (ha)', 'dist.seen': 'Teramati (dari 100)',
     'dist.short': 'Kekurangan teramati (ha)', 'dist.map': 'Peta', 'dist.sub': 'kecamatan', 'dist.sub1': 'kecamatan', 'dist.sub0': 'sawah terlalu sedikit untuk dirinci per kecamatan',
     'prov.all': 'Seluruh Jawa', 'prov.36': 'Banten', 'prov.31': 'Jakarta', 'prov.32': 'Jawa Barat', 'prov.33': 'Jawa Tengah', 'prov.34': 'Yogyakarta', 'prov.35': 'Jawa Timur',
-    'dist.note': 'Perkiraan kekurangan adalah jumlah peluang yang dinyatakan untuk tiap sel. Peluang dicocokkan dengan hasil di petak lain dan musim lain, sehingga satu kabupaten bisa meleset sampai dua kali lipat. Satu sel seluas 0,64 ha. Kecamatan dengan kurang dari 50 sel dinilai (32 ha) tidak dicantumkan.',
+    'dist.note': 'Perkiraan kekurangan adalah jumlah peluang yang dinyatakan untuk tiap sel. Peluang dicocokkan dengan hasil di wilayah lain dan musim lain, sehingga satu kabupaten bisa meleset sampai dua kali lipat. Satu sel seluas 0,64 ha. Kecamatan dengan kurang dari 50 sel dinilai (32 ha) tidak dicantumkan.',
     'model.title': 'Model', 'model.src': 'LightGBM, AUC per wilayah',
     'tbl.region': 'Wilayah', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Rata-rata 10', 'tbl.meanl': 'Rata-rata', 'tbl.won': 'Unggul atas aturan',
     'tbl.note': 'AUC model, dengan aturan satu fitur terbaik berwarna abu-abu. Kolom terakhir adalah model pada 30 Juni untuk musim yang ditampilkan di peta. Klik wilayah untuk membukanya di peta.',
@@ -221,8 +222,8 @@ const T = {
     'adds.jun1': '1 Juni, sebulan sebelum musim', 'adds.jun30': '30 Juni, musim dimulai', 'adds.test': '10 diuji', 'adds.later': '13 lagi, diperiksa kemudian',
     'adds.yes': 'Menambah', 'adds.yesv': 'Peringatan dini yang jelas pada 1 Juni, satu model untuk seluruh Jawa, peluang untuk setiap sel 80 m',
     'adds.no': 'Tidak menambah', 'adds.nov': 'Pada 30 Juni selisihnya kecil dan tidak jelas di pemeriksaan kemudian. Jember bernilai 0,51 (tanpa kemampuan).',
-    'head.cut': 'Data sampai', 'head.m': 'AUC model', 'head.r': 'Aturan terbaik', 'head.w': 'Unggul', 'head.1': '1 Juni, peringatan dini', 'head.2': '30 Juni, di peta ini', 'head.l': 'cek lanjutan', 'head.of': 'dari',
-    'later.note': 'Petak-petak ini dinilai pada 17 Desember 2026, sesudah uji, dengan aturan yang sama dan tanpa mengubah model. Tidak ada petak di sini yang dipakai untuk melatih.',
+    'head.cut': 'Data sampai', 'head.m': 'AUC model', 'head.r': 'Aturan terbaik', 'head.w': 'Unggul', 'head.1': '1 Juni, peringatan dini', 'head.2': '30 Juni, di peta ini', 'head.l': 'lanjutan', 'head.of': 'dari',
+    'later.note': 'Wilayah-wilayah ini dinilai pada 17 Desember 2026, sesudah uji, dengan aturan yang sama dan tanpa mengubah model. Tidak ada wilayah di sini yang dipakai untuk melatih.',
     'lead.note': 'Rata-rata sepuluh wilayah yang diuji. Pita adalah rentang 95%. Mulai 15 Juli musim yang dinilai sudah berjalan, jadi titik itu pemantauan, bukan prakiraan.',
     'lead.model': 'Model', 'lead.rule': 'Aturan tunggal terbaik', 'lead.fc': 'Sebelum musim', 'lead.nc': 'Musim berjalan',
     'imp.title': 'Kepentingan fitur', 'imp.note': 'Porsi dari total gain seluruh pohon, dirata-ratakan pada semua lipatan uji.',
@@ -252,18 +253,19 @@ const T = {
     ],
     'envi.title': 'Dampak lingkungan', 'cost.title': 'Biaya dan skala',
     'imp.n': 'Sawah dinilai', 'imp.exp': 'Perkiraan kekurangan', 'imp.seen': 'Kekurangan teramati',
-    'imp.visit': 'Kekurangan yang ditemukan dengan mengecek seperlima teratas dulu', 'imp.time': 'Peringatan sebelum musim', 'imp.timev': 'Sekitar 30 hari, versi 1 Juni',
+    'imp.visit': 'Kekurangan yang ditemukan dengan mengecek seperlima teratas dulu, versi 30 Juni', 'imp.time': 'Peringatan sebelum musim', 'imp.timev': 'Sekitar 30 hari, versi 1 Juni',
     'imp.water': 'Hemat air bila sudah ditanam dan kurang air', 'imp.waterv': 'Sampai sekitar 30% dengan pengairan basah kering berselang (IRRI)',
     'imp.t': 'Perkiraan kehilangan panen', 'imp.tv': 'Tidak dibuat. 84% sel kekurangan tidak punya tanaman kemarau yang bisa hilang',
     cost: [
       ['Data satelit', 'Rp 0, Copernicus Sentinel-2 di bucket publik AWS'],
       ['Hosting dan data langsung', 'Rp 0, GitHub Pages dan GitHub Actions'],
-      ['Komputasi per musim, seluruh Jawa', '3 sampai 8 jam di satu komputer 4 inti'],
-      ['Biaya komputasi per musim', 'Sekitar Rp 10.000 sampai 26.000 dengan harga cloud (US$0,20 per jam)'],
-      ['Biaya komputasi per 1.000 ha', 'Di bawah Rp {per1000}'],
+      ['Komputasi, uji sepuluh wilayah', '191 menit di satu komputer 4 inti'],
+      ['Biaya komputasi, uji sepuluh wilayah', 'Rp 0 di komputer sendiri, sekitar US$0,64 (Rp 12.000) bila sewa US$0,20 per jam'],
+      ['Biaya komputasi per musim, seluruh Jawa', 'Di bawah US$7 (Rp 129.000) bila sewa, Rp 18.417 per US$'],
+      ['Biaya komputasi per 1.000 ha, seluruh Jawa', 'Di bawah Rp {per1000}'],
       ['Luas tercakup', '{area} ha sawah, 104 kabupaten/kota, sel 80 m'],
       ['Waktu penyuluh', 'Cek seperlima lahan lebih dulu'],
-      ['Perluasan ke Indonesia', 'Alur yang sama per petak Sentinel-2. Tiap pulau butuh kalender musimnya sendiri dan uji aturan tetap lebih dulu'],
+      ['Perluasan ke Indonesia', 'Alur yang sama per wilayah citra Sentinel-2. Tiap pulau butuh kalender musimnya sendiri dan uji aturan tetap lebih dulu'],
       ['Siapa yang menjalankan', 'Dinas Pertanian kabupaten, penyuluh (PPL), kelompok pemakai air (P3A)'],
     ],
     method: [
@@ -278,7 +280,7 @@ const T = {
       ['Label', 'Puncak kehijauan Juli sampai November di bawah 60% dari biasanya'],
       ['Musim', '2019, 2023, 2026'],
       ['Ukuran sel', '80 m (0,64 ha)'],
-      ['Peluang', 'Skor dicocokkan dengan hasil di petak lain dan musim lain'],
+      ['Peluang', 'Skor dicocokkan dengan hasil di wilayah lain dan musim lain'],
     ],
     checks: [
       ['Label diacak', 'AUC 0,50 (0,48 sampai 0,53)'],
@@ -304,7 +306,7 @@ const T = {
       ['Wilayah', '11 km di sekitar Indramayu, 1.600 petak contoh', 'Seluruh Jawa, {cells} sel sawah', 'Sepuluh wilayah di Jawa, {cells} sel sawah'],
       ['Musim', '2023', '2019, 2023, dan 2026'],
       ['Skor di tempat yang belum pernah dilihat', 'Sekitar 0,55 di 40 area terdekat', '0,73 pada 1 Juni dan 0,83 pada 30 Juni, sepuluh wilayah'],
-      ['Dibanding aturan sederhana terbaik', 'Aturan posisi di peta sama baiknya', 'Unggul di 10 dari 10 wilayah pada 1 Juni'],
+      ['Dibanding aturan sederhana terbaik', 'Model posisi di peta lebih tinggi, 0,931 lawan 0,915', 'Unggul di 10 dari 10 wilayah pada 1 Juni'],
       ['Peringkat paling awal', '31 Agustus', '1 Juni, sebulan sebelum musim'],
       ['Masukan', 'Satelit, peta saluran, dan tanggal tanam dari radar', 'Satelit, ketinggian, dan tutupan lahan'],
     ],
@@ -424,7 +426,8 @@ function drawTable() {
   if ($('headline')) $('headline').innerHTML = '<table class="t flat jv-head"><thead><tr><th>' + t('head.cut') + '</th><th class="num">' + t('head.m') + '</th><th class="num">' + t('head.r') + '</th><th class="num">' + t('head.w') + '</th></tr></thead><tbody>'
     + '<tr><td>' + t('head.1') + '</td><td class="num">' + num(m1.m, 2) + '</td><td class="num">' + num(m1.r, 2) + '</td><td class="num">' + m1.won + ' ' + t('head.of') + ' ' + m1.T
     + (L ? '<span class="sub">' + L['0601'].won + ' ' + t('head.of') + ' ' + L['0601'].T + ' ' + t('head.l') + '</span>' : '') + '</td></tr>'
-    + '<tr><td>' + t('head.2') + '</td><td class="num">' + num(m2.m, 2) + '</td><td class="num">' + num(m2.r, 2) + '</td><td class="num">' + m2.won + ' ' + t('head.of') + ' ' + m2.T + '</td></tr></tbody></table>';
+    + '<tr><td>' + t('head.2') + '</td><td class="num">' + num(m2.m, 2) + '</td><td class="num">' + num(m2.r, 2) + '</td><td class="num">' + m2.won + ' ' + t('head.of') + ' ' + m2.T
+    + (L ? '<span class="sub">' + L['0630'].won + ' ' + t('head.of') + ' ' + L['0630'].T + ' ' + t('head.l') + '</span>' : '') + '</td></tr></tbody></table>';
   wireRegionRows($('region-table'));
   document.querySelectorAll('.jv-th-year').forEach((el) => { el.textContent = S.year; });
 }
@@ -461,8 +464,8 @@ function drawImpact() {
   const rows = [['imp.n', f(n * HA()) + ' ha'], ['imp.exp', f(e * HA()) + ' ha'], ['imp.seen', f(sh * HA()) + ' ha'],
     ['imp.visit', (sh ? Math.round(100 * both / sh) : '\u2013') + '%'], ['imp.time', t('imp.timev')], ['imp.water', t('imp.waterv')], ['imp.t', t('imp.tv')]];
   $('impact').innerHTML = rows.map((r) => '<tr><td>' + t(r[0]) + '</td><td>' + r[1] + '</td></tr>').join('');
-  /* Compute at 3 to 8 hours a season on a 4-core cloud computer, about US$0.20 an hour, Rp 16,000 per US$. */
-  const rpHi = 8 * 0.2 * 16000, per1000 = n ? Math.ceil(rpHi / (n * HA() / 1000)) : 0;
+  /* Paper Section 7: under US$7 a season for all of Java on a rented computer, Rp 18,417 per US$. */
+  const rpHi = 7 * 18417, per1000 = n ? Math.ceil(rpHi / (n * HA() / 1000)) : 0;
   $('cost').innerHTML = t('cost').map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1].replace('{area}', f(n * HA())).replace('{per1000}', per1000) + '</td></tr>').join('');
 }
 
@@ -578,7 +581,7 @@ function drawCover() {
     ['sb.cells', big(S.data.n_map[String(S.year)]) + ' (' + S.year + ')'],
     ['sb.kab', S.dist ? Object.keys(S.dist.years[String(S.year)].kab).length : '\u2013'],
     ['sb.tested', S.index.tested ? S.index.tested.length : 10],
-    ...(hasLater() ? [['sb.later', S.data.later.tiles]] : []),
+    ...(hasLater() ? [['sb.later', S.data.later.cut['0601'].T + ' ' + t('sb.scoredof') + ' ' + S.data.later.tiles]] : []),
     ['sb.cellsize', '80 m'],
     ['sb.cut', t('v.cut')],
   ];

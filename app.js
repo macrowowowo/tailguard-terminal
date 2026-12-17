@@ -156,7 +156,7 @@ function renderStatus() {
   if (best && isNum(best.auc)) {
     el.classList.remove('missing');
     /* The paper's range resamples whole 2 km blocks (robustness.py); model.json holds the narrower field bootstrap. */
-    const ci = best.ci95_block ? ' (' + fmt(best.ci95_block[0], 3) + CI_SEP + fmt(best.ci95_block[1], 3) + ')' : best.ci95 ? ' (' + fmt(best.ci95[0], 3) + CI_SEP + fmt(best.ci95[1], 3) + ', field bootstrap)' : '';
+    const ci = best.ci95_block ? ' (' + fmt(best.ci95_block[0], 3) + CI_SEP + fmt(best.ci95_block[1], 3) + ', 2 km blocks)' : best.ci95 ? ' (' + fmt(best.ci95[0], 3) + CI_SEP + fmt(best.ci95[1], 3) + ', field bootstrap)' : '';
     el.textContent = fmt(best.auc, 3) + ci;
     el.title = best.model;
   } else {
