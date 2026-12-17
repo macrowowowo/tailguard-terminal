@@ -16,7 +16,7 @@ const I18N = {
     'ui.notes': 'Notes', 'find.ph': 'Find a district',
     'ui.exportCsv': 'Download the fields now shown as a spreadsheet, highest risk first',
     'ui.themeToggle': 'Switch between the dark and light palette',
-    'sb.auc': 'Model AUC', 'sb.fields': 'fields', 'sb.labelled': 'labelled',
+    'sb.auc': 'Model AUC', 'sb.fields': 'fields', 'sb.labelled': 'labelled', 'sb.mod': 'in model', 'sb.modtip': 'Fields on the mapped canal network that have a radar planting date. Only these can be scored by the model.',
     'sb.failed': 'failed', 'sb.cutoff': 'Data cutoff', 'sb.dataage': 'Latest scene',
     'sb.built': 'built',
 
@@ -129,7 +129,7 @@ const I18N = {
     'ui.notes': 'Catatan', 'find.ph': 'Cari kabupaten atau kecamatan',
     'ui.exportCsv': 'Unduh petak yang sedang ditampilkan sebagai lembar sebar, risiko tertinggi dahulu',
     'ui.themeToggle': 'Ganti antara tampilan gelap dan terang',
-    'sb.auc': 'AUC model', 'sb.fields': 'petak', 'sb.labelled': 'berlabel',
+    'sb.auc': 'AUC model', 'sb.fields': 'petak', 'sb.labelled': 'berlabel', 'sb.mod': 'dalam model', 'sb.modtip': 'Petak di jaringan saluran yang terpetakan dan punya tanggal tanam dari radar. Hanya petak ini yang bisa dinilai model.',
     'sb.failed': 'puso', 'sb.cutoff': 'Batas data', 'sb.dataage': 'Citra terbaru',
     'sb.built': 'dibuat',
 

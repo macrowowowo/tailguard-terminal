@@ -36,6 +36,22 @@ const RANGE_SEP = ' to ';
 const isNum = (v) => typeof v === 'number' && isFinite(v);
 const fmt = (v, d = 2) => (isNum(v) ? v.toFixed(d) : null);
 
+/* Readable names for the Indramayu model's inputs (EN and ID). */
+const FEAT_LABEL = {
+  en: { planting_doy_2023: 'Planting date 2023 (radar)', head_tail_position: 'Position along canal, head to tail', distance_to_canal_m: 'Distance to canal (m)',
+    elevation_m: 'Ground height (m)', height_above_canal_m: 'Height above canal (m)', upstream_early_share: 'Share of upstream fields planted earlier' },
+  id: { planting_doy_2023: 'Tanggal tanam 2023 (radar)', head_tail_position: 'Posisi di saluran, hulu ke hilir', distance_to_canal_m: 'Jarak ke saluran (m)',
+    elevation_m: 'Ketinggian tanah (m)', height_above_canal_m: 'Tinggi di atas saluran (m)', upstream_early_share: 'Bagian petak hulu yang tanam lebih dulu' },
+};
+/* A model name such as 'elevation_m only' with its feature names made readable. */
+function modelLabel(m) {
+  return String(m).replace(/[a-z0-9]+(_[a-z0-9]+)+/g, (k) => featLabel(k));
+}
+function featLabel(k) {
+  const L = (typeof LANG !== 'undefined' && FEAT_LABEL[LANG]) ? FEAT_LABEL[LANG] : FEAT_LABEL.en;
+  return L[k] || FEAT_LABEL.en[k] || k;
+}
+
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -133,6 +149,7 @@ function renderStatus() {
   $('sb-n').textContent = m.n_points;
   $('sb-cutoff').textContent = m.feature_cutoff;
 
+  if (S.model && isNum(S.model.n_modelling_set)) $('sb-mod').textContent = S.model.n_modelling_set + ' (' + S.model.n_failed_in_modelling_set + ' ' + t('sb.failed').toLowerCase() + ')';
   const best = S.model && S.model.best ? S.model.best : null;
   const el = $('sb-auc');
   if (best && isNum(best.auc)) {
@@ -186,6 +203,19 @@ function riskQuintile(v) {
 }
 
 /* Risk and outcome depend on which season the operator is looking at. */
+/* Rank of a field among all scored fields for the season shown (1 = highest). */
+function rankOf(p) {
+  const key = S.season === '2026' ? 'risk_2026' : 'risk';
+  if (!S.rankCache || S.rankCache.key !== key) {
+    const v = (S.props || []).map((q) => q[key]).filter(isNum).sort((a, b) => b - a);
+    S.rankCache = { key, v };
+  }
+  const x = p[key];
+  if (!isNum(x)) return null;
+  const v = S.rankCache.v;
+  return { r: v.indexOf(x) + 1, n: v.length };
+}
+
 function riskOf(p) {
   return S.season === '2026' && isNum(p.risk_2026) ? p.risk_2026 : p.risk;
 }
@@ -545,7 +575,7 @@ function renderSide() {
     }
     rows.push([sw(GREY), t('leg.nopos')]);
   } else if (S.mode === 'risk') {
-    head(t('leg.risk'), t('leg.quintile'));
+    head(t('leg.risk'), '');
     for (let i = 0; i < 5; i++) {
       rows.push([sw(RISK_COLORS[i], i),
         i === 4 ? t('leg.highest') : t('leg.quintile') + ' ' + (i + 1)]);
@@ -611,16 +641,28 @@ function mkChart(elId, opts, data) {
   if (!el) return;
   el.innerHTML = '';
   const w = el.clientWidth || 600;
-  const h = el.clientHeight || 220;
+  /* A plain HTML legend above the plot: uPlot's own legend could run its labels together. */
+  const named = (opts.series || []).slice(1).filter((x) => x && x.label);
+  let lh = 0;
+  if (named.length) {
+    const lg = document.createElement('div');
+    lg.className = 'chart-legend';
+    lg.innerHTML = named.map((x) => '<span><i style="background:' + (typeof x.stroke === 'string' ? x.stroke : 'var(--dim)')
+      + (x.dash ? ';height:0;border-top:2px dashed ' + x.stroke + ';background:none' : '') + '"></i>' + esc(x.label) + '</span>').join('');
+    el.appendChild(lg);
+    lh = 20;
+  }
+  const h = Math.max(80, (el.clientHeight || 220) - lh);
   S.charts[elId] = new uPlot(
-    Object.assign({ width: w, height: h, padding: [12, 16, 4, 4], legend: { live: false } }, opts),
+    Object.assign({ width: w, height: h, padding: [12, 16, 4, 4] }, opts, { legend: { show: false } }),
     data, el);
+  S.charts[elId].legendH = lh;
 }
 
 function resizeCharts() {
   Object.keys(S.charts).forEach((k) => {
     const el = $(k);
-    if (el && el.clientWidth) S.charts[k].setSize({ width: el.clientWidth, height: el.clientHeight });
+    if (el && el.clientWidth) S.charts[k].setSize({ width: el.clientWidth, height: Math.max(80, el.clientHeight - (S.charts[k].legendH || 0)) });
   });
 }
 
@@ -734,7 +776,8 @@ function renderField() {
     + kv('peak NDVI 2023', cell(fmt(p.peak_ndvi_2023, 3), lab))
     + kv('NDVI ratio', cell(fmt(p.ndvi_ratio, 3), lab))
     + kv('2023 outcome', cell(p.outcome_2023, lab))
-    + kv('predicted risk', cell(fmt(p.risk, 3), pred))
+    + kv('rank', (() => { const k = rankOf(p); return k ? k.r + ' of ' + k.n + ', top ' + Math.max(1, Math.round(100 * k.r / k.n)) + '%' : cell(null, pred); })())
+    + kv('predicted risk', cell(fmt(riskOf(p), 3), pred) + (isNum(riskOf(p)) ? ' <span style="color:var(--faint)">(relative score, use the rank)</span>' : ''))
     + kv('upstream early', cell(fmt(p.upstream_early_share, 3), pred))
     + '</dl><div id="field-reasons" style="margin-top:12px"></div>';
 
@@ -826,7 +869,7 @@ function renderModel() {
   }
   const M = S.model;
   const rows = (M.scores || []).map((s) => '<tr>'
-    + '<td>' + esc(s.model) + '</td>'
+    + '<td>' + esc(modelLabel(s.model)) + '</td>'
     + '<td style="color:var(--faint)">' + esc(s.kind || '') + '</td>'
     + '<td class="num">' + cell(fmt(s.auc, 3)) + '</td>'
     + '<td class="num">' + (s.ci95 ? fmt(s.ci95[0], 3) + CI_SEP + fmt(s.ci95[1], 3) : cell(null)) + '</td>'
@@ -855,7 +898,7 @@ function renderModel() {
     const series = [{}];
     const palette = ['#ffb000', '#4a7fb5', '#5b626c', '#1f7a5c', '#f0701e', '#ff5a5f'];
     M.roc.forEach((r, i) => {
-      series.push({ label: r.model, stroke: palette[i % palette.length], width: 1.6 });
+      series.push({ label: modelLabel(r.model), stroke: palette[i % palette.length], width: 1.6 });
       data.push(r.tpr);
     });
     mkChart('roc-chart', {
@@ -874,7 +917,7 @@ function renderModel() {
   if (ab.length) {
     html += '<table class="t"><thead><tr><th>feature removed</th><th class="num">AUC</th>'
       + '<th class="num">change</th></tr></thead><tbody>'
-      + ab.map((a) => '<tr><td>' + esc(a.feature) + '</td>'
+      + ab.map((a) => '<tr><td>' + esc(featLabel(a.feature)) + '</td>'
         + '<td class="num">' + cell(fmt(a.auc, 3)) + '</td>'
         + '<td class="num" style="color:' + (a.delta < 0 ? 'var(--bad)' : 'var(--ok)') + '">'
         + cell(fmt(a.delta, 3)) + '</td></tr>').join('')
@@ -884,7 +927,7 @@ function renderModel() {
     const mx = Math.max.apply(null, M.shap.map((s) => s.mean_abs));
     html += '<table class="t" style="margin-top:14px"><thead><tr><th>feature</th>'
       + '<th class="num">mean |coef × input|</th><th style="width:110px"></th></tr></thead><tbody>'
-      + M.shap.map((s) => '<tr><td>' + esc(s.feature) + '</td>'
+      + M.shap.map((s) => '<tr><td>' + esc(featLabel(s.feature)) + '</td>'
         + '<td class="num">' + cell(fmt(s.mean_abs, 4)) + '</td>'
         + '<td><span style="display:block;height:7px;background:var(--amber);width:'
         + (mx > 0 ? Math.round((s.mean_abs / mx) * 100) : 0) + '%"></span></td></tr>').join('')
@@ -1517,10 +1560,10 @@ function exportCsv() {
   const ranked = rows.slice().sort((a, b) => score(b) - score(a));
   const season = S.season || '2023';
   const cols = CSV_COLUMNS.map((c) => (c[0] === 'risk' ? ['risk', season === '2026' ? 'predicted risk 2026 (LightGBM)' : 'predicted risk 2023 (logistic regression)'] : c))
-    .filter((c) => season === '2026' || c[0] !== 'risk_rank');
+;
   const head = cols.map((c) => csvCell(c[1])).join(',');
   const body = ranked.map((p, i) =>
-    cols.map((c) => csvCell(c[0] === 'risk' ? riskOf(p) : c[0] === 'risk_rank' && season === '2026' ? i + 1 : p[c[0]])).join(',')).join('\n');
+    cols.map((c) => csvCell(c[0] === 'risk' ? riskOf(p) : c[0] === 'risk_rank' ? (rankOf(p) || {}).r : p[c[0]])).join(',')).join('\n');
   // A short provenance header, so the file still explains itself once it has
   // been mailed on and separated from the interface that produced it.
   const note = [

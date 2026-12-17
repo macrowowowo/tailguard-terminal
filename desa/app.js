@@ -64,8 +64,13 @@
     fields.forEach((f) => { S.byId[f.id] = f; });
     const rs = fields.map((f) => f.risk).filter((v) => v !== null).sort((a, b) => a - b);
     S.q = [0.2, 0.4, 0.6, 0.8].map((p) => rs[Math.floor(p * (rs.length - 1))]);
-    S.oni = await getJSON('data/live/oni.json', true);
-    S.rendeng = await getJSON('data/rendeng_2026.json', true);
+    /* status.json lists what the scheduled live-data job has fetched, so the app
+       asks only for files that exist (no 404s before the first run). */
+    const st = await getJSON('data/live/status.json', true) || {};
+    const last = st.last_success_utc || {};
+    S.bmkgHave = new Set(st.bmkg ? (st.bmkg.ok || []).concat(st.bmkg.skipped_fresh || []) : []);
+    S.oni = last.oni ? await getJSON('data/live/oni.json', true) : null;
+    S.rendeng = last.rendeng ? await getJSON('data/rendeng_2026.json', true) : null;
     S.checks = await Checks.all();
     try { S.desa = localStorage.getItem('tgd-desa'); S.field = localStorage.getItem('tgd-field'); } catch (e) { /* */ }
     if (S.desa && !S.byKode[S.desa]) S.desa = null;
@@ -314,7 +319,7 @@
   /* ---------- BMKG ---------- */
   async function loadBmkg(kode) {
     if (S.bmkg[kode] !== undefined) return;
-    S.bmkg[kode] = await getJSON('data/live/bmkg/' + kode + '.json', true);
+    S.bmkg[kode] = S.bmkgHave && S.bmkgHave.has(kode) ? await getJSON('data/live/bmkg/' + kode + '.json', true) : null;
   }
 
   // Flatten the BMKG response into [{time, t, hu, rain, desc, ws}] whatever its nesting.

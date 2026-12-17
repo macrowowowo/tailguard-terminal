@@ -1,0 +1,34 @@
+# Refreshes the live, non-model data every 6 hours and commits it:
+#   data/context.json       weather, air quality, fires, quakes, floods (tools/live/fetch_context.py)
+#   desa/data/live/         BMKG desa forecasts and NOAA ONI (tools/mac/fetch_live.py)
+# None of this feeds the model. Standard library Python only, no keys.
+name: live-data
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: live-data
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Conditions (Open-Meteo, CAMS, FIRMS, USGS, GDACS)
+        run: python tools/live/fetch_context.py
+        continue-on-error: true
+      - name: BMKG forecasts and ONI
+        run: python tools/mac/fetch_live.py
+        continue-on-error: true
+      - name: Commit if changed
+        run: |
+          git config user.name "tailguard-live-data"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/context.json desa/data/live
+          git diff --cached --quiet || git commit -m "Refresh live data"
+          git push

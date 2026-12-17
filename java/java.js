@@ -43,10 +43,10 @@ const T = {
     'sb.where': 'Java, dry-season crop shortfall', 'sb.cells': 'Cells on the map', 'sb.kab': 'Districts',
     'sb.tested': 'Tiles in the test', 'sb.later': 'Tiles checked afterwards', 'sb.frozen': 'Test rules fixed',
     'sb.cellsize': 'Cell size', 'sb.cut': 'Data cutoff', 'v.cut': '30 June',
-    'map.title': 'Shortfall map of Java', 'map.src': 'Sentinel-2, data to 30 June',
+    'map.title': 'Shortfall map of Java', 'map.note': 'Chance: out of 100 cells given the same score, about how many had no proper dry-season crop from July to November. It is matched on other regions and the other season, never on the same place. Rank: each region split into fifths. Click a dot for its card, or drag a box with Select area.', 'map.src': 'Sentinel-2, data to 30 June',
     'mode.chance': 'Chance', 'mode.rank': 'Rank', 'mode.outcome': 'Observed outcome', 'tool.area': 'Select area', 'tool.clear': 'Clear', 'map.all': 'All of Java',
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.dark': 'Dark', 'base.none': 'Plain',
-    'side.legend': 'Legend', 'side.sel': 'Subdistrict', 'side.top': 'Largest expected shortfall', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
+    'side.legend': 'Legend', 'side.sel': 'Selected', 'side.top': 'Largest expected shortfall', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
     'hit.all': 'Shortfall, all cells', 'hit.top': 'Shortfall, highest fifth', 'hit.rest': 'Shortfall, other cells', 'hit.rec': 'Shortfalls inside the highest fifth', 'side.sources': 'Sources',
     'side.regions': 'Ten tested regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
     'leg.rank': 'Rank within region', 'leg.chance': 'Chance of shortfall, July to November',
@@ -56,7 +56,11 @@ const T = {
     'leg.home': 'First study area', 'leg.kab': 'District boundary', 'home.open': 'Indramayu field study',
     'leg.note.wide': 'Sample of cells',
     'leg.note.detail': 'Every cell in view',
-    'sel.none': 'None selected', 'lim.to': 'to', 'lim.tiles': 'tiles',
+    'sel.none': 'Click a dot or a subdistrict on the map, or search for a district',
+    'cell.h': 'Cell (80 m)', 'cell.at': 'Location', 'cell.chance': 'Chance', 'cell.rank': 'Rank in its region', 'cell.out': 'Seen', 'cell.nochance': 'not stated', 'cell.why': 'What drives the score', 'cell.whyv': 'Wetness and greenness of the latest images, see Model tab',
+    'adv.h': 'What can be done', 'adv.src': 'General guidance, not a model output. Sources: IRRI (alternate wetting and drying); Balitbangtan, Kementan (Inpari Tadah Hujan varieties); Kementan KATAM Terpadu (planting calendar).',
+    'adv': [['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Check water reaches it.', 'Ask the P3A whether water turns reach this area. Alternate wetting and drying (AWD) stretches the water that does arrive.'], ['Visit early.', 'Check whether the land is planted and whether water reaches it. If planting is late, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or a palawija crop may fit better. Use AWD.'], ['Visit first.', 'Check whether the land is planted and whether water reaches it. If planting is late, a short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or a palawija crop may fit better. Use AWD.']],
+    'share.wa': 'Share to WhatsApp', 'share.print': 'Print', 'share.avg': 'Java average', 'share.src': 'Sentinel-2, data to 30 June', 'lim.to': 'to', 'lim.tiles': 'tiles',
     'lim.l1': 'Later check, margin at 1 June', 'lim.l2': 'Later check, margin at 30 June', 'lim.inel': 'Later tiles too small to score', 'lim.spread': 'Shortfall seen where 3 to 10 in 100 was stated, by tile', 'lim.mid': 'middle 80% of tiles', 'lim.max': 'Highest chance the model states',
     'sel.nodata': 'No rice cells scored',
     'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen',
@@ -65,9 +69,9 @@ const T = {
     'sel.open': 'Districts table', 'top.ha': 'Expected (ha)', 'top.share': 'In 100', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'unit.ha': 'ha', 'unit.cells': 'cells',
     'dist.title': 'Districts', 'dist.src': 'Kemendagri 2025 boundaries, simplified',
     'dist.name': 'District', 'dist.cells': 'Rice area scored (ha)', 'dist.chance': 'Chance (in 100)', 'dist.exp': 'Expected shortfall (ha)', 'dist.seen': 'Seen (in 100)',
-    'dist.short': 'Shortfall seen (ha)', 'dist.map': 'Map', 'dist.sub': 'subdistricts',
+    'dist.short': 'Shortfall seen (ha)', 'dist.map': 'Map', 'dist.sub': 'subdistricts', 'dist.sub1': 'subdistrict', 'dist.sub0': 'too little rice to list by subdistrict',
     'prov.all': 'All of Java', 'prov.36': 'Banten', 'prov.31': 'Jakarta', 'prov.32': 'West Java', 'prov.33': 'Central Java', 'prov.34': 'Yogyakarta', 'prov.35': 'East Java',
-    'dist.note': 'Expected shortfall is the sum of the stated chances of the cells. It was matched to outcomes in other tiles and the other season, so one district can be off by a factor of two. One cell is 0.64 ha.',
+    'dist.note': 'Expected shortfall is the sum of the stated chances of the cells. It was matched to outcomes in other tiles and the other season, so one district can be off by a factor of two. One cell is 0.64 ha. Subdistricts with fewer than 50 scored cells (32 ha) are not listed.',
     'model.title': 'Model', 'model.src': 'LightGBM, AUC by region',
     'tbl.region': 'Region', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Mean of 10', 'tbl.meanl': 'Mean', 'tbl.won': 'Ahead of rule',
     'tbl.note': 'AUC of the model, with the best single-feature rule in grey. The last column is the model at 30 June in the season shown on the map. Click a region to open it on the map.',
@@ -142,10 +146,10 @@ const T = {
     'sb.where': 'Jawa, kekurangan tanam musim kemarau', 'sb.cells': 'Sel di peta', 'sb.kab': 'Kabupaten/kota',
     'sb.tested': 'Petak dalam uji', 'sb.later': 'Petak diperiksa kemudian', 'sb.frozen': 'Aturan uji ditetapkan',
     'sb.cellsize': 'Ukuran sel', 'sb.cut': 'Batas data', 'v.cut': '30 Juni',
-    'map.title': 'Peta kekurangan Jawa', 'map.src': 'Sentinel-2, data sampai 30 Juni',
+    'map.title': 'Peta kekurangan Jawa', 'map.note': 'Peluang: dari 100 sel dengan skor yang sama, sekitar berapa yang tidak punya tanaman musim kemarau yang layak dari Juli sampai November. Dicocokkan dengan wilayah lain dan musim lain, tidak pernah dengan tempat yang sama. Peringkat: tiap wilayah dibagi lima. Klik titik untuk kartunya, atau seret kotak dengan Pilih area.', 'map.src': 'Sentinel-2, data sampai 30 Juni',
     'mode.chance': 'Peluang', 'mode.rank': 'Peringkat', 'mode.outcome': 'Hasil teramati', 'tool.area': 'Pilih area', 'tool.clear': 'Hapus', 'map.all': 'Seluruh Jawa',
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.dark': 'Gelap', 'base.none': 'Polos',
-    'side.legend': 'Legenda', 'side.sel': 'Kecamatan', 'side.top': 'Perkiraan kekurangan terbesar', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
+    'side.legend': 'Legenda', 'side.sel': 'Pilihan', 'side.top': 'Perkiraan kekurangan terbesar', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
     'hit.all': 'Kekurangan, semua sel', 'hit.top': 'Kekurangan, seperlima tertinggi', 'hit.rest': 'Kekurangan, sel lainnya', 'hit.rec': 'Kekurangan di dalam seperlima tertinggi', 'side.sources': 'Sumber',
     'side.regions': 'Sepuluh wilayah yang diuji', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
     'leg.rank': 'Peringkat di dalam wilayah', 'leg.chance': 'Peluang kekurangan, Juli sampai November',
@@ -155,7 +159,11 @@ const T = {
     'leg.home': 'Wilayah studi pertama', 'leg.kab': 'Batas kabupaten/kota', 'home.open': 'Studi petak Indramayu',
     'leg.note.wide': 'Contoh sel',
     'leg.note.detail': 'Semua sel di layar',
-    'sel.none': 'Belum dipilih', 'lim.to': 'sampai', 'lim.tiles': 'petak',
+    'sel.none': 'Klik titik atau kecamatan di peta, atau cari kabupaten',
+    'cell.h': 'Sel (80 m)', 'cell.at': 'Lokasi', 'cell.chance': 'Peluang', 'cell.rank': 'Peringkat di wilayahnya', 'cell.out': 'Teramati', 'cell.nochance': 'tidak dinyatakan', 'cell.why': 'Yang menentukan skor', 'cell.whyv': 'Kebasahan dan kehijauan citra terakhir, lihat tab Model',
+    'adv.h': 'Yang bisa dilakukan', 'adv.src': 'Panduan umum, bukan keluaran model. Sumber: IRRI (pengairan basah kering berselang); Balitbangtan, Kementan (varietas Inpari Tadah Hujan); Kementan KATAM Terpadu (kalender tanam).',
+    'adv': [['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Pastikan air sampai.', 'Tanyakan ke P3A apakah giliran air sampai ke area ini. Pengairan basah kering berselang (AWD) membuat air yang datang lebih awet.'], ['Kunjungi lebih awal.', 'Cek apakah lahan sudah ditanami dan apakah air sampai. Jika tanam terlambat, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok. Gunakan AWD.'], ['Kunjungi pertama.', 'Cek apakah lahan sudah ditanami dan apakah air sampai. Jika tanam terlambat, varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok. Gunakan AWD.']],
+    'share.wa': 'Bagikan ke WhatsApp', 'share.print': 'Cetak', 'share.avg': 'Rata-rata Jawa', 'share.src': 'Sentinel-2, data sampai 30 Juni', 'lim.to': 'sampai', 'lim.tiles': 'petak',
     'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Petak kemudian yang terlalu kecil untuk dinilai', 'lim.spread': 'Kekurangan teramati saat dinyatakan 3 sampai 10 dari 100, per petak', 'lim.mid': '80% petak di tengah', 'lim.max': 'Peluang tertinggi yang dinyatakan model',
     'sel.nodata': 'Tidak ada sel sawah dinilai',
     'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati',
@@ -164,9 +172,9 @@ const T = {
     'sel.open': 'Tabel kabupaten', 'top.ha': 'Perkiraan (ha)', 'top.share': 'Dari 100', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'unit.ha': 'ha', 'unit.cells': 'sel',
     'dist.title': 'Kabupaten', 'dist.src': 'Batas Kemendagri 2025, disederhanakan',
     'dist.name': 'Kabupaten/kota', 'dist.cells': 'Luas sawah dinilai (ha)', 'dist.chance': 'Peluang (dari 100)', 'dist.exp': 'Perkiraan kekurangan (ha)', 'dist.seen': 'Teramati (dari 100)',
-    'dist.short': 'Kekurangan teramati (ha)', 'dist.map': 'Peta', 'dist.sub': 'kecamatan',
+    'dist.short': 'Kekurangan teramati (ha)', 'dist.map': 'Peta', 'dist.sub': 'kecamatan', 'dist.sub1': 'kecamatan', 'dist.sub0': 'sawah terlalu sedikit untuk dirinci per kecamatan',
     'prov.all': 'Seluruh Jawa', 'prov.36': 'Banten', 'prov.31': 'Jakarta', 'prov.32': 'Jawa Barat', 'prov.33': 'Jawa Tengah', 'prov.34': 'Yogyakarta', 'prov.35': 'Jawa Timur',
-    'dist.note': 'Perkiraan kekurangan adalah jumlah peluang yang dinyatakan untuk tiap sel. Peluang dicocokkan dengan hasil di petak lain dan musim lain, sehingga satu kabupaten bisa meleset sampai dua kali lipat. Satu sel seluas 0,64 ha.',
+    'dist.note': 'Perkiraan kekurangan adalah jumlah peluang yang dinyatakan untuk tiap sel. Peluang dicocokkan dengan hasil di petak lain dan musim lain, sehingga satu kabupaten bisa meleset sampai dua kali lipat. Satu sel seluas 0,64 ha. Kecamatan dengan kurang dari 50 sel dinilai (32 ha) tidak dicantumkan.',
     'model.title': 'Model', 'model.src': 'LightGBM, AUC per wilayah',
     'tbl.region': 'Wilayah', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Rata-rata 10', 'tbl.meanl': 'Rata-rata', 'tbl.won': 'Unggul atas aturan',
     'tbl.note': 'AUC model, dengan aturan satu fitur terbaik berwarna abu-abu. Kolom terakhir adalah model pada 30 Juni untuk musim yang ditampilkan di peta. Klik wilayah untuk membukanya di peta.',
@@ -370,7 +378,8 @@ function drawImportance() {
 }
 
 function drawSince() {
-  const cells = big(Math.max(S.data.n_map['2023'], S.data.n_map['2026']));
+  /* The rice mask is redrawn each season, so the count differs by season: show both. */
+  const cells = big(S.data.n_map['2026']) + ' (2026), ' + big(S.data.n_map['2023']) + ' (2023)';
   $('since').querySelector('tbody').innerHTML = t('since').map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1]
     + '</td><td>' + (r[3] && !hasLater() ? r[3] : r[2]).replace('{cells}', cells) + '</td></tr>').join('');
 }
@@ -382,25 +391,62 @@ const kabOf = (kec) => kec.slice(0, 5);
 function drawSel() {
   const el = $('sel');
   if (!S.sel) { el.innerHTML = '<p class="quiet">' + t('sel.none') + '</p>'; return; }
+  const isKec = S.sel.k.length > 5, level = isKec ? 'kec' : 'kab';
   const kab = S.dist && S.dist.kab[kabOf(S.sel.k)];
-  const v = S.dist && S.dist.years[String(S.year)].kec[S.sel.k];
+  const v = S.dist && S.dist.years[String(S.year)][level][S.sel.k];
   let h = '<p class="path"><span>' + t('prov.' + S.sel.k.slice(0, 2)) + '</span>'
-    + (kab ? '<button data-go="' + kabOf(S.sel.k) + '">' + kab[0] + '</button>' : '') + '<b>' + S.sel.n + '</b></p>';
+    + (isKec && kab ? '<button data-go="' + kabOf(S.sel.k) + '">' + kab[0] + '</button>' : '') + '<b>' + S.sel.n + '</b></p>';
+  const c = S.sel.cell;
+  if (c) {
+    h += '<h4>' + t('cell.h') + '</h4><dl class="kv">'
+      + '<dt>' + t('cell.at') + '</dt><dd>' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + '</dd>'
+      + '<dt>' + t('cell.chance') + ' ' + S.year + '</dt><dd>' + (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance')) + '</dd>'
+      + '<dt>' + t('cell.rank') + '</dt><dd>' + t('leg.q')[c.q] + '</dd>'
+      + '<dt>' + t('cell.out') + ' ' + S.year + '</dt><dd>' + (c.s ? t('leg.short').split(' (')[0] : t('leg.normal')) + '</dd>'
+      + '<dt>' + t('cell.why') + '</dt><dd>' + t('cell.whyv') + '</dd></dl>';
+  }
   if (!v) {
     h += '<p class="quiet">' + t('sel.nodata') + '</p>';
   } else {
-    h += '<dl class="kv">'
+    h += (c ? '<h4>' + S.sel.n + '</h4>' : '') + '<dl class="kv">'
       + '<dt>' + t('sel.cells') + '</dt><dd>' + big(v[0] * HA()) + ' ' + t('unit.ha') + '</dd>'
       + '<dt>' + t('sel.chance') + '</dt><dd>' + t('f.about') + ' ' + in100(v[4] / v[0]) + '</dd>'
       + '<dt>' + t('sel.java') + '</dt><dd>' + in100(javaRate()) + '</dd>'
       + '<dt>' + t('sel.exp') + '</dt><dd>' + big(v[4] * HA()) + ' ' + t('unit.ha') + '</dd>'
-      + seenRows(S.sel.k, 'kec') + '</dl>'
-      + '<button class="btn" id="jv-sel-open">' + t('sel.open') + '</button>';
+      + seenRows(S.sel.k, level) + '</dl>';
   }
+  const band = c && c.p <= 4 ? c.p : v && v[0] ? bandOf(v[4] / v[0]) : null;
+  if (band !== null) {
+    const a = t('adv')[band];
+    h += '<div class="advice b' + band + '"><h4>' + t('adv.h') + '</h4><p><b>' + a[0] + '</b> ' + a[1] + '</p><p class="src">' + t('adv.src') + '</p></div>';
+  }
+  h += '<div class="btnrow">' + (v ? '<button class="btn" id="jv-sel-open">' + t('sel.open') + '</button>' : '')
+    + '<button class="btn" id="jv-share-wa">' + t('share.wa') + '</button><button class="btn" id="jv-share-print">' + t('share.print') + '</button></div>';
   el.innerHTML = h;
   el.querySelectorAll('.path button').forEach((x) => x.addEventListener('click', () => goDistrict(x.dataset.go)));
   const b = $('sel-open');
   if (b) b.addEventListener('click', () => { S.open.add(kabOf(S.sel.k)); S.prov = 'all'; host.showDistricts(); drawDistricts(kabOf(S.sel.k)); });
+  $('share-wa').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(shareText(v, c)), '_blank', 'noopener'));
+  $('share-print').addEventListener('click', () => printCard(el));
+}
+const bandOf = (x) => { const e = S.index.chance.edges; let b = 0; while (b < e.length && x >= e[b]) b++; return b; };
+function shareText(v, c) {
+  const kab = S.dist.kab[kabOf(S.sel.k)];
+  const L = ['TailGuard: ' + S.sel.n + (S.sel.k.length > 5 && kab ? ', ' + kab[0] : '')];
+  if (v) L.push(t('sel.chance') + ' ' + S.year + ': ' + t('f.about') + ' ' + in100(v[4] / v[0]) + ' (' + t('share.avg') + ' ' + in100(javaRate()) + ')',
+    t('sel.exp') + ': ' + big(v[4] * HA()) + ' ' + t('unit.ha'));
+  if (c) L.push(t('cell.h') + ' ' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + ': ' + (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance')));
+  const band = c && c.p <= 4 ? c.p : v && v[0] ? bandOf(v[4] / v[0]) : null;
+  if (band !== null) L.push(t('adv')[band].join(' '));
+  L.push(t('share.src') + ' ' + S.year + '. ' + location.href.split('#')[0]);
+  return L.join('\n');
+}
+function printCard(el) {
+  const w = window.open('', '_blank'); if (!w) return;
+  w.document.write('<!doctype html><meta charset="utf-8"><title>TailGuard</title><style>body{font:14px/1.5 system-ui,sans-serif;max-width:640px;margin:24px auto;color:#111}'
+    + 'dl{display:grid;grid-template-columns:45% 55%;gap:4px 12px}dt{color:#555}dd{margin:0}button{display:none}h4{margin:16px 0 6px}.src{color:#666;font-size:12px}</style>'
+    + '<h2>TailGuard</h2>' + el.innerHTML + '<p class="src">' + t('share.src') + ' ' + S.year + '. ' + location.href.split('#')[0] + '</p>');
+  w.document.close(); w.focus(); w.print();
 }
 
 /* Stated chance over all scored cells of Java, for the season shown. */
@@ -438,7 +484,7 @@ function drawHit() {
 function drawCover() {
   if (!$('cover')) return;
   const kv = [
-    ['sb.cells', big(S.data.n_map[String(S.year)])],
+    ['sb.cells', big(S.data.n_map[String(S.year)]) + ' (' + S.year + ')'],
     ['sb.kab', S.dist ? Object.keys(S.dist.years[String(S.year)].kab).length : '\u2013'],
     ['sb.tested', S.index.tested ? S.index.tested.length : 10],
     ...(hasLater() ? [['sb.later', S.data.later.tiles]] : []),
@@ -519,7 +565,7 @@ function drawDistricts(scrollTo) {
       sub = kecs.sort((a, b) => key(Y.kec[b]) - key(Y.kec[a])).map((c) => cellsOf(Y.kec[c], 'kec', c, S.dist.kec[c][0])).join('');
     }
     const name = '<span class="tw">' + (S.open.has(k) ? '\u2212' : '+') + '</span>' + S.dist.kab[k][0]
-      + '<span class="sub">' + kecs.length + ' ' + t('dist.sub') + '</span>';
+      + '<span class="sub">' + (kecs.length ? kecs.length + ' ' + t(kecs.length === 1 ? 'dist.sub1' : 'dist.sub') : t('dist.sub0')) + '</span>';
     return cellsOf(Y.kab[k], 'kab', k, name, sub);
   });
   rows.push('<tr class="mean"><td>' + t('prov.' + S.prov) + '</td><td class="num">' + big(tot[0] * HA()) + '</td><td class="num">'
@@ -547,12 +593,14 @@ function goDistrict(code) {
   const isKec = code.length > 5;
   const d = (isKec ? S.dist.kec : S.dist.kab)[code];
   host.showMap();
-  if (isKec) { S.sel = { k: code, n: d[0] }; drawSel(); markSel(); }
+  S.sel = { k: code, n: d[0] }; drawSel(); markSel();
   if (S.map) S.map.flyTo({ center: [d[2], d[1]], zoom: isKec ? 11.2 : 9.6, duration: 900 });
 }
 
 function markSel() {
-  if (S.map && S.map.getLayer('kec-sel')) S.map.setFilter('kec-sel', ['==', ['get', 'k'], S.sel ? S.sel.k : '']);
+  const k = S.sel ? S.sel.k : '';
+  if (S.map && S.map.getLayer('kec-sel')) S.map.setFilter('kec-sel', ['==', ['get', 'k'], k.length > 5 ? k : '']);
+  if (S.map && S.map.getLayer('kab-sel')) S.map.setFilter('kab-sel', ['==', ['get', 'k'], k.length === 5 ? k : '']);
 }
 
 async function loadAdmin() {
@@ -564,12 +612,23 @@ async function loadAdmin() {
   S.map.addLayer({ id: 'kec-line', type: 'line', source: 'kec', minzoom: 9.5, paint: { 'line-color': 'rgba(255,255,255,0.28)', 'line-width': 0.6 } }, 'home-line');
   S.map.addLayer({ id: 'kab-line', type: 'line', source: 'kab', paint: { 'line-color': 'rgba(255,255,255,0.55)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.5, 10, 1.2] } }, 'home-line');
   S.map.addLayer({ id: 'kec-sel', type: 'line', source: 'kec', filter: ['==', ['get', 'k'], ''], paint: { 'line-color': '#ffffff', 'line-width': 2 } });
+  S.map.addLayer({ id: 'kab-sel', type: 'line', source: 'kab', filter: ['==', ['get', 'k'], ''], paint: { 'line-color': '#ffffff', 'line-width': 2.2 } });
   S.map.on('click', (e) => {
     if (S.tool || (S.skipClick && Date.now() - S.skipClick < 400)) return;
     const f = S.map.queryRenderedFeatures(e.point, { layers: ['kec-fill'] })[0];
     if (!f) return;
-    S.sel = { k: f.properties.k, n: f.properties.n };
+    /* The nearest dot within a few pixels, if any, becomes the selected cell. */
+    const pad = 7, box = [[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]];
+    const layers = S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-')).map((l) => l.id);
+    let cell = null, best = 1e9;
+    S.map.queryRenderedFeatures(box, { layers }).forEach((d) => {
+      const pt = S.map.project(d.geometry.coordinates), dd = (pt.x - e.point.x) ** 2 + (pt.y - e.point.y) ** 2;
+      if (dd < best) { best = dd; cell = d; }
+    });
+    S.sel = { k: f.properties.k, n: f.properties.n,
+      cell: cell ? { lon: cell.geometry.coordinates[0], lat: cell.geometry.coordinates[1], p: cell.properties.p, q: cell.properties.q, s: cell.properties.s } : null };
     drawSel(); markSel();
+    if (window.innerWidth < 900) $('sel').previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   markSel();
 }
@@ -1026,6 +1085,7 @@ const HTML = {
     <div class="body jv-body">
       <div class="legend" id="jv-legend"></div>
       <span class="chip" id="jv-legend-note"></span>
+      <p class="note" data-t="map.note"></p>
       <h3 data-t="side.sel"></h3>
       <div id="jv-sel"></div>
       <h3 data-t="side.area"></h3>
@@ -1136,11 +1196,22 @@ async function mount(opts) {
   document.querySelectorAll('#jv-prov button').forEach((b) => b.addEventListener('click', () => { S.prov = b.dataset.prov; drawDistricts(); }));
   $('dist-table').querySelectorAll('th[data-sort]').forEach((th) => th.addEventListener('click', () => { S.sort = th.dataset.sort; drawDistricts(); }));
 
+  showNote(t('note.loading'));
   try {
     await buildMap();
+    const ready = (e) => {
+      if (e && e.sourceId && e.sourceId !== 'overview') return;
+      if (!S.map.getSource('overview') || !S.map.isSourceLoaded('overview')) return;
+      S.map.off('sourcedata', ready);
+      if (!Object.values(S.detail).includes('loading')) showNote(null);
+    };
+    S.map.on('sourcedata', ready); S.map.once('idle', ready); ready();
   } catch (err) {
-    $('map').innerHTML = '<div class="empty"><span class="tag">Map unavailable</span>'
-      + '<p>This browser has WebGL turned off, so the map cannot be drawn. The tables and charts still work.</p></div>';
+    const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } })();
+    $('map').innerHTML = '<div class="empty"><span class="tag">Map unavailable</span><p>' + (gl
+      ? 'The map data could not be loaded. Check the connection and reload the page. The tables still work.'
+      : 'This browser has WebGL turned off, so the map cannot be drawn. The tables and charts still work.') + '</p></div>';
+    showNote(null);
     return;
   }
   $('mode-chance').addEventListener('click', () => setMode('chance'));
