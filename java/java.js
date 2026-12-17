@@ -46,14 +46,16 @@ const T = {
     'map.title': 'Risk map of Java', 'map.src': 'Sentinel-2, data to 30 June',
     'mode.rank': 'Model ranking', 'mode.outcome': 'Observed outcome', 'map.all': 'All of Java',
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.dark': 'Dark', 'base.none': 'Plain',
-    'side.legend': 'Legend', 'side.sel': 'Subdistrict', 'side.top': 'Largest flagged area', 'side.cover': 'Coverage', 'side.sources': 'Sources',
+    'side.legend': 'Legend', 'side.sel': 'Subdistrict', 'side.top': 'Largest flagged area', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
+    'hit.all': 'Shortfall, all cells', 'hit.top': 'Shortfall, highest fifth', 'hit.rest': 'Shortfall, other cells', 'hit.rec': 'Shortfalls inside the highest fifth', 'side.sources': 'Sources',
     'side.regions': 'Ten tested regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
     'leg.rank': 'Rank within region', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
     'leg.outcome': 'Dry-season crop', 'leg.short': 'Shortfall', 'leg.normal': 'Normal',
     'leg.home': 'First study area', 'leg.kab': 'District boundary', 'home.open': 'Indramayu field study',
     'leg.note.wide': 'Sample of cells',
     'leg.note.detail': 'Every cell in view',
-    'sel.none': 'None selected',
+    'sel.none': 'None selected', 'lim.to': 'to', 'lim.tiles': 'tiles',
+    'lim.l1': 'Later check, margin at 1 June', 'lim.l2': 'Later check, margin at 30 June', 'lim.inel': 'Later tiles with too few shortfalls to score',
     'sel.nodata': 'No rice cells scored',
     'sel.cells': 'Rice area scored', 'sel.top': 'Highest fifth', 'sel.short': 'Shortfall', 'sel.hit': 'Flagged with shortfall',
     'sel.open': 'Districts table', 'top.ha': 'Highest fifth (ha)', 'top.share': 'Share', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'unit.ha': 'ha', 'unit.cells': 'cells',
@@ -138,14 +140,16 @@ const T = {
     'map.title': 'Peta risiko Jawa', 'map.src': 'Sentinel-2, data sampai 30 Juni',
     'mode.rank': 'Peringkat model', 'mode.outcome': 'Hasil teramati', 'map.all': 'Seluruh Jawa',
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.dark': 'Gelap', 'base.none': 'Polos',
-    'side.legend': 'Legenda', 'side.sel': 'Kecamatan', 'side.top': 'Luas ditandai terbesar', 'side.cover': 'Cakupan', 'side.sources': 'Sumber',
+    'side.legend': 'Legenda', 'side.sel': 'Kecamatan', 'side.top': 'Luas ditandai terbesar', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
+    'hit.all': 'Kekurangan, semua sel', 'hit.top': 'Kekurangan, seperlima tertinggi', 'hit.rest': 'Kekurangan, sel lainnya', 'hit.rec': 'Kekurangan di dalam seperlima tertinggi', 'side.sources': 'Sumber',
     'side.regions': 'Sepuluh wilayah yang diuji', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
     'leg.rank': 'Peringkat di dalam wilayah', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
     'leg.outcome': 'Tanaman musim kemarau', 'leg.short': 'Kekurangan', 'leg.normal': 'Normal',
     'leg.home': 'Wilayah studi pertama', 'leg.kab': 'Batas kabupaten/kota', 'home.open': 'Studi petak Indramayu',
     'leg.note.wide': 'Contoh sel',
     'leg.note.detail': 'Semua sel di layar',
-    'sel.none': 'Belum dipilih',
+    'sel.none': 'Belum dipilih', 'lim.to': 'sampai', 'lim.tiles': 'petak',
+    'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Petak kemudian dengan terlalu sedikit kekurangan untuk dinilai',
     'sel.nodata': 'Tidak ada sel sawah dinilai',
     'sel.cells': 'Luas sawah dinilai', 'sel.top': 'Seperlima tertinggi', 'sel.short': 'Kekurangan', 'sel.hit': 'Ditandai dan kekurangan',
     'sel.open': 'Tabel kabupaten', 'top.ha': 'Seperlima tertinggi (ha)', 'top.share': 'Porsi', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'unit.ha': 'ha', 'unit.cells': 'sel',
@@ -259,10 +263,18 @@ function applyText() {
   if (!$('limits')) return;
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.getAttribute('data-t')); });
   ['limits', 'method', 'checks', 'sources'].forEach((k) => {
-    $(k).innerHTML = t(k).filter((r) => r[2] !== 'later' || hasLater()).map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
+    let rows = t(k).filter((r) => r[2] !== 'later' || hasLater());
+    if (k === 'limits' && hasLater()) {
+      /* The later check's own margins, straight from the data file. */
+      const L = S.data.later.cut, sg = (v) => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + num(Math.abs(v), 3);
+      const span = (c) => sg(c.d) + ' (' + sg(c.dlb) + ' ' + t('lim.to') + ' ' + sg(c.dub) + '), ' + c.T + ' ' + t('lim.tiles');
+      rows = rows.concat([[t('lim.l1'), span(L['0601'])], [t('lim.l2'), span(L['0630'])],
+        [t('lim.inel'), String(S.data.later.tiles - L['0601'].T)]]);
+    }
+    $(k).innerHTML = rows.map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
   });
   if (!S.data) return;
-  drawTable(); drawLater(); drawLead(); drawLegend(); drawImportance(); drawSince(); drawSel(); drawTop(); drawCover(); drawDistricts();
+  drawTable(); drawLater(); drawLead(); drawLegend(); drawImportance(); drawSince(); drawSel(); drawTop(); drawHit(); drawCover(); drawDistricts();
   placeNames();
 }
 
@@ -374,6 +386,17 @@ function drawTop() {
     + S.dist.kab[k][0] + '</td><td class="num">' + big(Y[k][1] * HA()) + '</td><td class="num">' + pct(Y[k][1], Y[k][0]) + '</td></tr>');
   $('top').querySelector('tbody').innerHTML = rows.join('');
   $('top').querySelectorAll('tr[data-go]').forEach((tr) => tr.addEventListener('click', () => goDistrict(tr.dataset.go)));
+}
+
+/* How the ranking and the observed outcome relate, for the season shown. */
+function drawHit() {
+  if (!S.dist || !$('hit')) return;
+  const Y = S.dist.years[String(S.year)].kab, T4 = [0, 0, 0, 0];
+  Object.keys(Y).forEach((k) => Y[k].forEach((x, i) => { T4[i] += x; }));
+  const [n, top, sh, both] = T4;
+  const p1 = (a, b) => (b > 0 ? (Math.round((1000 * a) / b) / 10).toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US') + '%' : '\u2013');
+  const kv = [['hit.all', p1(sh, n)], ['hit.top', p1(both, top)], ['hit.rest', p1(sh - both, n - top)], ['hit.rec', pct(both, sh)]];
+  $('hit').innerHTML = kv.map(([k, v]) => '<dt>' + t(k) + '</dt><dd>' + v + '</dd>').join('');
 }
 
 function drawCover() {
@@ -561,7 +584,7 @@ function placeNames() {
 }
 
 function drawLead() {
-  const d = S.data.lead, W = 392, H = 210, m = { l: 30, r: 12, t: 22, b: 26 };
+  const d = S.data.lead, W = 392, H = 210, m = { l: 30, r: 24, t: 22, b: 26 };
   const x = (i) => m.l + (i * (W - m.l - m.r)) / (d.length - 1);
   const y = (v) => m.t + ((1.0 - v) * (H - m.t - m.b)) / 0.5;
   const cm = isLight() ? '#257de0' : '#338ced';
@@ -849,6 +872,8 @@ const HTML = {
       <span class="chip" id="jv-legend-note"></span>
       <h3 data-t="side.sel"></h3>
       <div id="jv-sel"></div>
+      <h3><span data-t="side.hit"></span> <span class="jv-th-year"></span></h3>
+      <dl class="kv" id="jv-hit"></dl>
       <h3 data-t="side.top"></h3>
       <table class="t pick" id="jv-top">
         <thead><tr><th data-t="dist.name"></th><th class="num" data-t="top.ha"></th><th class="num" data-t="top.share"></th></tr></thead>
