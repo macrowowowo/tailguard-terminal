@@ -227,6 +227,12 @@ body[data-scope="indramayu"] #find { visibility: hidden; }
 #find-list li .kind { color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
 #find-list li[aria-selected="true"], #find-list li:hover { background: var(--row-hover); }
 #find-list li.none { color: var(--faint); cursor: default; }
+#find-list { min-width: min(380px, 92vw); max-height: 70vh; overflow-y: auto; }
+#find-list li > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+#find-list li.sect { margin-top: 4px; padding: 6px 10px 3px; border-top: 1px solid var(--line); font-size: 11px; color: var(--faint); cursor: default; text-transform: none; }
+#find-list li.sect:hover { background: none; }
+/* Searched place pin */
+.jv-pin { width: 18px; height: 18px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; border: 3px solid #111; box-shadow: 0 1px 4px rgba(0,0,0,.5); margin-bottom: 6px; }
 
 #subtabs {
   display: none; align-items: stretch; gap: 0; padding: 0 12px 0 6px;

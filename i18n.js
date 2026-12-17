@@ -13,7 +13,7 @@
 const I18N = {
   en: {
     'ui.export': 'Export CSV',
-    'ui.notes': 'Notes', 'ui.data': 'Data', 'find.ph': 'Find a district',
+    'ui.notes': 'Notes', 'ui.data': 'Data', 'find.ph': 'Find a district, village or street',
     'ui.exportCsv': 'Download the fields now shown as a spreadsheet, highest risk first',
     'ui.themeToggle': 'Switch between the dark and light palette',
     'sb.auc': 'Model AUC', 'sb.fields': 'fields', 'sb.labelled': 'labelled', 'sb.mod': 'in model', 'sb.modtip': 'Fields on the mapped canal network that have a radar planting date. Only these can be scored by the model.',
@@ -133,7 +133,7 @@ const I18N = {
 
   id: {
     'ui.export': 'Unduh CSV',
-    'ui.notes': 'Catatan', 'find.ph': 'Cari kabupaten atau kecamatan',
+    'ui.notes': 'Catatan', 'find.ph': 'Cari kabupaten, desa atau jalan',
     'ui.exportCsv': 'Unduh petak yang sedang ditampilkan sebagai lembar sebar, risiko tertinggi dahulu',
     'ui.themeToggle': 'Ganti antara tampilan gelap dan terang',
     'sb.auc': 'AUC model', 'sb.fields': 'petak', 'sb.labelled': 'berlabel', 'sb.mod': 'dalam model', 'sb.modtip': 'Petak di jaringan saluran yang terpetakan dan punya tanggal tanam dari radar. Hanya petak ini yang bisa dinilai model.',
@@ -175,7 +175,7 @@ const I18N = {
     'area.hint': 'Seret kotak di peta untuk memilih wilayah', 'area.cancel': 'Batal (Esc)',
     'map.tilefail': 'Gambar peta dasar tidak termuat, jadi peta polos ditampilkan. Titik petak tidak terpengaruh.',
     'src.areamean': 'Rata-rata petak yang dipilih', 'src.oof': 'Prediksi di luar lipatan (out-of-fold)',
-    'model.valnote': 'Prediksi di luar lipatan dari 33 blok ruang berukuran 2000 m yang dikelompokkan menjadi 5 lipatan. Semua fitur dibekukan per 31 Agustus 2023. Jendela hasil (mulai 1 Juli) tumpang tindih dengan batas data selama 61 hari, dan 74% petak gagal sudah mencapai puncak NDVI pada 31 Agustus, jadi ini sebagian adalah konfirmasi, bukan hanya peringatan dini. Selang kepercayaan memakai bootstrap persentil 1000 sampel atas petak. Ada dua uji permutasi. Nilai p per model mengacak label terhadap prediksi uji yang tetap (1000 acakan), untuk menguji urutan. Untuk model terbaik ada uji yang lebih ketat: seluruh validasi silang dilatih ulang pada setiap label yang diacak, sehingga nilai p memperhitungkan seluruh prosedur pelatihan, termasuk kemampuan model mencocokkan derau.',
+    'model.valnote': 'Prediksi di luar lipatan dari 33 blok ruang berukuran 2000 m yang dikelompokkan menjadi 5 lipatan. Semua fitur dibekukan per 31 Agustus 2023. Jendela hasil (mulai 1 Juli) tumpang tindih dengan batas data selama 61 hari, dan 74% petak gagal sudah mencapai puncak NDVI pada 31 Agustus, jadi ini sebagian adalah konfirmasi, bukan hanya peringatan dini. Selang kepercayaan memakai bootstrap persentil 1000 sampel atas petak. Ada dua uji permutasi. Nilai p per model mengacak label terhadap prediksi uji yang tetap (1000 acakan), untuk menguji urutan. Untuk model terbaik ada uji yang lebih ketat, yaitu seluruh validasi silang dilatih ulang pada setiap label yang diacak, sehingga nilai p memperhitungkan seluruh prosedur pelatihan, termasuk kemampuan model mencocokkan derau.',
     'leg.highest': '20% tertinggi', 'leg.norisk': 'tanpa prediksi',
     'leg.outcome': 'Hasil sebenarnya', 'leg.healthy': 'sehat', 'leg.failed': 'puso',
     'leg.never': 'tidak pernah ditanam', 'leg.nolabel': 'tanpa label',
@@ -213,7 +213,7 @@ const I18N = {
     'area.dens': 'Kerapatan contoh adalah satu titik per',
     'area.note': 'Semua angka diukur pada petak contoh di dalam kotak. Tidak ada interpolasi.',
 
-    'ctx.scope': 'Hanya konteks. Data ini bukan masukan model; model memakai fitur satelit dan medan.',
+    'ctx.scope': 'Hanya konteks. Data ini bukan masukan model. Model memakai fitur satelit dan medan.',
     'ctx.rain14': 'curah hujan, 14 hari terakhir',
     'ctx.et14': 'kebutuhan air tanaman, 14 hari terakhir',
     'ctx.bal': 'curah hujan dikurangi kebutuhan tanaman', 'ctx.balnote': 'Curah hujan dikurangi kebutuhan air tanaman '

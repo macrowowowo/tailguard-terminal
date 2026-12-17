@@ -1527,7 +1527,7 @@ function applyCommand(raw) {
     chip.textContent = note + '  (/clear)';
   } else if (S.filter) {
     chip.hidden = false;
-    chip.textContent = 'Filter: ' + S.filter.value + '   (/clear)';
+    chip.textContent = 'Filter ' + S.filter.value + '   (/clear)';
   } else {
     chip.hidden = true;
   }
