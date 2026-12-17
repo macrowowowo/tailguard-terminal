@@ -1,0 +1,191 @@
+{
+ "fetched_utc": "2026-12-17T05:15:29+00:00",
+ "source": "NOAA CPC ONI",
+ "latest": {
+  "season": "SON",
+  "year": 2026,
+  "anom": 2.73
+ },
+ "series": [
+  {
+   "season": "OND",
+   "year": 2023,
+   "anom": 1.9
+  },
+  {
+   "season": "NDJ",
+   "year": 2023,
+   "anom": 1.99
+  },
+  {
+   "season": "DJF",
+   "year": 2024,
+   "anom": 1.84
+  },
+  {
+   "season": "JFM",
+   "year": 2024,
+   "anom": 1.53
+  },
+  {
+   "season": "FMA",
+   "year": 2024,
+   "anom": 1.18
+  },
+  {
+   "season": "MAM",
+   "year": 2024,
+   "anom": 0.77
+  },
+  {
+   "season": "AMJ",
+   "year": 2024,
+   "anom": 0.43
+  },
+  {
+   "season": "MJJ",
+   "year": 2024,
+   "anom": 0.18
+  },
+  {
+   "season": "JJA",
+   "year": 2024,
+   "anom": 0.06
+  },
+  {
+   "season": "JAS",
+   "year": 2024,
+   "anom": -0.04
+  },
+  {
+   "season": "ASO",
+   "year": 2024,
+   "anom": -0.12
+  },
+  {
+   "season": "SON",
+   "year": 2024,
+   "anom": -0.19
+  },
+  {
+   "season": "OND",
+   "year": 2024,
+   "anom": -0.29
+  },
+  {
+   "season": "NDJ",
+   "year": 2024,
+   "anom": -0.43
+  },
+  {
+   "season": "DJF",
+   "year": 2025,
+   "anom": -0.46
+  },
+  {
+   "season": "JFM",
+   "year": 2025,
+   "anom": -0.22
+  },
+  {
+   "season": "FMA",
+   "year": 2025,
+   "anom": -0.08
+  },
+  {
+   "season": "MAM",
+   "year": 2025,
+   "anom": 0.02
+  },
+  {
+   "season": "AMJ",
+   "year": 2025,
+   "anom": -0.04
+  },
+  {
+   "season": "MJJ",
+   "year": 2025,
+   "anom": -0.02
+  },
+  {
+   "season": "JJA",
+   "year": 2025,
+   "anom": -0.11
+  },
+  {
+   "season": "JAS",
+   "year": 2025,
+   "anom": -0.26
+  },
+  {
+   "season": "ASO",
+   "year": 2025,
+   "anom": -0.43
+  },
+  {
+   "season": "SON",
+   "year": 2025,
+   "anom": -0.57
+  },
+  {
+   "season": "OND",
+   "year": 2025,
+   "anom": -0.61
+  },
+  {
+   "season": "NDJ",
+   "year": 2025,
+   "anom": -0.6
+  },
+  {
+   "season": "DJF",
+   "year": 2026,
+   "anom": -0.39
+  },
+  {
+   "season": "JFM",
+   "year": 2026,
+   "anom": -0.21
+  },
+  {
+   "season": "FMA",
+   "year": 2026,
+   "anom": 0.11
+  },
+  {
+   "season": "MAM",
+   "year": 2026,
+   "anom": 0.46
+  },
+  {
+   "season": "AMJ",
+   "year": 2026,
+   "anom": 0.95
+  },
+  {
+   "season": "MJJ",
+   "year": 2026,
+   "anom": 1.39
+  },
+  {
+   "season": "JJA",
+   "year": 2026,
+   "anom": 1.8
+  },
+  {
+   "season": "JAS",
+   "year": 2026,
+   "anom": 2.16
+  },
+  {
+   "season": "ASO",
+   "year": 2026,
+   "anom": 2.51
+  },
+  {
+   "season": "SON",
+   "year": 2026,
+   "anom": 2.73
+  }
+ ]
+}
