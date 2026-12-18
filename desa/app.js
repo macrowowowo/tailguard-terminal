@@ -118,7 +118,7 @@
       try { fromSawah = !!sessionStorage.getItem('tgd-check-at'); } catch (e) { /* */ }
       if (fromSawah) openForm(null);
     }
-    if (v === 'rencana' && window.DesaPlan) DesaPlan.renderPlan($('p-body'));
+    if (v === 'rencana' && window.DesaPlan) { DesaPlan.renderPlan($('p-body')); waPlan(); }
     if (v === 'laporan' && window.DesaPlan) DesaPlan.renderReport($('r-body'), S.checks);
     if (v === 'tentang') renderAbout();
     if (v === 'jawa') renderJawa();
@@ -637,6 +637,7 @@
   /* ---------- every village: latest estimate, its rice cells, places to check ---------- */
   function renderVillage(w, v, err) {
     renderSeason($('d-season'), w, v, err);
+    waVillage(v);
     const box = $('d-cells');
     const has = v && !v.nobnd && v.rice > 0 && Villages.cutsOf(v).length;
     $('c-grid').hidden = !has;
@@ -1042,6 +1043,52 @@
     if (!r) html += `<p class="small muted">${esc(t('p.norend'))}</p>`;
     html += `<p class="small muted">${esc(t('p.how'))}</p>`;
     box.innerHTML = html;
+  }
+
+  /* ---------- WhatsApp message drafts (wa.js) ---------- */
+  /* wa.js builds the drafts. It is loaded here when the page did not load
+     it, so the village page and the visit plan work with either. */
+  let waLoad = null;
+  function loadWA() {
+    if (window.DesaWA) return Promise.resolve();
+    if (!waLoad) {
+      waLoad = new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = 'wa.js?v=1218l1';
+        sc.onload = () => (window.DesaWA ? res() : rej(new Error('wa.js')));
+        sc.onerror = () => { waLoad = null; rej(new Error('wa.js')); };
+        document.head.appendChild(sc);
+      });
+    }
+    return waLoad;
+  }
+  /* The block's container, made once after the given element. */
+  function waBox(id, after) {
+    let box = $(id);
+    if (!box && after) {
+      box = document.createElement('section');
+      box.id = id; box.hidden = true;
+      box.setAttribute('aria-labelledby', id + '-h');
+      after.insertAdjacentElement('afterend', box);
+    }
+    return box;
+  }
+  /* Village page, after the places to check (#d-cells). Hidden while the
+     village record loads or when it could not load. */
+  function waVillage(v) {
+    const box = waBox('d-wa', $('d-cells'));
+    if (!box) return;
+    if (!v) { box.hidden = true; box.innerHTML = ''; return; }
+    loadWA().then(() => {
+      if (S.vrec !== v || S.desa !== v.kode || $('v-desa').hidden) return;
+      DesaWA.renderVillage(box, v);
+    }).catch(() => { box.hidden = true; });
+  }
+  /* Visit plan, one message for all its villages, after the plan (#p-body). */
+  function waPlan() {
+    const box = waBox('p-wamsg', $('p-body'));
+    if (!box) return;
+    loadWA().then(() => { if (!$('v-rencana').hidden) DesaWA.renderPlan(box); }).catch(() => { box.hidden = true; });
   }
 
   /* ---------- BMKG ---------- */
@@ -1477,7 +1524,8 @@
      read as 2023. New columns are added at the end so old CSV readers still
      work. */
   const COLS = ['record_id', 'point_id', 'desa', 'lat', 'lon', 'gps_lat', 'gps_lon', 'gps_acc_m', 'kondisi_sekarang',
-    'gadu_2023', 'sumber_air', 'golongan', 'keyakinan', 'cara', 'catatan', 'ada_foto', 'waktu_iso', 'pengamat', 'musim', 'gadu_2026', 'tindakan'];
+    'gadu_2023', 'sumber_air', 'golongan', 'keyakinan', 'cara', 'catatan', 'ada_foto', 'waktu_iso', 'pengamat', 'musim', 'gadu_2026', 'tindakan',
+    'setuju_publik'];
   const CUR_MUSIM = '2026';   // the latest dry season, the default for a new record
   const musimOf = (c) => (c.musim === '2026' || c.musim === '2023') ? c.musim : '2023';
   const gaduOf = (c) => (musimOf(c) === '2026' ? c.gadu_2026 : c.gadu_2023) || '';
@@ -1549,6 +1597,9 @@
       <label>${esc(t('chk.photo'))}<input name="photo" type="file" accept="image/*" capture="environment"></label>
       ${r.photo ? `<img class="thumb" src="${r.photo}" alt="">` : ''}
       <label>${esc(t('chk.who'))}<input name="pengamat" value="${esc(r.pengamat || '')}" maxlength="6"></label>
+      <fieldset class="consent"><legend>${esc(t('chk.pubH'))}</legend>
+        <label class="opt"><input type="checkbox" name="setuju_publik" value="ya"${r.setuju_publik === 'ya' ? ' checked' : ''}> ${esc(t('chk.pub'))}</label>
+        <p class="small muted">${esc(t('chk.pubHint'))}</p></fieldset>
       <p class="row"><button class="btn" type="submit">${esc(t('chk.save'))}</button>
       <button class="btn ghost" type="button" id="c-cancel">${esc(t('chk.cancel'))}</button></p>`;
     let photo = r.photo || null;
@@ -1589,6 +1640,7 @@
         cara: fd.get('cara') || '', catatan: String(fd.get('catatan') || '').replace(/[\r\n]+/g, ' '),
         tindakan: String(fd.get('tindakan') || '').replace(/[\r\n]+/g, ' '),
         pengamat: fd.get('pengamat') || '', photo, ada_foto: photo ? 'ya' : 'tidak',
+        setuju_publik: fd.get('setuju_publik') === 'ya' ? 'ya' : 'tidak',
         waktu_iso: r.waktu_iso || new Date().toISOString()
       });
       // The answer goes to the column of the season asked about. The other
@@ -1612,7 +1664,7 @@
       ${comp.length ? `<p class="card note">${esc(t('m.tally', { a: comp.filter(Boolean).length, b: comp.length }))}</p>` : ''}` + S.checks.map((c) => `
       <div class="rec">
         ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : ''}
-        <div class="ri"><b>${esc(c.point_id || t('na'))}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))}${c.pengamat ? ' · ' + esc(c.pengamat) : ''}</span><br>
+        <div class="ri"><b>${esc(c.point_id || t('na'))}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))}${c.pengamat ? ' · ' + esc(c.pengamat) : ''}</span>${c.setuju_publik === 'ya' ? ` <span class="tag">${esc(t('chk.pubTag'))}</span>` : ''}<br>
         ${esc(t('opt.m' + musimOf(c)))} <b>${esc(gaduOf(c) ? t('opt.' + gaduOf(c)) : t('na'))}</b>${c.sumber_air ? ' · ' + esc(t('opt.' + c.sumber_air)) : ''}${c.keyakinan ? ' · ' + esc(t('opt.' + c.keyakinan)) : ''}
         ${c.catatan ? `<br><span class="small">${esc(c.catatan)}</span>` : ''}
         ${c.tindakan ? `<br><span class="small">${esc(t('chk.act'))} · ${esc(c.tindakan)}</span>` : ''}</div>
@@ -1636,15 +1688,18 @@
     } catch (e) { /* the textarea above still holds the text */ }
   }
 
+  /* A check made before the consent tick existed was not agreed to, so it is
+     exported as tidak. Only ya may go into the open ground-truth data. */
+  const colVal = (c, k) => (k === 'setuju_publik' ? (c[k] === 'ya' ? 'ya' : 'tidak') : c[k]);
   function exportCsv() {
-    const text = [COLS.join(',')].concat(S.checks.map((c) => COLS.map((k) => csvCell(c[k])).join(','))).join('\n') + '\n';
+    const text = [COLS.join(',')].concat(S.checks.map((c) => COLS.map((k) => csvCell(colVal(c, k))).join(','))).join('\n') + '\n';
     download('cek_lapangan_' + new Date().toISOString().slice(0, 10) + '.csv', text, 'text/csv');
   }
   function exportGeo() {
     const fc = { type: 'FeatureCollection', features: S.checks.map((c) => ({
       type: 'Feature',
       geometry: { type: 'Point', coordinates: [Number(c.gps_lon || c.lon), Number(c.gps_lat || c.lat)] },
-      properties: Object.fromEntries(COLS.map((k) => [k, c[k]]))
+      properties: Object.fromEntries(COLS.map((k) => [k, colVal(c, k)]))
     })) };
     download('cek_lapangan_' + new Date().toISOString().slice(0, 10) + '.geojson', JSON.stringify(fc, null, 1), 'application/geo+json');
   }
@@ -1841,6 +1896,11 @@
     openDesa: (k) => openDesa(k),
     pilotName: (kode) => (S.byKode[kode] ? S.byKode[kode].nama : ''),
     fieldOf: (id) => S.byId[id] || null,
+    /* For wa.js: the BMKG file of a pilot village (null when there is none),
+       its days as the Cuaca BMKG tab shows them, and the El Nino file. */
+    bmkg: (kode) => loadBmkg(kode).then(() => S.bmkg[kode] || null),
+    wxDays: (doc) => wxSummary(bmkgSteps(doc.response)),
+    oni: () => S.oni,
   };
 
   async function start() {

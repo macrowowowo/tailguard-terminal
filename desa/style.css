@@ -621,3 +621,38 @@ ol.wrl { list-style: none; padding: 0; margin: var(--sp-3) 0; }
   .print-only .wr .lines p { border-bottom: 1px solid #000; margin: 0; height: 18pt; }
   .print-only .wr table.sign td { border: 0; width: 50%; padding-top: 14pt; vertical-align: top; }
 }
+
+/* WhatsApp message drafts (wa.js), on the village page and the visit plan. */
+.wa { max-width: 760px; }
+.wa .wa-intro { margin: 0 0 var(--sp-2); }
+.wa .wa-kinds { margin-top: var(--sp-4); }
+.wa-parts { border: 0; padding: 0; margin: var(--sp-5) 0 0; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); }
+.wa-parts legend { font-size: var(--f-meta); color: var(--muted); padding: 0; margin-bottom: var(--sp-2); }
+.wa-parts .opt { display: inline-flex; align-items: center; gap: var(--sp-3); min-height: 44px; padding: 0 var(--sp-5); border: 1px solid var(--rule2); border-radius: var(--radius); background: var(--panel); color: var(--ink); font-size: var(--f-meta); cursor: pointer; }
+.wa-parts .opt:hover { background: var(--hover); border-color: var(--ctl); }
+.wa-parts .opt:has(input:checked) { border-color: var(--acc-edge); background: var(--acc-soft); color: var(--acc-text); }
+.wa-parts .opt:has(input:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
+.wa-parts .opt input { accent-color: var(--acc); width: 18px; height: 18px; margin: 0; flex: none; }
+.wa-parts .opt input:focus-visible { outline: none; }
+.wa-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-3) var(--sp-5); margin-top: var(--sp-5); }
+.wa-in[hidden] { display: none; }
+.wa-f { display: block; }
+.wa-f > span { display: block; font-size: var(--f-meta); color: var(--muted); margin-bottom: var(--sp-2); }
+.wa-f input, .wa-f textarea { display: block; width: 100%; font: 400 16px/1.45 var(--sans); color: var(--ink-hi); background: var(--panel); border: 1px solid var(--ctl); border-radius: var(--radius); padding: var(--sp-3) var(--sp-4); min-height: 44px; }
+.wa-f input::placeholder { color: var(--faint); }
+.wa-f input:focus, .wa-f textarea:focus { border-color: var(--acc); outline: none; }
+.wa-f input:focus-visible, .wa-f textarea:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.wa-tl { margin-top: var(--sp-5); }
+.wa-f textarea { min-height: 240px; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wa-f textarea:disabled { color: var(--muted); background: var(--tint); }
+.wa-status { margin: var(--sp-4) 0 0; color: var(--ink); }
+.wa-status:empty { display: none; }
+.wa .wa-acts { margin: var(--sp-4) 0 0; }
+.wa .wa-open[aria-disabled="true"] { pointer-events: none; }
+@media (max-width: 640px) {
+  .wa-in { grid-template-columns: minmax(0, 1fr); }
+  .wa .wa-acts .btn { flex: 1 1 auto; }
+}
+#p-wamsg { margin-top: var(--sp-6); }
+.form fieldset.consent { grid-template-columns: minmax(0, 1fr); max-width: 32rem; }
+.form fieldset.consent p { margin: 0; }

@@ -50,6 +50,7 @@ const TESTS = [
   ...require('./e2e/report'),
   ...require('./e2e/desa2'),
   ...require('./e2e/extras'),
+  ...require('./e2e/late'),
 ];
 const UNIT = { name: 'unit.level', group: 'unit', row: 'js/level.js (window.TGLevel) unit tests, node --test' };
 
