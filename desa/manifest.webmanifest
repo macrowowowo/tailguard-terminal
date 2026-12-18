@@ -1,16 +1,28 @@
 {
-  "name": "TailGuard cek lapangan",
-  "short_name": "TailGuard",
-  "description": "Cek lapangan TailGuard. Catatan, foto dan GPS tersimpan di HP, juga tanpa sinyal.",
+  "name": "TailGuard Desa",
+  "short_name": "TailGuard Desa",
+  "description": "Daftar kunjungan desa untuk PPL (kemarau 2023 diputar ulang), perkiraan kemarau 2026 dari model seluruh Jawa, cuaca BMKG untuk 32 desa uji coba, dan cek lapangan yang tetap jalan tanpa sinyal.",
   "lang": "id",
-  "start_url": "./#cek",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f8f6",
-  "theme_color": "#1f6f54",
+  "background_color": "#f2f3f5",
+  "theme_color": "#0f6b7d",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
   ]
 }

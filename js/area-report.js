@@ -643,7 +643,7 @@
     return key;
   }
 
-  const DASH = () => (typeof TG().DASH === 'string' ? TG().DASH : '&mdash;');
+  const DASH = () => (typeof TG().DASH === 'string' ? TG().DASH : '&ndash;');
   const RSEP = () => (typeof TG().RANGE_SEP === 'string' ? TG().RANGE_SEP : ' to ');
 
   const isNum = (v) => (typeof v === 'number' && isFinite(v));

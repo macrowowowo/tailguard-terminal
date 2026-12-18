@@ -14,13 +14,13 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  const num = (v, d) => (v === null || v === undefined || !isFinite(v)) ? '—'
+  const num = (v, d) => (v === null || v === undefined || !isFinite(v)) ? '–'
     : Number(v).toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'id-ID', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
 
   const S = {
     wil: [], byKode: {}, fields: [], byId: {}, meta: null, polys: null,
     desa: null, field: null, sub: 'visit', series: {}, oni: null, rendeng: undefined,
-    bmkg: {}, checks: [], map: null, mapReady: false, showAll: false
+    bmkg: {}, checks: [], map: null, mapReady: false, showAll: false, sort: 'n', vc: null, vcAll: false
   };
 
   async function getJSON(path, optional) {
@@ -40,14 +40,15 @@
     return new Date(Date.UTC(year, 0, 1) + (d - 1) * 86400000);
   }
   function fmtDate(dt) {
-    if (!dt) return '—';
+    if (!dt) return '–';
     const mo = t('f.mo');
     return dt.getUTCDate() + ' ' + mo[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
   }
-  function fmtIso(iso) { return iso ? fmtDate(new Date(iso.slice(0, 10) + 'T00:00:00Z')) : '—'; }
+  function fmtIso(iso) { return iso ? fmtDate(new Date(iso.slice(0, 10) + 'T00:00:00Z')) : '–'; }
 
   /* ---------- risk colours ---------- */
-  const RC = ['#1f6f54', '#6fa86a', '#e0b000', '#ef7a1a', '#c2272d'];
+  /* Same five risk colours as the main site's map (DESIGN.md). */
+  const RC = ['#1f6f54', '#35997a', '#ffb000', '#f0701e', '#ff5a5f'];
   function riskClass(f) {
     if (f.risk === null || f.risk === undefined) return -1;
     // quintiles of the modelled fields, computed once at load
@@ -71,6 +72,11 @@
     S.bmkgHave = new Set(st.bmkg ? (st.bmkg.ok || []).concat(st.bmkg.skipped_fresh || []) : []);
     S.oni = last.oni ? await getJSON('data/live/oni.json', true) : null;
     S.rendeng = last.rendeng ? await getJSON('data/rendeng_2026.json', true) : null;
+    S.polysP = getJSON('data/desa_polys.geojson', true).then((p) => {
+      S.polys = p;
+      if (S.mapReady && p) S.map.getSource('desa').setData(p);
+      return p;
+    });
     S.checks = await Checks.all();
     try { S.desa = localStorage.getItem('tgd-desa'); S.field = localStorage.getItem('tgd-field'); } catch (e) { /* */ }
     if (S.desa && !S.byKode[S.desa]) S.desa = null;
@@ -81,19 +87,19 @@
   const VIEWS = ['beranda', 'sawah', 'desa', 'lahan', 'cek', 'tentang', 'jawa'];
   function route() {
     // A shared link can carry the place: #desa/32.12.06.2008 or #lahan/P1484.
-    const parts = (location.hash || '#sawah').slice(1).split('/');
+    const parts = (location.hash || '#beranda').slice(1).split('/');
     let v = parts[0];
-    /* The app now has two screens, Sawah saya and Cek lapangan. The 2023 pilot
-       village lists and their pages are kept in the code but not shown. */
-    /* Sawah saya now lives on the main site (#field). This page is the field
-       check tool. Offline, the local Sawah saya still works. */
-    if (v !== 'cek' && navigator.onLine !== false) { location.replace('../#field'); return; }
-    if (v !== 'sawah' && v !== 'cek') v = 'sawah';
+    if (VIEWS.indexOf(v) < 0) v = 'beranda';
+    /* My field lives on the main site (#field). Offline, the main site is not
+       cached, so the local Sawah saya here still works. */
+    if (v === 'sawah' && navigator.onLine !== false) { location.replace('../#field'); return; }
     if (v === 'desa' && parts[1] && S.byKode[parts[1]]) S.desa = parts[1];
     if (v === 'lahan' && parts[1] && S.byId[parts[1].toUpperCase()]) S.field = parts[1].toUpperCase();
     if (v === 'desa' && !S.desa) v = 'beranda';
     VIEWS.forEach((x) => { $('v-' + x).hidden = x !== v; });
-    document.querySelectorAll('.tabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === (v === 'lahan' ? 'desa' : (v === 'jawa' ? 'beranda' : v)) ? 'page' : 'false'));
+    const cur = v === 'lahan' ? 'desa' : (v === 'jawa' || v === 'sawah' ? 'beranda' : v);
+    document.querySelectorAll('.dnav a').forEach((a) => { if (a.dataset.tab === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    navDesa();
     if (v === 'beranda') renderHome();
     if (v === 'sawah' && window.Sawah) Sawah.render();
     if (v === 'desa') renderDesa();
@@ -225,12 +231,16 @@
       style: { version: 8,
         sources: { sat: { type: 'raster', tileSize: 256, maxzoom: 18,
           tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] } },
-        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe6df' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-opacity': 0.75 } }] }
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e4e7eb' } }, { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-opacity': 0.75 } }] }
     });
     S.jmap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    if (window.ResizeObserver) new ResizeObserver(() => { if (S.jmap) { S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 }); } }).observe($('jmap'));
+    const jm = S.jmap;
+    watchBasemap(jm, () => { const go = () => { if (jm.getLayer('sat')) jm.setLayoutProperty('sat', 'visibility', 'none'); }; if (jm.loaded()) go(); else jm.once('load', go); });
+    /* A hidden or zero-size map cannot fit bounds (maplibre throws Invalid LngLat NaN). */
+    const sized = () => { const el = $('jmap'); return !!(el && el.clientWidth && el.clientHeight); };
+    if (window.ResizeObserver) new ResizeObserver(() => { if (S.jmap && sized()) { S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 }); } }).observe($('jmap'));
     S.jmap.on('load', () => {
-      S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 });
+      S.jmap.resize(); if (sized()) S.jmap.fitBounds(bounds, { padding: 16, duration: 0 });
       S.jmap.addSource('c', { type: 'geojson', data: geo });
       S.jmap.addLayer({ id: 'c', type: 'circle', source: 'c', paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['match', ['get', 't'], 2, 2.2, 1, 1.6, 0.9], 13, ['match', ['get', 't'], 2, 6, 1, 5, 3]],
@@ -240,12 +250,156 @@
   }
 
   function renderHome() {
+    renderSeason($('season'), null);
     renderJava();
     renderResult();
     renderOni();
     const withData = S.wil.filter((w) => w.n > 0).length;
     $('home-note').textContent = t('home.note', { n: withData });
+    renderSort();
     search($('q').value);
+    // The 2026 column of the ranking list, from the same cell files as the main map.
+    if (!S.vcAll && navigator.onLine !== false) {
+      pilotChances().then(() => { if (!$('v-beranda').hidden) { renderSort(); search($('q').value); } }).catch(() => { /* column stays empty */ });
+    }
+  }
+
+  function renderSort() {
+    const box = $('sortby');
+    const opts = [['n', 'sort.n'], ['g', 'sort.g']].concat(S.vcAll ? [['c', 'sort.c']] : []);
+    box.setAttribute('aria-label', t('sort.h'));
+    box.innerHTML = `<span class="seg-l">${esc(t('sort.h'))}</span>` + opts.map((o) =>
+      `<button type="button" data-sort="${o[0]}" aria-pressed="${S.sort === o[0]}">${esc(t(o[1]))}</button>`).join('');
+  }
+
+  /* ================================================================ THIS SEASON
+     The village lists are a replay of the 2023 dry season from the 2023 pilot
+     model. The current season comes from the Java-wide model instead, read
+     from the same cell files as the main site's map (../java/data/cells).
+     Cell file layout (tools/build_java_map.py): for n cells, n Uint16 lat
+     steps, n Uint16 lon steps, n Uint8 codes. Code bits 0-2 rank fifth, bit 3
+     shortfall seen July-November, bits 4-6 chance band (0..4, 7 = none). */
+  const JD = '../java/data/';
+  const JYEAR = 2026;
+  const J = { idx: null, files: {} };
+
+  function seasonNow() {
+    const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+    if (m >= 10) return t('se.wet', { y: y + '/' + String(y + 1).slice(2) });
+    if (m <= 2) return t('se.wet', { y: (y - 1) + '/' + String(y).slice(2) });
+    return t('se.dry', { y });
+  }
+
+  async function javaIndex() {
+    if (!J.idx) {
+      const r = await fetch(JD + 'cells/index.json');
+      if (!r.ok) throw new Error('index');
+      J.idx = await r.json();
+    }
+    return J.idx;
+  }
+  async function javaTile(key) {
+    if (!J.files[key]) {
+      J.files[key] = (async () => {
+        const n = J.idx.files[key].n;
+        const r = await fetch(JD + 'cells/' + key + '.bin');
+        if (!r.ok) throw new Error(key);
+        const buf = await r.arrayBuffer();
+        return { la: new Uint16Array(buf, 0, n), lo: new Uint16Array(buf, 2 * n, n), co: new Uint8Array(buf, 4 * n, n) };
+      })();
+      J.files[key].catch(() => { delete J.files[key]; });
+    }
+    return J.files[key];
+  }
+
+  function ringsOf(kode) {
+    const feat = S.polys && S.polys.features.find((x) => x.properties.kode === kode);
+    if (!feat) return null;
+    return feat.geometry.type === 'Polygon' ? feat.geometry.coordinates : feat.geometry.coordinates.flat();
+  }
+  // Even-odd rule over every ring, so holes are left out.
+  function inRings(rings, x, y) {
+    let inside = false;
+    for (const r of rings) {
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+        if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  /* Chance for many villages in one pass over the cells. Returns
+     {kode: {n, mean, seen, box}} where box is true when only the bounding
+     box was known. */
+  async function villageChances(list) {
+    const idx = await javaIndex();
+    const means = (idx.chance && idx.chance.mean) || [];
+    const out = {};
+    const V = list.map((w) => { out[w.kode] = { n: 0, sum: 0, seen: 0, box: !ringsOf(w.kode) }; return { w, b: w.bbox, rings: ringsOf(w.kode), o: out[w.kode] }; });
+    const keys = Object.keys(idx.files).filter((k) => k.endsWith('_' + JYEAR) && V.some((v) => {
+      const b = idx.files[k].bbox; return v.b[0] <= b[2] && v.b[2] >= b[0] && v.b[1] <= b[3] && v.b[3] >= b[1];
+    }));
+    for (const key of keys) {
+      const m = idx.files[key], step = idx.step, f = await javaTile(key);
+      const vs = V.filter((v) => v.b[0] <= m.bbox[2] && v.b[2] >= m.bbox[0] && v.b[1] <= m.bbox[3] && v.b[3] >= m.bbox[1]);
+      for (let i = 0; i < m.n; i++) {
+        const c = f.co[i], band = (c >> 4) & 7;
+        if (band > 4) continue;
+        const lat = m.lat0 + f.la[i] * step, lon = m.lon0 + f.lo[i] * step;
+        for (const v of vs) {
+          if (lon < v.b[0] || lon > v.b[2] || lat < v.b[1] || lat > v.b[3]) continue;
+          if (v.rings && !inRings(v.rings, lon, lat)) continue;
+          v.o.n++; v.o.sum += typeof means[band] === 'number' ? means[band] : 0; v.o.seen += (c >> 3) & 1;
+        }
+      }
+    }
+    Object.values(out).forEach((o) => { o.mean = o.n ? o.sum / o.n : null; });
+    return out;
+  }
+
+  async function pilotChances() {
+    if (S.vcAll) return;
+    await S.polysP;
+    const res = await villageChances(S.wil.filter((w) => w.n > 0));
+    S.vc = Object.assign(S.vc || {}, res);
+    S.vcAll = true;
+  }
+  async function chanceFor(w) {
+    S.vc = S.vc || {};
+    if (!S.vc[w.kode]) { await S.polysP; Object.assign(S.vc, await villageChances([w])); }
+    return S.vc[w.kode];
+  }
+
+  function x100(mean) {
+    if (mean === null || mean === undefined) return '';
+    /* Same rounding as the main map (java/java.js in100): one decimal below 9.5 in 100, whole numbers above. */
+    if (mean < 0.005) return t('se.lt1');
+    const v = mean < 0.095 ? Math.round(mean * 1000) / 10 : Math.round(mean * 100);
+    return t('se.x100', { x: num(v, mean < 0.095 ? 1 : 0) });
+  }
+
+  /* The block that leads the home and every village page. */
+  function renderSeason(box, w) {
+    const links = `<p class="row"><a class="btn ghost" href="../#field" data-off="#sawah">${esc(t('m.field'))}</a>
+      <a class="btn ghost" href="../#map">${esc(t('m.map'))}</a></p>`;
+    box.innerHTML = `<section class="card seas" aria-labelledby="se-h-${w ? 'd' : 'h'}"><b id="se-h-${w ? 'd' : 'h'}">${esc(t('se.h'))}</b>
+      <p>${esc(seasonNow())} ${esc(t('se.est'))}</p>
+      ${w ? `<div class="chance"><span class="k">${esc(t('se.chance'))}</span><span class="v" data-chance>${esc(t('se.load'))}</span><div data-basis></div></div>` : `<p class="muted">${esc(t('se.pick'))}</p>`}
+      ${links}
+      ${w && w.n > 0 ? `<p class="note">${esc(t('se.diff'))}</p>` : ''}</section>`;
+    if (!w) return;
+    const v = box.querySelector('[data-chance]'), basis = box.querySelector('[data-basis]');
+    const kode = w.kode;
+    const fail = (key) => { v.textContent = ''; v.classList.add('none'); basis.innerHTML = `<p class="small">${esc(t(key))}</p>`; };
+    if (navigator.onLine === false && !(S.vc && S.vc[kode])) { fail('se.off'); return; }
+    chanceFor(w).then((c) => {
+      if (S.desa !== kode) return;
+      if (!c || !c.n) { fail('se.none'); return; }
+      v.textContent = x100(c.mean);
+      basis.innerHTML = `<p class="small muted">${esc(t(c.box ? 'se.basisBox' : 'se.basis', { n: num(c.n) }))}</p>
+        <details><summary>${esc(t('se.seenH'))}</summary><p class="small">${esc(t('se.seen', { a: num(c.seen), b: num(c.n) }))}</p></details>`;
+    }).catch(() => { if (S.desa === kode) fail(navigator.onLine === false ? 'se.off' : 'se.fail'); });
   }
 
   function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
@@ -263,14 +417,21 @@
     }
     if (q && !list.length) { ul.innerHTML = `<li class="lh">${esc(t('home.nores'))}</li>`; return; }
     const total = list.length;
-    if (!q && !S.allV) list = list.slice().sort((a, b) => b.n - a.n).slice(0, 8);
+    const vc = S.vc || {};
+    const cv = (w) => (vc[w.kode] && vc[w.kode].mean !== null && vc[w.kode].mean !== undefined ? vc[w.kode].mean : -1);
+    const by = { n: (a, b) => b.n - a.n, g: (a, b) => (b.gagal23 || 0) - (a.gagal23 || 0) || b.n - a.n, c: (a, b) => cv(b) - cv(a) };
+    list = list.slice().sort(by[S.sort] || by.n);
+    if (!q && !S.allV) list = list.slice(0, 8);
+    const hasC = !!S.vcAll;
+    ul.classList.toggle('has-c', hasC);
     ul.innerHTML = (q ? '' : `<li class="lh">${esc(t('home.withdata'))}</li>`)
-      + `<li class="colh" aria-hidden="true"><span></span><span>${esc(t('home.colf'))}</span><span>${esc(t('home.colg'))}</span></li>`
+      + `<li class="colh" aria-hidden="true"><span></span><span>${esc(t('home.colf'))}</span><span>${esc(t('home.colg'))}</span>${hasC ? `<span>${esc(t('home.colc'))}</span>` : ''}</li>`
       + list.map((w) => `
       <li><button type="button" data-kode="${esc(w.kode)}" ${w.n ? '' : 'class="nd"'}>
         <span class="nm"><b>${esc(w.nama)}</b><span>${esc(w.kec)}, ${esc(w.kab.replace(/^Kabupaten /, ''))}</span></span>
         <span class="c">${w.n ? `<b>${num(w.n)}</b>` : esc(t('home.nodata'))}</span>
         <span class="c f">${w.n ? `${w.gagal23 ? `<b>${num(w.gagal23)}</b>` : '<span class="zero">0</span>'}` : ''}</span>
+        ${hasC ? `<span class="c k">${cv(w) >= 0 ? `<b>${cv(w) * 100 < 1 ? '&lt;1' : num(Math.round(cv(w) * 100))}</b>` : ''}</span>` : ''}
       </button></li>`).join('')
       + (!q && !S.allV && total > list.length ? `<li class="more"><button type="button" class="btn ghost" id="all-v">${esc(t('home.all', { n: total }))}</button></li>` : '');
     const av = $('all-v');
@@ -286,15 +447,30 @@
     if (location.hash === '#desa/' + kode) renderDesa(); else location.hash = '#desa/' + kode;
   }
 
+  function navDesa() {
+    const a = $('nav-desa');
+    const w = S.desa && S.byKode[S.desa];
+    a.hidden = !w;
+    if (w) { a.href = '#desa/' + w.kode; a.textContent = w.nama; }
+  }
+
   function renderDesa() {
     const w = S.byKode[S.desa];
     const fl = desaFields();
     $('d-name').textContent = w.nama;
     $('d-sub').textContent = `Kec. ${w.kec}, ${w.kab}`;
+    renderSeason($('d-season'), w);
     const empty = !fl.length;
-    $('v-desa').classList.toggle('empty', empty);
+    $('v-desa').classList.toggle('nodata', empty);
     $('d-empty').hidden = !empty;
-    if (empty) { $('d-empty').textContent = t('d.nodata'); $('d-stats').innerHTML = ''; return; }
+    $('d-grid').hidden = empty;
+    $('d-replay').hidden = empty;
+    if (empty) {
+      // Outside the 32 pilot villages there is no field data and no BMKG file.
+      $('d-empty').innerHTML = `<p>${esc(t('d.nodata'))}</p><p>${esc(t('w.nopilot'))}</p>`;
+      $('d-stats').innerHTML = '';
+      return;
+    }
     const mod = fl.filter((f) => f.risk !== null).length;
     const bad = fl.filter((f) => f.out23 === 'failed' || f.out23 === 'never_planted').length;
     const dd = S.meta && S.meta.data_dates && S.meta.data_dates.sentinel1_last_2026;
@@ -306,17 +482,25 @@
        <span class="lg"><span><i style="background:#9aa3ad"></i> ${esc(t('leg.na'))}</span>
        <span><i class="ring"></i> ${esc(t('leg.fail'))}</span>
        <span><i class="chk"></i> ${esc(t('leg.check'))}</span></span>`;
+    renderActs();
     setSub(S.sub);
     drawMap();
-    const wxBtn = document.querySelector('[data-sub=wx]');
-    if (S.bmkg[S.desa] === undefined) wxBtn.hidden = true;
-    loadBmkg(S.desa).then(() => {
-      const has = !!(S.bmkg[S.desa] && S.bmkg[S.desa].response);
-      wxBtn.hidden = !has;
-      if (!has && S.sub === 'wx') setSub('visit');
-      else if (S.sub === 'wx' || S.sub === 'share') setSub(S.sub);
+    // The weather tab is always there. Without a BMKG file it says so in one line.
+    const kode = S.desa;
+    loadBmkg(kode).then(() => {
+      if (S.desa !== kode) return;
+      if (S.sub === 'wx' || S.sub === 'share') setSub(S.sub);
+      renderActs();
       setCredits();
     });
+  }
+
+  // Share and print, under the map, so they are one tap away.
+  function renderActs() {
+    const n = Math.min(5, ranked().length);
+    $('d-acts').innerHTML = (n ? `<li><a id="d-wa" href="https://wa.me/?text=${encodeURIComponent(message(n))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8L4 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${esc(t('s.wa'))}</a></li>` : '')
+      + `<li><button id="d-print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${esc(t('s.print'))}</button></li>`;
+    $('d-print').onclick = printMap;
   }
 
   function setSub(name) {
@@ -341,7 +525,7 @@
   }
   function prioText(f) {
     const tr = tier(f);
-    return tr ? `${t('v.prio')} ${t('v.tier' + tr)} · ${t('v.of', { r: num(f.rank), n: num(N_MOD()) })}` : '—';
+    return tr ? `${t('v.prio')} ${t('v.tier' + tr)} · ${t('v.of', { r: num(f.rank), n: num(N_MOD()) })}` : '–';
   }
 
   function fromCentre(f) {
@@ -375,7 +559,7 @@
 
   function coord(f) {
     const c = (v) => (I18N.lang === 'en' ? v.toFixed(5) : v.toFixed(5).replace('.', ','));
-    return `${c(f.lat)}; ${c(f.lon)}`;
+    return `${c(f.lat)} · ${c(f.lon)}`;
   }
 
   function reasonsHtml(f, n) {
@@ -476,7 +660,7 @@
       if (Array.isArray(x)) { x.forEach(walk); return; }
       if (x && typeof x === 'object') {
         if (x.local_datetime && (x.t !== undefined || x.weather_desc !== undefined)) {
-          out.push({ time: x.local_datetime, t: x.t, hu: x.hu, rain: x.tp, desc: x.weather_desc, ws: x.ws });
+          out.push({ time: x.local_datetime, t: x.t, hu: x.hu, rain: x.tp, desc: x.weather_desc, descEn: x.weather_desc_en, ws: x.ws });
           return;
         }
         Object.values(x).forEach(walk);
@@ -490,30 +674,38 @@
     const days = {};
     steps.forEach((s) => {
       const d = s.time.slice(0, 10);
-      const x = days[d] || (days[d] = { rain: 0, tmax: -99, tmin: 99, desc: {} });
-      if (isFinite(s.rain)) x.rain += Number(s.rain);
+      const x = days[d] || (days[d] = { rain: 0, nr: 0, tmax: -99, tmin: 99, desc: {} });
+      // Newer BMKG files can leave out rain (tp). Then rain is unknown, not zero.
+      if (s.rain !== null && s.rain !== undefined && isFinite(s.rain)) { x.rain += Number(s.rain); x.nr++; }
       if (isFinite(s.t)) { x.tmax = Math.max(x.tmax, s.t); x.tmin = Math.min(x.tmin, s.t); }
-      if (s.desc) x.desc[s.desc] = (x.desc[s.desc] || 0) + 1;
+      const desc = I18N.lang === 'en' ? (s.descEn || s.desc) : s.desc;
+      if (desc) x.desc[desc] = (x.desc[desc] || 0) + 1;
     });
     return Object.keys(days).sort().slice(0, 3).map((d) => {
       const x = days[d];
       const desc = Object.keys(x.desc).sort((a, b) => x.desc[b] - x.desc[a])[0] || '';
-      return { d, rain: x.rain, tmax: x.tmax, tmin: x.tmin, desc };
+      return { d, rain: x.nr ? x.rain : null, tmax: x.tmax, tmin: x.tmin, desc };
     });
   }
 
   function renderWx() {
     const box = $('sub-wx');
     const b = S.bmkg[S.desa];
-    if (!b || !b.response) { box.innerHTML = `<div class="card warn"><p>${esc(t('w.none'))}</p></div><p class="src">${esc(t('w.src'))}</p>`; return; }
-    const days = wxSummary(bmkgSteps(b.response));
-    const total = days.reduce((a, d) => a + d.rain, 0);
+    const w = S.byKode[S.desa];
+    const days = b && b.response ? wxSummary(bmkgSteps(b.response)) : [];
+    if (!days.length) {
+      const pilot = w && w.n > 0 && S.bmkgHave && S.bmkgHave.size;
+      box.innerHTML = `<p class="card warn">${esc(t(pilot ? 'w.none' : 'w.nopilot'))}</p><p class="src">${esc(t('w.src'))}</p>`;
+      return;
+    }
+    const known = days.every((d) => d.rain !== null);
+    const total = days.reduce((a, d) => a + (d.rain || 0), 0);
     const old = (Date.now() - new Date(b.fetched_utc)) / 3.6e6 > 24;
     box.innerHTML = `<div class="wx">${days.map((d) => `<div class="card">
-        <b>${esc(fmtIso(d.d))}</b><p>${esc(d.desc)}</p>
-        <p class="big">${esc(num(d.tmin))}–${esc(num(d.tmax))}°C</p>
-        <p>${esc(t('w.rain'))} <b>${esc(num(d.rain, 1))} mm</b></p></div>`).join('')}</div>
-      <p class="card ${total < 5 ? 'warn' : ''}">${esc(total < 5 ? t('w.dry3') : t('w.wet'))}</p>
+        <b>${esc(fmtIso(d.d))}</b>${d.desc ? `<p>${esc(d.desc)}</p>` : ''}
+        ${d.tmax > -99 ? `<p class="big">${esc(num(d.tmin))}–${esc(num(d.tmax))}°C</p>` : ''}
+        ${d.rain !== null ? `<p>${esc(t('w.rain'))} <b>${esc(num(d.rain, 1))} mm</b></p>` : ''}</div>`).join('')}</div>
+      ${known ? `<p class="card ${total < 5 ? 'warn' : ''}">${esc(total < 5 ? t('w.dry3') : t('w.wet'))}</p>` : `<p class="small muted">${esc(t('w.norain'))}</p>`}
       ${old ? `<p class="bad small">${esc(t('w.stale'))}</p>` : ''}
       <p class="src">${esc(t('w.src'))} · ${esc(t('w.fetched', { d: fmtIso(b.fetched_utc) }))}</p>`;
   }
@@ -530,7 +722,8 @@
     const b = S.bmkg[S.desa];
     if (b && b.response) {
       const days = wxSummary(bmkgSteps(b.response));
-      lines.push('', t('s.msg.wx', { w: days.map((d) => `${fmtIso(d.d)} ${num(d.rain, 1)} mm`).join(', ') }) + ' (Sumber BMKG)');
+      const wd = days.filter((d) => d.rain !== null);
+      if (wd.length) lines.push('', t('s.msg.wx', { w: wd.map((d) => `${fmtIso(d.d)} ${num(d.rain, 1)} mm`).join(', ') }) + ' (' + t('w.src2') + ')');
     }
     lines.push('', t('s.msg.f'));
     return lines.join('\n');
@@ -576,17 +769,31 @@
       'M' + r.map((p) => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join('L') + 'Z').join('')).join('') : '';
     const sorted = fl.slice().sort((a, b) => (order[a.id] || 9999) - (order[b.id] || 9999));
     $('print').innerHTML = `<h1>${esc(w.nama)}, Kec. ${esc(w.kec)}</h1>
-      <p>TailGuard Desa · ${esc(fmtDate(new Date()))} · ${esc(t('s.printh'))}</p>
+      <p>TailGuard Desa · ${esc(fmtDate(new Date()))} · ${esc(t('s.printh'))} · ${esc(t('d.replay'))}</p>
       <svg viewBox="0 0 ${Wd} ${Hd.toFixed(0)}" width="100%"><path d="${path}" fill="none" stroke="#000" stroke-width="1.5"/>
       ${sorted.map((f) => `<g><circle cx="${X(f.lon).toFixed(1)}" cy="${Y(f.lat).toFixed(1)}" r="${order[f.id] ? 6 : 3}" fill="${order[f.id] && order[f.id] <= 10 ? '#000' : '#fff'}" stroke="#000"/>
         ${order[f.id] && order[f.id] <= 30 ? `<text x="${(X(f.lon) + 7).toFixed(1)}" y="${(Y(f.lat) + 4).toFixed(1)}" font-size="11">${order[f.id]}</text>` : ''}</g>`).join('')}
       </svg>
-      <table><thead><tr><th>#</th><th>ID</th><th>Lat, Lon</th><th>Gadu 2023 (petani)</th><th>Air</th><th>Yakin</th></tr></thead>
+      <table><thead><tr><th>#</th><th>ID</th><th>Lat, Lon</th><th>${esc(t('pr.c3'))}</th><th>${esc(t('pr.c4'))}</th><th>${esc(t('pr.c5'))}</th></tr></thead>
       <tbody>${sorted.slice(0, 40).map((f) => `<tr><td>${order[f.id] || ''}</td><td>${esc(f.id)}</td><td>${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}</td><td></td><td></td><td></td></tr>`).join('')}</tbody></table>`;
     window.print();
   }
 
   /* ---------- map ---------- */
+  /* The satellite basemap is a third-party tile server. If its tiles fail
+     (blocked, offline, down) the map falls back to a plain background, as on
+     the main site, so the fields can always be found. */
+  function watchBasemap(map, onFail) {
+    let ok = 0, bad = 0, done = false;
+    const fail = () => { if (!done) { done = true; onFail(); } };
+    map.on('error', (e) => {
+      const u = (e && e.error && (e.error.url || e.error.message)) || '';
+      if ((e && e.sourceId === 'sat') || /arcgisonline/.test(u)) { bad++; if (!ok || bad > 3) fail(); }
+    });
+    map.on('sourcedata', (e) => { if (e.sourceId === 'sat' && e.tile) ok++; });
+    setTimeout(() => { if (!ok) fail(); }, 9000);
+  }
+
   function fieldGeo() {
     const checked = new Set(S.checks.map((c) => c.point_id));
     return {
@@ -621,21 +828,33 @@
             sat: { type: 'raster', tileSize: 256, maxzoom: 18, attribution: 'Esri, Maxar, Earthstar Geographics',
               tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'] }
           },
-          layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe6df' } },
+          layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#e4e7eb' } },
             { id: 'sat', type: 'raster', source: 'sat' }]
         }
       });
       S.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      watchBasemap(S.map, () => {
+        // Plain map: grey ground, dark village lines, the fields stay as they are.
+        S.satFailed = true;
+        $('map-note').hidden = false; $('map-note').textContent = t('map.nosat');
+        const go = () => {
+          if (S.map.getLayer('sat')) S.map.setLayoutProperty('sat', 'visibility', 'none');
+          if (S.map.getLayer('desa-line')) S.map.setPaintProperty('desa-line', 'line-color', '#4a525c');
+          if (S.map.getLayer('f-ring')) S.map.setPaintProperty('f-ring', 'circle-stroke-color', '#22262b');
+        };
+        if (S.mapReady) go(); else S.map.once('load', go);
+      });
       const refit = () => { S.map.resize(); S.map.fitBounds(S.mapBounds, { padding: 24, duration: 0 }); };
       requestAnimationFrame(refit); S.map.once('load', () => { refit(); const at = $('map').querySelector('.maplibregl-ctrl-attrib'); if (at) at.classList.remove('maplibregl-compact-show'); });
       S.map.on('load', () => {
         S.mapReady = true;
         S.map.addSource('desa', { type: 'geojson', data: S.polys || { type: 'FeatureCollection', features: [] } });
         S.map.addLayer({ id: 'desa-line', type: 'line', source: 'desa',
-          paint: { 'line-color': '#ffffff', 'line-width': ['case', ['==', ['get', 'kode'], S.desa], 3, 1], 'line-opacity': 0.9 } });
+          paint: { 'line-color': S.satFailed ? '#4a525c' : '#ffffff', 'line-width': ['case', ['==', ['get', 'kode'], S.desa], 3, 1], 'line-opacity': 0.9 } });
         S.map.addSource('f', { type: 'geojson', data: fieldGeo() });
         S.map.addLayer({ id: 'f-ring', type: 'circle', source: 'f', filter: ['==', ['get', 'bad'], 1],
-          paint: { 'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
+          paint: { 'circle-radius': 9, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': S.satFailed ? '#22262b' : '#ffffff', 'circle-stroke-width': 2 } });
+        if (S.satFailed) S.map.setLayoutProperty('sat', 'visibility', 'none');
         S.map.addLayer({ id: 'f-dot', type: 'circle', source: 'f',
           paint: {
             'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, ['match', ['get', 'c'], [0, 1, 2, 3, 4], 4.5, 2.5], 16, ['match', ['get', 'c'], [0, 1, 2, 3, 4], 8, 5]],
@@ -668,7 +887,9 @@
   async function seriesFor(f) {
     const k = f.desa;
     if (S.series[k] === undefined) {
-      const [a, b] = await Promise.all([getJSON('data/series/' + k + '.json', true), getJSON('data/series26/' + k + '.json', true)]);
+      // data/series26 is only asked for when the build says it exists (no 404s).
+      const has26 = !!(S.meta && S.meta.series26);
+      const [a, b] = await Promise.all([getJSON('data/series/' + k + '.json', true), has26 ? getJSON('data/series26/' + k + '.json', true) : null]);
       S.series[k] = { old: a || {}, now: b || {} };
     }
     return { old: S.series[k].old[f.id] || {}, now: S.series[k].now[f.id] || {} };
@@ -715,9 +936,9 @@
     return `<table class="kv">
       <tr><th>${esc(t('e.peak', { y: yRef }))}</th><td>${esc(num(peakRef, 2))}</td></tr>
       <tr><th>${esc(t('e.peak', { y: yNow }))}</th><td><b class="bad">${esc(num(peakNow, 2))}</b></td></tr>
-      <tr><th>${esc(t('e.drop'))}</th><td><b>${drop === null ? '—' : esc(num(drop * 100)) + '%'}</b></td></tr>
+      <tr><th>${esc(t('e.drop'))}</th><td><b>${drop === null ? '–' : esc(num(drop * 100)) + '%'}</b></td></tr>
 </table>
-      <p class="rl">${esc(t('e.rules'))}</p>${rules.length ? '<ul class="ticks">' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ul>' : '<p>—</p>'}`;
+      <p class="rl">${esc(t('e.rules'))}</p>${rules.length ? '<ul class="ticks">' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ul>' : '<p>–</p>'}`;
   }
 
   function evidenceCard(f) {
@@ -740,7 +961,7 @@
   }
 
   function printField(f, rows) {
-    const w = S.byKode[f.desa] || { nama: '—', kec: '' };
+    const w = S.byKode[f.desa] || { nama: '–', kec: '' };
     const svgOf = (id) => { const e = $(id); const g = e && e.querySelector('svg'); return g ? g.outerHTML : ''; };
     const reasons = (f.why || []).map(reason);
     $('print').innerHTML = `<div class="pfield">
@@ -769,19 +990,19 @@
     const box = $('f-body');
     const f = S.byId[S.field];
     if (!f) { box.innerHTML = `<p>${esc(t('f.none'))}</p>`; return; }
-    const w = S.byKode[f.desa] || { nama: '—' };
+    const w = S.byKode[f.desa] || { nama: '–' };
     const out = f.out23 || 'null';
     const nck = checkedCount(f.id);
-    const posTxt = f.pos === null ? '—' : `${num(f.pos * 100)}% (${esc(t('f.head'))} 0 → ${esc(t('f.tail'))} 100)`;
+    const posTxt = f.pos === null ? '–' : `${num(f.pos * 100)}% (${esc(t('f.head'))} 0 → ${esc(t('f.tail'))} 100)`;
     const rows = [
       [t('f.o23'), `<b class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</b>`],
       [t('f.risk'), esc(prioText(f))],
       [t('f.p23'), esc(fmtDate(doyToDate(2023, f.plant23)))],
       [t('f.p22'), esc(fmtDate(doyToDate(2022, f.plant22)))],
       [t('f.p26'), esc(fmtDate(doyToDate(2026, f.plant26)))],
-      [t('f.ratio'), f.ratio === null ? '—' : `${num(f.ratio * 100)}%`],
+      [t('f.ratio'), f.ratio === null ? '–' : `${num(f.ratio * 100)}%`],
       [t('f.pos'), posTxt],
-      [t('f.hac'), f.hac === null ? '—' : `${f.hac > 0 ? '+' : ''}${num(f.hac, 1)} m`],
+      [t('f.hac'), f.hac === null ? '–' : `${f.hac > 0 ? '+' : ''}${num(f.hac, 1)} m`],
       [t('f.dcan'), `${num(f.dcan)} m`],
       [t('f.elev'), `${num(f.elev, 1)} m`]
     ];
@@ -793,8 +1014,8 @@
       </div>
       <div class="ftop"><div>
       <dl class="strip">
-        <div><dt>${esc(t('f.prio'))}</dt><dd>${esc(tier(f) ? t('v.tier' + tier(f)) : '—')}</dd></div>
-        <div><dt>${esc(t('f.rankl'))}</dt><dd>${f.rank ? esc(num(f.rank)) + ' <small>/ ' + esc(num(N_MOD())) + '</small>' : '—'}</dd></div>
+        <div><dt>${esc(t('f.prio'))}</dt><dd>${esc(tier(f) ? t('v.tier' + tier(f)) : '–')}</dd></div>
+        <div><dt>${esc(t('f.rankl'))}</dt><dd>${f.rank ? esc(num(f.rank)) + ' <small>/ ' + esc(num(N_MOD())) + '</small>' : '–'}</dd></div>
         <div><dt>${esc(t('f.o23'))}</dt><dd class="${failedNow ? 'bad' : ''}">${esc(t('out.' + out))}</dd></div>
       </dl>
       <div class="row"><button class="btn" id="f-chk" type="button">${esc(t('f.check'))}</button></div>
@@ -806,11 +1027,11 @@
       </ul></div>${locator(f)}</div>
       <div id="f-qrbox" class="card qrbox" hidden></div>
       ${nck ? `<div class="card match"><b>${esc(t('m.h'))}</b>${S.checks.filter((c) => c.point_id === f.id).map((c) =>
-        `<p>${esc(t('m.farmer'))} <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(t('m.sat'))} <b>${esc(t('out.' + out))}</b> ${matchBadge(c)}</p>`).join('')}</div>` : ''}
+        `<p>${esc(t('opt.m' + musimOf(c)))} · ${esc(t('m.farmer'))} <b>${esc(gaduOf(c) ? t('opt.' + gaduOf(c)) : t('na'))}</b> · ${esc(t('m.sat'))} <b>${esc(satLabel(f, c))}</b> ${matchBadge(c)}</p>`).join('')}</div>` : ''}
       <div class="grid2">
-        <div class="card"><b>${esc(t('f.facts'))}</b><dl class="kv">${rows.slice(2).filter((r) => !/^(—|NaN.*| m)$/.test(String(r[1]).trim())).map((r) => `<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+        <div class="card"><b>${esc(t('f.facts'))}</b><dl class="kv">${rows.slice(2).filter((r) => !/^(—|–|NaN.*| m)$/.test(String(r[1]).trim())).map((r) => `<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
           <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
-          `<li class="${r.up ? 'up' : 'dn'}">${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">—</p>`}</div></div>
+          `<li class="${r.up ? 'up' : 'dn'}">${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">–</p>`}</div></div>
         <div>${evidenceCard(f)}</div>
       </div>
       ${adviceHtml(f)}
@@ -848,21 +1069,40 @@
   const OPTS = {
     kondisi_sekarang: ['tanam', 'belum_tanam', 'bera', 'palawija', 'lainnya'],
     gadu_2023: ['panen_normal', 'puso', 'tidak_tanam', 'palawija', 'tidak_tahu'],
+    musim: ['2026', '2023'],
     sumber_air: ['irigasi', 'pompa', 'sumur', 'tadah_hujan', 'campuran', 'tidak_tahu'],
     keyakinan: ['tinggi', 'sedang', 'rendah'],
     cara: ['dikunjungi', 'peta_kelompok', 'telepon']
   };
+  /* Stored record. The farmer's answer about a dry season goes in gadu_2023
+     or gadu_2026, and musim says which season was asked about. Records made
+     before musim existed asked about 2023 only, so a record without musim is
+     read as 2023. New columns are added at the end so old CSV readers still
+     work. */
   const COLS = ['record_id', 'point_id', 'desa', 'lat', 'lon', 'gps_lat', 'gps_lon', 'gps_acc_m', 'kondisi_sekarang',
-    'gadu_2023', 'sumber_air', 'golongan', 'keyakinan', 'cara', 'catatan', 'ada_foto', 'waktu_iso', 'pengamat'];
+    'gadu_2023', 'sumber_air', 'golongan', 'keyakinan', 'cara', 'catatan', 'ada_foto', 'waktu_iso', 'pengamat', 'musim', 'gadu_2026'];
+  const CUR_MUSIM = '2026';   // the latest dry season, the default for a new record
+  const musimOf = (c) => (c.musim === '2026' || c.musim === '2023') ? c.musim : '2023';
+  const gaduOf = (c) => (musimOf(c) === '2026' ? c.gadu_2026 : c.gadu_2023) || '';
 
   // Compare what the farmer/P3A said about gadu 2023 with the satellite label.
   // Two classes, as in the pre-registration: problem (failed or not planted) vs harvested.
   const PROB_OF = { panen_normal: false, puso: true, tidak_tanam: true };
   function matchOf(c) {
     const f = S.byId[c.point_id];
-    const want = PROB_OF[c.gadu_2023];
-    if (!f || !f.out23 || want === undefined) return null;
+    const want = PROB_OF[gaduOf(c)];
+    if (!f || want === undefined) return null;
+    if (musimOf(c) === '2026') {
+      // 2026 satellite label, failed (1) or not (0), only where it exists.
+      if (f.fail26 !== 0 && f.fail26 !== 1) return null;
+      return want === (f.fail26 === 1);
+    }
+    if (!f.out23) return null;
     return want === (f.out23 !== 'healthy');
+  }
+  function satLabel(f, c) {
+    if (musimOf(c) === '2026') return f.fail26 === 1 ? t('out.failed') : (f.fail26 === 0 ? t('out.healthy') : t('out.null'));
+    return t('out.' + (f.out23 || 'null'));
   }
   function matchBadge(c) {
     const m = matchOf(c);
@@ -870,9 +1110,9 @@
       : `<span class="mb ${m ? 'y' : 'n'}">${esc(t(m ? 'm.yes' : 'm.no'))}</span>`;
   }
 
-  function radios(name, label, val) {
+  function radios(name, label, val, field) {
     return `<fieldset><legend>${esc(label)}</legend>${OPTS[name].map((o) =>
-      `<label class="opt"><input type="radio" name="${name}" value="${o}" ${val === o ? 'checked' : ''}> ${esc(t('opt.' + o))}</label>`).join('')}</fieldset>`;
+      `<label class="opt"><input type="radio" name="${field || name}" value="${o}" ${val === o ? 'checked' : ''}> ${esc(t('opt.' + (name === 'musim' ? 'm' : '') + o))}</label>`).join('')}</fieldset>`;
   }
 
   function nearestField(lat, lon) {
@@ -894,13 +1134,14 @@
       record_id: 'R' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       point_id: f ? f.id : (at ? 'SAWAH-SAYA' : ''), desa: f ? f.desa : (S.desa || ''),
       lat: f ? f.lat : (at ? at.lat : ''), lon: f ? f.lon : (at ? at.lon : ''),
-      gps_lat: '', gps_lon: '', gps_acc_m: '', cara: 'dikunjungi', keyakinan: 'sedang',
+      gps_lat: '', gps_lon: '', gps_acc_m: '', cara: 'dikunjungi', keyakinan: 'sedang', musim: CUR_MUSIM,
       pengamat: (localStorage.getItem('tgd-who') || '')
     };
     form.hidden = false;
     form.innerHTML = `<h2>${esc(t('chk.for'))} <input name="point_id" value="${esc(r.point_id)}" placeholder="P0001 / BARU-1" size="10" aria-label="${esc(t('chk.for'))}"></h2>
       <p class="row"><button class="btn ghost" type="button" id="c-gps">${esc(t('chk.gps'))}</button> <span id="c-gpsv" class="small">${r.gps_acc_m ? esc(t('chk.gpsok', { m: r.gps_acc_m })) : ''}</span></p>
-      ${radios('gadu_2023', t('chk.g23'), r.gadu_2023)}
+      ${radios('musim', t('chk.musim'), musimOf(r))}
+      ${radios('gadu_2023', t('chk.hasil'), gaduOf(r), 'hasil')}
       ${radios('sumber_air', t('chk.water'), r.sumber_air)}
       ${radios('kondisi_sekarang', t('chk.now'), r.kondisi_sekarang)}
       ${radios('keyakinan', t('chk.conf'), r.keyakinan)}
@@ -945,12 +1186,16 @@
       const pf = S.byId[pid];
       const rec = Object.assign({}, r, {
         point_id: pid, desa: pf ? pf.desa : r.desa, lat: pf ? pf.lat : (r.lat || r.gps_lat), lon: pf ? pf.lon : (r.lon || r.gps_lon),
-        kondisi_sekarang: fd.get('kondisi_sekarang') || '', gadu_2023: fd.get('gadu_2023') || '',
+        kondisi_sekarang: fd.get('kondisi_sekarang') || '',
         sumber_air: fd.get('sumber_air') || '', golongan: fd.get('golongan') || '', keyakinan: fd.get('keyakinan') || '',
         cara: fd.get('cara') || '', catatan: String(fd.get('catatan') || '').replace(/[\r\n]+/g, ' '),
         pengamat: fd.get('pengamat') || '', photo, ada_foto: photo ? 'ya' : 'tidak',
         waktu_iso: r.waktu_iso || new Date().toISOString()
       });
+      // The answer goes to the column of the season asked about. The other
+      // season's answer, if an older record had one, is kept as it was.
+      rec.musim = fd.get('musim') === '2023' ? '2023' : '2026';
+      if (rec.musim === '2023') rec.gadu_2023 = fd.get('hasil') || ''; else rec.gadu_2026 = fd.get('hasil') || '';
       try { localStorage.setItem('tgd-who', rec.pengamat); } catch (err) { /* */ }
       await Checks.put(rec);
       S.checks = await Checks.all();
@@ -968,8 +1213,8 @@
       ${comp.length ? `<p class="card note">${esc(t('m.tally', { a: comp.filter(Boolean).length, b: comp.length }))}</p>` : ''}` + S.checks.map((c) => `
       <div class="rec">
         ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : ''}
-        <div class="ri"><b>${esc(c.point_id || '—')}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))}${c.pengamat ? ' · ' + esc(c.pengamat) : ''}</span><br>
-        2023 <b>${esc(c.gadu_2023 ? t('opt.' + c.gadu_2023) : '—')}</b> · ${esc(c.sumber_air ? t('opt.' + c.sumber_air) : '—')} · ${esc(c.keyakinan ? t('opt.' + c.keyakinan) : '')}
+        <div class="ri"><b>${esc(c.point_id || t('na'))}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))}${c.pengamat ? ' · ' + esc(c.pengamat) : ''}</span><br>
+        ${esc(t('opt.m' + musimOf(c)))} <b>${esc(gaduOf(c) ? t('opt.' + gaduOf(c)) : t('na'))}</b>${c.sumber_air ? ' · ' + esc(t('opt.' + c.sumber_air)) : ''}${c.keyakinan ? ' · ' + esc(t('opt.' + c.keyakinan)) : ''}
         ${c.catatan ? `<br><span class="small">${esc(c.catatan)}</span>` : ''}</div>
         <div class="col"><button class="btn ghost sm" data-edit="${esc(c.record_id)}" type="button">✎</button>
         <button class="btn ghost sm" data-del="${esc(c.record_id)}" type="button" aria-label="${esc(t('chk.del'))}">✕</button></div>
@@ -1034,6 +1279,7 @@
     const m = S.meta;
     const id = I18N.lang !== 'en';
     $('about').innerHTML = `<h1>${esc(t('a.h'))}</h1>
+      <p class="row"><a class="btn ghost" href="../#evidence">${esc(t('a.evid'))}</a> <a class="btn ghost" href="#beranda">${esc(t('a.back'))}</a></p>
       <div class="card"><b>${esc(t('a.sawahH'))}</b><p>${esc(t('a.sawahP'))}</p></div>
       ${id ? `
       <h2>Apa yang dihitung</h2>
@@ -1075,7 +1321,7 @@
       <p>${esc(t('r.p'))}</p>
       <ul>${(id ? ROADMAP_ID : ROADMAP_EN).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
       <p class="small muted">Sentinel-1 ${esc(fmtIso(m.data_dates.sentinel1_last_2026))} · Sentinel-2 ${esc(fmtIso(m.data_dates.sentinel2_last_2026))} · build ${esc(fmtIso(m.built_utc))}</p>
-      <p><a href="../">${esc(id ? 'Situs TailGuard (peta Jawa dan kajian Indramayu)' : 'TailGuard site (Java map and Indramayu study)')}</a> · <a href="nilai/">${esc(id ? 'Alat penilaian buta (demo)' : 'Blinded rating tool (demo)')}</a></p>`;
+      <p><a href="../">${esc(id ? 'Situs TailGuard (peta Jawa dan kajian Indramayu)' : 'TailGuard site (Java map and Indramayu study)')}</a> · <a href="../#evidence">${esc(t('a.evid'))}</a> · <a href="nilai/">${esc(id ? 'Alat penilaian buta (demo)' : 'Blinded rating tool (demo)')}</a></p>`;
     $('a-csv').onclick = () => {
       const cols = DICT.map((r) => r[0]);
       const text = [cols.join(',')].concat(S.fields.map((f) => cols.map((k) => csvCell(f[k])).join(','))).join('\n') + '\n';
@@ -1139,9 +1385,15 @@
 
   /* ================================================================ WIRE */
   function wire() {
-    $('lang').onclick = () => { setLang(I18N.lang === 'id' ? 'en' : 'id'); $('lang').textContent = I18N.lang === 'id' ? 'EN' : 'ID'; setCredits(); route(); };
+    const pick = (l) => { if (I18N.lang === l) return; setLang(l); langButtons(); setCredits(); route(); };
+    $('lang-en').onclick = () => pick('en');
+    $('lang-id').onclick = () => pick('id');
     $('q').oninput = (e) => search(e.target.value);
     document.addEventListener('click', (e) => {
+      // Offline the main site is not cached. My field then opens the local copy here.
+      const off = e.target.closest('a[data-off]');
+      if (off && navigator.onLine === false) { e.preventDefault(); location.hash = off.dataset.off; return; }
+      const so = e.target.closest('[data-sort]'); if (so) { S.sort = so.dataset.sort; renderSort(); search($('q').value); return; }
       const k = e.target.closest('[data-kode]'); if (k) { openDesa(k.dataset.kode); return; }
       const f = e.target.closest('[data-field]'); if (f) { openField(f.dataset.field); return; }
       const sb = e.target.closest('[data-sub]'); if (sb) { setSub(sb.dataset.sub); return; }
@@ -1167,23 +1419,25 @@
     $('credits').textContent = t('cred') + (live ? t('cred.live') : '');
   }
 
+  function langButtons() {
+    $('lang-en').setAttribute('aria-pressed', String(I18N.lang === 'en'));
+    $('lang-id').setAttribute('aria-pressed', String(I18N.lang !== 'en'));
+    $('lang-en').closest('.langs').setAttribute('aria-label', t('lang.label'));
+  }
+
   async function start() {
     setLang(I18N.lang);
-    $('lang').textContent = I18N.lang === 'id' ? 'EN' : 'ID';
+    langButtons();
     setCredits();
     try {
       await load();
     } catch (e) {
-      $('boot').textContent = 'Data tidak dapat dimuat. ' + e.message;
+      $('boot').textContent = (I18N.lang === 'en' ? 'The data could not load. ' : 'Data tidak dapat dimuat. ') + e.message;
       return;
     }
     $('boot').hidden = true;
     wire();
     route();
-    getJSON('data/desa_polys.geojson', true).then((p) => {
-      S.polys = p;
-      if (S.mapReady && p) S.map.getSource('desa').setData(p);
-    });
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('sw.js').catch(() => { /* offline cache is optional */ });
     }

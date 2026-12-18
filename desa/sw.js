@@ -1,16 +1,24 @@
 /* Offline cache for TailGuard Desa. App files: cache first, updated in the
  * background. Data files: network first, cached copy when offline. */
-const V = 'tgd-v13';
-const APP = ['./', 'index.html', 'style.css', 'i18n.js', 'chart.js', 'store.js', 'app.js', 'sawah.js', 'icon.svg', 'icon-192.png',
-  'manifest.webmanifest', 'data/meta.json', 'data/wilayah.json', 'data/fields.json', 'data/desa_polys.geojson', 'data/series/32.10.15.2009.json', 'data/series/32.12.30.2007.json',
-  'vendor/maplibre-gl.js', 'vendor/qrcode.js',
-  'vendor/maplibre-gl.css'];
+const V = 'tgd-v14-1218p5';
+/* Everything the restored views need offline: home, village page, field
+   page, field check, method, Java test and the offline My field. The
+   ../js/level.js file sits outside this folder, but a controlled page's
+   requests still pass through this worker, so it can be cached too (a
+   missing file is skipped). Village series and BMKG files are cached the
+   first time they are opened. */
+const APP = ['./', 'index.html', 'style.css', 'i18n.js', 'chart.js', 'store.js', 'app.js', 'sawah.js', '../js/level.js',
+  'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',
+  'data/meta.json', 'data/wilayah.json', 'data/fields.json', 'data/desa_polys.geojson', 'data/tasik2026.json',
+  'data/live/status.json', 'data/live/oni.json',
+  'data/series/32.10.15.2009.json', 'data/series/32.12.30.2007.json',
+  'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/qrcode.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => Promise.all(APP.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('tgd-') === 0 && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -23,7 +31,10 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || new Response('', { status: 404 }))));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => {
+  /* Exact address first, so a new ?v= tag is fetched fresh. Another tag of the
+     same file only when offline. Only this app's own caches (tgd-) are cleared on activate,
+     so the main site's offline copy survives a visit to Desa. */
+  e.respondWith(caches.match(req).then((hit) => {
     const net = fetch(req).then((r) => {
       if (r.ok || r.type === 'opaque') {
         const cp = r.clone();
@@ -33,7 +44,7 @@ self.addEventListener('fetch', (e) => {
         });
       }
       return r;
-    }).catch(() => hit || new Response('', { status: 504 }));
+    }).catch(() => hit || caches.match(req, { ignoreSearch: true }).then((r) => r || new Response('', { status: 504 })));
     return hit || net;
   }));
 });

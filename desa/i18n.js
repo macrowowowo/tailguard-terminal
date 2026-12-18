@@ -6,7 +6,7 @@
     id: {
       'boot': 'Memuat data…',
       'nav.home': 'Beranda', 'nav.desa': 'Desa', 'nav.field': 'Lahan', 'nav.check': 'Cek lapangan', 'nav.about': 'Metode',
-      'home.h': 'Sawah mana yang perlu dikunjungi dulu saat kemarau? (Diputar ulang untuk kemarau 2023)',
+      'home.h': 'Daftar kunjungan desa',
       'a.sawahH': 'Sawah saya dan laporan petani', 'a.sawahP': 'Layar Sawah saya memakai model LightGBM seluruh Jawa yang sama dengan peta Jawa di situs utama (data sampai 30 Juni 2026), untuk petak satelit 80 m terdekat, bukan untuk satu petak sawah. Daftar desa di aplikasi ini memakai model uji coba 2023. Cek lapangan dan catatan uji pengguna disimpan di HP dan hanya dikirim jika pengguna membagikannya. Kelak catatan ini bisa menjadi data lapangan (ground truth) untuk menguji model, tetapi belum dipakai dalam angka mana pun, dan tidak dicampur dengan cek lapangan buta yang sudah ditetapkan sebelumnya.',
       'nav.sawah': 'Sawah saya', 'nav.method': 'Metode', 'home.sawah': '📍 Sawah saya, cek satu sawah di Jawa',
       'home.model': 'Model di sini adalah uji coba 2023 (regresi logistik, 6 masukan, satu area 11 km). Peta Jawa di situs utama memakai model LightGBM seluruh Jawa dari makalah.',
@@ -39,7 +39,7 @@
       'p.belum': 'Belum terlihat tanam (cek ke lapangan)',
       'p.how': 'Saat sawah digenangi untuk tanam pindah, permukaan air yang licin memantulkan radar menjauh, sehingga sinyal VH Sentinel-1 turun tajam lalu naik lagi saat padi tumbuh. Titik terendah itu kami pakai sebagai perkiraan tanggal tanam (belum dicocokkan dengan tanggal dari petani). Radar menembus awan.',
       'p.src': 'Sentinel-1 RTC (ESA Copernicus), data sampai {d}',
-      'w.none': 'Prakiraan BMKG untuk desa ini belum dimuat. Data diperbarui dua kali sehari. Coba lagi nanti.',
+      'w.none': 'Prakiraan BMKG untuk desa ini belum tersedia sekarang. Data diperbarui beberapa kali sehari. Coba lagi nanti.',
       'w.src': 'Data dari BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)',
       'w.fetched': 'diambil {d}', 'w.rain': 'hujan', 'w.dry3': 'Tidak ada hujan berarti dalam 3 hari. Prioritaskan air/pompa untuk petak teratas di daftar kunjungan.',
       'w.wet': 'Hujan diperkirakan turun dalam 3 hari ke depan.',
@@ -47,7 +47,7 @@
       's.intro': 'Pesan singkat untuk grup PPL, P3A atau kelompok tani, berisi petak yang perlu dicek dulu. Tidak perlu internet untuk membuatnya.',
       's.n': 'Jumlah petak', 's.wa': 'Buka di WhatsApp', 's.copy': 'Salin teks', 's.copied': 'Tersalin', 's.print': 'Cetak peta lapangan',
       's.msg.h': 'TailGuard Desa, {desa}, Kec. {kec}',
-      's.msg.p': 'Petak yang disarankan dicek dulu (risiko gagal tertinggi saat kemarau).',
+      's.msg.p': 'Petak yang disarankan dicek dulu menurut model uji coba, kemarau 2023 diputar ulang.',
       's.msg.wx': 'Cuaca BMKG 3 hari ke depan, {w}',
       's.msg.f': 'Dari data satelit Sentinel. Mohon dicek di lapangan, bukan keputusan akhir.',
       'f.none': 'Pilih petak di peta atau di daftar kunjungan.',
@@ -93,7 +93,7 @@
       'chk.p': 'Catat apa yang dikatakan petani atau P3A tentang sawah ini. Data tersimpan di HP ini saja sampai Anda mengekspornya. Jangan catat nama atau NIK.',
       'chk.new': '+ Catatan baru di lokasi saya', 'chk.csv': 'Ekspor CSV', 'chk.geo': 'Ekspor GeoJSON', 'chk.imp': 'Impor CSV',
       'chk.empty': 'Belum ada catatan.', 'chk.count': '{n} catatan tersimpan di HP ini',
-      'chk.s1': 'Buka Sawah saya dan tandai sawah dengan lokasi Anda.', 'chk.s2': 'Tekan "Catat cek lapangan di sini" dan isi jawaban petani.', 'chk.s3': 'Ekspor CSV dan kirim ke tim. Data tetap tersimpan walau tanpa sinyal.',
+      'chk.s1': 'Buka desa dan pilih petak dari daftar Kunjungi, atau tandai sawah di Sawah saya.', 'chk.s2': 'Tekan "Catat cek lapangan di sini" dan isi jawaban petani.', 'chk.s3': 'Ekspor CSV dan kirim ke tim. Data tetap tersimpan walau tanpa sinyal.',
       'chk.for': 'Petak', 'chk.gps': 'Ambil GPS', 'chk.gpsok': 'GPS ±{m} m', 'chk.gpsno': 'GPS tidak tersedia. Catatan tetap memakai koordinat petak.',
       'chk.now': 'Kondisi sekarang', 'chk.g23': 'Musim kemarau 2023 (El Niño, "kemarau panjang")', 'chk.water': 'Sumber air',
       'chk.gol': 'Golongan air (jika tahu)', 'chk.conf': 'Seberapa yakin', 'chk.how': 'Cara mencatat', 'chk.note': 'Catatan (tanpa nama)',
@@ -129,7 +129,7 @@
       'res.head': 'Mulai dari hulu saluran', 'res.tg': 'TailGuard (model + alasan per petak)',
       'res.note': 'Kegagalan 2023 justru ada di tanah tinggi dekat hulu, bukan di hilir. Di sini aturan sederhana "mulai dari hulu" sama baiknya dengan TailGuard. TailGuard menambahkan alasan per petak. Pola ini tidak berlaku di 40 wilayah sekitar yang kami uji (AUC 0,55 sampai 0,58).',
       'home.nores': 'Tidak ada desa yang cocok dengan pencarian ini.',
-      'd.nodata': 'Desa ini belum punya data petak satelit. Saat ini baru kotak kajian di perbatasan Indramayu dan Majalengka yang sudah dihitung.',
+      'd.nodata': 'Belum ada daftar kunjungan uji coba untuk desa ini. Uji coba 2023 hanya mencakup kotak kajian di perbatasan Indramayu dan Majalengka.',
       'v.prio': 'prioritas', 'd.asof': 'Data satelit per {d}', 'v.centre': 'dekat pusat desa', 'v.from': '{k} km {d} pusat desa', 'v.dirs': ['utara', 'timur laut', 'timur', 'tenggara', 'selatan', 'barat daya', 'barat', 'barat laut'], 'f.loc': 'Letak di desa', 'v.chac': '{m} m di atas saluran', 'v.cpos': '{p}% dari hulu', 'v.checked': 'sudah dicek', 'f.rankl': 'Peringkat risiko', 'v.tier1': 'tinggi', 'v.tier2': 'sedang', 'v.tier3': 'rendah', 'v.of': 'peringkat {r} dari {n}',
       'm.h': 'Cek lapangan dibanding satelit', 'm.yes': 'cocok', 'm.no': 'tidak cocok', 'm.na': 'tidak bisa dibandingkan',
       'm.farmer': 'Petani/P3A', 'm.sat': 'Satelit',
@@ -137,12 +137,33 @@
       'a.h': 'Metode dan kejujuran data',
       'cred': 'Berisi data Copernicus Sentinel yang diolah (ESA). Saluran © kontributor OpenStreetMap (ODbL). Batas desa dari cahyadsn/wilayah_boundaries (MIT). Peta dasar dari Esri.',
       'net.off': 'Offline, memakai data tersimpan',
+      'm.map': 'Peta kekurangan', 'm.dist': 'Kabupaten', 'm.desa': 'Desa', 'm.pilot': 'Uji coba Indramayu (2023)', 'm.field': 'Sawah saya', 'm.model': 'Model', 'm.evid': 'Bukti', 'm.data': 'Data',
+      'lang.label': 'Bahasa', 'home.replay': 'Kemarau 2023, diputar ulang', 'd.replay': 'Kemarau 2023, diputar ulang',
+      'se.h': 'Perkiraan terbaru', 'se.wet': 'Sekarang musim hujan {y} (rendeng).', 'se.dry': 'Sekarang musim kemarau {y} (gadu).',
+      'se.est': 'Perkiraan terbaru model seluruh Jawa untuk kemarau 2026, data satelit sampai 30 Juni 2026. Prakiraan berikutnya Juni 2027.',
+      'se.chance': 'Peluang, kemarau 2026 (model seluruh Jawa)', 'se.x100': 'sekitar {x} dari 100', 'se.lt1': 'kurang dari 1 dari 100',
+      'se.basis': 'Rata-rata {n} petak satelit padi 80 m di dalam batas desa. Peluang kurang tanam pada kemarau 2026, data sampai 30 Juni 2026.',
+      'se.basisBox': 'Rata-rata {n} petak satelit padi 80 m di dalam kotak batas desa. Peluang kurang tanam pada kemarau 2026, data sampai 30 Juni 2026.',
+      'se.seenH': 'Yang terlihat Juli sampai November 2026', 'se.seen': 'Satelit melihat kurang tanam di {a} dari {b} petak satelit padi di desa ini.',
+      'se.none': 'Model seluruh Jawa tidak menilai petak padi di desa ini.', 'se.load': 'Membaca data satelit seluruh Jawa…',
+      'se.off': 'Perkiraan terbaru perlu internet. Buka Sawah saya atau Peta kekurangan.',
+      'se.fail': 'Data seluruh Jawa tidak dapat dimuat. Buka Sawah saya atau Peta kekurangan.',
+      'se.pick': 'Pilih desa untuk melihat perkiraan terbaru dan daftar kunjungan.',
+      'se.diff': 'Daftar kunjungan di bawah memakai model uji coba 2023 dan kejadian 2023. Angka kemarau 2026 dari model lain, model seluruh Jawa.',
+      'home.colc': 'peluang 2026 per 100', 'sort.h': 'Urutkan menurut', 'sort.n': 'petak', 'sort.g': 'gagal 2023', 'sort.c': 'peluang 2026',
+      'w.nopilot': 'Prakiraan BMKG di aplikasi ini hanya untuk 32 desa uji coba. Desa ini belum termasuk.',
+      'w.src2': 'Sumber BMKG', 'w.norain': 'Prakiraan BMKG kali ini tidak memuat jumlah hujan.',
+      'chk.musim': 'Musim yang ditanyakan', 'chk.hasil': 'Hasil musim kemarau itu', 'opt.m2026': 'Kemarau 2026 (gadu)', 'opt.m2023': 'Kemarau 2023 (El Niño)',
+      'pr.c3': 'Kemarau 2026 (petani)', 'pr.c4': 'Air', 'pr.c5': 'Yakin',
+      'a.evid': 'Bukti lengkap model seluruh Jawa di situs utama', 'a.back': 'Kembali ke Beranda Desa',
+      'map.nosat': 'Citra satelit tidak dapat dimuat. Peta polos dengan batas desa dan petak.',
+      'na': 'tidak ada',
       'back': '← Kembali'
     },
     en: {
       'boot': 'Loading data…',
       'nav.home': 'Home', 'nav.desa': 'Village', 'nav.field': 'Field', 'nav.check': 'Field check', 'nav.about': 'Method',
-      'home.h': 'Which rice fields should be visited first in a drought? (Shown as a replay of the 2023 dry season)',
+      'home.h': 'Village visit lists',
       'a.sawahH': 'My field and farmer reports', 'a.sawahP': 'The My field screen uses the same Java-wide LightGBM model as the Java map on the main site (data to 30 June 2026), for the nearest 80 m satellite cell, not for one paddy plot. The village list in this app uses the 2023 pilot model. Field checks and user-test notes stay on the phone and are only sent if the user shares them. Later they can become ground truth for testing the model, but they are not used in any number yet, and they are kept apart from the pre-specified blind field check.',
       'nav.sawah': 'My field', 'nav.method': 'Method', 'home.sawah': '📍 My field, check one field in Java',
       'home.model': 'The model here is the 2023 pilot (logistic regression, 6 inputs, one 11 km area). The Java map on the main site uses the Java-wide LightGBM model from the paper.',
@@ -175,7 +196,7 @@
       'p.belum': 'No planting seen yet (check in the field)',
       'p.how': 'When a paddy is flooded for transplanting, the smooth water reflects radar away, so Sentinel-1 VH drops sharply, then rises as rice grows. We use that minimum as the estimated planting date (not yet checked against dates from farmers). Radar sees through cloud.',
       'p.src': 'Sentinel-1 RTC (ESA Copernicus), data to {d}',
-      'w.none': 'The BMKG forecast for this village is not loaded yet. It updates twice a day. Please check back later.',
+      'w.none': 'The BMKG forecast for this village is not available right now. It updates several times a day. Please check back later.',
       'w.src': 'Data from BMKG (Indonesian Agency for Meteorology, Climatology and Geophysics)',
       'w.fetched': 'fetched {d}', 'w.rain': 'rain', 'w.dry3': 'No meaningful rain in 3 days. Prioritise water/pumps for the top fields on the visit list.',
       'w.wet': 'Rain is expected in the next 3 days.',
@@ -183,7 +204,7 @@
       's.intro': 'A short message for the PPL or P3A leader listing the fields to check first. The text can be made and copied without internet. Sending by WhatsApp needs a signal.',
       's.n': 'Number of fields', 's.wa': 'Open in WhatsApp', 's.copy': 'Copy text', 's.copied': 'Copied', 's.print': 'Print field map',
       's.msg.h': 'TailGuard Desa, {desa}, Kec. {kec}',
-      's.msg.p': 'Fields suggested for checking first (highest dry-season failure risk).',
+      's.msg.p': 'Fields suggested for checking first by the pilot model, dry season 2023 replay.',
       's.msg.wx': 'BMKG weather for the next 3 days, {w}',
       's.msg.f': 'From Sentinel satellite data. Please check in the field. This is not a final decision.',
       'f.none': 'Pick a field on the map or in the visit list.',
@@ -229,7 +250,7 @@
       'chk.p': 'Record what the farmer or water-user group says about this field. Records stay on this phone until you export them. Do not record names or ID numbers.',
       'chk.new': '+ New record at my location', 'chk.csv': 'Export CSV', 'chk.geo': 'Export GeoJSON', 'chk.imp': 'Import CSV',
       'chk.empty': 'No records yet.', 'chk.count': '{n} records saved on this phone',
-      'chk.s1': 'Open My field and mark the field with your location.', 'chk.s2': 'Press "Record a field check here" and fill in the farmer\'s answers.', 'chk.s3': 'Export CSV and send it to the team. Records are kept even without signal.',
+      'chk.s1': 'Open a village and pick a field from the Visit list, or mark a field in My field.', 'chk.s2': 'Press "Record a field check here" and fill in the farmer\'s answers.', 'chk.s3': 'Export CSV and send it to the team. Records are kept even without signal.',
       'chk.for': 'Field', 'chk.gps': 'Get GPS', 'chk.gpsok': 'GPS ±{m} m', 'chk.gpsno': 'GPS not available. The record keeps the field coordinates.',
       'chk.now': 'Condition now', 'chk.g23': 'Dry season 2023 (El Niño, "long dry season")', 'chk.water': 'Water source',
       'chk.gol': 'Water rotation group (golongan) if known', 'chk.conf': 'How sure', 'chk.how': 'How recorded', 'chk.note': 'Note (no names)',
@@ -265,7 +286,7 @@
       'res.head': 'Start at the canal head', 'res.tg': 'TailGuard (model + a reason for each field)',
       'res.note': 'The 2023 failures were on high ground near the canal head, not at the tail. Here the simple "start at the head" rule does as well as TailGuard. TailGuard adds a reason for each field. This pattern did not hold in 40 nearby areas we tested (AUC 0.55 to 0.58).',
       'home.nores': 'No village matches this search.',
-      'd.nodata': 'This village has no satellite field data yet. Only the study box on the Indramayu-Majalengka border has been computed so far.',
+      'd.nodata': 'There is no pilot visit list for this village. The 2023 pilot only covered the study box on the Indramayu-Majalengka border.',
       'v.prio': 'priority', 'd.asof': 'Satellite data as of {d}', 'v.centre': 'near village centre', 'v.from': '{k} km {d} of village centre', 'v.dirs': ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'], 'f.loc': 'Location in village', 'v.chac': '{m} m above canal', 'v.cpos': '{p}% from head', 'v.checked': 'checked', 'f.rankl': 'Risk rank', 'v.tier1': 'high', 'v.tier2': 'medium', 'v.tier3': 'low', 'v.of': 'rank {r} of {n}',
       'm.h': 'Field check vs satellite', 'm.yes': 'match', 'm.no': 'no match', 'm.na': 'cannot compare',
       'm.farmer': 'Farmer/P3A', 'm.sat': 'Satellite',
@@ -273,12 +294,36 @@
       'a.h': 'Method and data honesty',
       'cred': 'Contains modified Copernicus Sentinel data (ESA). Canals © OpenStreetMap contributors (ODbL). Village boundaries from cahyadsn/wilayah_boundaries (MIT). Basemap from Esri.',
       'net.off': 'Offline, using saved data',
+      'm.map': 'Shortfall map', 'm.dist': 'Districts', 'm.desa': 'Desa', 'm.pilot': 'Indramayu pilot (2023)', 'm.field': 'My field', 'm.model': 'Model', 'm.evid': 'Evidence', 'm.data': 'Data',
+      'lang.label': 'Language', 'home.replay': 'Dry season 2023 replay', 'd.replay': 'Dry season 2023 replay',
+      'se.h': 'Latest estimate', 'se.wet': 'Now the wet season {y} (rendeng).', 'se.dry': 'Now the dry season {y} (gadu).',
+      'se.est': 'The latest Java-wide model estimate is for the 2026 dry season, satellite data to 30 June 2026. The next forecast is in June 2027.',
+      'se.chance': 'Chance, dry season 2026 (Java-wide model)', 'se.x100': 'about {x} in 100', 'se.lt1': 'fewer than 1 in 100',
+      'se.basis': 'Mean of {n} rice cells of 80 m inside the village boundary. Chance of a dry-season planting shortfall in 2026, data to 30 June 2026.',
+      'se.basisBox': 'Mean of {n} rice cells of 80 m inside the village bounding box. Chance of a dry-season planting shortfall in 2026, data to 30 June 2026.',
+      'se.seenH': 'What was seen July to November 2026', 'se.seen': 'Satellites saw a shortfall on {a} of {b} rice cells in this village.',
+      'se.none': 'The Java-wide model scores no rice cells in this village.', 'se.load': 'Reading Java-wide satellite data…',
+      'se.off': 'The latest estimate needs a connection. Open My field or the Shortfall map.',
+      'se.fail': 'The Java-wide data could not load. Open My field or the Shortfall map.',
+      'se.pick': 'Pick a village to see its latest estimate and its visit list.',
+      'se.diff': 'The visit list below uses the 2023 pilot model and what happened in 2023. The 2026 dry-season number comes from a different model, the Java-wide one.',
+      'home.colc': '2026 chance per 100', 'sort.h': 'Sort by', 'sort.n': 'fields', 'sort.g': 'failed 2023', 'sort.c': '2026 chance',
+      'w.nopilot': 'The BMKG forecast in this app covers the 32 pilot villages only. This village is not one of them yet.',
+      'w.src2': 'Source BMKG', 'w.norain': 'This BMKG forecast does not include rain amounts.',
+      'chk.musim': 'Season asked about', 'chk.hasil': 'Outcome of that dry season', 'opt.m2026': 'Dry season 2026 (gadu)', 'opt.m2023': 'Dry season 2023 (El Niño)',
+      'pr.c3': 'Dry season 2026 (farmer)', 'pr.c4': 'Water', 'pr.c5': 'Sure',
+      'a.evid': 'Full evidence for the Java-wide model on the main site', 'a.back': 'Back to Desa home',
+      'map.nosat': 'Satellite imagery could not load. Plain map with the village boundary and fields.',
+      'na': 'none',
       'back': '← Back'
     }
   };
 
+  /* One language for the whole site. The main site keeps it in
+     'tailguard-lang', this app in 'tgd-lang'. Both are written on a change. */
   let lang = 'id';
-  try { lang = localStorage.getItem('tgd-lang') || 'id'; } catch (e) { /* private mode */ }
+  try { lang = localStorage.getItem('tailguard-lang') || localStorage.getItem('tgd-lang') || 'id'; } catch (e) { /* private mode */ }
+  if (lang !== 'en' && lang !== 'id') lang = 'id';
 
   function t(k, vars) {
     let s = (D[lang] && D[lang][k] !== undefined) ? D[lang][k] : (D.id[k] !== undefined ? D.id[k] : k);
@@ -317,7 +362,7 @@
 
   function setLang(l) {
     lang = l;
-    try { localStorage.setItem('tgd-lang', l); } catch (e) { /* ignore */ }
+    try { localStorage.setItem('tgd-lang', l); localStorage.setItem('tailguard-lang', l); } catch (e) { /* ignore */ }
     document.documentElement.lang = l;
     document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = t(el.dataset.i); });
     document.querySelectorAll('[data-iph]').forEach((el) => { el.placeholder = t(el.dataset.iph); });

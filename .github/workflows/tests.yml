@@ -1,0 +1,47 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Serve the site
+        run: |
+          python3 -m http.server 8101 >/tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8101/ >/dev/null && break; sleep 1; done
+
+      - name: Unit tests
+        run: node --test "tests/unit/*.test.js"
+
+      - name: End-to-end tests (desktop and 360 px, EN and ID)
+        run: node tests/run.js --base http://localhost:8101/ --workers 2 --json test-results.json --artifacts test-artifacts --no-unit
+
+      - name: Keep results and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test-results.json
+            test-artifacts/
+          if-no-files-found: ignore

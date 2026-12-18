@@ -1,0 +1,13 @@
+{
+  "name": "tailguard-terminal",
+  "private": true,
+  "description": "Static site, no build step. This file only lists the test tools.",
+  "scripts": {
+    "test": "node tests/run.js",
+    "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "serve": "python3 -m http.server 8101"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}
