@@ -18,7 +18,7 @@ const SHELL = [
   'desa/sawah.js',
   'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/uPlot.iife.min.js', 'vendor/uPlot.min.css',
   'java/data/java.json', 'java/data/districts.json', 'java/data/cells/index.json',
-  'desa/data/live/oni.json',
+  'desa/data/live/oni.json', 'docs/ground-truth/schema.json', 'docs/ground-truth/checks.csv',
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SCOPE = new URL('./', self.location.href);

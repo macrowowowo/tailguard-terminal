@@ -120,7 +120,10 @@ const T = {
     'ev.open': 'First version', 'ev.pilot': 'First pilot, Indramayu 2023', 'ev.repro': 'Reproduce our results', 'ev.gt': 'Open ground-truth data', 'ev.start': 'Start page',
     'pop.chance': 'Chance', 'pop.rank': 'Rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'light.zoom': 'Opening the 80 m cells here', 'note.none': 'This region has no scores for',
     'cut.0601': '1 June', 'cut.0630': '30 June', 'cut.v.0601': '1 June version, early warning', 'cut.v.0630': '30 June version', 'cut.s.0601': '1 June version', 'cut.s.0630': '30 June version',
-    'cut.why': 'The 1 June version has the widest lead over the best simple rule and comes a month before the 1 July to 30 November window. The 30 June version scores higher overall, but the rule nearly matches it.',
+    'cut.why': 'The 1 June version comes a month before the 1 July to 30 November window, and its lead over the best simple rule is wider than the 30 June version\'s (+0.13 against +0.03 AUC). The 30 June version scores higher overall, but the rule nearly matches it.',
+    'lim.max0601': 'About {x}. Over 25 in 100 only for {n} cells, shown as a word only, too few cells to check the number',
+    'lim.early': 'Chances at 1 June', 'lim.earlyv': 'Close together. {p} of cells under 10 in 100. Over 25 in 100 is shown as a word only',
+    'hit.0601': 'At 1 June the chances are close together. Few places are over 10 in 100. Over 25 in 100 is shown as a word only, too few cells to check the number.',
     'cut.group': 'Data to', 'cut.label': 'Version', 'cut.src': 'Sentinel-2, data to {cut}', 'head.on': 'On the map',
     'cut.none': 'The 1 June version is not published yet, so the 30 June version is shown',
     'cut.fb': 'Part of this view has no 1 June version, the 30 June version is shown there',
@@ -142,7 +145,7 @@ const T = {
       ['Field check, 60 spots near Tasikmalaya', 'Not done yet, planned January 2027'],
       ['User test with PPL officers or farmers', 'Not done yet'],
       ['Radar check of the label, rules set in advance', 'Failed. Tasikmalaya gap 14.7 points, 15 needed, AUC 0.62. Jember no agreement'],
-      ['Chance values against one flat average', 'Brier skill 0.059, small'],
+      ['Chance values against one flat average', 'Brier skill {brier}, small'],
       ['Sealed 2027 forecast', 'Rules and code hashed 17 Dec 2026 (SHA-256 775fa263), scored December 2027'],
       ['Margin over the rule, 30 June', '+0.033 (+0.001 to +0.066)'],
       ['Gap before the season, 30 June cutoff', '1 day'],
@@ -153,7 +156,7 @@ const T = {
     ],
     'envi.title': 'Environmental impact', 'cost.title': 'Cost and scale',
     'imp.n': 'Rice land scored', 'imp.exp': 'Expected shortfall', 'imp.seen': 'Shortfall seen',
-    'imp.visit': 'Shortfall found by checking the top fifth first, 30 June version', 'imp.time': 'Warning before the season', 'imp.timev': 'About 30 days, 1 June version',
+    'imp.visit': 'Shortfall found by checking the top fifth first', 'imp.time': 'Warning before the season', 'imp.timev': 'About 30 days, 1 June version',
     'imp.water': 'Water saving where planted and short of water', 'imp.waterv': 'Up to about 30% with alternate wetting and drying (IRRI)',
     'imp.t': 'Harvest-loss estimate', 'imp.tv': 'Not made. 84% of shortfall cells had no dry-season crop to lose',
     cost: [
@@ -271,7 +274,10 @@ const T = {
     'ev.open': 'Versi pertama', 'ev.pilot': 'Uji coba pertama, Indramayu 2023', 'ev.repro': 'Ulangi hasil kami', 'ev.gt': 'Data cek lapangan terbuka', 'ev.start': 'Halaman mulai',
     'pop.chance': 'Peluang', 'pop.rank': 'Peringkat', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'light.zoom': 'Membuka sel 80 m di sini', 'note.of': 'dari', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
     'cut.0601': '1 Juni', 'cut.0630': '30 Juni', 'cut.v.0601': 'Versi 1 Juni, peringatan dini', 'cut.v.0630': 'Versi 30 Juni', 'cut.s.0601': 'Versi 1 Juni', 'cut.s.0630': 'Versi 30 Juni',
-    'cut.why': 'Versi 1 Juni paling jauh unggul dari aturan sederhana terbaik dan datang sebulan sebelum jendela 1 Juli sampai 30 November. Versi 30 Juni skornya lebih tinggi secara umum, tetapi aturan itu hampir menyamainya.',
+    'cut.why': 'Versi 1 Juni datang sebulan sebelum jendela 1 Juli sampai 30 November, dan selisihnya dari aturan sederhana terbaik lebih besar daripada versi 30 Juni (+0,13 lawan +0,03 AUC). Versi 30 Juni skornya lebih tinggi secara umum, tetapi aturan itu hampir menyamainya.',
+    'lim.max0601': 'Sekitar {x}. Di atas 25 dari 100 hanya untuk {n} sel, ditampilkan sebagai kata saja, terlalu sedikit sel untuk memeriksa angkanya',
+    'lim.early': 'Peluang pada 1 Juni', 'lim.earlyv': 'Berdekatan. {p} sel di bawah 10 dari 100. Di atas 25 dari 100 hanya ditampilkan sebagai kata',
+    'hit.0601': 'Pada 1 Juni peluangnya berdekatan. Sedikit tempat di atas 10 dari 100. Di atas 25 dari 100 hanya ditampilkan sebagai kata, terlalu sedikit sel untuk memeriksa angkanya.',
     'cut.group': 'Data sampai', 'cut.label': 'Versi', 'cut.src': 'Sentinel-2, data sampai {cut}', 'head.on': 'Di peta',
     'cut.none': 'Versi 1 Juni belum terbit, jadi versi 30 Juni yang ditampilkan',
     'cut.fb': 'Sebagian peta ini belum punya versi 1 Juni, di sana versi 30 Juni yang ditampilkan',
@@ -293,7 +299,7 @@ const T = {
       ['Cek lapangan, 60 titik dekat Tasikmalaya', 'Belum, direncanakan Januari 2027'],
       ['Uji pengguna dengan PPL atau petani', 'Belum'],
       ['Cek radar atas label, aturan ditetapkan lebih dulu', 'Gagal. Selisih Tasikmalaya 14,7 poin, perlu 15, AUC 0,62. Jember tidak cocok'],
-      ['Nilai peluang dibanding satu rata-rata datar', 'Brier skill 0,059, kecil'],
+      ['Nilai peluang dibanding satu rata-rata datar', 'Brier skill {brier}, kecil'],
       ['Prakiraan 2027 yang disegel', 'Aturan dan kode di-hash 17 Des 2026 (SHA-256 775fa263), dinilai Desember 2027'],
       ['Selisih atas aturan, 30 Juni', '+0,033 (+0,001 sampai +0,066)'],
       ['Jarak ke awal musim, batas 30 Juni', '1 hari'],
@@ -304,7 +310,7 @@ const T = {
     ],
     'envi.title': 'Dampak lingkungan', 'cost.title': 'Biaya dan skala',
     'imp.n': 'Sawah dinilai', 'imp.exp': 'Perkiraan kekurangan', 'imp.seen': 'Kekurangan teramati',
-    'imp.visit': 'Kekurangan yang ditemukan dengan mengecek seperlima teratas dulu, versi 30 Juni', 'imp.time': 'Peringatan sebelum musim', 'imp.timev': 'Sekitar 30 hari, versi 1 Juni',
+    'imp.visit': 'Kekurangan yang ditemukan dengan mengecek seperlima teratas dulu', 'imp.time': 'Peringatan sebelum musim', 'imp.timev': 'Sekitar 30 hari, versi 1 Juni',
     'imp.water': 'Hemat air bila sudah ditanam dan kurang air', 'imp.waterv': 'Sampai sekitar 30% dengan pengairan basah kering berselang (IRRI)',
     'imp.t': 'Perkiraan kehilangan panen', 'imp.tv': 'Tidak dibuat. 84% sel kekurangan tidak punya tanaman kemarau yang bisa hilang',
     cost: [
@@ -464,10 +470,21 @@ function applyText() {
         [t('lim.inel'), String(S.data.later.tiles - L['0601'].T)]]);
     }
     if (k === 'limits' && S.data && S.data.chance) {
-      const r = S.data.chance.reliability.pooled.table[2];
-      rows = rows.concat([[t('lim.spread'), n100(r.tile_lo) + ' ' + t('lim.to') + ' ' + n100(r.tile_hi) + ' ' + t('f.in100') + ' (' + t('lim.mid') + ')'],
-        [t('lim.max'), t('f.about') + ' ' + in100(S.data.chance.stated[4])]]);
-    }
+      /* These rows follow the version on the map, and say which it is. */
+      const rel = relOf(), C = rel.chance, P = C.reliability.pooled, r = P.table[2];
+      const vc = rel.fb ? '0630' : cutShown(), vt = ', ' + lower1(t('cut.s.' + vc));
+      rows = rows.map((x) => [x[0], String(x[1]).replace('{brier}', num(P.skill, 3) + vt)]);
+      const top = P.table[4];
+      const max = vc === '0601' && window.TGLevel && TGLevel.wordsOnly && TGLevel.wordsOnly(4, '0601')
+        ? t('lim.max0601').replace('{x}', in100(C.stated[3])).replace('{n}', big(top ? top.n : 0))
+        : t('f.about') + ' ' + in100(C.stated[4]);
+      rows = rows.concat([[t('lim.spread') + vt, n100(r.tile_lo) + ' ' + t('lim.to') + ' ' + n100(r.tile_hi) + ' ' + t('f.in100') + ' (' + t('lim.mid') + ')'],
+        [t('lim.max') + vt, max]]);
+      if (vc === '0601') {
+        const under10 = P.table.slice(0, 3).reduce((a, x) => a + x.n, 0) / Math.max(1, P.n);
+        rows.push([t('lim.early'), t('lim.earlyv').replace('{p}', (Math.round(under10 * 1000) / 10).toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US') + '%')]);
+      }
+    } else if (k === 'limits') rows = rows.map((x) => [x[0], String(x[1]).replace('{brier}', num(0.059, 3))]);
     $(k).innerHTML = rows.map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
   });
   if (!S.data) return;
@@ -614,12 +631,13 @@ function drawImportance() {
 
 function drawImpact() {
   if (!$('impact') || !S.dist) return;
-  const K = S.dist.years[String(S.year)].kab; let n = 0, e = 0, sh = 0, both = 0;
+  const K = D().years[String(S.year)].kab; let n = 0, e = 0, sh = 0, both = 0;
   Object.keys(K).forEach((k) => { n += K[k][0]; e += K[k][4]; sh += K[k][2]; both += K[k][3]; });
   const f = (x) => big(x);
   const rows = [['imp.n', f(n * HA()) + ' ha'], ['imp.exp', f(e * HA()) + ' ha'], ['imp.seen', f(sh * HA()) + ' ha'],
     ['imp.visit', (sh ? Math.round(100 * both / sh) : '\u2013') + '%'], ['imp.time', t('imp.timev')], ['imp.water', t('imp.waterv')], ['imp.t', t('imp.tv')]];
-  $('impact').innerHTML = rows.map((r) => '<tr><td>' + t(r[0]) + '</td><td>' + r[1] + '</td></tr>').join('');
+  const vt = ', ' + lower1(t('cut.s.' + (distFb() ? '0630' : cutShown())));
+  $('impact').innerHTML = rows.map((r) => '<tr><td>' + t(r[0]) + (r[0] === 'imp.exp' || r[0] === 'imp.visit' ? vt : '') + '</td><td>' + r[1] + '</td></tr>').join('');
   /* Paper Section 7. The figure lives in one place, TGLevel.COST (js/level.js).
      Without that file the two rows that depend on it are left out. */
   const C = window.TGLevel && TGLevel.COST;
@@ -789,6 +807,8 @@ function drawHit() {
   const rel = relOf(), R = rel.chance.reliability[String(S.year)] || rel.chance.reliability.pooled;
   const fb = $('hit-fb');
   if (fb) { fb.hidden = !rel.fb; fb.textContent = t('cut.fbhit'); }
+  const hn = $('hit-note');
+  if (hn) { hn.hidden = rel.fb || cutShown() !== '0601'; hn.textContent = t('hit.0601'); }
   $('hit').querySelector('tbody').innerHTML = R.table.slice().reverse().map((r, i) => '<tr><td>' + t('leg.p')[4 - i] + '</td><td class="num">'
     + (r.observed === null ? '\u2013' : n100(r.observed) + ' ' + t('f.in100')) + '</td><td class="num">' + pct(r.n, R.n) + '</td></tr>').join('');
 }
@@ -2309,6 +2329,7 @@ const HTML = {
         <thead><tr><th data-t="chk.band"></th><th class="num" data-t="chk.seen"></th><th class="num" data-t="chk.share"></th></tr></thead>
         <tbody></tbody>
       </table>
+      <p class="jv-cutwhy" id="jv-hit-note" hidden></p>
       <h3><span data-t="side.top"></span>, <span class="jv-ver jv-lc" data-of="dist"></span></h3>
       <table class="t pick" id="jv-top">
         <thead><tr><th data-t="dist.name"></th><th class="num" data-t="top.ha"></th><th class="num" data-t="top.share"></th></tr></thead>

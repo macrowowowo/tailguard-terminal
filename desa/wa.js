@@ -162,6 +162,10 @@
       t('wa.a.chance', { y: yearOf(v), x: D.x100(x) }),
       t('wa.a.ver.' + cut, { y: yearOf(v) }),
       t('wa.a.mean', { x: D.x100(x) })];
+    /* The 2026 season is over, so the draft says what the satellite then saw
+       and when the next forecast comes. */
+    const y = String(yearOf(v)), seen = v.seen && typeof v.seen[y] === 'number' && v.n && v.n[cut] ? v.seen[y] : null;
+    L.push(seen !== null ? t('wa.a.seen', { y, s: seen, n: v.n[cut] }) : t('wa.a.over', { y }));
     const extra = [jm ? t('wa.a.java', { x: D.x100(jm) }) : '', lv ? t('wa.a.lvl', { l: lv.level }) : ''].filter(Boolean).join(' ');
     if (extra) L.push(extra);
     const P = placesOf(v, cut);
@@ -405,7 +409,7 @@
       L.push('', t('wa.p.wx'));
       if (lines.length) {
         lines.forEach((x) => L.push(x));
-        if (miss) L.push(t('wa.p.wxmiss', { n: miss, u: BMKG_SITE }));
+        if (miss) L.push(t(miss === 1 ? 'wa.p.wxmiss1' : 'wa.p.wxmiss', { n: miss, u: BMKG_SITE }));
         L.push([srcB ? t('wa.c.bsrc', { d: fmtIso(srcB) }) : '', srcO ? t('wa.c.osrc', { d: fmtDate(new Date(srcO)) }) : ''].filter(Boolean).join(' '));
       } else {
         L.push(t('wa.c.none', { u: BMKG_SITE }));

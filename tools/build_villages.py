@@ -498,6 +498,16 @@ def main() -> None:
     }
 
     java_mean = {c: round(java[c][1] / java[c][0], 5) for c in cutoffs if java[c][0]}
+    # The Java average shown on the map (java/java.js javaRate) comes from the
+    # district tables, which count each cell once, inside a kabupaten. Use the
+    # same figure here, so a village page and the map give one Java average.
+    for c in cutoffs:
+        dp = CELLS.parent / ('districts.json' if c == '0630' else 'districts_%s.json' % c)
+        if dp.exists():
+            Y = json.loads(dp.read_text())['years'].get('2026', {}).get('kab', {})
+            n = sum(v[0] for v in Y.values()); e = sum(v[4] for v in Y.values())
+            if n:
+                java_mean[c] = round(e / n, 5)
 
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.glob("*.json"):

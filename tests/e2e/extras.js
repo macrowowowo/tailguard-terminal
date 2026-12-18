@@ -224,8 +224,16 @@ const cutoffTest = {
     const has0601 = await t.page.evaluate(async () => { const ix = await (await fetch('java/data/cells/index.json')).json(); return !!(ix.chance_0601 && ix.files['48MZT_2026_0601']); });
     const june1 = t.lang === 'id' ? '1 Juni' : '1 June', june30 = t.lang === 'id' ? '30 Juni' : '30 June';
     const cutText = () => t.page.evaluate(() => (document.querySelector('#sw-flist .sw-fcut') || {}).textContent || '');
-    t.ok((await cutText()).indexOf(june1) < 0, 'list names 1 June before any cutoff event');
-    await t.page.evaluate(() => window.dispatchEvent(new CustomEvent('tg-cutoff', { detail: { cutoff: '0601' } })));
+    /* The map opens on 1 June by default, so first switch to 30 June and back. */
+    /* Switch through the map when it is on the page (it fires the event), else send the event. */
+    const setCut = (c) => t.page.evaluate((cc) => {
+      if (window.JavaMap && JavaMap.setCutoff) JavaMap.setCutoff(cc);
+      else window.dispatchEvent(new CustomEvent('tg-cutoff', { detail: { cutoff: cc } }));
+    }, c);
+    await setCut('0630');
+    await t.waitFn((w) => ((document.querySelector('#sw-flist .sw-fcut') || {}).textContent || '').indexOf(w) >= 0, june30, 'list did not follow the 30 June cutoff', 10000);
+    t.ok((await cutText()).indexOf(june1) < 0, 'list names 1 June under the 30 June cutoff');
+    await setCut('0601');
     /* With 1 June files the line names 1 June only. Without them it names
        30 June and says the 1 June estimate is not available. */
     await t.waitFn(([a, b, both]) => { const x = (document.querySelector('#sw-flist .sw-fcut') || {}).textContent || ''; return x.indexOf(a) >= 0 && (both ? x.indexOf(b) >= 0 : x.indexOf(b) < 0); },
@@ -233,7 +241,7 @@ const cutoffTest = {
     const card = await t.text('#sw-card .sw-when');
     t.ok(card.indexOf(june1) >= 0, 'field card does not name the 1 June cutoff, got "' + card.split('\n')[0] + '"');
     if (!has0601) t.ok(card.indexOf(june30) >= 0, 'field card does not say it uses data to 30 June');
-    await t.page.evaluate(() => window.dispatchEvent(new CustomEvent('tg-cutoff', { detail: '0630' })));
+    await setCut('0630');
     await t.waitFn(([a, b]) => { const x = (document.querySelector('#sw-flist .sw-fcut') || {}).textContent || ''; return x.indexOf(b) >= 0 && x.indexOf(a) < 0; },
       [june1, june30], 'list did not go back to 30 June', 10000);
     t.note(has0601 ? '1 June files present' : '1 June files not published yet, fallback line checked');

@@ -13,7 +13,7 @@
   'use strict';
 
   const en = {
-    'title.area': 'Area report', 'title.village': 'Village report', 'title.field': 'Field report',
+    'title.area': 'Area report', 'title.village': 'Village report, box around the village boundary', 'title.field': 'Field report',
     'sub.box': '{w} by {h} km', 'sub.centre': 'centre {c}',
     close: 'Close', print: 'Print', retry: 'Try again', loading: 'Loading', 'idx.label': 'Sections of the report',
     'sec.sum': 'Summary', 'sec.land': 'Location and land', 'sec.model': 'Model and reasons', 'sec.hist': 'History',
@@ -223,7 +223,7 @@
     'rd.say.rain': 'Rain in the next 16 days about {v} millimetres.', 'rd.say.oni': '{v}', 'rd.say.soil': 'Soil {v}.',
     'rd.say.end': 'This is a satellite estimate, not an official decision.',
     'share.head': 'TailGuard, {n}', 'share.light': 'Light {l}, {w}', 'share.chance': 'Chance of shortfall {x}',
-    'share.src': 'Satellite estimate, dry season {y}, not an official decision.',
+    'share.src': 'Satellite estimate, dry season {y}, data to {v}, not an official decision.',
     'name.box': 'Selected area', 'name.near': 'Area near {n}',
 
     /* shared words */
@@ -239,7 +239,7 @@
   };
 
   const id = {
-    'title.area': 'Laporan area', 'title.village': 'Laporan desa', 'title.field': 'Laporan lahan',
+    'title.area': 'Laporan area', 'title.village': 'Laporan desa, kotak di sekitar batas desa', 'title.field': 'Laporan lahan',
     'sub.box': '{w} kali {h} km', 'sub.centre': 'titik tengah {c}',
     close: 'Tutup', print: 'Cetak', retry: 'Coba lagi', loading: 'Memuat', 'idx.label': 'Bagian laporan',
     'sec.sum': 'Ringkasan', 'sec.land': 'Lokasi dan lahan', 'sec.model': 'Model dan alasan', 'sec.hist': 'Riwayat',
@@ -434,7 +434,7 @@
     'rd.say.rain': 'Hujan 16 hari ke depan sekitar {v} milimeter.', 'rd.say.oni': '{v}', 'rd.say.soil': 'Tanah {v}.',
     'rd.say.end': 'Ini perkiraan satelit, bukan keputusan resmi.',
     'share.head': 'TailGuard, {n}', 'share.light': 'Lampu {l}, {w}', 'share.chance': 'Peluang kekurangan {x}',
-    'share.src': 'Perkiraan satelit, musim kemarau {y}, bukan keputusan resmi.',
+    'share.src': 'Perkiraan satelit, musim kemarau {y}, data sampai {v}, bukan keputusan resmi.',
     'name.box': 'Area terpilih', 'name.near': 'Area dekat {n}',
 
     'm.short': ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],

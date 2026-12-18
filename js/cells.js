@@ -209,12 +209,14 @@
     return { mean: conv(mean), sd: Math.sqrt(varr) / 250, p25: q(0.25), p75: q(0.75), n };
   }
 
-  async function series(bbox) {
+  async function series(bbox, cutoff) {
     const meta = await seriesMeta();
     if (!meta) return { have: false, why: 'nofiles' };
     const files = meta.files || meta;
     const planarAll = meta.layout === 'planar';
-    const r = await read(bbox, { year: 2026, cutoff: '0630', why: false });
+    /* Cell order of the 2026 files: the 1 June file has the same cells in the
+       same order as the 30 June file, so either gives the series index. */
+    const r = await read(bbox, { year: 2026, cutoff: cutoff === '0601' ? '0601' : '0630', why: false });
     if (!r.cells.length) return { have: false, why: 'nocells' };
     const byTile = {};
     r.cells.forEach((c) => { (byTile[c.tile] = byTile[c.tile] || []).push(c.i); });

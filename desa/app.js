@@ -1526,6 +1526,7 @@
   const COLS = ['record_id', 'point_id', 'desa', 'lat', 'lon', 'gps_lat', 'gps_lon', 'gps_acc_m', 'kondisi_sekarang',
     'gadu_2023', 'sumber_air', 'golongan', 'keyakinan', 'cara', 'catatan', 'ada_foto', 'waktu_iso', 'pengamat', 'musim', 'gadu_2026', 'tindakan',
     'setuju_publik'];
+  const SAFE_PHOTO = /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/;
   const CUR_MUSIM = '2026';   // the latest dry season, the default for a new record
   const musimOf = (c) => (c.musim === '2026' || c.musim === '2023') ? c.musim : '2023';
   const gaduOf = (c) => (musimOf(c) === '2026' ? c.gadu_2026 : c.gadu_2023) || '';
@@ -1595,7 +1596,7 @@
       <label>${esc(t('chk.note'))}<textarea name="catatan" rows="2">${esc(r.catatan || '')}</textarea></label>
       <label>${esc(t('chk.act'))}<textarea name="tindakan" rows="2">${esc(r.tindakan || '')}</textarea></label>
       <label>${esc(t('chk.photo'))}<input name="photo" type="file" accept="image/*" capture="environment"></label>
-      ${r.photo ? `<img class="thumb" src="${r.photo}" alt="">` : ''}
+      ${r.photo && SAFE_PHOTO.test(r.photo) ? `<img class="thumb" src="${esc(r.photo)}" alt="">` : ''}
       <label>${esc(t('chk.who'))}<input name="pengamat" value="${esc(r.pengamat || '')}" maxlength="6"></label>
       <fieldset class="consent"><legend>${esc(t('chk.pubH'))}</legend>
         <label class="opt"><input type="checkbox" name="setuju_publik" value="ya"${r.setuju_publik === 'ya' ? ' checked' : ''}> ${esc(t('chk.pub'))}</label>
@@ -1663,7 +1664,7 @@
     list.innerHTML = `<p class="small">${esc(t('chk.count', { n: S.checks.length }))}</p>
       ${comp.length ? `<p class="card note">${esc(t('m.tally', { a: comp.filter(Boolean).length, b: comp.length }))}</p>` : ''}` + S.checks.map((c) => `
       <div class="rec">
-        ${c.photo ? `<img class="thumb" src="${c.photo}" alt="">` : ''}
+        ${c.photo && SAFE_PHOTO.test(c.photo) ? `<img class="thumb" src="${esc(c.photo)}" alt="">` : ''}
         <div class="ri"><b>${esc(c.point_id || t('na'))}</b> ${matchBadge(c)} <span class="muted small">${esc(fmtIso(c.waktu_iso))}${c.pengamat ? ' · ' + esc(c.pengamat) : ''}</span>${c.setuju_publik === 'ya' ? ` <span class="tag">${esc(t('chk.pubTag'))}</span>` : ''}<br>
         ${esc(t('opt.m' + musimOf(c)))} <b>${esc(gaduOf(c) ? t('opt.' + gaduOf(c)) : t('na'))}</b>${c.sumber_air ? ' · ' + esc(t('opt.' + c.sumber_air)) : ''}${c.keyakinan ? ' · ' + esc(t('opt.' + c.keyakinan)) : ''}
         ${c.catatan ? `<br><span class="small">${esc(c.catatan)}</span>` : ''}
@@ -1721,7 +1722,12 @@
     const rows = parseCsv(await file.text());
     const head = rows.shift() || [];
     for (const r of rows) {
-      const rec = {}; head.forEach((h, i) => { rec[h.trim()] = r[i]; });
+      /* Only the known columns are kept, as text. A photo is kept only as an
+         inline JPEG or PNG picture, so an imported file cannot carry a link
+         or script into the page. */
+      const rec = {}; head.forEach((h, i) => { const k = String(h).trim(); if (COLS.indexOf(k) >= 0 && r[i] != null) rec[k] = String(r[i]); });
+      const ph = head.findIndex((h) => String(h).trim() === 'photo');
+      if (ph >= 0 && SAFE_PHOTO.test(String(r[ph] || ''))) rec.photo = String(r[ph]);
       if (!rec.record_id) rec.record_id = 'R' + Math.random().toString(36).slice(2, 10);
       await Checks.put(rec);
     }

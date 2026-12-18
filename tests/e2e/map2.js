@@ -31,10 +31,14 @@ async function instrument(t, opts) {
     window.addEventListener('tg-cutoff', (e) => window.__cutEvents.push(e.detail));
     if (o && o.cut) { try { localStorage.setItem('tg-cutoff', o.cut); } catch (e) { /* */ } }
     if (o && o.report) {
-      window.TGReport = {
+      /* The page loads the real js/report.js too. The stub stays in place
+         (the page's own assignment is kept aside), so the context passed can
+         be read back. */
+      const stub = {
         open(container, ctx) { window.__rep = ctx; window.__repIn = !!(container && container.nodeType === 1); container.innerHTML = '<p id="qa-report">report stub</p>'; },
         close() { window.__repClosed = (window.__repClosed || 0) + 1; },
       };
+      Object.defineProperty(window, 'TGReport', { configurable: true, get() { return stub; }, set(v) { window.__realTGReport = v; } });
     }
   }, opts || {});
 }
@@ -235,7 +239,9 @@ module.exports = [
       if (reasons) t.ok(new RegExp(t.lang === 'id' ? '% sel' : '% of cells').test(txt), 'reasons are not given as a share of cells');
       else t.warn('no reason lines in the popup (no .why file for this box?)');
       t.ok(!BAD_TEXT.test(txt.replace(/\d+[.,]\d+/g, '')), 'colon, semicolon or em dash in the popup: ' + txt);
-      t.ok(!(await t.page.locator('#jv-boxpop [data-bp="report"]').count()), 'Full report button shown without window.TGReport');
+      const hasRep = await t.page.evaluate(() => !!window.TGReport);
+      const btn = await t.page.locator('#jv-boxpop [data-bp="report"]').count();
+      t.ok(hasRep ? btn > 0 : !btn, hasRep ? 'no Full report button although js/report.js is loaded' : 'Full report button shown without window.TGReport');
       /* On screen: inside the map on a desktop, inside the viewport on a phone. */
       const fit = await t.page.evaluate(() => {
         const p = document.getElementById('jv-boxpop').getBoundingClientRect(), m = document.getElementById('jv-map').getBoundingClientRect();

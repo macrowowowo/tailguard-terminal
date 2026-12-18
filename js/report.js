@@ -207,7 +207,9 @@
     if (!root.TGCells) return { st: 'fail', err: { kind: 'file' } };
     const out = {};
     for (const y of [2023, 2026]) {
-      const r = await TGCells.read(me.box, { year: y, cutoff: '0630', why: false });
+      /* The 1 June files hold the same cells, in the same order, with the same
+         shortfall bit, so the files of the version shown are read (already loaded). */
+      const r = await TGCells.read(me.box, { year: y, cutoff: me.ctx.cutoff === '0601' ? '0601' : '0630', why: false });
       const n = r.cells.length, s = r.cells.reduce((x, c) => x + c.short, 0);
       out[y] = { n, short: s };
     }
@@ -216,7 +218,7 @@
 
   def('series', ['hist'], async (me) => {
     if (!root.TGCells) return { st: 'none' };
-    const s = await TGCells.series(me.box);
+    const s = await TGCells.series(me.box, me.ctx.cutoff === '0601' ? '0601' : '0630');
     return s.have ? { st: 'ok', data: s } : { st: 'none', data: s };
   });
 
@@ -224,6 +226,16 @@
 
   /* ----------------------------------------------------- where is this */
   def('admin', ['land', 'market'], async (me) => {
+    /* A village already knows its kecamatan from its code, so the 1 MB
+       kecamatan outline file is not needed. */
+    const kode = me.ctx && me.ctx.kind === 'village' && /^\d\d\.\d\d\.\d\d\./.test(me.ctx.kode || '') ? me.ctx.kode : null;
+    if (kode) {
+      const dist0 = await need(me, 'dist').then((r) => (r && r.data) || null);
+      const kc = kode.slice(0, 8), kb = kode.slice(0, 5);
+      if (dist0 && dist0.kec && dist0.kec[kc]) {
+        return { st: 'ok', data: { kec: dist0.kec[kc][0], kecCode: kc, kabCode: kb, kab: dist0.kab && dist0.kab[kb] ? dist0.kab[kb][0] : null, prov: kode.slice(0, 2), near: false } };
+      }
+    }
     const [gj, dist] = await Promise.all([ownJSON('java/data/admin/kec.geojson'), need(me, 'dist').then((r) => (r && r.data) || null)]);
     const [lat, lon] = me.center;
     let hit = null, near = false;
@@ -283,9 +295,8 @@
     /* 2. all Java villages (contract D), outline when present, else box */
     if (kabCode) {
       try {
-        const ix = await ownJSON('desa/data/villages/index.json');
-        const listed = JSON.stringify(ix).indexOf(kabCode) >= 0;
-        if (listed) {
+        /* One kabupaten file (about 200 kB); a missing file means no village data. */
+        {
           const raw = await ownJSON('desa/data/villages/' + kabCode + '.json');
           const list = Array.isArray(raw) ? raw : (raw.d || raw.villages || raw.desa || []);
           let pick = null;
@@ -554,7 +565,10 @@
     let g = 0; a.up.forEach((n, i) => { if (n > a.up[g]) g = i; });
     return { g, share: a.up[g] / tot };
   }
-  const groupName = (g) => (root.TGLevel ? TGLevel.strings[L()].group[g] : String(g));
+  /* Reason names carry the version shown (1 June reasons read the last clear
+     image before 1 June). */
+  const shownCut = () => { const c = D('cells'); return (c && c.data && c.data.r && c.data.r.cutoff) || (S.ctx && S.ctx.cutoff) || '0630'; };
+  const groupName = (g) => (root.TGLevel ? (TGLevel.groupLabel ? TGLevel.groupLabel(g, L(), shownCut()) : TGLevel.strings[L()].group[g]) : String(g));
   const versionDate = (cut, y) => t('cut.' + (cut === '0601' ? '0601' : '0630'), { y });
 
   function secSum() {
@@ -821,8 +835,14 @@
       const s = se.data;
       const y25 = s.years[2025], y26 = s.years[2026];
       /* greenness now against the same month last season, as numbers */
+      /* The latest month that is complete in 2026 (not the month of the last
+         image) and has a clear image for at least 30% of the cells in both
+         years. Wet-season months with few clear images are passed over. */
       let m = -1;
-      if (y25 && y26) for (let i = 11; i >= 0; i--) { if (y26.ndvi[i] && y25.ndvi[i] && y26.ndvi[i].n >= Math.max(3, 0.1 * s.n)) { m = i; break; } }
+      const lastM = s.last ? Number(String(s.last).slice(5, 7)) - 1 : 11, lastD = s.last ? Number(String(s.last).slice(8, 10)) : 31;
+      const upTo = lastD >= 28 ? lastM : lastM - 1;
+      const enough = (x) => x && x.n >= Math.max(3, 0.3 * s.n);
+      if (y25 && y26) for (let i = Math.min(11, upTo); i >= 0; i--) { if (enough(y26.ndvi[i]) && enough(y25.ndvi[i])) { m = i; break; } }
       h += h3(t('hist.now'));
       if (m < 0) h += lineP(t('hist.nocommon'));
       else {
@@ -1394,7 +1414,7 @@
       const tr = topReason(c.data.a); if (tr) lines.push(t('sum.reason', { g: low(groupName(tr.g)), p: pct(tr.share) }));
       if (isNum(c.data.a.band)) lines.push(t('adv')[c.data.a.band].join(' '));
     }
-    lines.push(t('share.src', { y: S.ctx.year }), 'https://maps.google.com/?q=' + S.center[0].toFixed(5) + ',' + S.center[1].toFixed(5), location.href.split('#')[0]);
+    lines.push(t('share.src', { y: S.ctx.year, v: versionDate(shownCut(), S.ctx.year) }), 'https://maps.google.com/?q=' + S.center[0].toFixed(5) + ',' + S.center[1].toFixed(5), location.href.split('#')[0]);
     root.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
   }
   function status(s) { if (!S) return; S.status = s; const el = S.el.querySelector('.tgr-status'); if (el) el.textContent = s; }

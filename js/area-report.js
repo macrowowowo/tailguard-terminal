@@ -2524,7 +2524,7 @@
     if (full) {
       full.addEventListener('click', () => {
         const b = ST.ctx.bbox.map(Number);
-        window.TGReport.open(document.body, { kind: 'area', bbox: b, center: [(b[1] + b[3]) / 2, (b[0] + b[2]) / 2], lang: lang(), year: 2026 });
+        window.TGReport.open(document.body, { kind: 'area', bbox: b, center: [(b[1] + b[3]) / 2, (b[0] + b[2]) / 2], lang: lang(), year: 2026, cutoff: (window.JavaMap && JavaMap.state && JavaMap.state.cutoff) || localStorage.getItem('tg-cutoff') || '0601' });
       });
     }
     const retry = document.getElementById('ar-retry');
