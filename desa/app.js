@@ -236,9 +236,11 @@
     S.jmap.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     const jm = S.jmap;
     watchBasemap(jm, () => { const go = () => { if (jm.getLayer('sat')) jm.setLayoutProperty('sat', 'visibility', 'none'); }; if (jm.loaded()) go(); else jm.once('load', go); });
-    if (window.ResizeObserver) new ResizeObserver(() => { if (S.jmap) { S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 }); } }).observe($('jmap'));
+    /* A hidden or zero-size map cannot fit bounds (maplibre throws Invalid LngLat NaN). */
+    const sized = () => { const el = $('jmap'); return !!(el && el.clientWidth && el.clientHeight); };
+    if (window.ResizeObserver) new ResizeObserver(() => { if (S.jmap && sized()) { S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 }); } }).observe($('jmap'));
     S.jmap.on('load', () => {
-      S.jmap.resize(); S.jmap.fitBounds(bounds, { padding: 16, duration: 0 });
+      S.jmap.resize(); if (sized()) S.jmap.fitBounds(bounds, { padding: 16, duration: 0 });
       S.jmap.addSource('c', { type: 'geojson', data: geo });
       S.jmap.addLayer({ id: 'c', type: 'circle', source: 'c', paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, ['match', ['get', 't'], 2, 2.2, 1, 1.6, 0.9], 13, ['match', ['get', 't'], 2, 6, 1, 5, 3]],

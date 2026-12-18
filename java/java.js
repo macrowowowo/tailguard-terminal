@@ -98,7 +98,7 @@ const T = {
     },
     'ev.title': 'Evidence', 'ev.checks': 'Checks', 'ev.since': 'Since the first version', 'ev.first': 'First version', 'ev.now': 'Now',
     'ev.open': 'First version', 'ev.pilot': 'First pilot, Indramayu 2023',
-    'pop.chance': 'Chance', 'pop.rank': 'Rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'note.none': 'This region has no scores for',
+    'pop.chance': 'Chance', 'pop.rank': 'Rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'light.zoom': 'Opening the 80 m cells here', 'note.none': 'This region has no scores for',
     limits: [
       ['Shortfall cells with no dry-season crop seen', '84%'],
       ['Shortfall cells planted, then lost', '16%'],
@@ -234,7 +234,7 @@ const T = {
     },
     'ev.title': 'Bukti', 'ev.checks': 'Pemeriksaan', 'ev.since': 'Sejak versi pertama', 'ev.first': 'Versi pertama', 'ev.now': 'Sekarang',
     'ev.open': 'Versi pertama', 'ev.pilot': 'Uji coba pertama, Indramayu 2023',
-    'pop.chance': 'Peluang', 'pop.rank': 'Peringkat', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'note.of': 'dari', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
+    'pop.chance': 'Peluang', 'pop.rank': 'Peringkat', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'light.zoom': 'Membuka sel 80 m di sini', 'note.of': 'dari', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
     limits: [
       ['Sel kekurangan tanpa tanaman musim kemarau', '84%'],
       ['Sel kekurangan yang ditanami lalu gagal', '16%'],
@@ -868,9 +868,30 @@ function selectAt(point, pad) {
         key: S.index.files[cell.layer.id.slice(5)] ? cell.layer.id.slice(5) : null } : null };
     if (S.sel.cell && S.sel.cell.key) cellWhy(S.sel.cell);
     drawSel(); markSel();
+    /* On phones the first view shows 2 km squares, not cells. A tap on a square
+       zooms in there and, once the 80 m cells have arrived, opens the card of
+       the cell nearest the tap. */
+    if (!cell && S.map.getLayer('light-dots') && S.map.queryRenderedFeatures(box, { layers: ['light-dots'] }).length) zoomToCells(S.map.unproject(e.point));
     if (window.innerWidth < 900) $('sel').previousElementSibling.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   return true;
+}
+
+function zoomToCells(ll) {
+  const token = (S.zoomTok = (S.zoomTok || 0) + 1);
+  mapHint(t('light.zoom'), false, 2500);
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  S.map.easeTo({ center: ll, zoom: Math.max(S.map.getZoom(), 11.5), duration: still ? 0 : 600 });
+  const t0 = Date.now();
+  const look = () => {
+    if (token !== S.zoomTok) return;               // a newer tap took over
+    const p = S.map.project(ll);
+    const layers = S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-') && l.id !== 'dots-overview').map((l) => l.id);
+    const near = layers.length && S.map.queryRenderedFeatures([[p.x - 14, p.y - 14], [p.x + 14, p.y + 14]], { layers }).length;
+    if (near && !S.map.isMoving()) { selectAt(p, 14); return; }
+    if (Date.now() - t0 < 15000) setTimeout(look, 300);
+  };
+  setTimeout(look, still ? 300 : 700);
 }
 
 /* ---------------------------------------------------------- place names

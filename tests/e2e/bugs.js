@@ -152,7 +152,7 @@ module.exports = [
           try {
             const m = window.JavaMap && JavaMap.state && JavaMap.state.map;
             if (window.__qa.cells === null && m && m.isStyleLoaded()) {
-              const ids = m.getStyle().layers.filter((l) => /^(dots-|cells|overview)/.test(l.id) && l.type !== 'raster').map((l) => l.id);
+              const ids = m.getStyle().layers.filter((l) => /^(dots-|light-dots|cells|overview)/.test(l.id) && l.type !== 'raster').map((l) => l.id);
               if (ids.length && m.queryRenderedFeatures({ layers: ids }).length) window.__qa.cells = now;
             }
           } catch (e) { /* not ready */ }
@@ -211,7 +211,10 @@ module.exports = [
         });
       }
       t.note('checked ' + files.length + ' served files, cost lines at ' + hits.join(', '));
-      t.ok(hits.length > 0, 'no per-season compute cost found in served files');
+      /* Since Phase 1 the figure lives once, as numbers, in js/level.js (TGLevel.COST). */
+      const lv = (files.find(([n]) => /js\/level\.js$/.test(n)) || [])[1] || '';
+      const single = /usdPerSeason:\s*7\b/.test(lv) && /rpPerUsd:\s*18417\b/.test(lv);
+      t.ok(hits.length > 0 || single, 'no per-season compute cost found in served files (neither text nor TGLevel.COST)');
       t.ok(!bad.length, 'other per-season compute cost figures: ' + bad.join('; '));
       /* And as shown, in this language. */
       await S.openMain(t, '#evidence');

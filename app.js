@@ -131,6 +131,8 @@ async function load() {
 
 /* ------------------------------------------------------------ status bar */
 function rerenderAll() {
+  const tb = $('theme-toggle');
+  if (tb) tb.textContent = t(tb.getAttribute('aria-pressed') === 'true' ? 'ui.toLight' : 'ui.toDark');
   if (window.Sawah && S.sawahShown) Sawah.render();
   if (window.JavaMap) JavaMap.refresh();
   if (!S.pilotReady) return;
@@ -719,8 +721,8 @@ function renderBook() {
   mkChart('book-chart', {
     cursor: { y: false },
     scales: { x: { time: false } },
-    axes: [Object.assign({}, AXIS, { label: 'day of year (week start)' }),
-      Object.assign({}, AXIS, { label: 'fields planted' })],
+    axes: [Object.assign({}, AXIS, { label: t('pl.axDoyWeek') }),
+      Object.assign({}, AXIS, { label: t('pl.axPlanted') })],
     series: [{},
       { label: '2022', stroke: '#808791', fill: 'rgba(128,135,145,0.40)', width: 1, paths: bars },
       { label: '2023', stroke: '#ffb000', fill: 'rgba(255,176,0,0.40)', width: 1, paths: bars }],
@@ -1624,8 +1626,9 @@ function setTheme(mode) {
   if (btn) {
     const dark = mode === 'dark'
       || (mode === 'system' && !window.matchMedia('(prefers-color-scheme: light)').matches);
-    btn.textContent = dark ? 'Light' : 'Dark';
-    btn.setAttribute('aria-pressed', String(!dark));
+    /* The button names the palette it switches to. It is "pressed" while the dark palette is on. */
+    btn.textContent = t(dark ? 'ui.toLight' : 'ui.toDark');
+    btn.setAttribute('aria-pressed', String(dark));
   }
   if (S.map && S.map.resize) setTimeout(() => S.map.resize(), 60);
   Object.values(S.charts || {}).forEach((c) => { if (c && c.redraw) c.redraw(false); });
