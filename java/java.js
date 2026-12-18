@@ -23,11 +23,16 @@
  * Where a 1 June file is missing the 30 June file of that region is shown,
  * with a visible note.
  *      JavaMap.state.cutoff        '0601' or '0630', the version chosen
- *      JavaMap.cutoff()            { chosen, shown, available } where shown is
- *                                  '0630' while no 1 June file is published
+ *      JavaMap.cutoff()            { cutoff, shown, available }: cutoff is the
+ *                                  version chosen, shown the one on the map
+ *                                  ('0630' while no 1 June file is published),
+ *                                  available ['0601', '0630'] or ['0630']
  *      JavaMap.setCutoff(c)        switch, as the toolbar does
- *      window event 'tg-cutoff'    detail { cutoff, shown, available }, on every
- *                                  switch and once when the data has loaded
+ *      JavaMap.openReport(ctx)     the side panel with window.TGReport.open
+ *                                  (contract C), when js/report.js is loaded
+ *      window event 'tg-cutoff'    detail as JavaMap.cutoff(), on every switch,
+ *                                  and once with initial: true when the data
+ *                                  has loaded
  */
 (function () {
 'use strict';
