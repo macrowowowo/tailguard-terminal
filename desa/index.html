@@ -5,30 +5,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TailGuard Desa</title>
 <meta name="description" content="Peta satelit sawah per desa untuk PPL dan P3A: sawah mana yang perlu dikunjungi dulu saat El Niño, kemajuan tanam dari radar Sentinel-1, dan cek lapangan.">
-<meta name="theme-color" content="#1f6f54">
+<meta name="theme-color" content="#0f6b7d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>/* Same palette choice as the main site (tg-theme), set before paint. */
+try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-theme', m); } catch (e) { /* private window */ }</script>
 <link href="vendor/maplibre-gl.css" rel="stylesheet">
-<link href="style.css" rel="stylesheet">
+<link href="style.css?v=1218p1" rel="stylesheet">
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../" aria-label="TailGuard">
-      <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#17553f"/><path d="M6 22c4-1 6-5 10-5s6 4 10 5M6 16c4-1 6-5 10-5s6 4 10 5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
-      <span>TailGuard</span>
-    </a>
+    <a class="brand" href="../" aria-label="TailGuard">TailGuard</a>
     <nav class="tabs" aria-label="Menu">
-      <a href="../#field" data-i="nav.sawah">Sawah saya</a>
-      <a href="#cek" data-tab="cek" data-i="nav.check">Cek lapangan</a>
-      <a href="../#4" data-i="nav.method">Metode</a>
+      <a class="tab" href="../#map" data-i="m.map">Shortfall map</a>
+      <a class="tab" href="../#districts" data-i="m.dist">Districts</a>
+      <a class="tab" href="./" aria-current="page" data-i="m.desa">Desa</a>
+      <a class="tab" href="../#pilot" data-i="m.pilot">Indramayu pilot (2023)</a>
+      <a class="tab" href="../#field" data-off="#sawah" data-i="m.field">My field</a>
+      <a class="tab" href="../#model" data-i="m.model">Model</a>
+      <a class="tab" href="../#evidence" data-i="m.evid">Evidence</a>
+      <a class="tab" href="../data.html" data-i="m.data">Data</a>
     </nav>
     <div class="top-r">
       <span id="net" class="net" hidden></span>
-      <button id="lang" class="lang" type="button" aria-label="Ganti bahasa">EN</button>
+      <div class="langs" role="group" aria-label="Language">
+        <button id="lang-en" class="lang" type="button" aria-pressed="false">EN</button>
+        <button id="lang-id" class="lang" type="button" aria-pressed="true">ID</button>
+      </div>
     </div>
   </div>
+  <nav class="dnav" aria-label="Desa">
+    <div class="dnav-in">
+      <a href="#beranda" data-tab="beranda" data-i="nav.home">Beranda</a>
+      <a href="#desa" data-tab="desa" id="nav-desa" hidden>Desa</a>
+      <a href="#cek" data-tab="cek" data-i="nav.check">Cek lapangan</a>
+      <a href="#tentang" data-tab="tentang" data-i="nav.about">Metode</a>
+    </div>
+  </nav>
 </header>
 
 <main id="main">
@@ -37,22 +52,24 @@
   <!-- BERANDA -->
   <section id="v-beranda" class="view home" hidden>
     <div class="hero">
-      <h1 data-i="home.h">Sawah mana yang perlu dikunjungi dulu saat kemarau?</h1>
-      <p class="lede" data-i="home.p"></p>
-      <p class="modelnote" data-i="home.model">Model di sini: uji coba 2023 (regresi logistik, 6 masukan, satu area 11 km). Peta Jawa di situs utama memakai model LightGBM seluruh Jawa dari makalah.</p>
-      <a class="btn sw-big sw-home" href="#sawah" data-i="home.sawah">📍 Sawah saya: cek satu sawah di Jawa</a>
+      <h1 data-i="home.h">Daftar kunjungan desa</h1>
+      <div id="season" class="season"></div>
+      <div id="oni" class="card oni" hidden></div>
     </div>
     <div class="find">
+      <h2 class="replay" data-i="home.replay">Kemarau 2023, diputar ulang</h2>
+      <p class="lede" data-i="home.p"></p>
+      <p class="modelnote" data-i="home.model"></p>
       <label class="search">
         <span data-i="home.search">Cari desa, kecamatan atau kabupaten</span>
         <input id="q" type="search" autocomplete="off" placeholder="mis. Sukamulya, Tukdana" data-iph="home.ph">
       </label>
+      <div id="sortby" class="seg" role="group"></div>
       <ul id="results" class="results" aria-live="polite"></ul>
       <p class="small muted" id="home-note"></p>
     </div>
     <div class="side"><section id="java" class="res java"></section>
     <div id="res" class="res"></div></div>
-    <div id="oni" class="card oni" hidden></div>
   </section>
 
   <!-- SAWAH SAYA: one farmer, one field, Java-wide model (sawah.js) -->
@@ -62,17 +79,23 @@
 
   <!-- DESA -->
   <section id="v-desa" class="view" hidden>
+    <div class="dtop">
     <div class="dhead">
       <div>
-        <h1 id="d-name">—</h1>
+        <h1 id="d-name"></h1>
         <p class="muted" id="d-sub"></p>
       </div>
       <div class="dstats" id="d-stats"></div>
     </div>
-    <p id="d-empty" class="card warn" hidden></p>
-    <div class="dgrid"><div class="dmap">
+    <div id="d-season" class="season"></div>
+    </div>
+    <div id="d-empty" class="card warn" hidden></div>
+    <h2 class="replay" id="d-replay" data-i="d.replay">Kemarau 2023, diputar ulang</h2>
+    <div class="dgrid" id="d-grid"><div class="dmap">
     <div id="map" class="map" role="region" aria-label="Peta desa"></div>
+    <p id="map-note" class="small muted" hidden></p>
     <div class="legend" id="legend"></div>
+    <ul class="links" id="d-acts"></ul>
     </div><div class="dlist">
     <div class="subtabs" role="tablist">
       <button role="tab" data-sub="visit" data-i="sub.visit">Kunjungi dulu</button>
@@ -129,6 +152,7 @@
 <script src="vendor/qrcode.js"></script>
 <script src="chart.js"></script>
 <script src="store.js"></script>
+<script src="../js/level.js?v=1218p1"></script>
 <script src="sawah.js"></script>
 <script src="app.js"></script>
 </body>
