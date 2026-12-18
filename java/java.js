@@ -887,8 +887,9 @@ function zoomToCells(ll) {
     if (token !== S.zoomTok) return;               // a newer tap took over
     const p = S.map.project(ll);
     const layers = S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-') && l.id !== 'dots-overview').map((l) => l.id);
-    const near = layers.length && S.map.queryRenderedFeatures([[p.x - 14, p.y - 14], [p.x + 14, p.y + 14]], { layers }).length;
-    if (near && !S.map.isMoving()) { selectAt(p, 14); return; }
+    /* About 40 px is one 2 km square at this zoom: the nearest cell inside the tapped square. */
+    const near = layers.length && S.map.queryRenderedFeatures([[p.x - 40, p.y - 40], [p.x + 40, p.y + 40]], { layers }).length;
+    if (near && !S.map.isMoving()) { selectAt(p, 40); return; }
     if (Date.now() - t0 < 15000) setTimeout(look, 300);
   };
   setTimeout(look, still ? 300 : 700);
