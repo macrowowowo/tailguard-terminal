@@ -36,6 +36,20 @@
  * TGLevel.t(key, lang)  shared labels (raised, lowered, rankHead, chanceHead, levelHead, ...).
  * TGLevel.COST  compute cost per season for all of Java, the one figure the site uses.
  * TGLevel.costText(lang)  that figure as text.
+ *
+ * Two versions of the forecast (cutoffs). '0601' uses satellite data to 1 June,
+ * the early warning about a month before the season. '0630' uses data to
+ * 30 June. The cell files of the 30 June version are cells/<TILE>_<YEAR>.bin
+ * and .why, the 1 June version cells/<TILE>_<YEAR>_0601.bin and .why.
+ *   describe(cell, lang, { mean, cutoff })  with cutoff '0601' the reason
+ *     "Greenness just before 30 June" reads "Greenness just before 1 June"
+ *   t(key, lang, cutoff)  with cutoff '0601' the source line names the 1 June version
+ *   CUTOFFS  ['0601', '0630']
+ *   cutLabel(cutoff, lang, long)  '1 June' or, long, '1 June version, early warning'
+ *   groupLabel(group, lang, cutoff)  the name of one reason group
+ *   fileKey(index, tile, year, cutoff)  { key, cutoff, fallback } of the cell
+ *     file to read, the 30 June file when the 1 June one is missing, or null
+ *   chanceFor(index, cutoff)  the { edges, mean } block of that version
  */
 (function (root) {
   'use strict';
@@ -47,6 +61,7 @@
       noChance: 'Not stated',
       of100: 'Of 100 fields with a score like this, about {x} had a dry-season planting shortfall.',
       lt1: 'Of 100 fields with a score like this, fewer than 1 had a dry-season planting shortfall.',
+      wordsOnly: 'Over 25 in 100 is shown as a word only. Too few cells to check the number.',
       rank: ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
       inRegion: 'in its region',
       group: ['Greenness just before 30 June', 'Greenness over the whole season', 'Wetness and flooding', 'Fields around it', 'Terrain and land cover', 'Number and age of clear images'],
@@ -59,7 +74,11 @@
         green: 'Greenness, last image', wet: 'Wetness, last image', typical: 'region typical', noimg: 'no clear image',
         whyNone: 'Per-cell reasons are not available for this region yet.',
         src: 'Read from the model itself (LightGBM contributions, 30 June version). Rainfall is not an input.',
+        src0601: 'Read from the model itself (LightGBM contributions, 1 June version). Rainfall is not an input.',
       },
+      group0601: 'Greenness just before 1 June', hintDn0601: 'Greenness just before 1 June looks normal.',
+      cut: { '0601': '1 June', '0630': '30 June' },
+      cutLong: { '0601': '1 June version, early warning', '0630': '30 June version' },
     },
     id: {
       level: { high: 'Perlu dicek bersama PPL', watch: 'Perlu dipantau', low: 'Rendah', none: 'Peluang tidak dinyatakan' },
@@ -67,6 +86,7 @@
       noChance: 'Tidak dinyatakan',
       of100: 'Dari 100 sawah dengan skor seperti ini, sekitar {x} kurang tanam pada kemarau.',
       lt1: 'Dari 100 sawah dengan skor seperti ini, kurang dari 1 yang kurang tanam pada kemarau.',
+      wordsOnly: 'Di atas 25 dari 100 hanya ditampilkan sebagai kata. Terlalu sedikit sel untuk memeriksa angkanya.',
       rank: ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
       inRegion: 'di wilayahnya',
       group: ['Kehijauan menjelang 30 Juni', 'Kehijauan sepanjang musim', 'Kebasahan dan genangan', 'Sawah di sekitarnya', 'Medan dan tutupan lahan', 'Jumlah dan umur citra jernih'],
@@ -79,7 +99,11 @@
         green: 'Kehijauan, citra terakhir', wet: 'Kebasahan, citra terakhir', typical: 'umumnya di wilayah', noimg: 'tidak ada citra jernih',
         whyNone: 'Alasan per petak belum tersedia untuk wilayah ini.',
         src: 'Dibaca dari model itu sendiri (kontribusi LightGBM, versi 30 Juni). Curah hujan bukan masukan.',
+        src0601: 'Dibaca dari model itu sendiri (kontribusi LightGBM, versi 1 Juni). Curah hujan bukan masukan.',
       },
+      group0601: 'Kehijauan menjelang 1 Juni', hintDn0601: 'Kehijauan menjelang 1 Juni terlihat normal.',
+      cut: { '0601': '1 Juni', '0630': '30 Juni' },
+      cutLong: { '0601': 'Versi 1 Juni, peringatan dini', '0630': 'Versi 30 Juni' },
     },
   };
 
@@ -112,10 +136,19 @@
     };
   }
 
-  function chanceIn100(band, lang, mean) {
+  /* Chance groups whose stated number failed the factor-of-two check of
+     chance/RULES.md (stated and seen differ by more than two times). They are
+     shown as a word only, never as a number. Source cells/chance_0601.json
+     words_only (pooled): at 1 June the group over 25 in 100 (26 cells,
+     stated 29, seen 8). The 30 June groups all pass pooled. */
+  const WORDS_ONLY = { '0601': [4] };
+  const wordsOnly = (band, cutoff) => !!(cutoff && WORDS_ONLY[cutoff] && WORDS_ONLY[cutoff].indexOf(band) >= 0);
+
+  function chanceIn100(band, lang, mean, cutoff) {
     const v = mean && mean[band];
     if (typeof v !== 'number' || band > 4) return '';
     const s = S[L(lang)];
+    if (wordsOnly(band, cutoff)) return s.wordsOnly;
     return v * 100 < 1 ? s.lt1 : s.of100.replace('{x}', String(Math.round(v * 100)));
   }
 
@@ -129,8 +162,9 @@
     if (w) {
       /* Group codes 0 to 5 name a reason. 6 and 7 mean none (raw .why codes). */
       const ok = (g) => typeof g === 'number' && g >= 0 && g < 6 && !!s.group[g];
-      if (ok(w.up)) reasons.up = { group: w.up, label: s.group[w.up], hint: s.hintUp[w.up] };
-      if (ok(w.dn)) reasons.dn = { group: w.dn, label: s.group[w.dn], hint: s.hintDn[w.dn] };
+      const early = o.cutoff === '0601';
+      if (ok(w.up)) reasons.up = { group: w.up, label: groupLabel(w.up, lang, o.cutoff), hint: s.hintUp[w.up] };
+      if (ok(w.dn)) reasons.dn = { group: w.dn, label: groupLabel(w.dn, lang, o.cutoff), hint: early && w.dn === 0 ? s.hintDn0601 : s.hintDn[w.dn] };
       reasons.ndvi = w.ndvi; reasons.lswi = w.lswi;
       if (w.typ) { reasons.typNdvi = w.typ.ndvi; reasons.typLswi = w.typ.lswi; }
     }
@@ -143,12 +177,34 @@
     else if (reasons.dn) parts.push(s.loweredBy + ' ' + lower(reasons.dn.label) + '.');
     return {
       band, q, key, light: LIGHT[key], level: s.level[key],
-      chance, chanceIn100: chanceIn100(band, lang, o.mean), rank, rankLong, reasons,
+      chance, chanceIn100: chanceIn100(band, lang, o.mean, o.cutoff), rank, rankLong, reasons,
       summary: parts.join(' '),
     };
   }
 
-  function t(key, lang) { return S[L(lang)].t[key]; }
+  function t(key, lang, cutoff) {
+    const tt = S[L(lang)].t;
+    return cutoff === '0601' && tt[key + '0601'] ? tt[key + '0601'] : tt[key];
+  }
+
+  /* ------------------------------------------------- the two versions */
+  const CUTOFFS = ['0601', '0630'];
+  const cutLabel = (cutoff, lang, long) => S[L(lang)][long ? 'cutLong' : 'cut'][cutoff === '0601' ? '0601' : '0630'];
+  function groupLabel(g, lang, cutoff) {
+    const s = S[L(lang)];
+    return g === 0 && cutoff === '0601' ? s.group0601 : s.group[g];
+  }
+  /* The cell file of one tile and season for a version. The 1 June file when
+     it exists, else the 30 June file with fallback true. null without either. */
+  function fileKey(index, tile, year, cutoff) {
+    const files = (index && index.files) || {}, base = tile + '_' + year;
+    if (cutoff === '0601' && files[base + '_0601']) return { key: base + '_0601', cutoff: '0601', fallback: false };
+    if (files[base]) return { key: base, cutoff: '0630', fallback: cutoff === '0601' };
+    return null;
+  }
+  /* Stated chance per band of a version (cells/index.json). The 1 June block
+     is "chance_0601"; the 30 June block "chance" is used when it is missing. */
+  const chanceFor = (index, cutoff) => (index && ((cutoff === '0601' && index.chance_0601) || index.chance)) || null;
 
   function costText(lang) {
     return L(lang) === 'en'
@@ -156,7 +212,8 @@
       : 'Di bawah US$' + COST.usdPerSeason + ' (Rp ' + int(COST.rpPerSeason, 'id') + ') bila sewa, Rp ' + int(COST.rpPerUsd, 'id') + ' per US$';
   }
 
-  const api = { describe, decodeWhy, levelKey, chanceIn100, t, two, costText, COST, strings: S };
+  const api = { describe, decodeWhy, levelKey, chanceIn100, t, two, costText, COST, strings: S,
+    CUTOFFS, cutLabel, groupLabel, fileKey, chanceFor, wordsOnly, WORDS_ONLY };
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.TGLevel = api;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null));

@@ -298,6 +298,7 @@
       /* section 7 */
       's7.title': 'Read this out',
       's7.sub': 'the whole report in one line',
+      'full': 'Open the full area report',
       's7.s1': 'This land is',
       's7.s2': 'hectares, centred at',
       's7.s3': 'The soil is',
@@ -574,6 +575,7 @@
 
       's7.title': 'Bacakan ini',
       's7.sub': 'seluruh laporan dalam satu baris',
+      'full': 'Buka laporan area lengkap',
       's7.s1': 'Lahan ini seluas',
       's7.s2': 'hektar, berpusat di',
       's7.s3': 'Tanahnya',
@@ -2460,7 +2462,11 @@
   function paint() {
     if (!ST.el) return;
     const srcLive = ST.status === 'ready' ? T('srclive') : '';
-    const html = '<div id="ar-root">'
+    /* The shared report (js/report.js) covers all of Java with more sources.
+       When it is on the page, offer it here too; the pilot report stays. */
+    const full = window.TGReport && ST.ctx && Array.isArray(ST.ctx.bbox)
+      ? '<p class="ar-full"><button type="button" class="btn" id="ar-full">' + esc(T('full')) + '</button></p>' : '';
+    const html = '<div id="ar-root">' + full
       + section('s1', ICON.pin, T('s1.title'), T('srcbox'), sec1())
       + section('s2', ICON.soil, T('s2.title'), srcLive, liveBody(sec2))
       + section('s3', ICON.water, T('s3.title'), srcLive, liveBody(sec3))
@@ -2512,6 +2518,13 @@
         const v = parseFloat(ha.value);
         ST.areaHa = isNum(v) && v > 0 ? v : null;
         paintCrop();
+      });
+    }
+    const full = document.getElementById('ar-full');
+    if (full) {
+      full.addEventListener('click', () => {
+        const b = ST.ctx.bbox.map(Number);
+        window.TGReport.open(document.body, { kind: 'area', bbox: b, center: [(b[1] + b[3]) / 2, (b[0] + b[2]) / 2], lang: lang(), year: 2026, cutoff: (window.JavaMap && JavaMap.state && JavaMap.state.cutoff) || localStorage.getItem('tg-cutoff') || '0601' });
       });
     }
     const retry = document.getElementById('ar-retry');

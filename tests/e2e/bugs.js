@@ -61,6 +61,9 @@ module.exports = [
     async run(t) {
       const c = await band3Cell(t.base);
       t.note('cell ' + c.key + ' ' + c.lat.toFixed(5) + ', ' + c.lon.toFixed(5) + ' band 3, rank fifth ' + c.q + ', raised by group ' + c.up);
+      /* The cell is picked from the 30 June file, so the map and My field are
+         set to the 30 June version (the map opens on 1 June by default). */
+      await t.page.addInitScript(() => { try { localStorage.setItem('tg-cutoff', '0630'); } catch (e) { /* private mode */ } });
       await S.openMain(t, '#map');
       await S.waitCells(t, 20000);
       await t.page.evaluate((cc) => JavaMap.state.map.jumpTo({ center: [cc.lon, cc.lat], zoom: 16 }), c);

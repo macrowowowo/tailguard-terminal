@@ -20,6 +20,20 @@ Outputs in --out
   districts.json            cells per kabupaten and kecamatan: scored, highest fifth, shortfall, both,
                             expected shortfall (sum of the stated chances)
   java.json                 regions of the test plus the later tiles and their check
+
+Second cutoff (added 18 Dec 2026, docs/data-0601.md)
+  --cutoff 0601 with --test/--later pointing at the 1 June cell tables and --chance at their curves
+  writes the 1 June layer next to the 30 June one and changes no 30 June file:
+  cells/<TILE>_<YEAR>_0601.bin  same layout; same cells in the same order as cells/<TILE>_<YEAR>.bin
+                                (checked; a file whose cell set differed would carry its own n and origin)
+  cells/overview_<YEAR>_0601.bin  the same sample points as overview_<YEAR>.bin, 1 June codes
+  cells/index.json          gains "cutoffs", "chance_0601" {edges, mean}, "overview_0601" and the
+                            files "<TILE>_<YEAR>_0601"; every other entry is kept as it is
+  cells/chance_0601.json    edges, stated, observed, reliability, words_only (the java.json "chance"
+                            block for the 1 June curves)
+  districts_0601.json       districts.json for the 1 June scores (same districts, same columns)
+  In --cutoff 0601 mode --json and --out keep their meaning; java.json is not written.
+  A 30 June run (no --cutoff) keeps the 1 June files and index entries it finds.
 """
 import argparse
 import glob
@@ -59,17 +73,161 @@ def short_name(n):
     return n.replace('Kabupaten Administrasi ', '').replace('Kota Administrasi ', 'Kota ').replace('Kabupaten ', '')
 
 
+def table_paths(a):
+    """tile -> cell table, as main() finds them (test tables by their tile column, later tables by name)."""
+    paths = {}
+    for p in glob.glob(a.test + '/*_cells.csv'):
+        paths[pd.read_csv(p, usecols=['tile'], nrows=1).tile.iloc[0]] = p
+    for p in glob.glob(a.later + '/*_cells.csv'):
+        paths.setdefault(pd.read_csv(p, usecols=['tile'], nrows=1).tile.iloc[0], p)
+    return paths
+
+
+def second_cutoff(a):
+    """The 1 June layer: per-cell files, overview sample, index entries, chance block and districts.
+    Reads the 30 June files already in --out for the cell order and the sample points."""
+    cut = a.cutoff
+    CH = json.load(open(a.chance))
+    idx_path = a.out + '/cells/index.json'
+    index = json.load(open(idx_path))
+    order = index['regions']
+    paths = table_paths(a)
+    kab_r, kab_p = admin_raster(a.admin + '/kab.geojson')
+    kec_r, kec_p = admin_raster(a.admin + '/kec.geojson')
+    files = {k: v for k, v in index['files'].items() if not k.endswith('_' + cut)}
+    agg = {}
+    codes = {}         # (tile, year) -> (keys of the 30 June file order, 1 June code in that order)
+    same_all = True
+    cols = ['tile', 'lat', 'lon', 'year', 'label_L0', 'model_score', 'pct_among_judged']
+    for tile in order:
+        d = pd.read_csv(paths[tile], usecols=cols)
+        d = d[d.pct_among_judged.notna() & d.model_score.notna()]
+        for year, g in d.groupby('year'):
+            year = int(year)
+            k30 = f'{tile}_{year}'
+            if k30 not in files:
+                print(k30, 'has no 30 June file; no 1 June file written', flush=True)
+                continue
+            m30 = files[k30]
+            y = g.label_L0.values.astype(int)
+            fifth = np.clip((g.pct_among_judged.values // 20).astype(int), 0, 4)
+            curve = CH['curves'].get(k30)
+            if curve:
+                chance = np.interp(g.model_score.values, curve[0], curve[1])
+                band = np.digitize(chance, CH['edges']).astype(int)
+            else:
+                chance = np.zeros(len(g)); band = np.full(len(g), 7)
+            code = (fifth | (y << 3) | (band << 4)).astype(np.uint8)
+            # the cells of the 30 June file, in its order
+            buf = open(f'{a.out}/cells/{k30}.bin', 'rb').read()
+            n30 = m30['n']
+            la30 = np.frombuffer(buf, np.uint16, n30, 0)
+            lo30 = np.frombuffer(buf, np.uint16, n30, 2 * n30)
+            co30 = np.frombuffer(buf, np.uint8, n30, 4 * n30)
+            la = np.round((g.lat.values - m30['lat0']) / STEP)
+            lo = np.round((g.lon.values - m30['lon0']) / STEP)
+            key = la.astype(np.int64) * 70000 + lo.astype(np.int64)
+            key30 = la30.astype(np.int64) * 70000 + lo30.astype(np.int64)
+            same = len(g) == n30 and np.array_equal(np.sort(key), np.sort(key30))
+            if same:
+                o = np.argsort(key)
+                pos = o[np.searchsorted(key[o], key30)]
+                assert np.array_equal(key[pos], key30)
+                code, chance, fifth, y = code[pos], chance[pos], fifth[pos], y[pos]
+                lat, lon = g.lat.values[pos], g.lon.values[pos]
+                assert np.array_equal((co30 >> 3) & 1, y.astype(np.uint8)), (k30, 'shortfall bit differs from the 30 June file')
+                body = buf[:4 * n30]
+                meta = dict(m30)
+            else:                                # its own cell set: own origin and count
+                same_all = False
+                lat0, lon0 = float(g.lat.min()), float(g.lon.min())
+                body = (np.round((g.lat.values - lat0) / STEP).astype(np.uint16).tobytes()
+                        + np.round((g.lon.values - lon0) / STEP).astype(np.uint16).tobytes())
+                lat, lon = g.lat.values, g.lon.values
+                meta = {'n': int(len(g)), 'lat0': lat0, 'lon0': lon0, 'shortfall': int(y.sum()),
+                        'bbox': [float(g.lon.min()), float(g.lat.min()), float(g.lon.max()), float(g.lat.max())]}
+                key30 = None
+            with open(f'{a.out}/cells/{k30}_{cut}.bin', 'wb') as f:
+                f.write(body); f.write(code.tobytes())
+            meta['same_cells_as'] = k30 if same else None
+            index['files'][f'{k30}_{cut}'] = meta
+            codes[(tile, year)] = (np.round(lat * 1e5).astype(np.int64) * 100000000 + np.round(lon * 1e5).astype(np.int64), code)
+            for level, r, props in (('kab', kab_r, kab_p), ('kec', kec_r, kec_p)):
+                u = lookup(r, lat, lon)
+                m = agg.setdefault((year, level), np.zeros((len(props) + 1, 5)))
+                hi = fifth == 4
+                for j, w in enumerate((np.ones(len(u), bool), hi, y == 1, hi & (y == 1))):
+                    m[:, j] += np.bincount(u[w], minlength=len(props) + 1)
+                m[:, 4] += np.bincount(u, weights=chance, minlength=len(props) + 1)
+            moved = int((((co30 >> 4) & 7) != ((code >> 4) & 7)).sum()) if same else None
+            print(k30, cut, len(g), 'same cells' if same else 'OWN CELL SET', 'band changed', moved, flush=True)
+
+    # overview sample: the points of overview_<YEAR>.bin, each with its 1 June code
+    index['overview_' + cut] = {}
+    for year, n in index['overview'].items():
+        buf = open(f'{a.out}/cells/overview_{year}.bin', 'rb').read()
+        la = np.frombuffer(buf, np.int32, n, 0); lo = np.frombuffer(buf, np.int32, n, 4 * n)
+        rg = np.frombuffer(buf, np.uint8, n, 9 * n)
+        co = np.full(n, 0x70, np.uint8)
+        found = np.zeros(n, bool)
+        kk = la.astype(np.int64) * 100000000 + lo.astype(np.int64)
+        for r, tile in enumerate(order):
+            sel = np.where(rg == r)[0]
+            if not len(sel) or (tile, int(year)) not in codes:
+                continue
+            ck, cc = codes[(tile, int(year))]
+            o = np.argsort(ck)
+            p = np.clip(np.searchsorted(ck[o], kk[sel]), 0, len(o) - 1)
+            hit = ck[o][p] == kk[sel]
+            co[sel[hit]] = cc[o][p][hit]
+            found[sel[hit]] = True
+        assert found.all(), (year, 'overview points without a 1 June cell', int((~found).sum()))
+        with open(f'{a.out}/cells/overview_{year}_{cut}.bin', 'wb') as f:
+            f.write(buf[:8 * n]); f.write(co.tobytes()); f.write(buf[9 * n:])
+        index['overview_' + cut][year] = int(n)
+    index['cutoffs'] = sorted(set(index.get('cutoffs', ['0630'])) | {cut})
+    index['chance_' + cut] = {'edges': CH['edges'], 'mean': CH['class_mean']}
+    json.dump(index, open(idx_path, 'w'), separators=(',', ':'))
+    json.dump({'cutoff': cut, 'edges': CH['edges'], 'stated': CH['class_mean'], 'observed': CH['class_observed'],
+               'reliability': CH['reliability'], 'words_only': CH.get('words_only')},
+              open(f'{a.out}/cells/chance_{cut}.json', 'w'), separators=(',', ':'))
+
+    # districts, as in main(), from the 1 June ranks and chances
+    old = json.load(open(a.out + '/districts.json'))
+    dj = {'cutoff': cut, 'cell_ha': CELL_HA, 'min_cells': old['min_cells'], 'kab': old['kab'], 'kec': {}, 'years': {}}
+    for level, props in (('kab', kab_p), ('kec', kec_p)):
+        keep = np.zeros(len(props) + 1, bool)
+        for (year, lv), m in agg.items():
+            if lv == level:
+                keep |= m[:, 0] >= dj['min_cells']
+        keep[0] = False
+        if level == 'kec':
+            for i in np.where(keep)[0]:
+                p = props[i - 1]
+                dj['kec'][p['k']] = [p['n'], p['lat'], p['lon']]
+        for (year, lv), m in agg.items():
+            if lv == level:
+                dj['years'].setdefault(str(year), {})[level] = {props[i - 1]['k']: [int(round(v)) for v in m[i]] for i in np.where(keep)[0] if m[i, 0] > 0}
+                dj['years'][str(year)].setdefault('unassigned', {})[level] = int(m[0, 0])
+    json.dump(dj, open(a.out + f'/districts_{cut}.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+    print('index', cut, 'files', sum(k.endswith('_' + cut) for k in index['files']), 'same cells everywhere', same_all)
+
+
 def main():
     ap = argparse.ArgumentParser()
     for a in ('test', 'later', 'admin', 'json', 'out'):
         ap.add_argument('--' + a, required=True)
     ap.add_argument('--chance')
+    ap.add_argument('--cutoff', default='0630', choices=['0630', '0601'])
     a = ap.parse_args()
+    if a.cutoff != '0630':
+        return second_cutoff(a)
     CH = json.load(open(a.chance)) if a.chance else None
     os.makedirs(a.out + '/cells', exist_ok=True)
     os.makedirs(a.out + '/admin', exist_ok=True)
     for f in glob.glob(a.out + '/cells/*.bin'):
-        os.remove(f)
+        if not f.endswith('_0601.bin'):      # the 1 June layer (--cutoff 0601) is kept
+            os.remove(f)
     rng = np.random.default_rng(20261217)
     kab_r, kab_p = admin_raster(a.admin + '/kab.geojson')
     kec_r, kec_p = admin_raster(a.admin + '/kec.geojson')
@@ -144,6 +302,15 @@ def main():
         with open(f'{a.out}/cells/overview_{year}.bin', 'wb') as f:
             f.write(la.tobytes()); f.write(lo.tobytes()); f.write(co.tobytes()); f.write(rg.tobytes())
         index['overview'][str(year)] = int(len(la))
+    old = a.out + '/cells/index.json'
+    if os.path.exists(old):                  # keep the 1 June entries of an earlier --cutoff 0601 run
+        prev = json.load(open(old))
+        for k in ('cutoffs', 'chance_0601', 'overview_0601'):
+            if k in prev:
+                index[k] = prev[k]
+        for k, v in prev.get('files', {}).items():
+            if k.endswith('_0601'):
+                index['files'][k] = v
     json.dump(index, open(a.out + '/cells/index.json', 'w'), separators=(',', ':'))
 
     # districts

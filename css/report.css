@@ -1,0 +1,227 @@
+/* TailGuard area report (js/report.js). Works on the main site (ui.css tokens)
+   and on the Desa pages (desa/style.css tokens), so every colour falls back
+   from one token set to the other. Grey interface, one teal accent, colour
+   only for data. Tables Bloomberg style, labels left, numbers right. */
+
+.tgr {
+  --r-bg: var(--panel, #1b1e22);
+  --r-sunk: var(--sunk, var(--tint, #16181b));
+  --r-text: var(--text, var(--ink, #d5d9de));
+  --r-hi: var(--text-hi, var(--ink-hi, #f1f3f5));
+  --r-dim: var(--dim, var(--muted, #a4abb4));
+  --r-faint: var(--faint, #8a919b);
+  --r-line: var(--line, var(--rule, #2b2f35));
+  --r-ctl: var(--line-ctl, var(--ctl, #6a727d));
+  --r-hover: var(--row-hover, var(--hover, #23272c));
+  --r-acc: var(--amber, var(--acc, #6fc3d3));
+  --r-acc-ink: var(--amber-ink, var(--acc-text, #93d4e1));
+  --r-acc-wash: var(--amber-wash, var(--acc-soft, rgba(111, 195, 211, 0.13)));
+  --r-warn: var(--warn, #e0a030);
+  --r-off: var(--empty-bar, #4a515a);
+  --r-sans: var(--sans, "Source Sans 3", -apple-system, "Segoe UI", Roboto, Arial, sans-serif);
+  --r-display: var(--display, "Lexend", "Source Sans 3", -apple-system, "Segoe UI", sans-serif);
+  --r-rad: var(--radius, 4px);
+  --r-rad-s: var(--radius-s, 2px);
+  container: tgr / inline-size;
+  color: var(--r-text);
+  background: var(--r-bg);
+  font-family: var(--r-sans);
+  font-size: 14.5px;
+  line-height: 1.45;
+  text-align: left;
+  box-sizing: border-box;
+}
+.tgr *, .tgr *::before, .tgr *::after { box-sizing: border-box; }
+
+/* ---------------------------------------------------------------- frame */
+.tgr[data-mode="sheet"] {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: min(640px, 100vw);
+  z-index: 1000;
+  display: flex; flex-direction: column;
+  border-left: 1px solid var(--r-line);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25);
+}
+.tgr[data-mode="sheet"] .tgr-scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
+.tgr[data-mode="inline"] { position: relative; border: 1px solid var(--r-line); border-radius: var(--r-rad); }
+.tgr[data-mode="inline"] .tgr-index { position: sticky; top: 0; }
+@media (max-width: 640px) {
+  .tgr[data-mode="sheet"] { width: 100vw; border-left: 0; box-shadow: none; }
+}
+
+.tgr-head {
+  flex: none;
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--r-line);
+}
+.tgr-titles { flex: 1 1 auto; min-width: 0; }
+.tgr-kind { margin: 0; color: var(--r-faint); font-size: 12.5px; }
+.tgr-kind:empty { display: none; }
+.tgr-title { margin: 0; font-family: var(--r-display); font-size: 19px; font-weight: 500; color: var(--r-hi); line-height: 1.25; overflow-wrap: anywhere; }
+.tgr-title:focus, .tgr-title:focus-visible { outline: none; }
+.tgr-sub { margin: 2px 0 0; color: var(--r-dim); font-size: 13px; overflow-wrap: anywhere; }
+.tgr-acts { display: flex; gap: 6px; flex: none; }
+
+/* buttons, own rules so the Desa pages need nothing else */
+.tgr .btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 32px; padding: 4px 12px;
+  font: 500 13.5px/1.2 var(--r-sans);
+  color: var(--r-text); background: var(--r-bg);
+  border: 1px solid var(--r-ctl); border-radius: var(--r-rad-s);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.tgr .btn:hover { background: var(--r-hover); color: var(--r-hi); }
+.tgr button:focus-visible, .tgr a:focus-visible { outline: 2px solid var(--r-acc); outline-offset: 2px; }
+
+/* --------------------------------------------------------- section index */
+.tgr-index {
+  flex: none;
+  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: thin;
+  padding: 6px 12px; background: var(--r-bg);
+  border-bottom: 1px solid var(--r-line);
+  z-index: 2;
+}
+.tgr-index button {
+  flex: none; min-height: 30px; padding: 4px 9px;
+  font: 500 12.5px/1.2 var(--r-sans); color: var(--r-dim);
+  background: none; border: 1px solid transparent; border-radius: var(--r-rad-s); cursor: pointer;
+}
+.tgr-index button:hover { color: var(--r-hi); background: var(--r-hover); }
+.tgr-index button[aria-current="true"] { color: var(--r-acc-ink); background: var(--r-acc-wash); border-color: var(--r-acc); }
+.tgr-index button[hidden] { display: none; }
+
+/* -------------------------------------------------------------- sections */
+.tgr-scroll { padding: 0 16px 32px; }
+.tgr-sec { padding: 16px 0 14px; border-bottom: 1px solid var(--r-line); scroll-margin-top: 48px; }
+.tgr-sec[hidden] { display: none; }
+.tgr-sec > h2 {
+  display: flex; align-items: baseline; gap: 8px;
+  margin: 0 0 10px; font-family: var(--r-display); font-size: 16px; font-weight: 500; color: var(--r-hi);
+}
+.tgr-n { color: var(--r-faint); font-size: 12.5px; font-variant-numeric: tabular-nums; min-width: 1.4em; }
+.tgr-body h3 { margin: 14px 0 6px; font-family: var(--r-sans); font-size: 13.5px; font-weight: 600; color: var(--r-hi); }
+.tgr-body > h3:first-child { margin-top: 0; }
+.tgr-body p { margin: 6px 0; }
+.tgr-say { color: var(--r-text); }
+.tgr-src, .tgr-cap { color: var(--r-faint); font-size: 12.5px; }
+.tgr-line { color: var(--r-dim); }
+.tgr-wait { color: var(--r-faint); font-size: 13px; }
+.tgr-fail { color: var(--r-dim); }
+.tgr-warn, .tgr-stale { color: var(--r-warn); font-size: 13px; }
+.tgr-retry { margin: 2px 0 6px; }
+.tgr-body a { color: var(--r-acc-ink); }
+
+/* label and value pairs */
+.tgr-kv { display: grid; grid-template-columns: fit-content(58%) minmax(0, 1fr); margin: 4px 0 6px; }
+.tgr-kv dt, .tgr-kv dd { margin: 0; padding: 4px 0; border-bottom: 1px solid var(--r-line); }
+.tgr-kv dt { color: var(--r-dim); padding-right: 12px; }
+.tgr-kv dd { text-align: right; color: var(--r-hi); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* tables */
+.tgr-tw { overflow-x: auto; }
+.tgr-t { width: 100%; border-collapse: collapse; margin: 4px 0 6px; font-variant-numeric: tabular-nums; }
+.tgr-t th, .tgr-t td { padding: 4px 6px; border-bottom: 1px solid var(--r-line); vertical-align: top; }
+.tgr-t thead th { font-weight: 500; font-size: 12.5px; color: var(--r-faint); text-align: left; white-space: nowrap; }
+.tgr-t th:first-child, .tgr-t td:first-child { padding-left: 0; }
+.tgr-t th:last-child, .tgr-t td:last-child { padding-right: 0; }
+.tgr-t tbody th { font-weight: 400; color: var(--r-dim); text-align: left; }
+.tgr-t .num { text-align: right; color: var(--r-hi); }
+.tgr-t .txt { text-align: left; color: var(--r-text); }
+.tgr-t thead th.num, .tgr-t thead th.txt { color: var(--r-faint); }
+.tgr-fc tbody tr:last-child th, .tgr-fc tbody tr:last-child td { font-weight: 600; }
+
+/* bar lists */
+.tgr-bars { list-style: none; margin: 4px 0 6px; padding: 0; }
+.tgr-bars li { display: grid; grid-template-columns: minmax(7em, 34%) 1fr auto; gap: 8px; align-items: center; padding: 3px 0; }
+.tgr-bl { color: var(--r-dim); font-size: 13.5px; }
+.tgr-bb { height: 10px; background: var(--r-sunk); border-radius: var(--r-rad-s); overflow: hidden; }
+.tgr-bb i { display: block; height: 100%; background: var(--r-dim); }
+.tgr-bv { color: var(--r-hi); font-variant-numeric: tabular-nums; text-align: right; font-size: 13.5px; white-space: nowrap; }
+
+/* summary */
+.tgr-sumtop { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.tgr-light { display: inline-flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--r-line); border-radius: var(--r-rad); background: var(--r-sunk); }
+.tgr-lamp { width: 16px; height: 16px; border-radius: 50%; background: var(--r-off); opacity: 0.45; }
+.tgr-lamp.l0.on { background: #35997a; opacity: 1; }
+.tgr-lamp.l1.on { background: #ffb000; opacity: 1; }
+.tgr-lamp.l2.on { background: #ff5a5f; opacity: 1; }
+.tgr-lvl { display: flex; flex-direction: column; }
+.tgr-lw { font-family: var(--r-display); font-size: 20px; font-weight: 500; color: var(--r-hi); }
+.tgr-ll { color: var(--r-dim); }
+.tgr-act { padding: 8px 10px; background: var(--r-sunk); border-left: 2px solid var(--r-acc); border-radius: var(--r-rad-s); }
+.tgr-acth { color: var(--r-hi); }
+
+/* charts */
+.tgr-chart { display: block; width: 100%; height: auto; margin: 4px 0; }
+.tgr-chart text { fill: var(--r-faint); font: 11px var(--r-sans); }
+.tgr-chart .grid { stroke: var(--r-line); stroke-width: 1; }
+.tgr-chart .y26 { fill: none; stroke: var(--r-acc); stroke-width: 2; }
+.tgr-chart .y25 { fill: none; stroke: var(--r-dim); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.tgr-chart .band { fill: var(--r-acc-wash); stroke: none; }
+.tgr-legend { font-size: 12.5px; color: var(--r-faint); display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.tgr-legend .it { white-space: nowrap; }
+.tgr-legend .k { display: inline-block; width: 14px; height: 8px; margin: 0 4px 0 0; vertical-align: middle; }
+.tgr-legend .k.y26 { background: var(--r-acc); height: 2px; }
+.tgr-legend .k.y25 { border-top: 2px dashed var(--r-dim); height: 0; }
+.tgr-legend .k.band { background: var(--r-acc-wash); }
+
+/* advice */
+.tgr-adv { margin: 0; padding-left: 1.3em; }
+.tgr-adv li { margin-bottom: 10px; }
+.tgr-adv li h3 { margin: 0 0 2px; }
+
+/* buttons row and read aloud */
+.tgr-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tgr-speak { padding: 8px 10px; background: var(--r-sunk); border-radius: var(--r-rad-s); }
+.tgr-status:empty { display: none; }
+
+/* ---------------------------------------------------------------- phones */
+@media (max-width: 640px) {
+  .tgr { font-size: 15px; }
+  .tgr-head { padding: 12px 12px 8px; }
+  .tgr-scroll { padding: 0 12px 40px; }
+  .tgr .btn, .tgr-index button { min-height: 44px; }
+  .tgr-bars li { grid-template-columns: minmax(6em, 40%) 1fr auto; }
+}
+
+/* wide tables turn into cards, each value beside its label, when the report
+   itself is narrow (a phone, or a narrow panel it is placed in) */
+@container tgr (max-width: 560px) {
+  .tgr-t thead th { white-space: normal; }
+  .tgr-t th, .tgr-t td { padding-left: 4px; padding-right: 4px; }
+  .tgr-crops thead, .tgr-market thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tgr-crops tr, .tgr-market tr { display: block; padding: 6px 0; border-bottom: 1px solid var(--r-line); }
+  .tgr-crops th, .tgr-crops td, .tgr-market th, .tgr-market td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 2px 0; }
+  .tgr-crops tbody th, .tgr-market tbody th { color: var(--r-hi); font-weight: 600; }
+  .tgr-crops td::before, .tgr-market td::before { content: attr(data-label); color: var(--r-dim); text-align: left; }
+  .tgr-crops td:empty, .tgr-market td:empty { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tgr * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+@media (forced-colors: active) {
+  .tgr-lamp.on { forced-color-adjust: none; }
+}
+
+/* ----------------------------------------------------------------- print */
+@media print {
+  @page { margin: 14mm; }
+  body.tgr-printing * { visibility: hidden; }
+  body.tgr-printing .tgr, body.tgr-printing .tgr * { visibility: visible; }
+  body.tgr-printing .tgr {
+    position: absolute !important; left: 0; top: 0; width: 100% !important; height: auto !important;
+    display: block !important; border: 0; box-shadow: none;
+    --r-bg: #fff; --r-sunk: #f4f5f7; --r-text: #222; --r-hi: #000; --r-dim: #444; --r-faint: #555; --r-line: #ccc; --r-acc: #0f6b7d; --r-acc-ink: #0c5868; --r-acc-wash: #e1f0f3;
+    color: #222; background: #fff;
+  }
+  body.tgr-printing .tgr-scroll { overflow: visible !important; padding: 0; }
+  body.tgr-printing .tgr-index, body.tgr-printing .tgr .btn, body.tgr-printing .tgr-btns, body.tgr-printing .tgr-acts { display: none !important; }
+  body.tgr-printing .tgr-sec { padding: 10px 0; }
+  body.tgr-printing .tgr-sec h2, body.tgr-printing .tgr-body h3 { break-after: avoid; }
+  body.tgr-printing .tgr-head { padding: 0 0 8px; }
+  body.tgr-printing .tgr-t, body.tgr-printing .tgr-kv { break-inside: avoid; }
+  body.tgr-printing .tgr-lamp, body.tgr-printing .tgr-bb i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

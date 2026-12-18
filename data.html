@@ -1,59 +1,262 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TailGuard data files</title>
-<style>
-  body { margin: 0; background: #f2f3f5; color: #1d232b; font: 14px/1.5 "Source Sans 3", system-ui, sans-serif; }
-  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
-  h1, h2 { font-family: Lexend, system-ui, sans-serif; font-weight: 600; }
-  h1 { font-size: 20px; margin: 4px 0 6px; } h2 { font-size: 15px; margin: 22px 0 6px; }
-  a { color: #0f6b7d; }
-  table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid #d5d9de; }
-  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #e3e6ea; }
-  th { background: #f4f5f7; font-weight: 600; font-size: 12px; color: #4a525c; }
-  code, pre { font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  pre { background: #fff; border: 1px solid #d5d9de; padding: 10px; overflow: auto; }
-  @media (prefers-color-scheme: dark) {
-    body { background: #0d0f12; color: #d7dce2; } table, pre { background: #15181c; border-color: #2a3038; }
-    th { background: #1a1e23; color: #a8b0ba; } th, td { border-color: #262b32; } a { color: #5fb3c4; }
-  }
-  .scroll { overflow-x: auto; } pre { overflow-x: auto; }
-</style>
+<meta name="description" content="The open files behind the TailGuard map, district counts and test results. Plain static files, no account and no key.">
+<meta name="theme-color" content="#1b1e22">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  /* The saved palette before the first paint, as the main site keeps it. */
+  try { var m = localStorage.getItem('tg-theme'); if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-theme', m); } catch (e) { /* private window */ }
+</script>
+<link href="styles.css?v=1218f" rel="stylesheet">
+<link href="theme.css?v=1218f" rel="stylesheet">
+<link href="ui.css?v=1218q1" rel="stylesheet">
+<link href="css/pages.css?v=1218x2" rel="stylesheet">
 </head>
-<body>
-<main>
-<p><a href="./">&larr; TailGuard</a></p>
-<h1>Data files (open, static, no key)</h1>
-<p>The map, district and test numbers on the site are read from these files. They are plain files on GitHub Pages with no account, no key and no rate limit beyond GitHub's. Base URL <code>https://macrowowowo.github.io/tailguard-terminal/</code></p>
+<body class="pg" data-scope="java">
 
-<div class="scroll"><table>
-<thead><tr><th>Path</th><th>What</th><th>Fields</th><th>Updated</th></tr></thead>
-<tbody>
-<tr><td><code>java/data/java.json</code></td><td>Model test results per region and cutoff</td><td><code>lead[]</code> (cutoff, model AUC <code>m</code>, best rule <code>r</code>, regions won), <code>regions[]</code> (tile, name, bbox, tested, <code>folds[]</code> per season), <code>later</code>, <code>chance</code> (band edges, stated vs observed)</td><td>When the model is re-run</td></tr>
-<tr><td><code>java/data/districts.json</code></td><td>Counts per kabupaten and kecamatan</td><td><code>cell_ha</code>, <code>kab</code>/<code>kec</code> map code to [name, lat, lon], <code>years[Y][level][code]</code> = [scored cells, top-fifth cells, shortfall seen, both, sum of chances]</td><td>When the model is re-run</td></tr>
-<tr><td><code>java/data/cells/index.json</code></td><td>Index of the cell files</td><td><code>step</code> (degrees per grid unit), <code>files[TILE_YEAR]</code> = {n, lat0, lon0, bbox, shortfall}, <code>chance.mean</code> per band</td><td>When the model is re-run</td></tr>
-<tr><td><code>java/data/cells/TILE_YEAR.bin</code></td><td>Every scored 80 m rice cell of one region and season</td><td>Binary, n &times; Uint16 lat steps, n &times; Uint16 lon steps, n &times; Uint8 code. lat = lat0 + step &times; value. Code bits 0&ndash;2 rank fifth, bit 3 shortfall seen, bits 4&ndash;6 chance band (0&ndash;4, 7 none)</td><td>When the model is re-run</td></tr>
-<tr><td><code>java/data/cells/TILE_YEAR.why</code>, <code>why.json</code></td><td>The model's own reasons per cell (LightGBM contributions, 30 June version)</td><td>Binary, same cell order, n bytes group (bits 0&ndash;2 raised most, 3&ndash;5 lowered most, 63 none), n bytes NDVI &times; 250, n bytes (LSWI + 0.5) &times; 250, 255 = no clear image. <code>why.json</code> holds region typical NDVI and LSWI</td><td>When the model is re-run</td></tr>
-<tr><td><code>java/data/admin/kab.geojson</code>, <code>kec.geojson</code></td><td>Kabupaten and kecamatan outlines</td><td>GeoJSON, Kemendagri 2025 via cahyadsn/wilayah_boundaries (MIT)</td><td>Fixed</td></tr>
-<tr><td><code>desa/data/live/oni.json</code></td><td>El Ni&ntilde;o index</td><td><code>{fetched_utc, source, latest: {season, year, anom}, series[]}</code>, NOAA CPC</td><td>Every 6 hours (GitHub Actions)</td></tr>
-<tr><td><code>desa/data/live/bmkg/KODE.json</code>, <code>status.json</code></td><td>BMKG 3-day forecast per village (the 32 study villages)</td><td><code>{fetched_utc, kode, source, response}</code> (raw BMKG answer)</td><td>Every 6 hours (GitHub Actions)</td></tr>
-<tr><td><code>data/model.json</code>, <code>data/fields.geojson</code></td><td>The 2023 Indramayu pilot (logistic model, 1,600 fields)</td><td>Scores, baselines, ablation, field points with risk and outcome</td><td>Fixed (2023 study)</td></tr>
-<tr><td><code>desa/data/fields.json</code>, <code>wilayah.json</code></td><td>Offline field-check tool data (2023 pilot)</td><td>See <code>docs/DATA-CONTRACTS.md</code></td><td>Fixed (2023 study)</td></tr>
-</tbody>
-</table></div>
+<!-- Same header as the main site. Every item is a link back to its route. -->
+<header id="statusbar">
+  <a class="brand" href="start.html">TailGuard</a>
+  <nav id="tabs" aria-label="Main menu" data-i18n-aria="nav.main">
+    <a class="tab" href="./#map" data-route="map" data-i18n="tab.java">Shortfall map</a>
+    <a class="tab" href="./#districts" data-route="districts" data-i18n="tab.jdist">Districts</a>
+    <a class="tab" href="desa/" data-i18n="tab.village">Desa</a>
+    <a class="tab" href="./#pilot" data-route="pilot" data-i18n="tab.pilot">Indramayu pilot (2023)</a>
+    <a class="tab" href="./#field" data-route="field" data-i18n="tab.jfield">My field</a>
+    <a class="tab" href="./#model" data-route="model" data-i18n="tab.jmodel">Model</a>
+    <a class="tab" href="./#evidence" data-route="evidence" data-i18n="tab.jevid">Evidence</a>
+    <a class="tab" href="data.html" aria-current="page" data-i18n="ui.data">Data</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="controls">
+    <button class="btn lang" id="lang-en" type="button" aria-pressed="true">EN</button>
+    <button class="btn lang" id="lang-id" type="button" aria-pressed="false">ID</button>
+    <span class="ctl-sep" aria-hidden="true"></span>
+    <button class="btn" id="theme-toggle" type="button" title="Switch between the dark and light palette" data-i18n-title="ui.themeToggle">Light</button>
+  </div>
+</header>
 
-<h2>Example, chance band of the cell nearest a point</h2>
+<main id="pg">
+  <div class="pg-head">
+    <p class="crumbs"><a href="./" data-t="crumb">TailGuard</a></p>
+    <h1 data-t="h1">Data files</h1>
+    <p class="lede" data-t="lede"></p>
+    <p class="lede"><span data-t="base"></span> <code>https://macrowowowo.github.io/tailguard-terminal/</code></p>
+  </div>
+
+  <section class="pg-box" id="dt-research" aria-labelledby="dt-research-h">
+    <div class="ph"><h2 id="dt-research-h" data-t="resH"></h2></div>
+    <div class="pg-body"><table class="pg-kv"><tbody id="dt-research-kv"></tbody></table></div>
+  </section>
+
+  <section class="pg-box" id="dt-files" aria-labelledby="dt-files-h">
+    <div class="ph"><h2 id="dt-files-h" data-t="filesH"></h2><p class="pg-src" data-t="filesSrc"></p></div>
+    <div class="pg-body"><div class="pg-scroll"><table class="pg-t pg-stack" id="dt-table">
+      <thead><tr id="dt-head"></tr></thead><tbody id="dt-rows"></tbody>
+    </table></div></div>
+  </section>
+
+  <section class="pg-box" id="dt-example" aria-labelledby="dt-example-h">
+    <div class="ph"><h2 id="dt-example-h" data-t="exH"></h2></div>
+    <div class="pg-body">
+      <p data-t="exP"></p>
 <pre>const base = 'https://macrowowowo.github.io/tailguard-terminal/java/data/cells/';
 const ix = await (await fetch(base + 'index.json')).json();
 const key = '48MZS_2026', m = ix.files[key];
 const buf = await (await fetch(base + key + '.bin')).arrayBuffer();
 const la = new Uint16Array(buf, 0, m.n), lo = new Uint16Array(buf, 2 * m.n, m.n), co = new Uint8Array(buf, 4 * m.n, m.n);
 // band = (co[i] >> 4) & 7; lat = m.lat0 + la[i] * ix.step; lon = m.lon0 + lo[i] * ix.step</pre>
+    </div>
+  </section>
 
-<h2>Licence and limits</h2>
-<p>Contains modified Copernicus Sentinel data (ESA). Boundaries MIT (cahyadsn/wilayah_boundaries). BMKG and NOAA data as published by them. The scores are a satellite estimate for 80 m cells, data to 30 June, tested on Java only. The Evidence tab has the test results and failures (Jember).</p>
+  <section class="pg-box" id="dt-licence" aria-labelledby="dt-licence-h">
+    <div class="ph"><h2 id="dt-licence-h" data-t="licH"></h2></div>
+    <div class="pg-body" id="dt-licence-body"></div>
+  </section>
 </main>
+
+<script src="i18n.js?v=1218p5"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const L = () => (typeof LANG === 'string' && LANG === 'id' ? 'id' : 'en');
+  const c = (s) => `<code>${s}</code>`;
+  /* A path may break after a slash, never inside a name. */
+  const cp = (s) => `<code>${s.replace(/\//g, '/<wbr>')}</code>`;
+  const a = (href, s) => `<a href="${href}">${s}</a>`;
+
+  /* Every row of the file table. Path and field names are code and stay as they are. */
+  const UPD = {
+    rerun: { en: 'When the model is re-run', id: 'Saat model dijalankan ulang' },
+    fixed: { en: 'Fixed', id: 'Tetap' },
+    six: { en: 'Every 6 hours (GitHub Actions)', id: 'Tiap 6 jam (GitHub Actions)' },
+    pilot: { en: 'Fixed (2023 study)', id: 'Tetap (studi 2023)' },
+    check: { en: 'When field checks are added', id: 'Saat cek lapangan ditambahkan' },
+    sealed: { en: 'Sealed 17 Dec 2026, never changed', id: 'Disegel 17 Des 2026, tidak pernah diubah' },
+  };
+  const FILES = [
+    { p: cp('java/data/java.json'), u: 'rerun',
+      en: ['Model test results per region and cutoff', `${c('lead[]')} (cutoff, model AUC ${c('m')}, best rule ${c('r')}, regions won), ${c('regions[]')} (tile, name, bbox, tested, ${c('folds[]')} per season), ${c('later')}, ${c('chance')} (band edges, stated vs observed)`],
+      id: ['Hasil uji model per wilayah dan tanggal data', `${c('lead[]')} (tanggal data, AUC model ${c('m')}, aturan terbaik ${c('r')}, wilayah yang dimenangkan), ${c('regions[]')} (petak, nama, bbox, diuji, ${c('folds[]')} per musim), ${c('later')}, ${c('chance')} (batas kelas peluang, dinyatakan dan teramati)`] },
+    { p: cp('java/data/districts.json'), u: 'rerun',
+      en: ['Counts per kabupaten and kecamatan', `${c('cell_ha')}, ${c('kab')} and ${c('kec')} map code to [name, lat, lon], ${c('years[Y][level][code]')} = [scored cells, top-fifth cells, shortfall seen, both, sum of chances]`],
+      id: ['Hitungan per kabupaten dan kecamatan', `${c('cell_ha')}, ${c('kab')} dan ${c('kec')} memetakan kode ke [nama, lintang, bujur], ${c('years[Y][level][code]')} = [sel dinilai, sel seperlima teratas, kurang tanam terlihat, keduanya, jumlah peluang]`] },
+    { p: cp('java/data/cells/index.json'), u: 'rerun',
+      en: ['Index of the cell files', `${c('step')} (degrees per grid unit), ${c('files[TILE_YEAR]')} = {n, lat0, lon0, bbox, shortfall}, ${c('chance.mean')} per band`],
+      id: ['Indeks berkas sel', `${c('step')} (derajat per satuan grid), ${c('files[TILE_YEAR]')} = {n, lat0, lon0, bbox, shortfall}, ${c('chance.mean')} per kelas`] },
+    { p: cp('java/data/cells/TILE_YEAR.bin'), u: 'rerun',
+      en: ['Every scored 80 m rice cell of one region and season', 'Binary, n &times; Uint16 lat steps, n &times; Uint16 lon steps, n &times; Uint8 code. lat = lat0 + step &times; value. Code bits 0&ndash;2 rank fifth, bit 3 shortfall seen, bits 4&ndash;6 chance band (0&ndash;4, 7 none)'],
+      id: ['Setiap sel sawah 80 m yang dinilai untuk satu wilayah dan musim', 'Biner, n &times; Uint16 langkah lintang, n &times; Uint16 langkah bujur, n &times; Uint8 kode. lintang = lat0 + step &times; nilai. Bit kode 0&ndash;2 seperlima peringkat, bit 3 kurang tanam terlihat, bit 4&ndash;6 kelas peluang (0&ndash;4, 7 tidak ada)'] },
+    { p: `${cp('java/data/cells/TILE_YEAR.why')}, ${cp('why.json')}`, u: 'rerun',
+      en: ['The model\'s own reasons per cell (LightGBM contributions, 30 June version)', `Binary, same cell order, n bytes group (bits 0&ndash;2 raised most, 3&ndash;5 lowered most, 63 none), n bytes NDVI &times; 250, n bytes (LSWI + 0.5) &times; 250, 255 = no clear image. ${c('why.json')} holds region typical NDVI and LSWI`],
+      id: ['Alasan model sendiri per sel (kontribusi LightGBM, versi 30 Juni)', `Biner, urutan sel sama, n byte kelompok (bit 0&ndash;2 paling menaikkan, 3&ndash;5 paling menurunkan, 63 tidak ada), n byte NDVI &times; 250, n byte (LSWI + 0,5) &times; 250, 255 = tidak ada citra jernih. ${c('why.json')} memuat NDVI dan LSWI khas wilayah`] },
+    { p: `${cp('java/data/overview.json')}, ${cp('overview_YEAR.bin')}`, u: 'rerun',
+      en: ['Squares of about 2 km for the wide map view, summed from the cell files', `${c('step')}, ${c('lat0')}, ${c('lon0')}, ${c('years')}. Binary, n &times; Uint16 lat index, n &times; Uint16 lon index, n &times; Uint8 code (same bits as the cells), n &times; Uint8 region, n &times; Uint8 scored cells. Built by ${c('tools/build_overview.py')}`],
+      id: ['Kotak sekitar 2 km untuk peta luas, dijumlah dari berkas sel', `${c('step')}, ${c('lat0')}, ${c('lon0')}, ${c('years')}. Biner, n &times; Uint16 indeks lintang, n &times; Uint16 indeks bujur, n &times; Uint8 kode (bit sama dengan sel), n &times; Uint8 wilayah, n &times; Uint8 sel dinilai. Dibuat oleh ${c('tools/build_overview.py')}`] },
+    { p: `${cp('java/data/admin/kab.geojson')}, ${cp('kec.geojson')}`, u: 'fixed',
+      en: ['Kabupaten and kecamatan outlines', 'GeoJSON, Kemendagri 2025 via cahyadsn/wilayah_boundaries (MIT)'],
+      id: ['Batas kabupaten dan kecamatan', 'GeoJSON, Kemendagri 2025 lewat cahyadsn/wilayah_boundaries (MIT)'] },
+    { p: cp('desa/data/live/oni.json'), u: 'six',
+      en: ['El Ni&ntilde;o index', `${c('{fetched_utc, source, latest: {season, year, anom}, series[]}')}, NOAA CPC`],
+      id: ['Indeks El Ni&ntilde;o', `${c('{fetched_utc, source, latest: {season, year, anom}, series[]}')}, NOAA CPC`] },
+    { p: `${cp('desa/data/live/bmkg/KODE.json')}, ${cp('status.json')}`, u: 'six',
+      en: ['BMKG 3-day forecast per village (the 32 study villages)', `${c('{fetched_utc, kode, source, response}')} (raw BMKG answer)`],
+      id: ['Prakiraan BMKG 3 hari per desa (32 desa studi)', `${c('{fetched_utc, kode, source, response}')} (jawaban mentah BMKG)`] },
+    { p: `${cp('data/model.json')}, ${cp('data/fields.geojson')}`, u: 'pilot',
+      en: ['The 2023 Indramayu pilot (logistic model, 1,600 fields)', 'Scores, baselines, ablation, field points with risk and outcome'],
+      id: ['Uji coba Indramayu 2023 (model logistik, 1.600 petak)', 'Skor, pembanding, ablasi, titik petak dengan risiko dan hasil'] },
+    { p: `${cp('desa/data/fields.json')}, ${cp('wilayah.json')}`, u: 'pilot',
+      en: ['Offline field-check tool data (2023 pilot)', `See ${a('docs/DATA-CONTRACTS.md', c('docs/DATA-CONTRACTS.md'))}`],
+      id: ['Data alat cek lapangan luring (uji coba 2023)', `Lihat ${a('docs/DATA-CONTRACTS.md', c('docs/DATA-CONTRACTS.md'))}`] },
+    { p: `${cp('java/data/series/TILE_YEAR/K.bin')}, ${cp('index.json')}`, u: 'rerun',
+      en: ['Monthly greenness and wetness of every cell, 2025 and 2026', `Median NDVI and LSWI of the clear Sentinel-2 looks in each month, in the order of ${c('cells/TILE_2026.bin')}, in blocks of ${c('chunk')} cells. Each block is 24 planes of m bytes (NDVI January to December, then LSWI), NDVI &times; 250, (LSWI + 0.5) &times; 250, 255 = no clear look. Built by ${c('tools/build_series.py')} and ${c('tools/chunk_series.py')}`],
+      id: ['Kehijauan dan kebasahan bulanan setiap sel, 2025 dan 2026', `Median NDVI dan LSWI dari citra Sentinel-2 yang jernih tiap bulan, urutan ${c('cells/TILE_2026.bin')}, dalam blok ${c('chunk')} sel. Tiap blok 24 bidang m byte (NDVI Januari sampai Desember, lalu LSWI), NDVI &times; 250, (LSWI + 0,5) &times; 250, 255 = tidak ada citra jernih. Dibuat oleh ${c('tools/build_series.py')} dan ${c('tools/chunk_series.py')}`] },
+    { p: `${cp('desa/data/villages/index.json')}, ${cp('KAB.json')}`, u: 'rerun',
+      en: ['Every village of Java with its scored rice cells', `25,271 villages (Kemendagri codes via cahyadsn/wilayah, MIT). ${c('index.json')} rows [code, name, flags], one ${c('KAB.json')} per kabupaten with outline, cells, chance per version, top fifth share, shortfall seen 2023 and 2026, places to check. Built by ${c('tools/build_villages.py')}`],
+      id: ['Setiap desa di Jawa dengan sel sawah yang dinilai', `25.271 desa (kode Kemendagri lewat cahyadsn/wilayah, MIT). ${c('index.json')} baris [kode, nama, tanda], satu ${c('KAB.json')} per kabupaten berisi batas, sel, peluang per versi, bagian seperlima teratas, kurang tanam terlihat 2023 dan 2026, tempat dicek. Dibuat oleh ${c('tools/build_villages.py')}`] },
+    { p: cp('data/live/prices.json'), u: 'six',
+      en: ['Official rice and grain prices per province, when the source answers', `Badan Pangan Panel Harga and Bank Indonesia PIHPS only, each with its date. The area report leaves Market out when the file has no official price under 14 days old`],
+      id: ['Harga resmi gabah dan beras per provinsi, bila sumbernya menjawab', `Hanya Panel Harga Badan Pangan dan PIHPS Bank Indonesia, masing-masing dengan tanggalnya. Laporan area tidak menampilkan Pasar bila berkas tidak berisi harga resmi yang berumur kurang dari 14 hari`] },
+    { p: `${a('docs/ground-truth/checks.csv', cp('docs/ground-truth/checks.csv'))}, ${a('docs/ground-truth/schema.json', cp('schema.json'))}`, u: 'check',
+      en: ['Open ground-truth data, one row per field check, CC BY 4.0. Empty until the first field check', `16 columns, no names or ID numbers, location rounded to about 110 m. Meaning of every column in ${c('schema.json')} and on ${a('groundtruth.html', 'the ground-truth page')}`],
+      id: ['Data cek lapangan terbuka, satu baris per cek, CC BY 4.0. Kosong sampai cek lapangan pertama', `16 kolom, tanpa nama atau nomor identitas, lokasi dibulatkan sekitar 110 m. Arti setiap kolom di ${c('schema.json')} dan di ${a('groundtruth.html', 'halaman data cek lapangan')}`] },
+    { p: `${a('docs/seal-2027/SEAL.txt', cp('docs/seal-2027/SEAL.txt'))}, ${a('docs/seal-2027/PROTOCOL.md', cp('PROTOCOL.md'))}`, u: 'sealed',
+      en: ['The sealed forecast for 2027, its rules and the fingerprints of its code', `SHA-256 of each sealed file. Check them on ${a('reproduce.html#rp-seal', 'Reproduce our results')}`],
+      id: ['Prakiraan 2027 yang disegel, aturannya dan sidik jari kodenya', `SHA-256 tiap berkas yang disegel. Periksa di ${a('reproduce.html#rp-seal', 'Ulangi hasil kami')}`] },
+  ];
+  /* Shown only once the 1 June cell files are published (index.json lists chance_0601). */
+  const ROW_0601 = { p: `${cp('java/data/cells/TILE_YEAR_0601.bin')}, ${cp('.why')}`, u: 'rerun',
+    en: ['The 1 June version of the cells, data to 1 June', `Same layout as the 30 June files. Keys ${c('TILE_YEAR_0601')} in ${c('index.json')}, with its own ${c('chance_0601')} block. Also ${c('why_0601.json')}, ${c('chance_0601.json')} (stated against seen, words only groups), ${c('districts_0601.json')}, ${c('overview_0601.json')} and ${c('overview_YEAR_0601.bin')}. How it was rebuilt, in ${c('docs/data-0601.md')}`],
+    id: ['Versi 1 Juni dari sel, data sampai 1 Juni', `Susunan sama dengan berkas 30 Juni. Kunci ${c('TILE_YEAR_0601')} di ${c('index.json')}, dengan blok ${c('chance_0601')} sendiri. Juga ${c('why_0601.json')}, ${c('chance_0601.json')} (dinyatakan dibanding teramati, kelompok hanya kata), ${c('districts_0601.json')}, ${c('overview_0601.json')} dan ${c('overview_YEAR_0601.bin')}. Cara dibangun ulang, di ${c('docs/data-0601.md')}`] };
+
+  const S = {
+    en: {
+      title: 'TailGuard data files', crumb: 'TailGuard', h1: 'Data files',
+      lede: 'Open, static, no key. The map, district and test numbers on the site are read from these files. They are plain files on GitHub Pages with no account, no key and no rate limit beyond GitHub\'s.',
+      base: 'Base URL',
+      resH: 'For researchers',
+      res: [
+        ['reproduce.html', 'Reproduce our results', 'Fixed test rules, code fingerprints, the published results, the limits and the steps to run the test again'],
+        ['groundtruth.html', 'Open ground-truth data', 'Field checks from the ground, open under CC BY 4.0. 0 checks so far, the first is planned for early January 2027'],
+        ['docs/ground-truth/', 'Ground-truth files', 'checks.csv, schema.json and README.md'],
+        ['docs/seal-2027/', 'Sealed 2027 forecast', 'SEAL.txt and PROTOCOL.md, sealed 17 Dec 2026'],
+      ],
+      filesH: 'Files', filesSrc: 'This repository, served by GitHub Pages',
+      cols: ['Path', 'What', 'Fields', 'Updated'],
+      exH: 'Example, chance band of the cell nearest a point',
+      exP: 'In a browser or Node 18, with nothing to install.',
+      licH: 'Licence and limits',
+      lic: 'Contains modified Copernicus Sentinel data (ESA). Boundaries MIT (cahyadsn/wilayah_boundaries). BMKG and NOAA data as published by them. The ground-truth data is CC BY 4.0.',
+      lim: 'The scores are a satellite estimate for 80 m cells, {data}, tested on Java only. The Evidence tab has the test results and failures (Jember).',
+      d0630: 'data to 30 June', dBoth: 'data to 1 June or to 30 June as labelled on the map',
+      ev: 'Evidence',
+    },
+    id: {
+      title: 'Berkas data TailGuard', crumb: 'TailGuard', h1: 'Berkas data',
+      lede: 'Terbuka, statis, tanpa kunci. Angka peta, kabupaten dan uji di situs ini dibaca dari berkas-berkas ini. Berkasnya biasa saja di GitHub Pages, tanpa akun, tanpa kunci dan tanpa batas akses selain batas GitHub.',
+      base: 'URL dasar',
+      resH: 'Untuk peneliti',
+      res: [
+        ['reproduce.html', 'Ulangi hasil kami', 'Aturan uji yang dikunci, sidik jari kode, hasil yang diterbitkan, batasnya dan langkah untuk menjalankan uji lagi'],
+        ['groundtruth.html', 'Data cek lapangan terbuka', 'Cek dari lapangan, terbuka dengan CC BY 4.0. 0 cek sejauh ini, yang pertama direncanakan awal Januari 2027'],
+        ['docs/ground-truth/', 'Berkas cek lapangan', 'checks.csv, schema.json dan README.md'],
+        ['docs/seal-2027/', 'Prakiraan 2027 yang disegel', 'SEAL.txt dan PROTOCOL.md, disegel 17 Des 2026'],
+      ],
+      filesH: 'Berkas', filesSrc: 'Repositori ini, disajikan oleh GitHub Pages',
+      cols: ['Lokasi', 'Isi', 'Kolom', 'Diperbarui'],
+      exH: 'Contoh, kelas peluang sel terdekat dari satu titik',
+      exP: 'Di peramban atau Node 18, tanpa memasang apa pun.',
+      licH: 'Lisensi dan batas',
+      lic: 'Memuat data Copernicus Sentinel yang diolah (ESA). Batas wilayah MIT (cahyadsn/wilayah_boundaries). Data BMKG dan NOAA sebagaimana diterbitkan mereka. Data cek lapangan berlisensi CC BY 4.0.',
+      lim: 'Skor adalah perkiraan satelit untuk sel 80 m, {data}, diuji hanya di Jawa. Tab Bukti memuat hasil uji dan kegagalannya (Jember).',
+      d0630: 'data sampai 30 Juni', dBoth: 'data sampai 1 Juni atau 30 Juni sesuai label di peta',
+      ev: 'Bukti',
+    },
+  };
+  const T = (k) => { const s = S[L()][k]; return s == null ? S.en[k] : s; };
+
+  let HAS_0601 = false;
+
+  function applyPage() {
+    document.title = T('title');
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T(el.getAttribute('data-t')); });
+    $('dt-research-kv').innerHTML = T('res').map((r) => `<tr><th scope="row"><a href="${r[0]}">${esc(r[1])}</a></th><td>${esc(r[2])}</td></tr>`).join('');
+    const cols = T('cols');
+    $('dt-head').innerHTML = cols.map((h) => `<th scope="col">${esc(h)}</th>`).join('');
+    const rows = HAS_0601 ? FILES.slice(0, 5).concat([ROW_0601], FILES.slice(5)) : FILES;
+    $('dt-rows').innerHTML = rows.map((f) => {
+      const x = f[L()];
+      return `<tr><td>${f.p}</td><td data-h="${esc(cols[1])}">${x[0]}</td><td data-h="${esc(cols[2])}">${x[1]}</td><td class="dim" data-h="${esc(cols[3])}">${esc(UPD[f.u][L()])}</td></tr>`;
+    }).join('');
+    $('dt-licence-body').innerHTML = `<p>${esc(T('lic'))}</p><p>${esc(T('lim').replace('{data}', T(HAS_0601 ? 'dBoth' : 'd0630')))}</p><ul class="pg-links"><li><a href="./#evidence">${esc(T('ev'))}</a></li></ul>`;
+  }
+
+  /* ---- header: language, palette and the menu edge cue, as on the main site */
+  function setTheme(mode) {
+    const root = document.documentElement;
+    if (mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    try { localStorage.setItem('tg-theme', mode); } catch (e) { /* private window */ }
+    themeLabel();
+  }
+  function isDark() {
+    const at = document.documentElement.getAttribute('data-theme');
+    return at === 'dark' || (!at && !window.matchMedia('(prefers-color-scheme: light)').matches);
+  }
+  function themeLabel() {
+    const b = $('theme-toggle'); if (!b) return;
+    b.textContent = t(isDark() ? 'ui.toLight' : 'ui.toDark');
+    b.dataset.dark = String(isDark());
+  }
+  function menuCue() {
+    const nav = $('tabs'); if (!nav) return;
+    const more = nav.scrollWidth - nav.clientWidth > 2;
+    nav.dataset.moreLeft = String(more && nav.scrollLeft > 2);
+    nav.dataset.moreRight = String(more && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+  }
+
+  ['en', 'id'].forEach((l) => $('lang-' + l).addEventListener('click', () => setLang(l, () => { themeLabel(); applyPage(); })));
+  $('theme-toggle').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));
+  $('tabs').addEventListener('scroll', menuCue, { passive: true });
+  window.addEventListener('resize', menuCue);
+
+  document.documentElement.lang = LANG;
+  applyStaticText();
+  themeLabel();
+  applyPage();
+  menuCue();
+  fetch('java/data/cells/index.json').then((r) => (r.ok ? r.json() : null)).then((ix) => {
+    if (ix && ix.chance_0601 && Object.keys(ix.files || {}).some((k) => /_0601$/.test(k))) { HAS_0601 = true; applyPage(); }
+  }).catch(() => {});
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+})();
+</script>
 </body>
 </html>

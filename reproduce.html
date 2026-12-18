@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reproduce our results, TailGuard</title>
+<meta name="description" content="How to check the TailGuard Java test. Fixed test rules, code fingerprints, the published results, the limits and the steps to run it again.">
+<meta name="theme-color" content="#1b1e22">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  /* The saved palette before the first paint, as the main site keeps it. */
+  try { var m = localStorage.getItem('tg-theme'); if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-theme', m); } catch (e) { /* private window */ }
+</script>
+<link href="styles.css?v=1218f" rel="stylesheet">
+<link href="theme.css?v=1218f" rel="stylesheet">
+<link href="ui.css?v=1218q1" rel="stylesheet">
+<link href="css/pages.css?v=1218x2" rel="stylesheet">
+</head>
+<body class="pg" data-scope="java">
+
+<!-- Same header as the main site. Every item is a link back to its route. -->
+<header id="statusbar">
+  <a class="brand" href="start.html">TailGuard</a>
+  <nav id="tabs" aria-label="Main menu" data-i18n-aria="nav.main">
+    <a class="tab" href="./#map" data-route="map" data-i18n="tab.java">Shortfall map</a>
+    <a class="tab" href="./#districts" data-route="districts" data-i18n="tab.jdist">Districts</a>
+    <a class="tab" href="desa/" data-i18n="tab.village">Desa</a>
+    <a class="tab" href="./#pilot" data-route="pilot" data-i18n="tab.pilot">Indramayu pilot (2023)</a>
+    <a class="tab" href="./#field" data-route="field" data-i18n="tab.jfield">My field</a>
+    <a class="tab" href="./#model" data-route="model" data-i18n="tab.jmodel">Model</a>
+    <a class="tab" href="./#evidence" data-route="evidence" data-i18n="tab.jevid">Evidence</a>
+    <a class="tab" href="data.html" aria-current="page" data-i18n="ui.data">Data</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="controls">
+    <button class="btn lang" id="lang-en" type="button" aria-pressed="true">EN</button>
+    <button class="btn lang" id="lang-id" type="button" aria-pressed="false">ID</button>
+    <span class="ctl-sep" aria-hidden="true"></span>
+    <button class="btn" id="theme-toggle" type="button" title="Switch between the dark and light palette" data-i18n-title="ui.themeToggle">Light</button>
+  </div>
+</header>
+
+<main id="pg">
+  <div class="pg-head">
+    <p class="crumbs"><a href="data.html" data-t="crumb">Data files</a></p>
+    <h1 data-t="h1">Reproduce our results</h1>
+    <p class="lede" data-t="lede"></p>
+  </div>
+
+  <section class="pg-box" id="rp-glance" aria-labelledby="rp-glance-h">
+    <div class="ph"><h2 id="rp-glance-h" data-t="glanceH"></h2><p class="pg-src" data-t="glanceSrc"></p></div>
+    <div class="pg-body"><table class="pg-kv"><tbody id="rp-glance-kv"></tbody></table></div>
+  </section>
+
+  <section class="pg-box" id="rp-results" aria-labelledby="rp-results-h">
+    <div class="ph"><h2 id="rp-results-h" data-t="resH"></h2><p class="pg-src" data-t="resSrc"></p></div>
+    <div class="pg-body" id="rp-results-body"><p class="pg-empty" data-t="loading"></p></div>
+  </section>
+
+  <div class="pg-cols">
+    <section class="pg-box" id="rp-rules" aria-labelledby="rp-rules-h">
+      <div class="ph"><h2 id="rp-rules-h" data-t="rulesH"></h2><p class="pg-src" data-t="rulesSrc"></p></div>
+      <div class="pg-body"><table class="pg-kv"><tbody id="rp-rules-kv"></tbody></table></div>
+    </section>
+    <section class="pg-box" id="rp-limits" aria-labelledby="rp-limits-h">
+      <div class="ph"><h2 id="rp-limits-h" data-t="limH"></h2><p class="pg-src" data-t="limSrc"></p></div>
+      <div class="pg-body"><table class="pg-kv"><tbody id="rp-limits-kv"></tbody></table></div>
+    </section>
+  </div>
+
+  <section class="pg-box" id="rp-code" aria-labelledby="rp-code-h">
+    <div class="ph"><h2 id="rp-code-h" data-t="codeH"></h2><p class="pg-src" data-t="codeSrc"></p></div>
+    <div class="pg-body" id="rp-code-body"></div>
+  </section>
+
+  <section class="pg-box" id="rp-seal" aria-labelledby="rp-seal-h">
+    <div class="ph"><h2 id="rp-seal-h" data-t="sealH"></h2><p class="pg-src" data-t="sealSrc"></p></div>
+    <div class="pg-body">
+      <table class="pg-kv"><tbody id="rp-seal-kv"></tbody></table>
+      <div class="pg-row">
+        <button class="btn" id="rp-check" type="button" data-t="check"></button>
+        <a href="docs/seal-2027/SEAL.txt">SEAL.txt</a>
+        <a href="docs/seal-2027/PROTOCOL.md">PROTOCOL.md</a>
+      </div>
+      <div id="rp-check-out" class="pg-out" role="status" aria-live="polite"></div>
+      <pre>sha256sum SEAL.txt PROTOCOL.md</pre>
+    </div>
+  </section>
+
+  <section class="pg-box" id="rp-rerun" aria-labelledby="rp-rerun-h">
+    <div class="ph"><h2 id="rp-rerun-h" data-t="runH"></h2><p class="pg-src" data-t="runSrc"></p></div>
+    <div class="pg-body" id="rp-rerun-body"></div>
+  </section>
+</main>
+
+<script src="i18n.js?v=1218p5"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const L = () => (typeof LANG === 'string' && LANG === 'id' ? 'id' : 'en');
+  const REPO = 'https://github.com/macrowowowo/tailguard-terminal';
+  const SITE = 'https://macrowowowo.github.io/tailguard-terminal/';
+
+  /* Fingerprints as recorded in RUNLOG.md (16 Dec 2026) and SEAL.txt (17 Dec 2026). */
+  const FILES = [
+    ['PRESPEC.md', 'deb8e720b0427c5a244644a195627707d63758a3cb4190170103d1c832b00591', 'both', 'fPrespec'],
+    ['run_java.py', '51f9cff905194497f58090ae29b9f68261319c25d97802f4122ad2c9537501e8', 'both', 'fRun'],
+    ['make_outputs.py', '31eb13792bf9e3541cac8c807c1ddc5e7e6a3b899769ecfa645b66a2cea7f03b', 'runlog', 'fMake'],
+    ['test_units.py', '03accf709e74c317111ed356b2ed23d70793afec5599729b612daf979eb69a47', 'runlog', 'fUnits'],
+    ['test_alignment.py', '674ab644dbf08a60ef805e50ac7f16d2c6d62ab1f9277737be5ceab847e659ec', 'runlog', 'fAlign'],
+    ['fetch_s2.py', '248ce17bba4a6d9f94b074ac22d2525db52861494b9130812d2e3918707d6242', 'seal', 'fFetch'],
+    ['fetch_s2_javawide.py', '5824801de275ba174bd75b01782a1f12099979962d8c42ecb4fa2dad74ebabad', 'seal', 'fFetchW'],
+    ['score_all.py', '1773d32243716c2303909bd3c66ce83179b058c4fbfbfa0a317f33f32fdac64b', 'seal', 'fScore'],
+    ['calibrate.py', '3523bd4b7cb7f74101943e0c358119a92f5b456387502c4cc4dd09b464485412', 'seal', 'fCal'],
+    ['CHANCE_RULES.md', '454e8f9cefeee82f88b5dcf8156caf254f03f97e3a3e004e2245c97bba1dfede', 'seal', 'fChance'],
+    ['PROTOCOL.md', '172de47405dec4d85cd9d180defe8847eba217f0fc1282c1a78afd1dea52a22a', 'seal', 'fProto'],
+  ];
+  const SEAL_SHA = '775fa2633eed73472c99decfac335a98cafe866e6823f1404a25518d1cd31a78';
+  const CHECK = [['docs/seal-2027/SEAL.txt', 'SEAL.txt', SEAL_SHA], ['docs/seal-2027/PROTOCOL.md', 'PROTOCOL.md', FILES[10][1]]];
+
+  const S = {
+    en: {
+      title: 'Reproduce our results, TailGuard', crumb: 'Data files', h1: 'Reproduce our results',
+      lede: 'What anyone needs to check the Java test numbers on this site. The rules fixed before the test, the code and its fingerprints, the published results, the limits and the steps to run it again.',
+      loading: 'Reading the results file', loadFail: 'The results file did not load. The same numbers are in java/data/java.json.',
+      glanceH: 'At a glance', glanceSrc: 'RUNLOG.md, PRESPEC.md, docs/seal-2027',
+      glance: [
+        ['Test rules fixed', '16 Dec 2026, 18:14 UTC, before any Java label was computed'],
+        ['Runs of the test', '1, after one dry run on shuffled labels that scored about 0.50'],
+        ['Analysis code', 'Not in this public repository yet. Available from the team on request'],
+        ['Website and map code', 'Public, in the repository linked below'],
+        ['Satellite data', 'Sentinel-2 L2A from the public AWS bucket sentinel-cogs. No account or key'],
+        ['Sealed 2027 forecast', 'Code and rules sealed 17 Dec 2026. See the section below'],
+      ],
+      repo: 'Repository',
+      resH: 'Published results', resSrc: 'java/data/java.json, the file the map reads. Report of 16 Dec 2026, later check of 17 Dec 2026',
+      resCols: ['Test', 'Data to', 'Model AUC', 'Best single rule', 'Difference', '95% range of the difference', 'Regions ahead'],
+      tTest: 'Ten-region test', tLater: 'Later check, {n} of {t} more tiles', cut0601: '1 June', cut0630: '30 June', of: '{a} of {b}', to: '{a} to {b}',
+      resNote: 'AUC 1 means a perfect ranking and 0.5 means guessing. The best single rule is the one number, such as the driest surface, that ranked best on the training regions. The 95% range is over regions.',
+      modelRange: 'Model AUC, ten-region test, 95% range over regions', modelRangeV: '{c} {a} to {b}',
+      verdH: 'Verdicts, in the words fixed before the run',
+      verd: [
+        ['Skill at 30 June', 'Ranks well in unseen places and years'],
+        ['Value over the best single rule', 'The learned model adds value. The low end of its range only just clears zero'],
+        ['Earliest forecast date that reaches the pass mark', '1 June'],
+      ],
+      laterRead: 'Reading of the later check', laterReadV: 'The 1 June result holds on the rest of Java. The 30 June margin does not, its range includes zero',
+      regH: 'Per region, mean AUC over its seasons',
+      regCols: ['Region', 'Tile', '1 June model', '1 June rule', '30 June model', '30 June rule'],
+      regTest: 'Ten-region test', regLater: 'Later check, same rules, not part of the fixed test',
+      regNone: 'Too few shortfall cells in every season to test', regNote: 'Shaded, the model scored below the best single rule. Jember fails at both dates, below the 0.5 of a guess at 1 June and below the rule at 30 June.',
+      rulesH: 'Fixed test rules', rulesSrc: 'PRESPEC.md, frozen 16 Dec 2026. REPLICATION.md for the later check',
+      rules: [
+        ['Question', 'Using only Sentinel-2 images up to 30 June, can a model rank 80 m rice cells by their chance of a dry-season planting shortfall, in a place and a year it never trained on, better than the best single-number rule?'],
+        ['Places and seasons', '10 Sentinel-2 tiles across Java. Dry seasons 2019, 2023 and 2026. 2022 and 2025 are the reference years'],
+        ['Label', 'A cell has a shortfall when its highest greenness (NDVI) from 1 July to 30 November is below 60% of its usual value, the mean of 2022 and 2025. Made from satellite images only'],
+        ['Cells that count', 'Rice-like cells, flooded for planting at least once in 2022 or 2025, with at least 5 clear images from July to November and no gap over 45 days, that carried a crop in both reference years. Cells over 20% built-up or water are left out'],
+        ['Inputs', 'Only Sentinel-2 images dated from 1 March up to the cutoff, plus elevation and land cover. Rainfall is not an input'],
+        ['Cutoff dates', 'Forecasts at 1 June, 15 June and 30 June, the main one. 15 July to 31 August are marked as nowcasts, since the season has started'],
+        ['How a region is scored', 'The model is trained only on other regions in other years. Every training cell within 20 km of the scored region is removed'],
+        ['Area never scored', 'Where the project started, 107.8 to 108.8 E and 6.2 to 6.9 S. Used for training only'],
+        ['Model', 'LightGBM with fixed settings and no tuning. 300 trees, depth 4, 15 leaves, learning rate 0.05, seed 20261216'],
+        ['Opponent', 'The best single-number rule, picked on the training regions only, then used unchanged'],
+        ['Score', 'AUC per region and season, then the mean over regions with a 95% range over regions'],
+        ['Pass marks', 'Skill when the mean AUC is at least 0.70 and the low end of its range at least 0.60. Adds value when the model leads the rule by at least 0.02, the low end of that range is above zero, and it leads in at least 2 of 3 regions and in every season'],
+        ['Runs', 'One dry run on shuffled labels to find bugs, then one real run. The code fingerprint was the same before both'],
+        ['Later check', '18 more tiles, seasons 2023 and 2026, same code and rules. Its rules were written on 17 Dec 2026 at 03:18 UTC, before any of its results were read'],
+      ],
+      limH: 'Limits', limSrc: 'REPORT.md, radar RESULT.md of 17 Dec 2026, PRESPEC.md',
+      lim: [
+        ['Label', 'Made from satellite images only. No field check yet. The first is planned for the Tasikmalaya visit, early January 2027'],
+        ['Radar cross-check', 'Failed the pass mark set before the radar data was read. Sentinel-1, dry season 2023. In Tasikmalaya planting was seen in 34.5% of normal cells and 19.8% of shortfall cells, a gap of 14.7 points where 15 was needed, AUC 0.62 where 0.70 was needed. In Jember the gap was 1.1 points, AUC 0.495. Radar is a second sensor, not ground truth'],
+        ['Jember', 'The model fails there. At 30 June it scored 0.507 against 0.575 for the best single rule, and at 1 June 0.464, below the 0.5 of a guess. Only 2023 could be tested, the one season with enough shortfall cells (109)'],
+        ['What the label counts', '84% of labelled shortfalls are fields with no July to November crop seen, most of them after an early crop. 16% were planted, then lost'],
+        ['Normal year', 'On a normal-year label, 2025 against 2022, the model scores 0.83, as in the drought years. So it finds dry-season non-cropping in general, not drought damage'],
+        ['30 June margin', 'Small. The model leads the rule by 0.033 and the low end of the range is 0.001. In the later check the 30 June range includes zero'],
+        ['Clouds', 'In 10 of 30 region-seasons, fewer clear images alone predicts the label with AUC above 0.60, so those labels are partly cloud-affected'],
+        ['Few independent places', '10 regions and 3 seasons in the fixed test. The 20 km buffer does not fully separate very large irrigation schemes'],
+        ['Not an official decision', 'Satellite estimates for 80 m cells, not decisions on crop failure (puso), insurance or land status'],
+      ],
+      codeH: 'Where the code is, and its fingerprints', codeSrc: 'RUNLOG.md of 16 Dec 2026, SEAL.txt of 17 Dec 2026',
+      codeP: 'The analysis code is in the team\'s project files. It is not in this public repository yet, and is available from the team on request. Check every file you receive against its SHA-256 fingerprint below. One changed character gives a different fingerprint.',
+      codeCols: ['File', 'What it does', 'SHA-256', 'Recorded in'],
+      recBoth: 'RUNLOG.md and SEAL.txt', recRunlog: 'RUNLOG.md', recSeal: 'SEAL.txt',
+      fPrespec: 'The fixed test rules', fRun: 'Labels, features, model, folds and scores. Same fingerprint before the dry run and the real run',
+      fMake: 'Tables and figures of the report, at the real run', fUnits: 'Unit tests, including the check that no image after the cutoff is used',
+      fAlign: 'Checks that rows, labels and features line up', fFetch: 'Sentinel-2 download for the ten test tiles',
+      fFetchW: 'The same download for the 18 more tiles', fScore: 'Scores the 18 more tiles with the same rules',
+      fCal: 'Turns a model score into a chance in 100', fChance: 'Rules for the chance view, written before any chance was computed',
+      fProto: 'Rules of the sealed 2027 forecast',
+      pubH: 'Public code in this repository', pubCols: ['Path', 'What it does'],
+      pub: [
+        ['tools/build_java_map.py', 'Packs the scored cells, districts and test results into the map files in java/data'],
+        ['tools/build_why.py', 'Writes the model\'s main reasons per cell, the .why files'],
+        ['tools/build_overview.py', 'Builds the squares of about 2 km for the wide map view'],
+        ['analysis/validate.py', 'Compares satellite labels with field checks, ready for the first field check'],
+        ['docs/seal-2027/', 'Protocol and fingerprints of the sealed 2027 forecast'],
+      ],
+      sealH: 'Sealed forecast for 2027', sealSrc: 'docs/seal-2027/PROTOCOL.md and SEAL.txt',
+      seal: [
+        ['Sealed on', '17 Dec 2026'],
+        ['Fingerprint of SEAL.txt', '{sha}', 'This one number fixes all eight sealed files and their fingerprints'],
+        ['Model', 'The 1 June version, trained once on all 10 tested tiles and the seasons 2019, 2023 and 2026, with the fixed settings. No tuning'],
+        ['Area', 'All 28 Java tiles on the live map, the same cells as the map'],
+        ['Input', 'Sentinel-2 images dated on or before 1 June 2027. Download starts 2 June 2027'],
+        ['Published', 'A CSV with every cell\'s chance and rank and its own SHA-256, on or before 10 June 2027, before any July to November 2027 outcome exists'],
+        ['Pass mark', 'Mean AUC over the 10 tested tiles above the best single rule and above 0.60. Reported in full whatever happens'],
+        ['Honest limit', '2027 may be a normal year with little shortfall. Then the AUC can be unstable, and the report will say so'],
+      ],
+      check: 'Check the fingerprints now', checking: 'Checking',
+      chkOk: '{f} matches the sealed fingerprint', chkBad: '{f} does not match. Fingerprint here {h}', chkErr: '{f} could not be read',
+      chkNo: 'This browser cannot compute SHA-256 on this page. Use the command below.',
+      runH: 'How to run it again', runSrc: 'DATA.md section 8, RUNLOG.md, the headers of the scripts',
+      runP: 'Python 3 on a computer with 4 cores and 15 GB of memory. Our download took about 74 minutes and the model fitting about an hour.',
+      steps: [
+        ['Get the code', 'Ask the team for the analysis folder, then check each file against the fingerprints above.'],
+        ['Fetch the images', 'Sentinel-2 L2A from the public AWS bucket, ESA WorldCover and the Copernicus DEM. No account or key. The bucket is live, so a scene reprocessed after 16 Dec 2026 can move a number slightly.'],
+        ['Run the test', 'Folder paths are set at the top of each script (BASE in run_java.py). Point them at your folder first. The dry run uses shuffled labels and should score about 0.50 everywhere.'],
+        ['Compare', 'Compare your results.json with the numbers on this page, which come from java/data/java.json. The two lines below are what our run printed.'],
+        ['Later check and chance view', 'Optional. Fetch the 18 more tiles with fetch_s2_javawide.py for 2022, 2023, 2025 and 2026, then score them and fit the chance curves.'],
+        ['Rebuild the map files', 'From this repository, with the cell tables of the steps above.'],
+      ],
+    },
+    id: {
+      title: 'Ulangi hasil kami, TailGuard', crumb: 'Berkas data', h1: 'Ulangi hasil kami',
+      lede: 'Yang dibutuhkan siapa pun untuk memeriksa angka uji Jawa di situs ini. Aturan yang dikunci sebelum uji, kode dan sidik jarinya, hasil yang diterbitkan, batasnya, dan langkah untuk menjalankannya lagi.',
+      loading: 'Membaca berkas hasil', loadFail: 'Berkas hasil tidak termuat. Angka yang sama ada di java/data/java.json.',
+      glanceH: 'Ringkas', glanceSrc: 'RUNLOG.md, PRESPEC.md, docs/seal-2027',
+      glance: [
+        ['Aturan uji dikunci', '16 Des 2026, pukul 18.14 UTC, sebelum label Jawa mana pun dihitung'],
+        ['Jumlah jalan uji', '1, setelah satu uji coba dengan label diacak yang bernilai sekitar 0,50'],
+        ['Kode analisis', 'Belum ada di repositori publik ini. Tersedia dari tim bila diminta'],
+        ['Kode situs dan peta', 'Publik, di repositori yang ditautkan di bawah'],
+        ['Data satelit', 'Sentinel-2 L2A dari bucket AWS publik sentinel-cogs. Tanpa akun atau kunci'],
+        ['Prakiraan 2027 yang disegel', 'Kode dan aturan disegel 17 Des 2026. Lihat bagian di bawah'],
+      ],
+      repo: 'Repositori',
+      resH: 'Hasil yang diterbitkan', resSrc: 'java/data/java.json, berkas yang dibaca peta. Laporan 16 Des 2026, cek lanjutan 17 Des 2026',
+      resCols: ['Uji', 'Data sampai', 'AUC model', 'Aturan tunggal terbaik', 'Selisih', 'Rentang 95% selisih', 'Wilayah unggul'],
+      tTest: 'Uji 10 wilayah', tLater: 'Cek lanjutan, {n} dari {t} petak tambahan', cut0601: '1 Juni', cut0630: '30 Juni', of: '{a} dari {b}', to: '{a} sampai {b}',
+      resNote: 'AUC 1 berarti urutan sempurna dan 0,5 berarti menebak. Aturan tunggal terbaik adalah satu angka, misalnya permukaan paling kering, yang mengurutkan paling baik di wilayah latih. Rentang 95% dihitung antar wilayah.',
+      modelRange: 'AUC model, uji 10 wilayah, rentang 95% antar wilayah', modelRangeV: '{c} {a} sampai {b}',
+      verdH: 'Putusan, dengan kata yang dikunci sebelum uji',
+      verd: [
+        ['Kemampuan pada 30 Juni', 'Mengurutkan dengan baik di tempat dan tahun yang belum pernah dilihat'],
+        ['Nilai tambah atas aturan tunggal terbaik', 'Model yang dilatih memberi nilai tambah. Ujung bawah rentangnya hanya sedikit di atas nol'],
+        ['Tanggal prakiraan paling awal yang lolos batas', '1 Juni'],
+      ],
+      laterRead: 'Arti cek lanjutan', laterReadV: 'Hasil 1 Juni bertahan di bagian Jawa lainnya. Keunggulan 30 Juni tidak, rentangnya mencakup nol',
+      regH: 'Per wilayah, rata-rata AUC atas musimnya',
+      regCols: ['Wilayah', 'Petak', 'Model 1 Juni', 'Aturan 1 Juni', 'Model 30 Juni', 'Aturan 30 Juni'],
+      regTest: 'Uji 10 wilayah', regLater: 'Cek lanjutan, aturan sama, bukan bagian dari uji yang dikunci',
+      regNone: 'Sel kurang tanam terlalu sedikit di setiap musim untuk diuji', regNote: 'Yang diarsir, model bernilai di bawah aturan tunggal terbaik. Jember gagal di kedua tanggal, di bawah 0,5 (setara menebak) pada 1 Juni dan di bawah aturan pada 30 Juni.',
+      rulesH: 'Aturan uji yang dikunci', rulesSrc: 'PRESPEC.md, dikunci 16 Des 2026. REPLICATION.md untuk cek lanjutan',
+      rules: [
+        ['Pertanyaan', 'Hanya dengan citra Sentinel-2 sampai 30 Juni, dapatkah model mengurutkan sel sawah 80 m menurut peluang kurang tanam musim kemarau, di tempat dan tahun yang tidak pernah dipakai untuk melatihnya, lebih baik dari aturan satu angka terbaik?'],
+        ['Tempat dan musim', '10 petak Sentinel-2 di seluruh Jawa. Kemarau 2019, 2023 dan 2026. 2022 dan 2025 sebagai tahun acuan'],
+        ['Label', 'Sel dianggap kurang tanam bila kehijauan tertingginya (NDVI) dari 1 Juli sampai 30 November di bawah 60% dari nilai biasanya, yaitu rata-rata 2022 dan 2025. Dibuat dari citra satelit saja'],
+        ['Sel yang dihitung', 'Sel mirip sawah yang pernah digenangi untuk tanam setidaknya sekali pada 2022 atau 2025, dengan minimal 5 citra jernih Juli sampai November tanpa jeda lebih dari 45 hari, dan ditanami pada kedua tahun acuan. Sel dengan bangunan atau air lebih dari 20% tidak dipakai'],
+        ['Masukan', 'Hanya citra Sentinel-2 bertanggal 1 Maret sampai batas data, ditambah ketinggian dan tutupan lahan. Curah hujan bukan masukan'],
+        ['Batas data', 'Prakiraan pada 1 Juni, 15 Juni dan 30 Juni, yang utama. 15 Juli sampai 31 Agustus ditandai sebagai pemantauan, karena musim sudah berjalan'],
+        ['Cara menilai wilayah', 'Model hanya dilatih dengan wilayah lain pada tahun lain. Semua sel latih dalam 20 km dari wilayah yang dinilai dibuang'],
+        ['Wilayah yang tidak dinilai', 'Tempat proyek dimulai, 107,8 sampai 108,8 BT dan 6,2 sampai 6,9 LS. Hanya dipakai untuk melatih'],
+        ['Model', 'LightGBM dengan pengaturan tetap tanpa penyetelan. 300 pohon, kedalaman 4, 15 daun, laju belajar 0,05, seed 20261216'],
+        ['Pembanding', 'Aturan satu angka terbaik, dipilih hanya dari wilayah latih, lalu dipakai tanpa diubah'],
+        ['Skor', 'AUC per wilayah dan musim, lalu rata-rata atas wilayah dengan rentang 95% antar wilayah'],
+        ['Batas lulus', 'Mampu bila rata-rata AUC minimal 0,70 dan ujung bawah rentangnya minimal 0,60. Memberi nilai tambah bila model unggul atas aturan minimal 0,02, ujung bawah rentang itu di atas nol, dan unggul di minimal 2 dari 3 wilayah serta di setiap musim'],
+        ['Jumlah jalan', 'Satu uji coba dengan label diacak untuk mencari galat, lalu satu jalan sungguhan. Sidik jari kode sama sebelum keduanya'],
+        ['Cek lanjutan', '18 petak tambahan, musim 2023 dan 2026, kode dan aturan sama. Aturannya ditulis 17 Des 2026 pukul 03.18 UTC, sebelum hasilnya dibaca'],
+      ],
+      limH: 'Batas', limSrc: 'REPORT.md, RESULT.md radar 17 Des 2026, PRESPEC.md',
+      lim: [
+        ['Label', 'Dibuat dari citra satelit saja. Belum ada cek lapangan. Yang pertama direncanakan saat kunjungan ke Tasikmalaya, awal Januari 2027'],
+        ['Cek silang radar', 'Tidak lolos batas yang ditetapkan sebelum data radar dibaca. Sentinel-1, kemarau 2023. Di Tasikmalaya tanam terlihat di 34,5% sel normal dan 19,8% sel kurang tanam, selisih 14,7 poin padahal butuh 15, AUC 0,62 padahal butuh 0,70. Di Jember selisihnya 1,1 poin, AUC 0,495. Radar adalah sensor kedua, bukan kebenaran lapangan'],
+        ['Jember', 'Model gagal di sana. Pada 30 Juni nilainya 0,507 dibanding 0,575 untuk aturan tunggal terbaik, dan pada 1 Juni 0,464, di bawah 0,5 (setara menebak). Hanya 2023 yang bisa diuji, satu-satunya musim dengan sel kurang tanam yang cukup (109)'],
+        ['Yang dihitung label', '84% kurang tanam yang berlabel adalah sawah tanpa tanaman Juli sampai November, kebanyakan setelah tanam lebih awal. 16% sempat ditanam, lalu gagal'],
+        ['Tahun normal', 'Pada label tahun normal, 2025 dibanding 2022, model bernilai 0,83, sama seperti tahun kering. Jadi model menemukan sawah yang tidak ditanami saat kemarau secara umum, bukan kerusakan akibat kekeringan'],
+        ['Keunggulan 30 Juni', 'Kecil. Model unggul 0,033 atas aturan dan ujung bawah rentangnya 0,001. Pada cek lanjutan rentang 30 Juni mencakup nol'],
+        ['Awan', 'Di 10 dari 30 wilayah-musim, jumlah citra jernih saja sudah memprediksi label dengan AUC di atas 0,60, jadi label di sana sebagian dipengaruhi awan'],
+        ['Tempat yang benar-benar terpisah sedikit', '10 wilayah dan 3 musim dalam uji yang dikunci. Jarak 20 km tidak sepenuhnya memisahkan daerah irigasi yang sangat besar'],
+        ['Bukan keputusan resmi', 'Perkiraan satelit untuk sel 80 m, bukan keputusan soal puso, asuransi atau status lahan'],
+      ],
+      codeH: 'Letak kode dan sidik jarinya', codeSrc: 'RUNLOG.md 16 Des 2026, SEAL.txt 17 Des 2026',
+      codeP: 'Kode analisis ada di berkas proyek tim. Kode ini belum ada di repositori publik ini, dan tersedia dari tim bila diminta. Periksa setiap berkas yang Anda terima dengan sidik jari SHA-256 di bawah. Satu karakter yang berubah menghasilkan sidik jari yang lain.',
+      codeCols: ['Berkas', 'Fungsinya', 'SHA-256', 'Dicatat di'],
+      recBoth: 'RUNLOG.md dan SEAL.txt', recRunlog: 'RUNLOG.md', recSeal: 'SEAL.txt',
+      fPrespec: 'Aturan uji yang dikunci', fRun: 'Label, fitur, model, lipatan uji dan skor. Sidik jari sama sebelum uji coba dan jalan sungguhan',
+      fMake: 'Tabel dan gambar laporan, saat jalan sungguhan', fUnits: 'Uji unit, termasuk cek bahwa tidak ada citra setelah batas data yang dipakai',
+      fAlign: 'Cek bahwa baris, label dan fitur saling cocok', fFetch: 'Pengunduhan Sentinel-2 untuk 10 petak uji',
+      fFetchW: 'Pengunduhan yang sama untuk 18 petak tambahan', fScore: 'Menilai 18 petak tambahan dengan aturan yang sama',
+      fCal: 'Mengubah skor model menjadi peluang per 100', fChance: 'Aturan tampilan peluang, ditulis sebelum peluang mana pun dihitung',
+      fProto: 'Aturan prakiraan 2027 yang disegel',
+      pubH: 'Kode publik di repositori ini', pubCols: ['Lokasi', 'Fungsinya'],
+      pub: [
+        ['tools/build_java_map.py', 'Mengemas sel yang dinilai, kabupaten dan hasil uji ke berkas peta di java/data'],
+        ['tools/build_why.py', 'Menulis alasan utama model per sel, berkas .why'],
+        ['tools/build_overview.py', 'Membuat kotak sekitar 2 km untuk tampilan peta luas'],
+        ['analysis/validate.py', 'Membandingkan label satelit dengan cek lapangan, siap untuk cek lapangan pertama'],
+        ['docs/seal-2027/', 'Protokol dan sidik jari prakiraan 2027 yang disegel'],
+      ],
+      sealH: 'Prakiraan 2027 yang disegel', sealSrc: 'docs/seal-2027/PROTOCOL.md dan SEAL.txt',
+      seal: [
+        ['Disegel pada', '17 Des 2026'],
+        ['Sidik jari SEAL.txt', '{sha}', 'Satu angka ini mengunci kedelapan berkas yang disegel beserta sidik jarinya'],
+        ['Model', 'Versi 1 Juni, dilatih sekali dengan 10 petak uji dan musim 2019, 2023 dan 2026, dengan pengaturan tetap. Tanpa penyetelan'],
+        ['Wilayah', 'Ke-28 petak Jawa di peta, sel yang sama dengan peta'],
+        ['Masukan', 'Citra Sentinel-2 bertanggal sampai 1 Juni 2027. Pengunduhan mulai 2 Juni 2027'],
+        ['Diterbitkan', 'CSV berisi peluang dan peringkat tiap sel dengan SHA-256 sendiri, paling lambat 10 Juni 2027, sebelum hasil Juli sampai November 2027 ada'],
+        ['Batas lulus', 'Rata-rata AUC di 10 petak uji di atas aturan tunggal terbaik dan di atas 0,60. Dilaporkan lengkap apa pun hasilnya'],
+        ['Batas yang jujur', '2027 bisa jadi tahun normal dengan sedikit kurang tanam. Maka AUC bisa tidak stabil, dan laporan akan menyebutnya'],
+      ],
+      check: 'Periksa sidik jari sekarang', checking: 'Memeriksa',
+      chkOk: '{f} cocok dengan sidik jari yang disegel', chkBad: '{f} tidak cocok. Sidik jari di sini {h}', chkErr: '{f} tidak dapat dibaca',
+      chkNo: 'Peramban ini tidak dapat menghitung SHA-256 di halaman ini. Pakai perintah di bawah.',
+      runH: 'Cara menjalankan ulang', runSrc: 'DATA.md bagian 8, RUNLOG.md, kepala tiap skrip',
+      runP: 'Python 3 di komputer dengan 4 inti dan memori 15 GB. Pengunduhan kami sekitar 74 menit dan pelatihan model sekitar satu jam.',
+      steps: [
+        ['Ambil kode', 'Minta folder analisis kepada tim, lalu periksa tiap berkas dengan sidik jari di atas.'],
+        ['Unduh citra', 'Sentinel-2 L2A dari bucket AWS publik, ESA WorldCover dan Copernicus DEM. Tanpa akun atau kunci. Bucket ini terus diperbarui, jadi citra yang diproses ulang setelah 16 Des 2026 bisa sedikit menggeser angka.'],
+        ['Jalankan uji', 'Lokasi folder diatur di bagian atas tiap skrip (BASE di run_java.py). Arahkan dulu ke folder Anda. Uji coba memakai label diacak dan seharusnya bernilai sekitar 0,50 di mana pun.'],
+        ['Bandingkan', 'Bandingkan results.json Anda dengan angka di halaman ini, yang berasal dari java/data/java.json. Dua baris di bawah adalah keluaran jalan kami.'],
+        ['Cek lanjutan dan tampilan peluang', 'Pilihan. Unduh 18 petak tambahan dengan fetch_s2_javawide.py untuk 2022, 2023, 2025 dan 2026, lalu nilai dan buat kurva peluangnya.'],
+        ['Bangun ulang berkas peta', 'Dari repositori ini, dengan tabel sel dari langkah di atas.'],
+      ],
+    },
+  };
+  const T = (k, v) => {
+    let s = S[L()][k];
+    if (s == null) s = S.en[k];
+    if (s == null) return k;
+    if (typeof s === 'string' && v) s = s.replace(/\{(\w+)\}/g, (m, x) => (v[x] != null ? v[x] : m));
+    return s;
+  };
+  /* Numbers as the main site writes them, decimal comma in Indonesian, a real minus sign. */
+  const num = (v, d) => {
+    if (typeof v !== 'number' || !isFinite(v)) return '\u2013';
+    const s = Math.abs(v).toFixed(d == null ? 3 : d);
+    return (v < 0 ? '\u2212' : '') + (L() === 'id' ? s.replace('.', ',') : s);
+  };
+  const sgn = (v, d) => (typeof v === 'number' && v > 0 ? '+' : '') + num(v, d);
+  const kv = (rows) => rows.map((r) => `<tr><th scope="row">${esc(r[0])}</th><td>${r[1]}${r[2] ? `<span class="sub">${esc(r[2])}</span>` : ''}</td></tr>`).join('');
+  const kvText = (rows) => kv(rows.map((r) => [r[0], esc(r[1]), r[2]]));
+
+  let JAVA = null, JAVA_FAILED = false;
+
+  function renderGlance() {
+    const rows = T('glance').map((r) => [r[0], esc(r[1])]);
+    rows.push([T('repo'), `<a href="${REPO}">github.com/macrowowowo/tailguard-terminal</a>`]);
+    $('rp-glance-kv').innerHTML = kv(rows);
+  }
+
+  function renderResults() {
+    const box = $('rp-results-body');
+    if (!JAVA) { box.innerHTML = `<p class="pg-empty">${esc(T(JAVA_FAILED ? 'loadFail' : 'loading'))}</p>`; return; }
+    const lead = (c) => (JAVA.lead || []).find((x) => x.cut === c) || null;
+    const later = JAVA.later && JAVA.later.cut ? JAVA.later : null;
+    const cutName = (c) => T('cut' + c);
+    const row = (name, c, r) => (r ? `<tr><td>${esc(name)}</td><td>${esc(cutName(c))}</td><td class="num">${num(r.m)}</td><td class="num">${num(r.r)}</td>
+      <td class="num">${sgn(r.d)}</td><td class="num">${esc(T('to', { a: sgn(r.dlb), b: sgn(r.dub) }))}</td><td class="num">${esc(T('of', { a: r.won, b: r.T }))}</td></tr>` : '');
+    const body = ['0601', '0630'].map((c) => row(T('tTest'), c, lead(c))).join('')
+      + (later ? ['0601', '0630'].map((c) => row(T('tLater', { n: later.cut[c].T, t: later.tiles }), c, later.cut[c])).join('') : '');
+    const mr = ['0601', '0630'].map((c) => { const r = lead(c); return r ? T('modelRangeV', { c: cutName(c), a: num(r.lb), b: num(r.ub) }) : ''; }).filter(Boolean).join(', ');
+    const cols = T('resCols');
+    box.innerHTML = `<div class="pg-scroll"><table class="pg-t" id="rp-res">
+        <thead><tr>${cols.map((c, i) => `<th scope="col"${i > 1 ? ' class="num"' : ''}>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${body}</tbody></table></div>
+      <p class="quiet">${esc(T('resNote'))}</p>
+      <table class="pg-kv"><tbody>${kvText([[T('modelRange'), mr]].concat(later ? [[T('laterRead'), T('laterReadV')]] : []))}</tbody></table>
+      <h3>${esc(T('verdH'))}</h3>
+      <table class="pg-kv"><tbody>${kvText(T('verd'))}</tbody></table>
+      <h3>${esc(T('regH'))}</h3>
+      ${regionTable()}
+      <p class="quiet">${esc(T('regNote'))}</p>`;
+  }
+
+  function regionTable() {
+    const regs = JAVA.regions || [];
+    const cols = T('regCols');
+    const cell = (c, k, other) => {
+      const v = c && c[k];
+      const below = k === 'm' && c && typeof c.m === 'number' && typeof c.r === 'number' && c.m < c.r;
+      return `<td class="num${below ? ' below' : ''}"${below ? ' data-below="1"' : ''}>${num(v)}</td>`;
+    };
+    const rowOf = (r) => {
+      const a = r.cut && r.cut['0601'], b = r.cut && r.cut['0630'];
+      const flag = (a && a.m < a.r) || (b && b.m < b.r);
+      if (!a && !b) return `<tr><td>${esc(r.short || r.tile)}</td><td>${esc(r.tile)}</td><td class="wide" colspan="4">${esc(T('regNone'))}</td></tr>`;
+      return `<tr${flag ? ' class="flagrow"' : ''}><td>${esc(r.short || r.tile)}</td><td>${esc(r.tile)}</td>${cell(a, 'm')}<td class="num dim">${num(a && a.r)}</td>${cell(b, 'm')}<td class="num dim">${num(b && b.r)}</td></tr>`;
+    };
+    const tested = regs.filter((r) => r.tested), later = regs.filter((r) => !r.tested);
+    return `<div class="pg-scroll"><table class="pg-t" id="rp-reg">
+      <thead><tr>${cols.map((c, i) => `<th scope="col"${i > 1 ? ' class="num"' : ''}>${esc(c)}</th>`).join('')}</tr></thead>
+      <tbody><tr class="grp"><td colspan="6">${esc(T('regTest'))}</td></tr>${tested.map(rowOf).join('')}
+      ${later.length ? `<tr class="grp"><td colspan="6">${esc(T('regLater'))}</td></tr>${later.map(rowOf).join('')}` : ''}</tbody></table></div>`;
+  }
+
+  function renderCode() {
+    const cols = T('codeCols');
+    const rec = { both: T('recBoth'), runlog: T('recRunlog'), seal: T('recSeal') };
+    const pubCols = T('pubCols');
+    $('rp-code-body').innerHTML = `<p>${esc(T('codeP'))}</p>
+      <div class="pg-scroll"><table class="pg-t pg-stack" id="rp-hashes">
+        <thead><tr>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${FILES.map((f) => `<tr><td><code>${esc(f[0])}</code></td><td>${esc(T(f[3]))}</td><td class="hash" data-h="${esc(cols[2])}">${f[1]}</td><td class="dim" data-h="${esc(cols[3])}">${esc(rec[f[2]])}</td></tr>`).join('')}</tbody>
+      </table></div>
+      <h3>${esc(T('pubH'))}</h3>
+      <div class="pg-scroll"><table class="pg-t">
+        <thead><tr>${pubCols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody>${T('pub').map((p) => `<tr><td><a href="${REPO}/blob/main/${esc(p[0])}"><code>${esc(p[0])}</code></a></td><td>${esc(p[1])}</td></tr>`).join('')}</tbody>
+      </table></div>`;
+    /* A folder is a tree, not a blob. */
+    $('rp-code-body').querySelectorAll('a[href$="/"]').forEach((a) => { a.href = a.href.replace('/blob/main/', '/tree/main/'); });
+  }
+
+  function renderSeal() {
+    $('rp-seal-kv').innerHTML = kv(T('seal').map((r) => [r[0], r[1] === '{sha}' ? `<span class="hash-inline"><code>${SEAL_SHA}</code></span>` : esc(r[1]), r[2]]));
+  }
+
+  function renderRerun() {
+    const st = T('steps');
+    const pre = [
+      'sha256sum PRESPEC.md run_java.py make_outputs.py test_units.py test_alignment.py fetch_s2.py',
+      'pip install numpy scipy pandas rasterio pyproj affine requests lightgbm scikit-learn\n'
+        + 'for T in 48MZT 48MZS 48MYU 49MBN 49MDN 49MEM 49MFN 49LGL 49MCM 48MXU; do\n'
+        + '  for Y in 2019 2022 2023 2025 2026; do python3 fetch_s2.py $T $Y; done\n'
+        + 'done\n'
+        + 'python3 fetch_s2.py manifest',
+      'python3 run_java.py features\n'
+        + 'python3 run_java.py fit --mode dry\n'
+        + 'python3 run_java.py fit --mode real\n'
+        + 'python3 run_java.py post --mode real\n'
+        + 'python3 make_outputs.py --mode real',
+      'python3 - <<\'EOF\'\n'
+        + 'import json\n'
+        + 'lead = json.load(open(\'results.json\'))[\'lead\']\n'
+        + 'for c in (\'0601\', \'0630\'):\n'
+        + '    g = lead[c][\'gbm_vs_bstar\']\n'
+        + '    print(c, round(g[\'M\'][\'mean\'], 3), round(g[\'C\'][\'mean\'], 3), round(g[\'D\'][\'mean\'], 3), g[\'tiles_won\'])\n'
+        + 'EOF\n'
+        + '# 0601 0.733 0.606 0.127 10\n'
+        + '# 0630 0.825 0.792 0.033 9\n\n'
+        + 'curl -s ' + SITE + 'java/data/java.json \\\n'
+        + '  | python3 -c "import json, sys\n'
+        + 'for x in json.load(sys.stdin)[\'lead\']: print(x[\'cut\'], x[\'m\'], x[\'r\'], x[\'d\'], x[\'won\'])"',
+      'TILES="48MWT 48MWU 48MXS 48MXT 48MYS 48MYT 48MZU 49LFL 49LHL 49MBM 49MCN 49MDM 49MEN 49MFM 49MGM 49MGN 49MHM 49MHN"\n'
+        + 'for T in $TILES; do\n'
+        + '  for Y in 2022 2023 2025 2026; do python3 fetch_s2_javawide.py $T $Y; done\n'
+        + 'done\n'
+        + 'python3 score_all.py $TILES\n'
+        + 'python3 calibrate.py',
+      'python3 tools/build_java_map.py --test TEST_CELLS --later LATER_OUT --admin ADMIN \\\n'
+        + '  --json java/data/java.json --out java/data --chance curves.json\n'
+        + 'python3 tools/build_overview.py --data java/data',
+    ];
+    $('rp-rerun-body').innerHTML = `<p>${esc(T('runP'))}</p><ol class="pg-steps">${st.map((s, i) => `<li><span class="st">${esc(s[0])}</span>
+      <p>${esc(s[1])}</p><pre>${esc(pre[i])}</pre></li>`).join('')}</ol>`;
+  }
+
+  async function sha256(url) {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error(String(r.status));
+    const d = await crypto.subtle.digest('SHA-256', await r.arrayBuffer());
+    return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function checkNow() {
+    const out = $('rp-check-out');
+    if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) { out.textContent = T('chkNo'); return; }
+    out.textContent = T('checking');
+    const lines = [];
+    for (const [url, name, want] of CHECK) {
+      try {
+        const h = await sha256(url);
+        lines.push(h === want ? `<p class="ok">${esc(T('chkOk', { f: name }))}</p>` : `<p>${esc(T('chkBad', { f: name, h }))}</p>`);
+      } catch (e) { lines.push(`<p>${esc(T('chkErr', { f: name }))}</p>`); }
+    }
+    out.innerHTML = lines.join('');
+    out.dataset.done = '1';
+  }
+
+  function applyPage() {
+    document.title = T('title');
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T(el.getAttribute('data-t')); });
+    renderGlance(); renderResults(); renderCode(); renderSeal(); renderRerun();
+    $('rp-rules-kv').innerHTML = kvText(T('rules'));
+    $('rp-limits-kv').innerHTML = kvText(T('lim'));
+    const out = $('rp-check-out'); if (out && out.dataset.done) checkNow();
+  }
+
+  /* ---- header: language, palette and the menu edge cue, as on the main site */
+  function setTheme(mode) {
+    const root = document.documentElement;
+    if (mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    try { localStorage.setItem('tg-theme', mode); } catch (e) { /* private window */ }
+    themeLabel();
+  }
+  function isDark() {
+    const a = document.documentElement.getAttribute('data-theme');
+    return a === 'dark' || (!a && !window.matchMedia('(prefers-color-scheme: light)').matches);
+  }
+  function themeLabel() {
+    const b = $('theme-toggle'); if (!b) return;
+    b.textContent = t(isDark() ? 'ui.toLight' : 'ui.toDark');
+    b.dataset.dark = String(isDark());
+  }
+  function menuCue() {
+    const nav = $('tabs'); if (!nav) return;
+    const more = nav.scrollWidth - nav.clientWidth > 2;
+    nav.dataset.moreLeft = String(more && nav.scrollLeft > 2);
+    nav.dataset.moreRight = String(more && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+  }
+
+  ['en', 'id'].forEach((l) => $('lang-' + l).addEventListener('click', () => setLang(l, () => { themeLabel(); applyPage(); })));
+  $('theme-toggle').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));
+  $('rp-check').addEventListener('click', checkNow);
+  $('tabs').addEventListener('scroll', menuCue, { passive: true });
+  window.addEventListener('resize', menuCue);
+
+  document.documentElement.lang = LANG;
+  applyStaticText();
+  themeLabel();
+  applyPage();
+  menuCue();
+  fetch('java/data/java.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { JAVA = d; renderResults(); })
+    .catch(() => { JAVA_FAILED = true; renderResults(); });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+})();
+</script>
+</body>
+</html>

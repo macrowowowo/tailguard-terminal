@@ -470,3 +470,8 @@ table.t tbody tr { transition: none; }
 #panel-context .body > dl.kv dt { padding-right: 16px; }
 #panel-context .body > dl.kv dd { text-align: right; }
 .box > .body > dl.kv:first-child { margin-top: 0; }
+
+/* The brand name links to the Start page (start.html). */
+#statusbar a.brand { color: inherit; text-decoration: none; }
+#statusbar a.brand:hover { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+#statusbar a.brand:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }

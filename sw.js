@@ -9,15 +9,16 @@
  * The Desa app under desa/ has its own worker; its pages are left to it.
  * Bump V on every release that changes this file's lists.
  */
-const V = 'tg-main-v1218p5';
+const V = 'tg-main-v1218q1';
 const SHELL = [
-  './', 'index.html', 'data.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
+  './', 'index.html', 'data.html', 'start.html', 'reproduce.html', 'groundtruth.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'styles.css', 'theme.css', 'ui.css', 'i18n.js', 'app.js',
   'java/java.css', 'java/java.js', 'js/agro.js', 'js/hazards.js', 'js/area-report.js', 'js/level.js',
+  'js/cache.js', 'js/cells.js', 'js/report-i18n.js', 'js/report.js', 'css/report.css', 'css/pages.css', 'css/start.css',
   'desa/sawah.js',
   'vendor/maplibre-gl.js', 'vendor/maplibre-gl.css', 'vendor/uPlot.iife.min.js', 'vendor/uPlot.min.css',
   'java/data/java.json', 'java/data/districts.json', 'java/data/cells/index.json',
-  'desa/data/live/oni.json',
+  'desa/data/live/oni.json', 'docs/ground-truth/schema.json', 'docs/ground-truth/checks.csv',
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const SCOPE = new URL('./', self.location.href);
@@ -40,7 +41,8 @@ function kind(url, req) {
   if (url.origin !== SCOPE.origin) return FONT_HOSTS.indexOf(url.hostname) >= 0 ? 'font' : null;
   if (url.pathname.indexOf(SCOPE.pathname) !== 0) return null;
   const p = rel(url);
-  if (/^desa\/data\/live\//.test(p)) return 'data';
+  if (/^desa\/data\/(live|villages)\//.test(p)) return 'data';
+  if (/^docs\/ground-truth\//.test(p)) return 'data';
   if (p === 'desa/sawah.js') return 'app';
   if (/^desa(\/|$)/.test(p)) return null;            // the Desa app and its own worker
   if (/^(labelcheck|before|preview|docs)(\/|$)/.test(p)) return null;

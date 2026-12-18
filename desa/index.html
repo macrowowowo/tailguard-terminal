@@ -12,12 +12,13 @@
 <script>/* Same palette choice as the main site (tg-theme), set before paint. */
 try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-theme', m); } catch (e) { /* private window */ }</script>
 <link href="vendor/maplibre-gl.css" rel="stylesheet">
-<link href="style.css?v=1218p3" rel="stylesheet">
+<link href="style.css?v=1218q1" rel="stylesheet">
+<link href="../css/report.css?v=1218q1" rel="stylesheet">
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../" aria-label="TailGuard">TailGuard</a>
+    <a class="brand" href="../start.html" aria-label="TailGuard">TailGuard</a>
     <nav class="tabs" aria-label="Menu">
       <a class="tab" href="../#map" data-i="m.map">Shortfall map</a>
       <a class="tab" href="../#districts" data-i="m.dist">Districts</a>
@@ -40,7 +41,9 @@ try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light
     <div class="dnav-in">
       <a href="#beranda" data-tab="beranda" data-i="nav.home">Beranda</a>
       <a href="#desa" data-tab="desa" id="nav-desa" hidden>Desa</a>
+      <a href="#rencana" data-tab="rencana" data-i="nav.plan">Rencana kunjungan</a>
       <a href="#cek" data-tab="cek" data-i="nav.check">Cek lapangan</a>
+      <a href="#laporan" data-tab="laporan" data-i="nav.report">Laporan mingguan</a>
       <a href="#tentang" data-tab="tentang" data-i="nav.about">Metode</a>
     </div>
   </nav>
@@ -57,16 +60,20 @@ try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light
       <div id="oni" class="card oni" hidden></div>
     </div>
     <div class="find">
-      <h2 class="replay" data-i="home.replay">Kemarau 2023, diputar ulang</h2>
-      <p class="lede" data-i="home.p"></p>
-      <p class="modelnote" data-i="home.model"></p>
       <label class="search">
-        <span data-i="home.search">Cari desa, kecamatan atau kabupaten</span>
-        <input id="q" type="search" autocomplete="off" placeholder="mis. Sukamulya, Tukdana" data-iph="home.ph">
+        <span data-i="home.search">Cari desa mana pun di Jawa</span>
+        <input id="q" type="search" autocomplete="off" placeholder="mis. Sukamulya, Godong, Karawang" data-iph="home.ph">
       </label>
-      <div id="sortby" class="seg" role="group"></div>
+      <p class="small muted" id="q-note"></p>
+      <div id="pilot-head">
+        <h2 class="replay" data-i="home.replay">Kemarau 2023, diputar ulang</h2>
+        <p class="lede" data-i="home.p"></p>
+        <p class="modelnote" data-i="home.model"></p>
+        <div id="sortby" class="seg" role="group"></div>
+      </div>
       <ul id="results" class="results" aria-live="polite"></ul>
       <p class="small muted" id="home-note"></p>
+      <section id="rank" class="rank" aria-labelledby="rk-h"></section>
     </div>
     <div class="side"><section id="java" class="res java"></section>
     <div id="res" class="res"></div></div>
@@ -84,12 +91,28 @@ try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light
       <div>
         <h1 id="d-name"></h1>
         <p class="muted" id="d-sub"></p>
+        <p class="dmodel" id="d-model"></p>
       </div>
       <div class="dstats" id="d-stats"></div>
     </div>
     <div id="d-season" class="season"></div>
     </div>
-    <div id="d-empty" class="card warn" hidden></div>
+    <div id="d-report" class="dreport" hidden></div>
+    <!-- Every village: its rice cells, the cell map and places to check first -->
+    <section id="d-cells" class="vcells" aria-labelledby="c-h" hidden>
+      <div id="c-head"></div>
+      <div class="vgrid" id="c-grid">
+        <div class="vmap">
+          <div id="cmap" class="map" role="region" aria-label="Peta sel padi desa"></div>
+          <p id="cmap-note" class="small muted" hidden></p>
+          <p id="cmap-info" class="small" hidden></p>
+          <div class="legend" id="clegend"></div>
+        </div>
+        <div class="vplaces" id="d-places"></div>
+      </div>
+      <p class="src" id="c-src"></p>
+    </section>
+    <div id="d-empty" class="nopilot" hidden></div>
     <h2 class="replay" id="d-replay" data-i="d.replay">Kemarau 2023, diputar ulang</h2>
     <div class="dgrid" id="d-grid"><div class="dmap">
     <div id="map" class="map" role="region" aria-label="Peta desa"></div>
@@ -135,6 +158,16 @@ try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light
     <textarea id="c-out" class="out" readonly hidden aria-label="Hasil ekspor"></textarea>
   </section>
 
+  <!-- RENCANA KUNJUNGAN: one visit plan across the villages a PPL covers (plan.js) -->
+  <section id="v-rencana" class="view" hidden>
+    <div id="p-body"></div>
+  </section>
+
+  <!-- LAPORAN MINGGUAN: weekly visit report from the field checks (plan.js) -->
+  <section id="v-laporan" class="view" hidden>
+    <div id="r-body"></div>
+  </section>
+
   <!-- TENTANG -->
   <section id="v-tentang" class="view" hidden>
     <div id="about"></div>
@@ -148,12 +181,21 @@ try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light
 </footer>
 
 <script src="vendor/maplibre-gl.js"></script>
-<script src="i18n.js?v=1218p5"></script>
+<script src="i18n.js?v=1218q1"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="chart.js?v=1218p5"></script>
 <script src="store.js?v=1218p5"></script>
-<script src="../js/level.js?v=1218p4"></script>
-<script src="sawah.js?v=1218p5"></script>
-<script src="app.js?v=1218p5"></script>
+<script src="../js/level.js?v=1218q1"></script>
+<script src="../js/agro.js?v=1218q1"></script>
+<script src="../js/hazards.js?v=1218q1"></script>
+<script src="../js/cache.js?v=1218q1"></script>
+<script src="../js/cells.js?v=1218q1"></script>
+<script src="../js/report-i18n.js?v=1218q1"></script>
+<script src="../js/report.js?v=1218q1"></script>
+<script src="sawah.js?v=1218q1"></script>
+<script src="villages.js?v=1218q1"></script>
+<script src="plan.js?v=1218q1"></script>
+<script src="wa.js?v=1218q1"></script>
+<script src="app.js?v=1218q1"></script>
 </body>
 </html>

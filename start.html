@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start, TailGuard</title>
+<meta name="description" content="TailGuard ranks Java's rice land by its chance of a dry-season planting shortfall, from Sentinel-2 images, before the season. What it does, the tested results, who it is for and its limits.">
+<meta name="theme-color" content="#1b1e22">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  /* The saved palette before the first paint, as the main site keeps it. */
+  try { var m = localStorage.getItem('tg-theme'); if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-theme', m); } catch (e) { /* private window */ }
+</script>
+<link href="styles.css?v=1218f" rel="stylesheet">
+<link href="theme.css?v=1218f" rel="stylesheet">
+<link href="ui.css?v=1218q1" rel="stylesheet">
+<link href="css/pages.css?v=1218x2" rel="stylesheet">
+<link href="css/start.css?v=1218l1" rel="stylesheet">
+</head>
+<body class="pg" data-scope="java">
+
+<!-- Same header as the main site. Every item is a link back to its route.
+     This page is not in the menu, so no item is marked as the current one. -->
+<header id="statusbar">
+  <div class="brand">TailGuard</div>
+  <nav id="tabs" aria-label="Main menu" data-i18n-aria="nav.main">
+    <a class="tab" href="./#map" data-route="map" data-i18n="tab.java">Shortfall map</a>
+    <a class="tab" href="./#districts" data-route="districts" data-i18n="tab.jdist">Districts</a>
+    <a class="tab" href="desa/" data-i18n="tab.village">Desa</a>
+    <a class="tab" href="./#pilot" data-route="pilot" data-i18n="tab.pilot">Indramayu pilot (2023)</a>
+    <a class="tab" href="./#field" data-route="field" data-i18n="tab.jfield">My field</a>
+    <a class="tab" href="./#model" data-route="model" data-i18n="tab.jmodel">Model</a>
+    <a class="tab" href="./#evidence" data-route="evidence" data-i18n="tab.jevid">Evidence</a>
+    <a class="tab" href="data.html" data-i18n="ui.data">Data</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="controls">
+    <button class="btn lang" id="lang-en" type="button" aria-pressed="true">EN</button>
+    <button class="btn lang" id="lang-id" type="button" aria-pressed="false">ID</button>
+    <span class="ctl-sep" aria-hidden="true"></span>
+    <button class="btn" id="theme-toggle" type="button" title="Switch between the dark and light palette" data-i18n-title="ui.themeToggle">Light</button>
+  </div>
+</header>
+
+<main id="pg" class="st">
+  <div class="pg-head st-head">
+    <h1 data-t="h1">TailGuard, dry-season rice shortfall in Java</h1>
+    <p class="lede" data-t="lede"></p>
+    <div class="pg-row st-go">
+      <a class="btn fill" id="st-go-map" href="./#map" data-t="goMap">Open the map</a>
+      <a class="btn" id="st-go-desa" href="desa/" data-t="goDesa">Open Desa</a>
+      <a class="btn" id="st-go-field" href="./#field" data-t="goField">My field</a>
+    </div>
+    <p class="st-note" data-t="goNote"></p>
+  </div>
+
+  <div class="pg-cols">
+    <div class="st-stack">
+      <section class="pg-box" id="st-problem" aria-labelledby="st-problem-h">
+        <div class="ph"><h2 id="st-problem-h" data-t="probH"></h2><p class="pg-src" data-t="probSrc"></p></div>
+        <div class="pg-body" id="st-prob-body"><p class="pg-empty" data-t="loading"></p></div>
+      </section>
+      <section class="pg-box" id="st-counts" aria-labelledby="st-counts-h">
+        <div class="ph"><h2 id="st-counts-h" data-t="countH"></h2><p class="pg-src" data-t="countSrc"></p></div>
+        <div class="pg-body"><table class="pg-kv"><tbody id="st-counts-kv"></tbody></table></div>
+      </section>
+    </div>
+    <section class="pg-box" id="st-how" aria-labelledby="st-how-h">
+      <div class="ph"><h2 id="st-how-h" data-t="howH"></h2><p class="pg-src" data-t="howSrc"></p></div>
+      <div class="pg-body"><ol class="pg-steps st-steps" id="st-steps"></ol></div>
+    </section>
+  </div>
+
+  <section class="pg-box" id="st-results" aria-labelledby="st-results-h">
+    <div class="ph"><h2 id="st-results-h" data-t="resH"></h2><p class="pg-src" data-t="resSrc"></p></div>
+    <div class="pg-body" id="st-res-body"><p class="pg-empty" data-t="loading"></p></div>
+  </section>
+
+  <section class="pg-box" id="st-demo" aria-labelledby="st-demo-h">
+    <div class="ph"><h2 id="st-demo-h" data-t="demoH"></h2><p class="pg-src" data-t="demoSrc"></p></div>
+    <div class="pg-body st-demo">
+      <div class="st-demo-a">
+        <label class="st-pick"><span data-t="demoLabel"></span>
+          <select id="st-kab" disabled></select></label>
+        <div id="st-demo-out" aria-live="polite"><p class="pg-empty" data-t="loading"></p></div>
+      </div>
+      <div class="st-demo-b">
+        <h3 class="first" id="st-top-h" data-t="topH"></h3>
+        <div id="st-top"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-box" id="st-who" aria-labelledby="st-who-h">
+    <div class="ph"><h2 id="st-who-h" data-t="whoH"></h2></div>
+    <div class="pg-body" id="st-who-body"></div>
+  </section>
+
+  <section class="pg-box" id="st-limits" aria-labelledby="st-limits-h">
+    <div class="ph"><h2 id="st-limits-h" data-t="limH"></h2><p class="pg-src" data-t="limSrc"></p></div>
+    <div class="pg-body"><table class="pg-kv"><tbody id="st-limits-kv"></tbody></table></div>
+  </section>
+
+  <section class="pg-box" id="st-contact" aria-labelledby="st-contact-h">
+    <div class="ph"><h2 id="st-contact-h" data-t="contactH"></h2></div>
+    <div class="pg-body">
+      <p data-t="contactP"></p>
+      <div class="pg-row"><a class="btn" id="st-contact-link" href="https://github.com/macrowowowo/tailguard-terminal/issues" data-t="contactL">Contact the team</a></div>
+      <h3 data-t="moreH"></h3>
+      <ul class="pg-links" id="st-more"></ul>
+    </div>
+  </section>
+</main>
+
+<script src="i18n.js?v=1218p5"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const L = () => (typeof LANG === 'string' && LANG === 'id' ? 'id' : 'en');
+  const YEAR = '2026';
+
+  /* Every number on this page is read from the files the map and Desa read.
+     Words follow docs/data-0601.md section 7 and the brief's limits. */
+  const S = {
+    en: {
+      title: 'Start, TailGuard', h1: 'TailGuard, dry-season rice shortfall in Java',
+      lede: 'TailGuard ranks Java\'s rice land by its chance of a dry-season planting shortfall, from Sentinel-2 satellite images, before the season starts. An estimate for 80 m cells, not an official decision.',
+      goMap: 'Open the map', goDesa: 'Open Desa', goField: 'My field',
+      goNote: 'The map opens on the 1 June version. A switch on the map shows the 30 June version.',
+      loading: 'Reading the data files', loadFail: 'The data files did not load. The numbers are in java/data/java.json and java/data/districts.json.',
+      probH: 'The problem', probSrc: 'java/data/districts.json, as on the Districts tab. Evidence tab, test report of 16 Dec 2026',
+      prob1: 'Every dry season, from July to November, part of Java\'s rice land carries no proper rice crop. Satellite images showed this on about {ha23} ha in 2023, {r23} of the rice land scored, and on about {ha26} ha in 2026.',
+      prob2: 'In the test regions, 84 in 100 of these shortfall cells were left unplanted, most of them after an early crop. 16 in 100 were planted, then lost.',
+      prob3: 'An extension officer (PPL) cannot visit every field before the season. TailGuard ranks the land so that visits start where a shortfall is most likely.',
+      howH: 'How it works', howSrc: 'PRESPEC.md, java/data/java.json, java/data/cells/index.json',
+      steps: [
+        ['Read the satellite images', 'Greenness (NDVI) and wetness (LSWI) from every clear Sentinel-2 image between 1 March and 1 June, or 30 June. Rainfall is not an input.', '{tiles} Sentinel-2 tiles cover the map. Wetness of the last clear image carries {imp} of the model\'s total gain.'],
+        ['Learn from other regions', 'A LightGBM model with 300 trees and no tuning. Each region is scored by a model trained only on other regions and other seasons, with every training cell within 20 km removed.', '{tested} regions and 3 dry seasons, 2019, 2023 and 2026, in the test fixed before the run.'],
+        ['A chance for each 80 m rice cell', 'Every rice cell of 80 m (0.64 ha) gets a chance in 100 of a planting shortfall from 1 July to 30 November, and a rank within its region.', '{cells} rice cells scored for 2026.'],
+      ],
+      resH: 'Results', resSrc: 'java/data/java.json, the file the map reads. Test of 16 Dec 2026, later check of 17 Dec 2026',
+      resCols: ['Version', 'Model AUC', 'Best simple rule', 'Regions ahead'],
+      grpTest: 'Ten-region test, rules fixed before the run', grpLater: 'Later check, {n} more tiles, same rules',
+      v0601: '1 June version', v0630: '30 June version', of: '{a} of {b}',
+      resNote: 'AUC 1 means a perfect ranking and 0.5 means guessing. The best simple rule is the one number, such as the driest surface, that ranked best on the training regions.',
+      read0601: 'The early warning, a month before the 1 July to 30 November outcome window. Its lead over the best simple rule is wider than the 30 June version\'s, ahead in {won} of {T} regions.',
+      read0630: 'More accurate overall, {m} against {r}, but only a small lead over the rule, {d} with a 95% range from {lo} to {hi}.',
+      readLaterK: 'Later check', readLater: '{n} more tiles, same rules. At 1 June {m1} against {r1}, ahead in {w1} of {n}. At 30 June {m2} against {r2}, ahead in {w2} of {n}, and its lead could be zero.',
+      labelK: 'Label', labelV: 'Made from satellite images only. No field check has been done yet. The first is planned for early January 2027 in Tasikmalaya.',
+      mapK: 'On the map', mapV: 'Opens on the 1 June version. A switch on the map shows the 30 June version.',
+      resLinks: [['reproduce.html', 'Reproduce our results'], ['groundtruth.html', 'Open ground-truth data']],
+      demoH: 'Try one kabupaten', demoSrc: 'java/data/districts_0601.json, districts.json, desa/data/villages, season 2026',
+      demoLabel: 'Kabupaten or kota', demoCols: ['Version', 'Chance', 'Rank in Java'],
+      rankOf: '{r} of {n}', noVer: 'Not published for this kabupaten',
+      riceK: 'Rice land scored', seenK: 'Shortfall seen in 2026, satellite label',
+      demoNote: 'Chance is the mean over the rice cells of the kabupaten, season 2026. Rank 1 has the highest chance in Java.',
+      openMap: 'Open on the map', openDist: 'Districts table',
+      topH: 'Villages with the highest chance', topCut: 'Desa, {cut}', topNone: 'No village here has scored rice cells.', topFail: 'The village file did not load.',
+      topLoad: 'Reading the village file', kec: 'Kec. {k}',
+      cut0601: 'data to 1 June 2026', cut0630: 'data to 30 June 2026',
+      countH: 'Coverage', countSrc: 'java/data/java.json, cells/index.json, districts.json, desa/data/villages/index.json',
+      cCells: 'Rice cells scored, 2026', cTiles: 'Regions, Sentinel-2 tiles', cTilesV: '{t}, {k} of them in the fixed test', cKab: 'Kabupaten and kota with scored rice', cVill: 'Villages with scored rice cells', cVillV: '{a} of {b}',
+      cVillLoad: 'Reading', cVillFail: 'Not loaded. The count is in desa/data/villages/index.json',
+      whoH: 'Who it is for', whoCols: ['Who', 'Screen', 'What for'],
+      who: [
+        ['PPL officers', [['desa/', 'Desa'], ['desa/#rencana', 'Visit plan']], 'A village\'s places to check first, one visit plan across villages, field checks and a weekly report'],
+        ['Dinas planners', [['./#districts', 'Districts'], ['./#map', 'Select area']], 'Compare kabupaten and kecamatan, or draw a box on the map for a full area report'],
+        ['Farmers, through their PPL', [['./#field', 'My field']], 'The chance, rank and reasons for one field, to talk over with the PPL'],
+      ],
+      limH: 'Limits', limSrc: 'Evidence tab, Reproduce our results',
+      lim: [
+        ['The site cannot fix', 'Fertiliser distribution, tengkulak debt, the shortage of PPL officers or the level of insurance payouts'],
+        ['What it can do', 'Make these easier with better information, evidence and planning'],
+        ['Not an official decision', 'Satellite estimates for 80 m cells. Not a decision on puso status, insurance claims or land status'],
+        ['Where it fails', 'Jember. At 1 June it scores {a}, below the 0.5 of a guess. At 30 June {b} against {c} for the best simple rule'],
+        ['Normal years', 'It finds dry-season land left unplanted in general, not drought damage. On a normal-year label it also scores {p}'],
+      ],
+      contactH: 'Contact', contactL: 'Contact the team',
+      contactP: 'Questions and corrections go to the issues page of the public repository. Reading needs no account, writing needs a free GitHub account.',
+      moreH: 'More', more: [['./#evidence', 'Evidence'], ['./#model', 'Model'], ['data.html', 'Data files'], ['reproduce.html', 'Reproduce our results'], ['groundtruth.html', 'Open ground-truth data']],
+      under1: 'under 1 in 100', in100: '{x} in 100', about: 'about {x}',
+    },
+    id: {
+      title: 'Mulai, TailGuard', h1: 'TailGuard, kekurangan tanam padi musim kemarau di Jawa',
+      lede: 'TailGuard mengurutkan sawah di Jawa menurut peluang kekurangan tanam musim kemarau, dari citra satelit Sentinel-2, sebelum musim dimulai. Perkiraan untuk sel 80 m, bukan keputusan resmi.',
+      goMap: 'Buka peta', goDesa: 'Buka Desa', goField: 'Sawah saya',
+      goNote: 'Peta terbuka pada versi 1 Juni. Tombol di peta menampilkan versi 30 Juni.',
+      loading: 'Membaca berkas data', loadFail: 'Berkas data tidak termuat. Angkanya ada di java/data/java.json dan java/data/districts.json.',
+      probH: 'Masalahnya', probSrc: 'java/data/districts.json, seperti di tab Kabupaten. Tab Bukti, laporan uji 16 Des 2026',
+      prob1: 'Setiap musim kemarau, Juli sampai November, sebagian sawah di Jawa tidak ditanami padi dengan baik. Citra satelit menunjukkan ini pada sekitar {ha23} ha di 2023, {r23} sawah yang dinilai, dan sekitar {ha26} ha di 2026.',
+      prob2: 'Di wilayah uji, 84 dari 100 sel kekurangan tanam ini tidak ditanami, kebanyakan setelah tanam lebih awal. 16 dari 100 sempat ditanam, lalu gagal.',
+      prob3: 'Penyuluh (PPL) tidak bisa mengunjungi setiap sawah sebelum musim. TailGuard mengurutkan sawah agar kunjungan dimulai dari tempat yang paling mungkin kekurangan tanam.',
+      howH: 'Cara kerja', howSrc: 'PRESPEC.md, java/data/java.json, java/data/cells/index.json',
+      steps: [
+        ['Membaca citra satelit', 'Kehijauan (NDVI) dan kebasahan (LSWI) dari setiap citra Sentinel-2 yang jernih antara 1 Maret dan 1 Juni, atau 30 Juni. Curah hujan bukan masukan.', '{tiles} petak Sentinel-2 menutupi peta. Kebasahan citra jernih terakhir memegang {imp} dari total gain model.'],
+        ['Belajar dari wilayah lain', 'Model LightGBM dengan 300 pohon tanpa penyetelan. Setiap wilayah dinilai oleh model yang hanya dilatih dengan wilayah lain dan musim lain, dan semua sel latih dalam 20 km dibuang.', '{tested} wilayah dan 3 musim kemarau, 2019, 2023 dan 2026, dalam uji yang dikunci sebelum dijalankan.'],
+        ['Peluang untuk setiap sel sawah 80 m', 'Setiap sel sawah 80 m (0,64 ha) mendapat peluang per 100 untuk kekurangan tanam dari 1 Juli sampai 30 November, dan peringkat di wilayahnya.', '{cells} sel sawah dinilai untuk 2026.'],
+      ],
+      resH: 'Hasil', resSrc: 'java/data/java.json, berkas yang dibaca peta. Uji 16 Des 2026, cek lanjutan 17 Des 2026',
+      resCols: ['Versi', 'AUC model', 'Aturan sederhana terbaik', 'Wilayah unggul'],
+      grpTest: 'Uji 10 wilayah, aturan dikunci sebelum dijalankan', grpLater: 'Cek lanjutan, {n} petak tambahan, aturan sama',
+      v0601: 'Versi 1 Juni', v0630: 'Versi 30 Juni', of: '{a} dari {b}',
+      resNote: 'AUC 1 berarti urutan sempurna dan 0,5 berarti menebak. Aturan sederhana terbaik adalah satu angka, misalnya permukaan paling kering, yang mengurutkan paling baik di wilayah latih.',
+      read0601: 'Peringatan dini, sebulan sebelum masa hasil 1 Juli sampai 30 November. Selisihnya dari aturan sederhana terbaik lebih besar daripada versi 30 Juni, unggul di {won} dari {T} wilayah.',
+      read0630: 'Lebih akurat secara keseluruhan, {m} lawan {r}, tetapi hanya sedikit di atas aturan, {d} dengan rentang 95% dari {lo} sampai {hi}.',
+      readLaterK: 'Cek lanjutan', readLater: '{n} petak tambahan, aturan sama. Pada 1 Juni {m1} lawan {r1}, unggul di {w1} dari {n}. Pada 30 Juni {m2} lawan {r2}, unggul di {w2} dari {n}, dan keunggulannya bisa nol.',
+      labelK: 'Label', labelV: 'Dibuat dari citra satelit saja. Belum ada cek lapangan. Yang pertama direncanakan awal Januari 2027 di Tasikmalaya.',
+      mapK: 'Di peta', mapV: 'Terbuka pada versi 1 Juni. Tombol di peta menampilkan versi 30 Juni.',
+      resLinks: [['reproduce.html', 'Ulangi hasil kami'], ['groundtruth.html', 'Data cek lapangan terbuka']],
+      demoH: 'Coba satu kabupaten', demoSrc: 'java/data/districts_0601.json, districts.json, desa/data/villages, musim 2026',
+      demoLabel: 'Kabupaten atau kota', demoCols: ['Versi', 'Peluang', 'Peringkat di Jawa'],
+      rankOf: '{r} dari {n}', noVer: 'Tidak diterbitkan untuk kabupaten ini',
+      riceK: 'Luas sawah dinilai', seenK: 'Kekurangan teramati 2026, label satelit',
+      demoNote: 'Peluang adalah rata-rata sel sawah di kabupaten itu, musim 2026. Peringkat 1 berpeluang tertinggi di Jawa.',
+      openMap: 'Buka di peta', openDist: 'Tabel kabupaten',
+      topH: 'Desa dengan peluang tertinggi', topCut: 'Desa, {cut}', topNone: 'Tidak ada desa di sini dengan sel sawah yang dinilai.', topFail: 'Berkas desa tidak termuat.',
+      topLoad: 'Membaca berkas desa', kec: 'Kec. {k}',
+      cut0601: 'data sampai 1 Juni 2026', cut0630: 'data sampai 30 Juni 2026',
+      countH: 'Cakupan', countSrc: 'java/data/java.json, cells/index.json, districts.json, desa/data/villages/index.json',
+      cCells: 'Sel sawah dinilai, 2026', cTiles: 'Wilayah, petak Sentinel-2', cTilesV: '{t}, {k} di antaranya dalam uji yang dikunci', cKab: 'Kabupaten dan kota dengan sawah dinilai', cVill: 'Desa dengan sel sawah dinilai', cVillV: '{a} dari {b}',
+      cVillLoad: 'Membaca', cVillFail: 'Tidak termuat. Jumlahnya ada di desa/data/villages/index.json',
+      whoH: 'Untuk siapa', whoCols: ['Siapa', 'Layar', 'Untuk apa'],
+      who: [
+        ['Penyuluh (PPL)', [['desa/', 'Desa'], ['desa/#rencana', 'Rencana kunjungan']], 'Tempat yang dicek dulu di satu desa, satu rencana kunjungan untuk beberapa desa, cek lapangan dan laporan mingguan'],
+        ['Perencana Dinas', [['./#districts', 'Kabupaten'], ['./#map', 'Pilih area']], 'Membandingkan kabupaten dan kecamatan, atau menggambar kotak di peta untuk laporan wilayah lengkap'],
+        ['Petani, lewat PPL', [['./#field', 'Sawah saya']], 'Peluang, peringkat dan alasan untuk satu sawah, untuk dibicarakan dengan PPL'],
+      ],
+      limH: 'Batas', limSrc: 'Tab Bukti, Ulangi hasil kami',
+      lim: [
+        ['Yang tidak bisa diselesaikan situs ini', 'Penyaluran pupuk, utang ke tengkulak, kekurangan PPL atau besarnya ganti rugi asuransi'],
+        ['Yang bisa dibantu', 'Membuat hal itu lebih mudah dengan informasi, bukti dan perencanaan yang lebih baik'],
+        ['Bukan keputusan resmi', 'Perkiraan satelit untuk sel 80 m. Bukan keputusan soal status puso, klaim asuransi atau status lahan'],
+        ['Tempat model gagal', 'Jember. Pada 1 Juni nilainya {a}, di bawah 0,5 (setara menebak). Pada 30 Juni {b} lawan {c} untuk aturan sederhana terbaik'],
+        ['Tahun normal', 'Model menemukan sawah yang tidak ditanami saat kemarau secara umum, bukan kerusakan akibat kekeringan. Pada label tahun normal nilainya juga {p}'],
+      ],
+      contactH: 'Kontak', contactL: 'Hubungi tim',
+      contactP: 'Pertanyaan dan koreksi lewat halaman issues di repositori publik. Membaca tidak perlu akun, menulis perlu akun GitHub gratis.',
+      moreH: 'Lainnya', more: [['./#evidence', 'Bukti'], ['./#model', 'Model'], ['data.html', 'Berkas data'], ['reproduce.html', 'Ulangi hasil kami'], ['groundtruth.html', 'Data cek lapangan terbuka']],
+      under1: 'di bawah 1 dari 100', in100: '{x} dari 100', about: 'sekitar {x}',
+    },
+  };
+  const PROV = {
+    en: { 31: 'Jakarta', 32: 'West Java', 33: 'Central Java', 34: 'Yogyakarta', 35: 'East Java', 36: 'Banten' },
+    id: { 31: 'Jakarta', 32: 'Jawa Barat', 33: 'Jawa Tengah', 34: 'Yogyakarta', 35: 'Jawa Timur', 36: 'Banten' },
+  };
+  const T = (k, v) => {
+    let s = S[L()][k];
+    if (s == null) s = S.en[k];
+    if (s == null) return k;
+    if (typeof s === 'string' && v) s = s.replace(/\{(\w+)\}/g, (m, x) => (v[x] != null ? v[x] : m));
+    return s;
+  };
+  const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, x) => (v[x] != null ? v[x] : m));
+
+  /* Numbers as the main site writes them: decimal comma in Indonesian, a real minus sign. */
+  const loc = () => (L() === 'id' ? 'id-ID' : 'en-US');
+  const dec = (v, d) => {
+    if (typeof v !== 'number' || !isFinite(v)) return '\u2013';
+    /* Half up, as the published tables round (0.825 is 0.83, not the 0.82 of toFixed). */
+    const k = Math.pow(10, d == null ? 2 : d);
+    const s = (Math.round((Math.abs(v) + 1e-9) * k) / k).toFixed(d == null ? 2 : d);
+    return (v < 0 ? '\u2212' : '') + (L() === 'id' ? s.replace('.', ',') : s);
+  };
+  const sgn = (v, d) => (typeof v === 'number' && v > 0 ? '+' : '') + dec(v, d);
+  const big = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v).toLocaleString(loc()) : '\u2013');
+  /* Chance in 100 with the main map's rounding (java/java.js in100). */
+  function in100(x) {
+    if (typeof x !== 'number' || !isFinite(x)) return '\u2013';
+    if (x < 0.005) return T('under1');
+    const v = x < 0.095 ? Math.round(x * 1000) / 10 : Math.round(x * 100);
+    return T('in100', { x: v.toLocaleString(loc(), { maximumFractionDigits: 1 }) });
+  }
+  const kv = (rows) => rows.map((r) => `<tr${r[2] ? ` data-k="${esc(r[2])}"` : ''}><th scope="row">${esc(r[0])}</th><td>${r[1]}</td></tr>`).join('');
+
+  const D = { java: null, idx: null, d30: null, d01: null, failed: false, vidx: null, vidxFail: false, kab: '32.12', vfile: {}, vfail: {} };
+
+  /* ---------------------------------------------------------- problem */
+  function totals(dist, y) {
+    const K = dist && dist.years && dist.years[y] ? dist.years[y].kab : null;
+    if (!K) return null;
+    const t = [0, 0, 0, 0, 0];
+    Object.keys(K).forEach((k) => { K[k].forEach((x, i) => { t[i] += x; }); });
+    return t;
+  }
+  function renderProblem() {
+    const box = $('st-prob-body');
+    if (!D.d30) { box.innerHTML = `<p class="pg-empty">${esc(T(D.failed ? 'loadFail' : 'loading'))}</p>`; return; }
+    const ha = D.d30.cell_ha || 0.64;
+    const a = totals(D.d30, '2023'), b = totals(D.d30, '2026');
+    const round100 = (x) => Math.round(x / 100) * 100;
+    box.innerHTML = `<p>${esc(T('prob1', { ha23: big(round100(a[2] * ha)), r23: in100(a[2] / a[0]), ha26: big(round100(b[2] * ha)) }))}</p>
+      <p>${esc(T('prob2'))}</p><p>${esc(T('prob3'))}</p>`;
+  }
+
+  /* ---------------------------------------------------------- three steps */
+  function renderSteps() {
+    const J = D.java, I = D.idx;
+    const imp = J && (J.importance || []).find((x) => x[0] === 'lswi_last');
+    const v = {
+      tiles: I && I.regions ? big(I.regions.length) : '\u2013',
+      tested: I && I.tested ? big(I.tested.length) : '\u2013',
+      imp: imp ? Math.round(imp[1] * 100) + '%' : '\u2013',
+      cells: J && J.n_map ? big(J.n_map[YEAR]) : '\u2013',
+    };
+    $('st-steps').innerHTML = T('steps').map((s, i) => `<li data-step="${i + 1}"><span class="st">${esc(s[0])}</span>
+      <p>${esc(s[1])}</p><p class="st-fig">${esc(fill(s[2], v))}</p></li>`).join('');
+  }
+
+  /* ---------------------------------------------------------- results */
+  function renderResults() {
+    const box = $('st-res-body');
+    const J = D.java;
+    if (!J) { box.innerHTML = `<p class="pg-empty">${esc(T(D.failed ? 'loadFail' : 'loading'))}</p>`; return; }
+    const lead = (c) => (J.lead || []).find((x) => x.cut === c) || null;
+    const later = J.later && J.later.cut ? J.later : null;
+    const a = lead('0601'), b = lead('0630');
+    const row = (c, r, set) => (r ? `<tr data-set="${set}" data-cut="${c}"><td class="st-v">${esc(T('v' + c))}</td><td class="num">${dec(r.m)}</td><td class="num">${dec(r.r)}</td><td class="num">${esc(T('of', { a: r.won, b: r.T }))}</td></tr>` : '');
+    const cols = T('resCols');
+    const reading = [];
+    if (a) reading.push([T('v0601'), esc(T('read0601', { won: a.won, T: a.T })), 'read0601']);
+    if (b) reading.push([T('v0630'), esc(T('read0630', { m: dec(b.m), r: dec(b.r), d: sgn(b.d, 3), lo: sgn(b.dlb, 3), hi: sgn(b.dub, 3) })), 'read0630']);
+    if (later) {
+      const l1 = later.cut['0601'], l2 = later.cut['0630'];
+      reading.push([T('readLaterK'), esc(T('readLater', { n: l1.T, m1: dec(l1.m), r1: dec(l1.r), w1: l1.won, m2: dec(l2.m), r2: dec(l2.r), w2: l2.won })), 'readLater']);
+    }
+    reading.push([T('labelK'), esc(T('labelV')), 'label'], [T('mapK'), esc(T('mapV')), 'map']);
+    box.innerHTML = `<div class="pg-scroll"><table class="pg-t" id="st-res-t">
+        <thead><tr>${cols.map((c, i) => `<th scope="col"${i > 0 ? ' class="num"' : ''}>${esc(c)}</th>`).join('')}</tr></thead>
+        <tbody><tr class="grp"><td colspan="4">${esc(T('grpTest'))}</td></tr>${row('0601', a, 'test')}${row('0630', b, 'test')}
+        ${later ? `<tr class="grp"><td colspan="4">${esc(T('grpLater', { n: later.cut['0601'].T }))}</td></tr>${row('0601', later.cut['0601'], 'later')}${row('0630', later.cut['0630'], 'later')}` : ''}</tbody>
+      </table></div>
+      <p class="quiet">${esc(T('resNote'))}</p>
+      <table class="pg-kv" id="st-res-kv"><tbody>${kv(reading)}</tbody></table>
+      <ul class="pg-links">${T('resLinks').map((x) => `<li><a href="${x[0]}">${esc(x[1])}</a></li>`).join('')}</ul>`;
+  }
+
+  /* ---------------------------------------------------------- coverage */
+  function renderCounts() {
+    const J = D.java, I = D.idx, Y = D.d30 && D.d30.years[YEAR];
+    let vill = esc(T('cVillLoad'));
+    if (D.vidx) {
+      const rows = D.vidx.d || [];
+      vill = esc(T('cVillV', { a: big(rows.filter((r) => r[2] & 1).length), b: big(rows.length) }));
+    } else if (D.vidxFail) vill = esc(T('cVillFail'));
+    $('st-counts-kv').innerHTML = kv([
+      [T('cCells'), J && J.n_map ? big(J.n_map[YEAR]) : '\u2013', 'cells'],
+      [T('cTiles'), I && I.regions ? esc(T('cTilesV', { t: big(I.regions.length), k: big((I.tested || []).length) })) : '\u2013', 'tiles'],
+      [T('cKab'), Y ? big(Object.keys(Y.kab).length) : '\u2013', 'kab'],
+      [T('cVill'), vill, 'villages'],
+    ]);
+  }
+
+  /* ---------------------------------------------------------- demo */
+  function kabCodes() {
+    const Y = D.d30 && D.d30.years[YEAR];
+    return Y ? Object.keys(Y.kab) : [];
+  }
+  function fillSelect() {
+    const sel = $('st-kab');
+    const codes = kabCodes();
+    if (!codes.length) return;
+    const name = (k) => (D.d30.kab[k] || [k])[0];
+    const provs = [...new Set(codes.map((k) => k.slice(0, 2)))].sort();
+    sel.innerHTML = provs.map((p) => `<optgroup label="${esc(PROV[L()][p] || p)}">${codes.filter((k) => k.slice(0, 2) === p)
+      .sort((a, b) => name(a).localeCompare(name(b), 'id')).map((k) => `<option value="${esc(k)}"${k === D.kab ? ' selected' : ''}>${esc(name(k))}</option>`).join('')}</optgroup>`).join('');
+    if (codes.indexOf(D.kab) < 0) { D.kab = sel.value; }
+    sel.disabled = false;
+  }
+  /* Chance and rank of one kabupaten in one version, season 2026. */
+  function standing(dist, code) {
+    const Y = dist && dist.years && dist.years[YEAR] ? dist.years[YEAR].kab : null;
+    if (!Y || !Y[code] || !Y[code][0]) return null;
+    const ch = (v) => (v[0] ? v[4] / v[0] : -1);
+    const order = Object.keys(Y).filter((k) => Y[k][0]).sort((a, b) => ch(Y[b]) - ch(Y[a]) || (a < b ? -1 : 1));
+    return { chance: ch(Y[code]), rank: order.indexOf(code) + 1, n: order.length, v: Y[code] };
+  }
+  function renderDemo() {
+    const out = $('st-demo-out');
+    if (!D.d30) { out.innerHTML = `<p class="pg-empty">${esc(T(D.failed ? 'loadFail' : 'loading'))}</p>`; return; }
+    const k = D.kab, a = standing(D.d01, k), b = standing(D.d30, k);
+    const n = (b || a || {}).n || kabCodes().length;
+    const cols = T('demoCols');
+    const row = (c, s) => `<tr data-cut="${c}"><td>${esc(T('v' + c))}</td>${s
+      ? `<td class="num" data-v="chance">${esc(in100(s.chance))}</td><td class="num" data-v="rank">${esc(T('rankOf', { r: s.rank, n: s.n }))}</td>`
+      : `<td class="wide" colspan="2">${esc(T('noVer'))}</td>`}</tr>`;
+    const ha = D.d30.cell_ha || 0.64, v = b ? b.v : null;
+    out.innerHTML = `<table class="pg-t" id="st-demo-t"><thead><tr><th scope="col">${esc(cols[0])}</th><th scope="col" class="num">${esc(cols[1])}</th>
+        <th scope="col" class="num">${esc(fill(cols[2], { n }))}</th></tr></thead><tbody>${row('0601', a)}${row('0630', b)}</tbody></table>
+      ${v ? `<table class="pg-kv"><tbody>${kv([[T('riceK'), esc(big(v[0] * ha)) + ' ha'], [T('seenK'), esc(in100(v[2] / v[0]))]])}</tbody></table>` : ''}
+      <p class="quiet">${esc(T('demoNote'))}</p>
+      <ul class="pg-links"><li><a id="st-demo-map" href="./#map">${esc(T('openMap'))}</a></li><li><a id="st-demo-dist" href="./#districts">${esc(T('openDist'))}</a></li></ul>`;
+    renderTop();
+  }
+
+  /* The three villages of the kabupaten with the highest stated chance, from
+     its Desa file. The village files may hold only one version; the one
+     used is named. */
+  function renderTop() {
+    const box = $('st-top'), k = D.kab, f = D.vfile[k];
+    if (!f) {
+      box.innerHTML = `<p class="pg-empty">${esc(T(D.vfail[k] ? 'topFail' : 'topLoad'))}</p>`;
+      if (!D.vfail[k]) loadVillages(k);
+      return;
+    }
+    const cuts = ['0601', '0630'].filter((c) => (f.cutoffs || []).indexOf(c) >= 0);
+    const cut = cuts[0];
+    const ch = (v) => (v.chance && typeof v.chance[cut] === 'number' ? v.chance[cut] : -1);
+    const tp = (v) => (v.top && typeof v.top[cut] === 'number' ? v.top[cut] : -1);
+    const list = cut ? (f.d || []).filter((v) => v.n && v.n[cut] > 0 && ch(v) >= 0)
+      .sort((a, b) => ch(b) - ch(a) || tp(b) - tp(a) || (b.rice || 0) - (a.rice || 0) || (a.kode < b.kode ? -1 : 1)).slice(0, 3) : [];
+    if (!list.length) { box.innerHTML = `<p class="pg-empty">${esc(T('topNone'))}</p>`; return; }
+    box.innerHTML = `<p class="quiet">${esc(T('topCut', { cut: T('cut' + cut) }))}</p>
+      <ol class="st-top" id="st-top-list">${list.map((v) => `<li><a href="desa/#desa/${esc(v.kode)}" data-kode="${esc(v.kode)}">${esc(v.nama)}</a>
+        <span class="sub">${esc(T('kec', { k: v.kec }))}</span><span class="num">${esc(in100(ch(v)))}</span></li>`).join('')}</ol>`;
+  }
+  function loadVillages(k) {
+    if (D.vfile[k] || D.vfile['p' + k]) return;
+    D.vfile['p' + k] = true;
+    fetch('desa/data/villages/' + k + '.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then((f) => { D.vfile[k] = f; })
+      .catch(() => { D.vfail[k] = true; })
+      .then(() => { delete D.vfile['p' + k]; if (D.kab === k) renderTop(); });
+  }
+
+  /* ---------------------------------------------------------- who, limits, contact */
+  function renderWho() {
+    const cols = T('whoCols');
+    $('st-who-body').innerHTML = `<div class="pg-scroll"><table class="pg-t pg-stack" id="st-who-t">
+      <thead><tr>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
+      <tbody>${T('who').map((w) => `<tr><td>${esc(w[0])}</td><td data-h="${esc(cols[1])}" class="st-screens">${w[1].map((s) => `<a href="${s[0]}">${esc(s[1])}</a>`).join('')}</td>
+        <td data-h="${esc(cols[2])}">${esc(w[2])}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  function renderLimits() {
+    const J = D.java;
+    const jem = J && (J.regions || []).find((r) => r.tile === '49LGL');
+    const c1 = jem && jem.cut && jem.cut['0601'], c2 = jem && jem.cut && jem.cut['0630'];
+    const rows = T('lim').filter((r, i) => (i !== 3 || (c1 && c2)) && (i !== 4 || (J && J.placebo))).map((r, i) => [r[0], esc(fill(r[1], {
+      a: c1 ? dec(c1.m, 3) : '', b: c2 ? dec(c2.m, 3) : '', c: c2 ? dec(c2.r, 3) : '', p: J && J.placebo ? dec(J.placebo.auc) : '',
+    })), 'lim' + i]);
+    $('st-limits-kv').innerHTML = kv(rows);
+  }
+  function renderMore() {
+    $('st-more').innerHTML = T('more').map((x) => `<li><a href="${x[0]}">${esc(x[1])}</a></li>`).join('');
+  }
+
+  function applyPage() {
+    document.title = T('title');
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T(el.getAttribute('data-t')); });
+    renderProblem(); renderSteps(); renderResults(); renderCounts();
+    if (D.d30) fillSelect();
+    renderDemo(); renderWho(); renderLimits(); renderMore();
+  }
+
+  /* ---- header: language, palette and the menu edge cue, as on the main site */
+  function setTheme(mode) {
+    const root = document.documentElement;
+    if (mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    try { localStorage.setItem('tg-theme', mode); } catch (e) { /* private window */ }
+    themeLabel();
+  }
+  function isDark() {
+    const a = document.documentElement.getAttribute('data-theme');
+    return a === 'dark' || (!a && !window.matchMedia('(prefers-color-scheme: light)').matches);
+  }
+  function themeLabel() {
+    const b = $('theme-toggle'); if (!b) return;
+    b.textContent = t(isDark() ? 'ui.toLight' : 'ui.toDark');
+    b.dataset.dark = String(isDark());
+  }
+  function menuCue() {
+    const nav = $('tabs'); if (!nav) return;
+    const more = nav.scrollWidth - nav.clientWidth > 2;
+    nav.dataset.moreLeft = String(more && nav.scrollLeft > 2);
+    nav.dataset.moreRight = String(more && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+  }
+
+  ['en', 'id'].forEach((l) => $('lang-' + l).addEventListener('click', () => setLang(l, () => { themeLabel(); applyPage(); })));
+  $('theme-toggle').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));
+  $('st-kab').addEventListener('change', (e) => { D.kab = e.target.value; renderDemo(); });
+  $('tabs').addEventListener('scroll', menuCue, { passive: true });
+  window.addEventListener('resize', menuCue);
+
+  document.documentElement.lang = LANG;
+  applyStaticText();
+  themeLabel();
+  applyPage();
+  menuCue();
+
+  const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
+  Promise.all([get('java/data/java.json'), get('java/data/cells/index.json'), get('java/data/districts.json'),
+    get('java/data/districts_0601.json').catch(() => null)])
+    .then(([java, idx, d30, d01]) => { Object.assign(D, { java, idx, d30, d01 }); })
+    .catch(() => { D.failed = true; })
+    .then(() => {
+      applyPage();
+      /* The village index is large (about 0.9 MB). It is read last, only for the count. */
+      get('desa/data/villages/index.json').then((v) => { D.vidx = { d: v.d }; }).catch(() => { D.vidxFail = true; }).then(renderCounts);
+    });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+})();
+</script>
+</body>
+</html>
