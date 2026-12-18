@@ -1,7 +1,7 @@
 {
   "name": "TailGuard Desa",
   "short_name": "TailGuard Desa",
-  "description": "Daftar kunjungan desa untuk PPL (kemarau 2023 diputar ulang), peluang musim ini dari model seluruh Jawa, cuaca BMKG untuk 32 desa uji coba, dan cek lapangan yang tetap jalan tanpa sinyal.",
+  "description": "Daftar kunjungan desa untuk PPL (kemarau 2023 diputar ulang), perkiraan kemarau 2026 dari model seluruh Jawa, cuaca BMKG untuk 32 desa uji coba, dan cek lapangan yang tetap jalan tanpa sinyal.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",

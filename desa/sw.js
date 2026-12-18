@@ -1,6 +1,6 @@
 /* Offline cache for TailGuard Desa. App files: cache first, updated in the
  * background. Data files: network first, cached copy when offline. */
-const V = 'tgd-v14-1218p4';
+const V = 'tgd-v14-1218p5';
 /* Everything the restored views need offline: home, village page, field
    page, field check, method, Java test and the offline My field. The
    ../js/level.js file sits outside this folder, but a controlled page's
@@ -18,7 +18,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => Promise.all(APP.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.indexOf('tgd-') === 0 && k !== V).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
@@ -31,7 +31,10 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || new Response('', { status: 404 }))));
     return;
   }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => {
+  /* Exact address first, so a new ?v= tag is fetched fresh. Another tag of the
+     same file only when offline. Only this app's own caches (tgd-) are cleared on activate,
+     so the main site's offline copy survives a visit to Desa. */
+  e.respondWith(caches.match(req).then((hit) => {
     const net = fetch(req).then((r) => {
       if (r.ok || r.type === 'opaque') {
         const cp = r.clone();
@@ -41,7 +44,7 @@ self.addEventListener('fetch', (e) => {
         });
       }
       return r;
-    }).catch(() => hit || new Response('', { status: 504 }));
+    }).catch(() => hit || caches.match(req, { ignoreSearch: true }).then((r) => r || new Response('', { status: 504 })));
     return hit || net;
   }));
 });

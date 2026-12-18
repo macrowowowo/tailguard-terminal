@@ -529,7 +529,7 @@ function drawSel() {
       + seenRows(S.sel.k, level) + '</dl>';
   }
   if (!c && v) h += '<h4>' + t('why.h') + '</h4><p class="quiet">' + t('why.pick') + '</p>';
-  const band = c && c.p <= 4 ? c.p : v && v[0] ? bandOf(v[4] / v[0]) : null;
+  const band = advBand(c, v);
   if (band !== null) {
     const a = t('adv')[band];
     h += '<div class="advice b' + band + '"><h4>' + t('adv.h') + '</h4><p>' + a[0] + ' ' + a[1] + '</p><p class="src">' + t('adv.src') + '</p></div>';
@@ -543,6 +543,16 @@ function drawSel() {
   $('share-wa').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(shareText(v, c)), '_blank', 'noopener'));
   $('share-print').addEventListener('click', () => printCard(el));
 }
+/* Which advice to show. A cell follows its level from TGLevel, so a cell called
+   "Worth watching" (low chance but in the highest fifth of its region) gets the
+   "ask about the plan" advice, the same as My field, not "normal routine". */
+function advBand(c, v) {
+  if (c && c.p <= 4) {
+    const d = cellLevel(c);
+    return d && d.key === 'watch' ? Math.max(c.p, 2) : c.p;
+  }
+  return v && v[0] ? bandOf(v[4] / v[0]) : null;
+}
 const bandOf = (x) => { const e = S.index.chance.edges; let b = 0; while (b < e.length && x >= e[b]) b++; return b; };
 function shareText(v, c) {
   const kab = S.dist.kab[kabOf(S.sel.k)];
@@ -551,7 +561,7 @@ function shareText(v, c) {
     t('sel.exp') + ' ' + big(v[4] * HA()) + ' ' + t('unit.ha'));
   const d = c && cellLevel(c);
   if (c) L.push(t('cell.h') + ' ' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + ', ' + (d ? d.level + '. ' + d.summary : (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance'))));
-  const band = c && c.p <= 4 ? c.p : v && v[0] ? bandOf(v[4] / v[0]) : null;
+  const band = advBand(c, v);
   if (band !== null) L.push(t('adv')[band].join(' '));
   L.push(t('share.src') + ' ' + S.year + '. ' + location.href.split('#')[0]);
   return L.join('\n');

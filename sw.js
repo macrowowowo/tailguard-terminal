@@ -9,7 +9,7 @@
  * The Desa app under desa/ has its own worker; its pages are left to it.
  * Bump V on every release that changes this file's lists.
  */
-const V = 'tg-main-v1218p4';
+const V = 'tg-main-v1218p5';
 const SHELL = [
   './', 'index.html', 'data.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'styles.css', 'theme.css', 'ui.css', 'i18n.js', 'app.js',
@@ -66,7 +66,10 @@ async function fromCache(req) {
 /** Pages are revalidated with the server on every visit, so a release shows at once. */
 async function networkFirst(req, isPage, isRoot) {
   try {
-    const r = isPage ? await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : await fetch(req);
+    let r = isPage ? await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : await fetch(req);
+    /* A folder address without its slash comes back redirected, which a page load
+       may not use. Hand those to the browser as they are. */
+    if (isPage && r.redirected) return fetch(req);
     if (isPage && r.ok) put(new Request(req.url), r);
     else if (!isPage) put(req, r);
     return r;

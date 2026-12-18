@@ -28,7 +28,7 @@ const GREY = '#6b7482';
 // Keyboard characters only. A confidence interval is written the standard
 // way, low value then comma then high value, and a range reads as "a to b".
 // The long dash is kept for one job only, marking a value that does not exist.
-const DASH = '&mdash;';
+const DASH = '&ndash;';   // missing value. The text rule allows no em dash
 const CI_SEP = ', ';
 const RANGE_SEP = ' to ';
 
@@ -98,10 +98,13 @@ async function load() {
   Object.assign(S, { manifest, fields, canals, head, aoi, model, evidence, network, context });
   S.series = series || {};
   if (!manifest || !fields) {
-    document.querySelector('main').innerHTML =
-      emptyState('no data', 'web/data/ is empty. Run "make all", then serve this folder.');
+    /* Only the pilot panels say so. The Java-wide tabs keep working, and the
+       next open of the pilot tries again (ensurePilot). */
+    S.manifest = null;
+    pilotFail(true);
     return;
   }
+  pilotFail(false);
   loadArea();
   S.props = fields.features.map((f) => Object.assign({}, f.properties, {
     lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1],
@@ -129,10 +132,27 @@ async function load() {
   } catch (err) { /* no map to colour */ }
 }
 
+/* A line at the top of each pilot panel when the pilot files could not load. */
+function pilotFail(on) {
+  document.querySelectorAll('main > .panel').forEach((p) => {
+    if (JAVA_PANELS.includes(p.id)) return;
+    let el = p.querySelector(':scope > .pilot-fail');
+    if (!on) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'pilot-fail empty';
+      el.setAttribute('role', 'status');
+      p.prepend(el);
+    }
+    el.innerHTML = '<p>' + esc(t('pl.loadfail')) + '</p><button type="button" class="btn">' + esc(t('pl.retry')) + '</button>';
+    el.querySelector('button').addEventListener('click', () => ensurePilot());
+  });
+}
+
 /* ------------------------------------------------------------ status bar */
 function rerenderAll() {
   const tb = $('theme-toggle');
-  if (tb) tb.textContent = t(tb.getAttribute('aria-pressed') === 'true' ? 'ui.toLight' : 'ui.toDark');
+  if (tb) tb.textContent = t(tb.dataset.dark === 'true' ? 'ui.toLight' : 'ui.toDark');
   if (window.Sawah && S.sawahShown) Sawah.render();
   if (window.JavaMap) JavaMap.refresh();
   if (!S.pilotReady) return;
@@ -1626,9 +1646,10 @@ function setTheme(mode) {
   if (btn) {
     const dark = mode === 'dark'
       || (mode === 'system' && !window.matchMedia('(prefers-color-scheme: light)').matches);
-    /* The button names the palette it switches to. It is "pressed" while the dark palette is on. */
+    /* The button names the palette it switches to, so it is an action, not an on/off switch. */
     btn.textContent = t(dark ? 'ui.toLight' : 'ui.toDark');
-    btn.setAttribute('aria-pressed', String(dark));
+    btn.dataset.dark = String(dark);
+    btn.removeAttribute('aria-pressed');
   }
   if (S.map && S.map.resize) setTimeout(() => S.map.resize(), 60);
   Object.values(S.charts || {}).forEach((c) => { if (c && c.redraw) c.redraw(false); });
@@ -1813,8 +1834,9 @@ applyStaticText();
 var pilotLoad = null;
 function ensurePilot() {
   if (!pilotLoad) {
-    pilotLoad = load().then(() => {
+    pilotLoad = load().catch(() => { S.manifest = null; pilotFail(true); }).then(() => {
       S.pilotReady = !!S.manifest;
+      if (!S.pilotReady) pilotLoad = null;   // try again on the next open
       const cur = document.querySelector('.panel[data-active="true"]');
       if (cur && !JAVA_PANELS.includes(cur.id)) showPanel(cur.id);
     });

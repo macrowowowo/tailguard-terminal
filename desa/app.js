@@ -14,7 +14,7 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s === null || s === undefined ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-  const num = (v, d) => (v === null || v === undefined || !isFinite(v)) ? '—'
+  const num = (v, d) => (v === null || v === undefined || !isFinite(v)) ? '–'
     : Number(v).toLocaleString(I18N.lang === 'en' ? 'en-GB' : 'id-ID', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
 
   const S = {
@@ -40,11 +40,11 @@
     return new Date(Date.UTC(year, 0, 1) + (d - 1) * 86400000);
   }
   function fmtDate(dt) {
-    if (!dt) return '—';
+    if (!dt) return '–';
     const mo = t('f.mo');
     return dt.getUTCDate() + ' ' + mo[dt.getUTCMonth()] + ' ' + dt.getUTCFullYear();
   }
-  function fmtIso(iso) { return iso ? fmtDate(new Date(iso.slice(0, 10) + 'T00:00:00Z')) : '—'; }
+  function fmtIso(iso) { return iso ? fmtDate(new Date(iso.slice(0, 10) + 'T00:00:00Z')) : '–'; }
 
   /* ---------- risk colours ---------- */
   /* Same five risk colours as the main site's map (DESIGN.md). */
@@ -373,7 +373,10 @@
 
   function x100(mean) {
     if (mean === null || mean === undefined) return '';
-    return mean * 100 < 1 ? t('se.lt1') : t('se.x100', { x: num(Math.round(mean * 100)) });
+    /* Same rounding as the main map (java/java.js in100): one decimal below 9.5 in 100, whole numbers above. */
+    if (mean < 0.005) return t('se.lt1');
+    const v = mean < 0.095 ? Math.round(mean * 1000) / 10 : Math.round(mean * 100);
+    return t('se.x100', { x: num(v, mean < 0.095 ? 1 : 0) });
   }
 
   /* The block that leads the home and every village page. */
@@ -522,7 +525,7 @@
   }
   function prioText(f) {
     const tr = tier(f);
-    return tr ? `${t('v.prio')} ${t('v.tier' + tr)} · ${t('v.of', { r: num(f.rank), n: num(N_MOD()) })}` : '—';
+    return tr ? `${t('v.prio')} ${t('v.tier' + tr)} · ${t('v.of', { r: num(f.rank), n: num(N_MOD()) })}` : '–';
   }
 
   function fromCentre(f) {
@@ -933,9 +936,9 @@
     return `<table class="kv">
       <tr><th>${esc(t('e.peak', { y: yRef }))}</th><td>${esc(num(peakRef, 2))}</td></tr>
       <tr><th>${esc(t('e.peak', { y: yNow }))}</th><td><b class="bad">${esc(num(peakNow, 2))}</b></td></tr>
-      <tr><th>${esc(t('e.drop'))}</th><td><b>${drop === null ? '—' : esc(num(drop * 100)) + '%'}</b></td></tr>
+      <tr><th>${esc(t('e.drop'))}</th><td><b>${drop === null ? '–' : esc(num(drop * 100)) + '%'}</b></td></tr>
 </table>
-      <p class="rl">${esc(t('e.rules'))}</p>${rules.length ? '<ul class="ticks">' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ul>' : '<p>—</p>'}`;
+      <p class="rl">${esc(t('e.rules'))}</p>${rules.length ? '<ul class="ticks">' + rules.map((r) => `<li>${esc(r)}</li>`).join('') + '</ul>' : '<p>–</p>'}`;
   }
 
   function evidenceCard(f) {
@@ -958,7 +961,7 @@
   }
 
   function printField(f, rows) {
-    const w = S.byKode[f.desa] || { nama: '—', kec: '' };
+    const w = S.byKode[f.desa] || { nama: '–', kec: '' };
     const svgOf = (id) => { const e = $(id); const g = e && e.querySelector('svg'); return g ? g.outerHTML : ''; };
     const reasons = (f.why || []).map(reason);
     $('print').innerHTML = `<div class="pfield">
@@ -987,19 +990,19 @@
     const box = $('f-body');
     const f = S.byId[S.field];
     if (!f) { box.innerHTML = `<p>${esc(t('f.none'))}</p>`; return; }
-    const w = S.byKode[f.desa] || { nama: '—' };
+    const w = S.byKode[f.desa] || { nama: '–' };
     const out = f.out23 || 'null';
     const nck = checkedCount(f.id);
-    const posTxt = f.pos === null ? '—' : `${num(f.pos * 100)}% (${esc(t('f.head'))} 0 → ${esc(t('f.tail'))} 100)`;
+    const posTxt = f.pos === null ? '–' : `${num(f.pos * 100)}% (${esc(t('f.head'))} 0 → ${esc(t('f.tail'))} 100)`;
     const rows = [
       [t('f.o23'), `<b class="${out === 'healthy' ? '' : 'bad'}">${esc(t('out.' + out))}</b>`],
       [t('f.risk'), esc(prioText(f))],
       [t('f.p23'), esc(fmtDate(doyToDate(2023, f.plant23)))],
       [t('f.p22'), esc(fmtDate(doyToDate(2022, f.plant22)))],
       [t('f.p26'), esc(fmtDate(doyToDate(2026, f.plant26)))],
-      [t('f.ratio'), f.ratio === null ? '—' : `${num(f.ratio * 100)}%`],
+      [t('f.ratio'), f.ratio === null ? '–' : `${num(f.ratio * 100)}%`],
       [t('f.pos'), posTxt],
-      [t('f.hac'), f.hac === null ? '—' : `${f.hac > 0 ? '+' : ''}${num(f.hac, 1)} m`],
+      [t('f.hac'), f.hac === null ? '–' : `${f.hac > 0 ? '+' : ''}${num(f.hac, 1)} m`],
       [t('f.dcan'), `${num(f.dcan)} m`],
       [t('f.elev'), `${num(f.elev, 1)} m`]
     ];
@@ -1011,8 +1014,8 @@
       </div>
       <div class="ftop"><div>
       <dl class="strip">
-        <div><dt>${esc(t('f.prio'))}</dt><dd>${esc(tier(f) ? t('v.tier' + tier(f)) : '—')}</dd></div>
-        <div><dt>${esc(t('f.rankl'))}</dt><dd>${f.rank ? esc(num(f.rank)) + ' <small>/ ' + esc(num(N_MOD())) + '</small>' : '—'}</dd></div>
+        <div><dt>${esc(t('f.prio'))}</dt><dd>${esc(tier(f) ? t('v.tier' + tier(f)) : '–')}</dd></div>
+        <div><dt>${esc(t('f.rankl'))}</dt><dd>${f.rank ? esc(num(f.rank)) + ' <small>/ ' + esc(num(N_MOD())) + '</small>' : '–'}</dd></div>
         <div><dt>${esc(t('f.o23'))}</dt><dd class="${failedNow ? 'bad' : ''}">${esc(t('out.' + out))}</dd></div>
       </dl>
       <div class="row"><button class="btn" id="f-chk" type="button">${esc(t('f.check'))}</button></div>
@@ -1026,9 +1029,9 @@
       ${nck ? `<div class="card match"><b>${esc(t('m.h'))}</b>${S.checks.filter((c) => c.point_id === f.id).map((c) =>
         `<p>${esc(t('opt.m' + musimOf(c)))} · ${esc(t('m.farmer'))} <b>${esc(gaduOf(c) ? t('opt.' + gaduOf(c)) : t('na'))}</b> · ${esc(t('m.sat'))} <b>${esc(satLabel(f, c))}</b> ${matchBadge(c)}</p>`).join('')}</div>` : ''}
       <div class="grid2">
-        <div class="card"><b>${esc(t('f.facts'))}</b><dl class="kv">${rows.slice(2).filter((r) => !/^(—|NaN.*| m)$/.test(String(r[1]).trim())).map((r) => `<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
+        <div class="card"><b>${esc(t('f.facts'))}</b><dl class="kv">${rows.slice(2).filter((r) => !/^(—|–|NaN.*| m)$/.test(String(r[1]).trim())).map((r) => `<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>
           <div class="card"><b>${esc(t('f.why'))}</b>${(f.why || []).length ? '<ul class="why">' + f.why.map(reason).map((r) =>
-          `<li class="${r.up ? 'up' : 'dn'}">${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">—</p>`}</div></div>
+          `<li class="${r.up ? 'up' : 'dn'}">${esc(r.text)}</li>`).join('') + '</ul>' : `<p class="muted">–</p>`}</div></div>
         <div>${evidenceCard(f)}</div>
       </div>
       ${adviceHtml(f)}
