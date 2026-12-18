@@ -9,7 +9,7 @@
  * The Desa app under desa/ has its own worker; its pages are left to it.
  * Bump V on every release that changes this file's lists.
  */
-const V = 'tg-main-v1218p1';
+const V = 'tg-main-v1218p3';
 const SHELL = [
   './', 'index.html', 'data.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png',
   'styles.css', 'theme.css', 'ui.css', 'i18n.js', 'app.js',

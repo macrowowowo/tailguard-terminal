@@ -10,7 +10,7 @@
 #jv-map-note {
   position: absolute; left: 12px; bottom: 12px; z-index: 2;
   background: var(--panel); color: var(--text); border: 1px solid var(--line-bright);
-  border-radius: 4px; padding: 4px 10px; font-size: 12.5px;
+  border-radius: var(--radius); padding: 4px 10px; font-size: 12.5px;
 }
 #jv-map-note .jv-prog {
   display: block; width: 140px; height: 3px; margin-top: 4px;
@@ -46,7 +46,7 @@
 
 .region-label {
   font-family: var(--sans); font-size: 12px; font-weight: 600; color: #fff;
-  background: rgba(20, 22, 25, 0.78); padding: 1px 7px; border-radius: 3px;
+  background: rgba(20, 22, 25, 0.78); padding: 1px 7px; border-radius: 2px;
   cursor: pointer; white-space: nowrap;
 }
 .region-label.study {
@@ -108,7 +108,7 @@
 .jv-body .quiet { margin: 0; font-size: 13px; color: var(--faint); }
 .jv-body .chip {
   display: inline-block; margin-top: 8px; padding: 1px 8px; border: 1px solid var(--line-bright);
-  border-radius: 10px; font-size: 12px; color: var(--dim);
+  border-radius: var(--radius); font-size: 12px; color: var(--dim);
 }
 .jv-body .more { margin: 10px 0 0; }
 .jv-body .more a.btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--text); }
@@ -174,7 +174,7 @@ table.kvt td:last-child { color: var(--text-hi); padding-right: 0; }
 #jv-map.boxing, #jv-map.boxing canvas { cursor: crosshair; touch-action: none; }
 .dragbox { position: absolute; z-index: 5; border: 1.5px dashed #fff; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
 .bandbar { display: flex; gap: 2px; height: 8px; margin: 8px 0 10px; }
-.bandbar i { display: block; min-width: 2px; border-radius: 1px; }
+.bandbar i { display: block; min-width: 2px; border-radius: 2px; }
 table.pick.flat tbody tr { cursor: default; }
 #jv-area .btn { margin-top: 2px; }
 #jv-area p.quiet { margin: 0 0 6px; }
@@ -182,11 +182,15 @@ table.pick.flat tbody tr { cursor: default; }
 
 /* Selection card: cell, advice, share */
 #jv-sel h4 { margin: 12px 0 4px; font-size: 12px; font-weight: 600; color: var(--dim); }
-#jv-sel .advice { margin: 12px 0 4px; padding: 0 0 0 10px; border-left: 2px solid var(--line-bright); }
-#jv-sel .advice h4 { margin-top: 0; }
+/* Advice for the cell. A section with a rule above, no coloured edge. The
+   band is named on the card above; a small square in the band's risk colour
+   sits before the heading as a pointer back to the map's dots. */
+#jv-sel .advice { margin: 12px 0 4px; padding: 10px 0 0; border-top: 1px solid var(--line); }
+#jv-sel .advice h4 { margin-top: 0; display: flex; align-items: center; gap: 8px; }
+#jv-sel .advice.b2 h4::before, #jv-sel .advice.b3 h4::before, #jv-sel .advice.b4 h4::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: var(--radius-s, 2px); background: var(--band-c); }
 #jv-sel .advice p { margin: 0 0 4px; font-size: 13px; line-height: 1.45; }
 #jv-sel .advice p.src { font-size: 11.5px; color: var(--faint); }
-#jv-sel .advice.b2 { border-left-color: #ffb000; } #jv-sel .advice.b3 { border-left-color: #f0701e; } #jv-sel .advice.b4 { border-left-color: #ff5a5f; }
+#jv-sel .advice.b2 { --band-c: #ffb000; } #jv-sel .advice.b3 { --band-c: #f0701e; } #jv-sel .advice.b4 { --band-c: #ff5a5f; }
 #jv-sel .btnrow { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 
 .jv-body .headline { margin: 0 0 10px; padding: 0; font-size: 13px; }
@@ -223,9 +227,4 @@ table.t.jv-head td:last-child, table.t.jv-head td:last-child .sub { white-space:
 #jv-sel dd.lvl { font-weight: 600; }
 #jv-sel dd.lvl.high { color: #f0701e; }
 
-/* My field card on the main site: the third level and the chance, rank and reasons list. */
-#panel-jfield .sw-card.watch { border-left-color: #ffb000; }
-#panel-jfield .sw-kv { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 4px 12px; margin: 0 0 10px; }
-#panel-jfield .sw-kv dt { color: var(--faint); font-size: 13px; }
-#panel-jfield .sw-kv dd { margin: 0; }
-#panel-jfield .sw-whyh { margin: 0 0 4px; }
+/* My field card on the main site: its rules are in ui.css (#panel-jfield), next to the page. */
