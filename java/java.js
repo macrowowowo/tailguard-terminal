@@ -117,9 +117,10 @@ const T = {
       doy_max_season: 'Date of peak greenness', age_last: 'Days since last clear image', nb_flood_share: 'Flooded share nearby',
     },
     'ev.title': 'Evidence', 'ev.checks': 'Checks', 'ev.since': 'Since the first version', 'ev.first': 'First version', 'ev.now': 'Now',
-    'ev.open': 'First version', 'ev.pilot': 'First pilot, Indramayu 2023',
+    'ev.open': 'First version', 'ev.pilot': 'First pilot, Indramayu 2023', 'ev.repro': 'Reproduce our results', 'ev.gt': 'Open ground-truth data', 'ev.start': 'Start page',
     'pop.chance': 'Chance', 'pop.rank': 'Rank', 'pop.out': 'Outcome', 'note.loading': 'Loading cells', 'light.zoom': 'Opening the 80 m cells here', 'note.none': 'This region has no scores for',
     'cut.0601': '1 June', 'cut.0630': '30 June', 'cut.v.0601': '1 June version, early warning', 'cut.v.0630': '30 June version', 'cut.s.0601': '1 June version', 'cut.s.0630': '30 June version',
+    'cut.why': 'The 1 June version has the widest lead over the best simple rule and comes a month before the 1 July to 30 November window. The 30 June version scores higher overall, but the rule nearly matches it.',
     'cut.group': 'Data to', 'cut.label': 'Version', 'cut.src': 'Sentinel-2, data to {cut}', 'head.on': 'On the map',
     'cut.none': 'The 1 June version is not published yet, so the 30 June version is shown',
     'cut.fb': 'Part of this view has no 1 June version, the 30 June version is shown there',
@@ -267,9 +268,10 @@ const T = {
       doy_max_season: 'Tanggal puncak kehijauan', age_last: 'Hari sejak citra cerah terakhir', nb_flood_share: 'Porsi tergenang di sekitar',
     },
     'ev.title': 'Bukti', 'ev.checks': 'Pemeriksaan', 'ev.since': 'Sejak versi pertama', 'ev.first': 'Versi pertama', 'ev.now': 'Sekarang',
-    'ev.open': 'Versi pertama', 'ev.pilot': 'Uji coba pertama, Indramayu 2023',
+    'ev.open': 'Versi pertama', 'ev.pilot': 'Uji coba pertama, Indramayu 2023', 'ev.repro': 'Ulangi hasil kami', 'ev.gt': 'Data cek lapangan terbuka', 'ev.start': 'Halaman mulai',
     'pop.chance': 'Peluang', 'pop.rank': 'Peringkat', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'light.zoom': 'Membuka sel 80 m di sini', 'note.of': 'dari', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
     'cut.0601': '1 Juni', 'cut.0630': '30 Juni', 'cut.v.0601': 'Versi 1 Juni, peringatan dini', 'cut.v.0630': 'Versi 30 Juni', 'cut.s.0601': 'Versi 1 Juni', 'cut.s.0630': 'Versi 30 Juni',
+    'cut.why': 'Versi 1 Juni paling jauh unggul dari aturan sederhana terbaik dan datang sebulan sebelum jendela 1 Juli sampai 30 November. Versi 30 Juni skornya lebih tinggi secara umum, tetapi aturan itu hampir menyamainya.',
     'cut.group': 'Data sampai', 'cut.label': 'Versi', 'cut.src': 'Sentinel-2, data sampai {cut}', 'head.on': 'Di peta',
     'cut.none': 'Versi 1 Juni belum terbit, jadi versi 30 Juni yang ditampilkan',
     'cut.fb': 'Sebagian peta ini belum punya versi 1 Juni, di sana versi 30 Juni yang ditampilkan',
@@ -580,7 +582,8 @@ function drawTable() {
     + '<tr' + on('0601') + '><td>' + t('head.1') + onTag('0601') + '</td><td class="num">' + num(m1.m, 2) + '</td><td class="num">' + num(m1.r, 2) + '</td><td class="num">' + m1.won + ' ' + t('head.of') + ' ' + m1.T
     + (L ? '<span class="sub">' + L['0601'].won + ' ' + t('head.of') + ' ' + L['0601'].T + ' ' + t('head.l') + '</span>' : '') + '</td></tr>'
     + '<tr' + on('0630') + '><td>' + t('head.2') + onTag('0630') + '</td><td class="num">' + num(m2.m, 2) + '</td><td class="num">' + num(m2.r, 2) + '</td><td class="num">' + m2.won + ' ' + t('head.of') + ' ' + m2.T
-    + (L ? '<span class="sub">' + L['0630'].won + ' ' + t('head.of') + ' ' + L['0630'].T + ' ' + t('head.l') + '</span>' : '') + '</td></tr></tbody></table>';
+    + (L ? '<span class="sub">' + L['0630'].won + ' ' + t('head.of') + ' ' + L['0630'].T + ' ' + t('head.l') + '</span>' : '') + '</td></tr></tbody></table>'
+    + '<p class="jv-cutwhy">' + t('cut.why') + '</p>';
   wireRegionRows($('region-table'));
   document.querySelectorAll('.jv-th-year').forEach((el) => { el.textContent = S.year; });
 }
@@ -1380,6 +1383,14 @@ function lightEntry(M, year, cut) {
    squares the 30 June squares are drawn and the note over the map says so. */
 async function loadLight(year) {
   if (!S.lightMeta) S.lightMeta = await (await fetch(BASE + 'data/overview.json')).json();
+  /* The 1 June squares are listed in their own file, overview_0601.json. */
+  if (cutShown() === '0601' && !S.lightMeta.years_0601 && !S.lightMeta.asked0601) {
+    S.lightMeta.asked0601 = true;
+    try {
+      const m1 = await (await fetch(BASE + 'data/overview_0601.json')).json();
+      if (m1 && m1.years) S.lightMeta.years_0601 = m1.years;
+    } catch (e) { /* the 30 June squares are drawn, with the note */ }
+  }
   const M = S.lightMeta, want = cutShown();
   let y = lightEntry(M, year, want), cut = want;
   if (!y && want === '0601') { y = lightEntry(M, year, '0630'); cut = '0630'; }
@@ -1485,6 +1496,14 @@ async function rawCells(key) {
 async function rawWhy(key) {
   if (S.why[key]) return S.why[key];
   if (!S.whyMeta) S.whyMeta = await (await fetch(BASE + 'data/cells/why.json')).json();
+  /* The 1 June reasons are listed in their own file, cells/why_0601.json. */
+  if (/_0601$/.test(key) && !S.whyMeta.files[key] && !S.whyMeta.has0601) {
+    S.whyMeta.has0601 = true;
+    try {
+      const w1 = await (await fetch(BASE + 'data/cells/why_0601.json')).json();
+      Object.assign(S.whyMeta.files, w1.files || {});
+    } catch (e) { /* no 1 June reasons, the card says so */ }
+  }
   const n = S.index.files[key].n;
   if (!S.whyMeta.files[key]) throw new Error('no why file');
   const buf = await (await fetch(BASE + 'data/cells/' + key + '.why')).arrayBuffer();
@@ -2140,7 +2159,7 @@ async function recell(c) {
 async function loadDist0601() {
   if (S.distCut['0601'] || S.distAsked) return;
   if (S.dist && S.dist.years_0601) { S.distCut['0601'] = Object.assign({}, S.dist, { years: S.dist.years_0601 }); return; }
-  const f = S.index.districts_0601;
+  const f = S.index.districts_0601 || (S.index.cutoffs && S.index.cutoffs.indexOf('0601') >= 0 ? 'districts_0601.json' : null);
   if (!f) return;
   S.distAsked = true;
   try {
@@ -2375,7 +2394,8 @@ const HTML = {
         <thead><tr><th></th><th data-t="ev.first"></th><th data-t="ev.now"></th></tr></thead>
         <tbody></tbody>
       </table>
-      <p class="more"><a class="btn" id="jv-before" href="before/" data-t="ev.open"></a> <button class="btn" id="jv-pilot" type="button" data-t="ev.pilot"></button></p>
+      <p class="more"><a class="btn" id="jv-before" href="before/" data-t="ev.open"></a> <button class="btn" id="jv-pilot" type="button" data-t="ev.pilot"></button>
+      <p class="more"><a class="btn" id="jv-repro" href="reproduce.html" data-t="ev.repro"></a> <a class="btn" id="jv-gt" href="groundtruth.html" data-t="ev.gt"></a> <a class="btn" id="jv-start" href="start.html" data-t="ev.start"></a></p>
       <h3 data-t="side.sources"></h3>
       <table class="t kvt"><tbody id="jv-sources"></tbody></table>
     </div>
@@ -2397,6 +2417,11 @@ async function mount(opts) {
   applyText();
   const get = (f) => fetch(BASE + 'data/' + f).then((r) => r.json());
   [S.data, S.index, S.dist] = await Promise.all([get('java.json'), get('cells/index.json'), get('districts.json')]);
+  /* The check of stated against seen chance for the 1 June version is kept in
+     cells/chance_0601.json (same shape as java.json "chance"). */
+  if (has0601() && !S.data.chance_0601) {
+    try { S.data.chance_0601 = await get('cells/chance_0601.json'); } catch (e) { /* the 30 June check stays, with its note */ }
+  }
   if (cutShown() === '0601') await loadDist0601();
   applyText();
   document.querySelectorAll('[data-cut]').forEach((b) => b.addEventListener('click', () => setCutoff(b.dataset.cut, true)));

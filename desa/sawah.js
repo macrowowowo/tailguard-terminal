@@ -293,7 +293,7 @@
 
   function chanceText(band, cut) {
     const mean = chanceMean(cut);
-    if (window.TGLevel) return TGLevel.chanceIn100(band, L(), mean);
+    if (window.TGLevel) return TGLevel.chanceIn100(band, L(), mean, cut === '0601' ? '0601' : '0630');
     const v = mean[band];
     if (typeof v !== 'number') return '';
     return v * 100 < 1 ? T('lt1') : T('of100', { x: String(Math.round(v * 100)) });

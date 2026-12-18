@@ -40,7 +40,7 @@ TailGuard's shortfall label is made from Sentinel-2 images, not from the ground.
 | `keyakinan` | `confidence` |
 | `cara` | `method` |
 | `ada_foto` | `photo` |
-| consent tick (to be added to the form) | `consent` |
+| `setuju_publik` (ya or tidak, the last column of the export) | `consent` (only ya is published) |
 | `desa`, `gps_acc_m`, `golongan`, `catatan`, `pengamat`, the photo | left out |
 
 ## How to compare with the satellite label

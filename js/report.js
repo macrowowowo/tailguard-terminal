@@ -245,6 +245,17 @@
   });
 
   function ringsOf(v) {
+    /* The all-Java village files (tools/build_villages.py) hold "poly" as
+       polygons of flat integer rings in 1e-5 degrees, the first pair absolute,
+       then differences. */
+    if (Array.isArray(v.poly) && Array.isArray(v.poly[0]) && Array.isArray(v.poly[0][0]) && typeof v.poly[0][0][0] === 'number') {
+      const P = v.poly.map((poly) => poly.map((r) => {
+        const ring = []; let x = 0, y = 0;
+        for (let i = 0; i + 1 < r.length; i += 2) { x += r[i]; y += r[i + 1]; ring.push([x / 1e5, y / 1e5]); }
+        return ring;
+      }).filter((ring) => ring.length >= 4)).filter((p) => p.length);
+      return P.length ? { type: 'MultiPolygon', coordinates: P } : null;
+    }
     const g = v.geometry || v.polygon || v.poly || v.geom;
     if (!g) return null;
     if (g.type) return g;
@@ -276,7 +287,7 @@
         const listed = JSON.stringify(ix).indexOf(kabCode) >= 0;
         if (listed) {
           const raw = await ownJSON('desa/data/villages/' + kabCode + '.json');
-          const list = Array.isArray(raw) ? raw : (raw.villages || raw.desa || Object.values(raw));
+          const list = Array.isArray(raw) ? raw : (raw.d || raw.villages || raw.desa || []);
           let pick = null;
           for (const v of list) { const g = ringsOf(v); if (g && inGeom(lon, lat, g)) { pick = { v, how: 'poly' }; break; } }
           if (!pick) {

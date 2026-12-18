@@ -61,6 +61,7 @@
       noChance: 'Not stated',
       of100: 'Of 100 fields with a score like this, about {x} had a dry-season planting shortfall.',
       lt1: 'Of 100 fields with a score like this, fewer than 1 had a dry-season planting shortfall.',
+      wordsOnly: 'Over 25 in 100 is shown as a word only. Too few cells to check the number.',
       rank: ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
       inRegion: 'in its region',
       group: ['Greenness just before 30 June', 'Greenness over the whole season', 'Wetness and flooding', 'Fields around it', 'Terrain and land cover', 'Number and age of clear images'],
@@ -85,6 +86,7 @@
       noChance: 'Tidak dinyatakan',
       of100: 'Dari 100 sawah dengan skor seperti ini, sekitar {x} kurang tanam pada kemarau.',
       lt1: 'Dari 100 sawah dengan skor seperti ini, kurang dari 1 yang kurang tanam pada kemarau.',
+      wordsOnly: 'Di atas 25 dari 100 hanya ditampilkan sebagai kata. Terlalu sedikit sel untuk memeriksa angkanya.',
       rank: ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
       inRegion: 'di wilayahnya',
       group: ['Kehijauan menjelang 30 Juni', 'Kehijauan sepanjang musim', 'Kebasahan dan genangan', 'Sawah di sekitarnya', 'Medan dan tutupan lahan', 'Jumlah dan umur citra jernih'],
@@ -134,10 +136,19 @@
     };
   }
 
-  function chanceIn100(band, lang, mean) {
+  /* Chance groups whose stated number failed the factor-of-two check of
+     chance/RULES.md (stated and seen differ by more than two times). They are
+     shown as a word only, never as a number. Source cells/chance_0601.json
+     words_only (pooled): at 1 June the group over 25 in 100 (26 cells,
+     stated 29, seen 8). The 30 June groups all pass pooled. */
+  const WORDS_ONLY = { '0601': [4] };
+  const wordsOnly = (band, cutoff) => !!(cutoff && WORDS_ONLY[cutoff] && WORDS_ONLY[cutoff].indexOf(band) >= 0);
+
+  function chanceIn100(band, lang, mean, cutoff) {
     const v = mean && mean[band];
     if (typeof v !== 'number' || band > 4) return '';
     const s = S[L(lang)];
+    if (wordsOnly(band, cutoff)) return s.wordsOnly;
     return v * 100 < 1 ? s.lt1 : s.of100.replace('{x}', String(Math.round(v * 100)));
   }
 
@@ -166,7 +177,7 @@
     else if (reasons.dn) parts.push(s.loweredBy + ' ' + lower(reasons.dn.label) + '.');
     return {
       band, q, key, light: LIGHT[key], level: s.level[key],
-      chance, chanceIn100: chanceIn100(band, lang, o.mean), rank, rankLong, reasons,
+      chance, chanceIn100: chanceIn100(band, lang, o.mean, o.cutoff), rank, rankLong, reasons,
       summary: parts.join(' '),
     };
   }
@@ -202,7 +213,7 @@
   }
 
   const api = { describe, decodeWhy, levelKey, chanceIn100, t, two, costText, COST, strings: S,
-    CUTOFFS, cutLabel, groupLabel, fileKey, chanceFor };
+    CUTOFFS, cutLabel, groupLabel, fileKey, chanceFor, wordsOnly, WORDS_ONLY };
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.TGLevel = api;
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null));

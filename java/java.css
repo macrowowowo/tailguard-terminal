@@ -305,3 +305,6 @@ table.t.jv-head td:last-child, table.t.jv-head td:last-child .sub { white-space:
   .jv-report { width: 100vw; border-left: 0; }
   .jv-report-bar .btn { min-height: 44px; padding: 0 14px; font-size: 14px; }
 }
+
+/* One line under the version table: why both versions are offered. */
+.jv-cutwhy { margin: 6px 0 2px; font-size: 12px; line-height: 1.45; color: var(--dim); }

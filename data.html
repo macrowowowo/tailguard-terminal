@@ -15,14 +15,14 @@
 </script>
 <link href="styles.css?v=1218f" rel="stylesheet">
 <link href="theme.css?v=1218f" rel="stylesheet">
-<link href="ui.css?v=1218p3" rel="stylesheet">
+<link href="ui.css?v=1218q1" rel="stylesheet">
 <link href="css/pages.css?v=1218x2" rel="stylesheet">
 </head>
 <body class="pg" data-scope="java">
 
 <!-- Same header as the main site. Every item is a link back to its route. -->
 <header id="statusbar">
-  <div class="brand">TailGuard</div>
+  <a class="brand" href="start.html">TailGuard</a>
   <nav id="tabs" aria-label="Main menu" data-i18n-aria="nav.main">
     <a class="tab" href="./#map" data-route="map" data-i18n="tab.java">Shortfall map</a>
     <a class="tab" href="./#districts" data-route="districts" data-i18n="tab.jdist">Districts</a>
@@ -136,6 +136,15 @@ const la = new Uint16Array(buf, 0, m.n), lo = new Uint16Array(buf, 2 * m.n, m.n)
     { p: `${cp('desa/data/fields.json')}, ${cp('wilayah.json')}`, u: 'pilot',
       en: ['Offline field-check tool data (2023 pilot)', `See ${a('docs/DATA-CONTRACTS.md', c('docs/DATA-CONTRACTS.md'))}`],
       id: ['Data alat cek lapangan luring (uji coba 2023)', `Lihat ${a('docs/DATA-CONTRACTS.md', c('docs/DATA-CONTRACTS.md'))}`] },
+    { p: `${cp('java/data/series/TILE_YEAR/K.bin')}, ${cp('index.json')}`, u: 'rerun',
+      en: ['Monthly greenness and wetness of every cell, 2025 and 2026', `Median NDVI and LSWI of the clear Sentinel-2 looks in each month, in the order of ${c('cells/TILE_2026.bin')}, in blocks of ${c('chunk')} cells. Each block is 24 planes of m bytes (NDVI January to December, then LSWI), NDVI &times; 250, (LSWI + 0.5) &times; 250, 255 = no clear look. Built by ${c('tools/build_series.py')} and ${c('tools/chunk_series.py')}`],
+      id: ['Kehijauan dan kebasahan bulanan setiap sel, 2025 dan 2026', `Median NDVI dan LSWI dari citra Sentinel-2 yang jernih tiap bulan, urutan ${c('cells/TILE_2026.bin')}, dalam blok ${c('chunk')} sel. Tiap blok 24 bidang m byte (NDVI Januari sampai Desember, lalu LSWI), NDVI &times; 250, (LSWI + 0,5) &times; 250, 255 = tidak ada citra jernih. Dibuat oleh ${c('tools/build_series.py')} dan ${c('tools/chunk_series.py')}`] },
+    { p: `${cp('desa/data/villages/index.json')}, ${cp('KAB.json')}`, u: 'rerun',
+      en: ['Every village of Java with its scored rice cells', `25,271 villages (Kemendagri codes via cahyadsn/wilayah, MIT). ${c('index.json')} rows [code, name, flags], one ${c('KAB.json')} per kabupaten with outline, cells, chance per version, top fifth share, shortfall seen 2023 and 2026, places to check. Built by ${c('tools/build_villages.py')}`],
+      id: ['Setiap desa di Jawa dengan sel sawah yang dinilai', `25.271 desa (kode Kemendagri lewat cahyadsn/wilayah, MIT). ${c('index.json')} baris [kode, nama, tanda], satu ${c('KAB.json')} per kabupaten berisi batas, sel, peluang per versi, bagian seperlima teratas, kurang tanam terlihat 2023 dan 2026, tempat dicek. Dibuat oleh ${c('tools/build_villages.py')}`] },
+    { p: cp('data/live/prices.json'), u: 'six',
+      en: ['Official rice and grain prices per province, when the source answers', `Badan Pangan Panel Harga and Bank Indonesia PIHPS only, each with its date. The area report leaves Market out when the file has no official price under 14 days old`],
+      id: ['Harga resmi gabah dan beras per provinsi, bila sumbernya menjawab', `Hanya Panel Harga Badan Pangan dan PIHPS Bank Indonesia, masing-masing dengan tanggalnya. Laporan area tidak menampilkan Pasar bila berkas tidak berisi harga resmi yang berumur kurang dari 14 hari`] },
     { p: `${a('docs/ground-truth/checks.csv', cp('docs/ground-truth/checks.csv'))}, ${a('docs/ground-truth/schema.json', cp('schema.json'))}`, u: 'check',
       en: ['Open ground-truth data, one row per field check, CC BY 4.0. Empty until the first field check', `16 columns, no names or ID numbers, location rounded to about 110 m. Meaning of every column in ${c('schema.json')} and on ${a('groundtruth.html', 'the ground-truth page')}`],
       id: ['Data cek lapangan terbuka, satu baris per cek, CC BY 4.0. Kosong sampai cek lapangan pertama', `16 kolom, tanpa nama atau nomor identitas, lokasi dibulatkan sekitar 110 m. Arti setiap kolom di ${c('schema.json')} dan di ${a('groundtruth.html', 'halaman data cek lapangan')}`] },

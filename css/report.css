@@ -151,7 +151,7 @@
 .tgr-lw { font-family: var(--r-display); font-size: 20px; font-weight: 500; color: var(--r-hi); }
 .tgr-ll { color: var(--r-dim); }
 .tgr-act { padding: 8px 10px; background: var(--r-sunk); border-left: 2px solid var(--r-acc); border-radius: var(--r-rad-s); }
-.tgr-acth { font-weight: 600; color: var(--r-hi); }
+.tgr-acth { color: var(--r-hi); }
 
 /* charts */
 .tgr-chart { display: block; width: 100%; height: auto; margin: 4px 0; }

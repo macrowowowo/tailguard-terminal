@@ -16,7 +16,9 @@
  *   series/<TILE>_<YEAR>.bin           contract B, 2025 and 2026, cells of the tile's 2026 30 June
  *                                     file in the same order, 24 bytes per cell (NDVI Jan..Dec,
  *                                     then LSWI Jan..Dec, same byte scales, 255 = no clear look).
- *                                     series/index.json may say "layout": "planar" for month planes.
+ *                                     series/index.json may say "layout": "planar" for month planes,
+ *                                     or "planar-chunks" with "chunk": blocks series/<TILE>_<YEAR>/<k>.bin
+ *                                     of that many cells (tools/chunk_series.py).
  *
  * window.TGCells
  *   root                       site root URL (from this script's own address)
@@ -66,7 +68,16 @@
   }
 
   const index = () => once('index', () => fetchJSON('java/data/cells/index.json'));
-  const whyMeta = () => once('whymeta', () => fetchJSON('java/data/cells/why.json').catch(() => null));
+  /* The 1 June reasons are listed in their own file, cells/why_0601.json. */
+  const whyMeta = () => once('whymeta', async () => {
+    const w = await fetchJSON('java/data/cells/why.json').catch(() => null);
+    const ix = await index().catch(() => null);
+    if (w && w.files && ix && ix.cutoffs && ix.cutoffs.indexOf('0601') >= 0) {
+      const w1 = await fetchJSON('java/data/cells/why_0601.json').catch(() => null);
+      if (w1 && w1.files) Object.keys(w1.files).forEach((k) => { if (!w.files[k]) w.files[k] = w1.files[k]; });
+    }
+    return w;
+  });
   const seriesMeta = () => once('seriesmeta', () => fetchJSON('java/data/series/index.json').catch(() => null));
 
   let IX = null;
@@ -220,23 +231,42 @@
         const fk = tile + '_' + year;
         const fm = Array.isArray(files) ? files.find((f) => f.tile === tile && Number(f.year) === year) : files[fk];
         if (!fm) continue;
-        let buf;
-        try { buf = await once('ser:' + fk, () => fetchBuf('java/data/series/' + fk + '.bin')); } catch (e) { continue; }
-        const n = fm.n || (buf.byteLength / 24);
-        if (buf.byteLength < 24 * n) continue;
-        const b = new Uint8Array(buf);
-        const planar = planarAll || fm.layout === 'planar';
-        any = true;
-        if (fm.last && (!out.last || fm.last > out.last)) out.last = fm.last;
-        for (const i of byTile[tile]) {
-          if (i >= n) continue;
+        const add = (b, n, i, planar) => {
           for (let m = 0; m < 12; m++) {
             const vn = planar ? b[m * n + i] : b[i * 24 + m];
             const vl = planar ? b[(12 + m) * n + i] : b[i * 24 + 12 + m];
             if (vn !== 255) { const A = acc.ndvi[m]; A.h[vn]++; A.n++; A.s += vn; A.s2 += vn * vn; }
             if (vl !== 255) { const A = acc.lswi[m]; A.h[vl]++; A.n++; A.s += vl; A.s2 += vl * vl; }
           }
+        };
+        const N = fm.n;
+        if (meta.layout === 'planar-chunks' && meta.chunk && N) {
+          /* Blocks of meta.chunk cells (tools/chunk_series.py). The cell files are
+             sorted by latitude, so a small box needs one or two blocks. */
+          const CH = meta.chunk, need = {};
+          byTile[tile].forEach((i) => { if (i < N) (need[Math.floor(i / CH)] = need[Math.floor(i / CH)] || []).push(i); });
+          let got = false;
+          for (const k of Object.keys(need)) {
+            let buf;
+            try { buf = await once('ser:' + fk + '/' + k, () => fetchBuf('java/data/series/' + fk + '/' + k + '.bin')); } catch (e) { continue; }
+            const s0 = Number(k) * CH, m = Math.min(CH, N - s0);
+            if (buf.byteLength < 24 * m) continue;
+            const b = new Uint8Array(buf);
+            need[k].forEach((i) => add(b, m, i - s0, true));
+            got = true;
+          }
+          if (!got) continue;
+        } else {
+          let buf;
+          try { buf = await once('ser:' + fk, () => fetchBuf('java/data/series/' + fk + '.bin')); } catch (e) { continue; }
+          const n = N || (buf.byteLength / 24);
+          if (buf.byteLength < 24 * n) continue;
+          const b = new Uint8Array(buf);
+          const planar = planarAll || fm.layout === 'planar';
+          for (const i of byTile[tile]) if (i < n) add(b, n, i, planar);
         }
+        any = true;
+        if (fm.last && (!out.last || fm.last > out.last)) out.last = fm.last;
       }
       if (!any) continue;
       out.have = true;

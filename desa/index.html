@@ -12,12 +12,13 @@
 <script>/* Same palette choice as the main site (tg-theme), set before paint. */
 try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light') document.documentElement.setAttribute('data-theme', m); } catch (e) { /* private window */ }</script>
 <link href="vendor/maplibre-gl.css" rel="stylesheet">
-<link href="style.css?v=1218b2" rel="stylesheet">
+<link href="style.css?v=1218q1" rel="stylesheet">
+<link href="../css/report.css?v=1218q1" rel="stylesheet">
 </head>
 <body>
 <header class="top">
   <div class="top-in">
-    <a class="brand" href="../" aria-label="TailGuard">TailGuard</a>
+    <a class="brand" href="../start.html" aria-label="TailGuard">TailGuard</a>
     <nav class="tabs" aria-label="Menu">
       <a class="tab" href="../#map" data-i="m.map">Shortfall map</a>
       <a class="tab" href="../#districts" data-i="m.dist">Districts</a>
@@ -180,14 +181,21 @@ try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light
 </footer>
 
 <script src="vendor/maplibre-gl.js"></script>
-<script src="i18n.js?v=1218b2"></script>
+<script src="i18n.js?v=1218q1"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="chart.js?v=1218p5"></script>
 <script src="store.js?v=1218p5"></script>
-<script src="../js/level.js?v=1218p4"></script>
-<script src="sawah.js?v=1218p5"></script>
-<script src="villages.js?v=1218b2"></script>
-<script src="plan.js?v=1218b2"></script>
-<script src="app.js?v=1218b2"></script>
+<script src="../js/level.js?v=1218q1"></script>
+<script src="../js/agro.js?v=1218q1"></script>
+<script src="../js/hazards.js?v=1218q1"></script>
+<script src="../js/cache.js?v=1218q1"></script>
+<script src="../js/cells.js?v=1218q1"></script>
+<script src="../js/report-i18n.js?v=1218q1"></script>
+<script src="../js/report.js?v=1218q1"></script>
+<script src="sawah.js?v=1218q1"></script>
+<script src="villages.js?v=1218q1"></script>
+<script src="plan.js?v=1218q1"></script>
+<script src="wa.js?v=1218q1"></script>
+<script src="app.js?v=1218q1"></script>
 </body>
 </html>
