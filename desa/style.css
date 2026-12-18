@@ -526,3 +526,98 @@ h1, h2, .card, .sub, #map, .strip { scroll-margin-top: 110px; }
   .dtop .seas > .note { grid-column: 2; grid-row: 4; margin-top: var(--sp-2); }
   .dtop .season .card { margin-top: var(--sp-5); border-top: 1px solid var(--rule); padding-top: var(--sp-5); }
 }
+
+/* ---------- batch 2: every village of Java, visit plan, weekly report ----------
+ * Same scales as above. Lists are the rows of the home lists, the plan and
+ * report reuse the strip, the key-value table and the visit list. */
+h2.sec { font-size: var(--f-sec); margin: var(--sp-8) 0 var(--sp-2); padding-top: var(--sp-6); border-top: 1px solid var(--rule2); }
+#v-beranda.searching #pilot-head, #v-beranda.searching #home-note { display: none; }
+#q-note { margin: 0 0 var(--sp-2); }
+.find h2.replay { margin-top: var(--sp-7); }
+.results button.hit { grid-template-columns: minmax(0, 1fr) auto; }
+.results button.hit .c { min-width: 0; }
+.results .tag { display: inline-block; vertical-align: 1px; }
+.results button:disabled { cursor: default; color: var(--muted); }
+.results button:disabled:hover { background: none; }
+
+/* Village ranking: pickers, then rows of rank, name, chance, highest 20%, rice area. */
+.rank { margin-top: var(--sp-8); padding-top: var(--sp-6); border-top: 1px solid var(--rule2); }
+.rank h2 { margin-top: 0; }
+.pick { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-6); margin: var(--sp-5) 0 var(--sp-2); }
+.pick label { display: flex; flex-direction: column; gap: var(--sp-2); flex: 1 1 14rem; min-width: 0; font-size: var(--f-meta); font-weight: 600; color: var(--ink-hi); }
+.pick select { min-height: 44px; font: 400 16px var(--sans); color: var(--ink-hi); background: var(--panel); border: 1px solid var(--ctl); border-radius: var(--radius); padding: 0 var(--sp-4); max-width: 100%; }
+.pick select:hover { border-color: var(--muted); }
+.pick select:focus { border-color: var(--acc); outline: none; }
+.pick select:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.rlist button, .rlist .colh { grid-template-columns: 1.6rem minmax(0, 1fr) 3.6rem 3.6rem 4rem; gap: var(--sp-3); }
+.rlist .no { font-size: var(--f-meta); color: var(--faint); text-align: right; }
+.rlist .colh span:first-child { text-align: right; }
+.rlist .nm .tag, .results .nm span.tag { display: inline-block; margin-left: var(--sp-2); font-size: var(--f-cap); }
+@media (max-width: 420px) { .rlist button, .rlist .colh { grid-template-columns: 1.3rem minmax(0, 1fr) 3rem 3.2rem 3.4rem; gap: var(--sp-2); } }
+
+/* Village page, any village. */
+.dmodel { margin: var(--sp-2) 0 0; font-size: var(--f-meta); color: var(--muted); }
+.dmodel .tag { margin-right: var(--sp-2); }
+.seas .chance .cv { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-1) var(--sp-5); }
+.seas .chance .cv + .cv { border-top: 1px solid var(--rule); padding-top: var(--sp-2); margin-top: var(--sp-2); }
+.seas .chance .cl { font-size: var(--f-meta); color: var(--muted); }
+.seas .chance .v.load { font-size: var(--f-body); font-family: var(--sans); color: var(--muted); }
+.seas .lvl { margin: var(--sp-3) 0 0; }
+.seas .lvl .k { font-size: var(--f-meta); color: var(--muted); margin-right: var(--sp-2); }
+.seas .lvl b { font-family: var(--display); font-weight: 500; color: var(--ink-hi); }
+.dreport { margin-top: var(--sp-6); }
+.vcells { margin-top: var(--sp-2); }
+dl.strip.s4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 760px) {
+  dl.strip.s4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  dl.strip.s4 > div:nth-child(3) { border-left: 0; padding-left: 0; }
+  dl.strip.s4 > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+}
+.vgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--sp-8); }
+@media (min-width: 1000px) { .vgrid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } .vgrid .map { margin-top: var(--sp-4); } }
+#cmap { height: 52vh; min-height: 300px; max-height: 520px; }
+#cmap-info { margin: var(--sp-3) 0 0; }
+.pin { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; color: #14201b; font: 600 12.5px var(--sans); display: flex; align-items: center; justify-content: center; }
+.legend i.pinlg { background: #fff; border: 2px solid var(--ink); }
+.vplaces h3.ph { font-family: var(--display); font-size: var(--f-body); font-weight: 500; color: var(--ink-hi); margin: var(--sp-6) 0 var(--sp-2); }
+ol.places { list-style: none; padding: 0; margin: var(--sp-3) 0; }
+.places li { border-bottom: 1px solid var(--rule); }
+.places .pl { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-4) var(--sp-1); min-height: 52px; }
+.places .vb a { display: inline-flex; align-items: center; min-height: 32px; font-size: var(--f-meta); }
+@media (pointer: coarse) { .places .vb a { min-height: 44px; } }
+.places .btn.sm { flex: none; font-size: var(--f-meta); }
+.nopilot { margin: var(--sp-7) 0 0; padding: var(--sp-4) 0; border-top: 1px solid var(--rule2); color: var(--muted); font-size: var(--f-body); }
+.nopilot p { margin: 0; }
+
+/* Visit plan. */
+.pchosen .chips { margin: var(--sp-3) 0 0; }
+.pchosen .chip .muted { font-size: var(--f-cap); }
+#p-opts .seg { margin-top: var(--sp-5); }
+.psum { margin: var(--sp-6) 0 var(--sp-2); color: var(--ink-hi); }
+ol.plan { list-style: none; padding: 0; margin: var(--sp-5) 0; }
+.plan .pv { border-top: 1px solid var(--rule2); padding: var(--sp-4) 0 var(--sp-2); }
+.plan .pvh { display: flex; align-items: flex-start; gap: var(--sp-5); }
+.plan .stop { flex: 0 0 28px; height: 28px; border-radius: var(--radius); border: 1px solid var(--ink); color: var(--ink-hi); font-weight: 600; font-size: var(--f-meta); display: flex; align-items: center; justify-content: center; }
+.plan .pvn { flex: 1; min-width: 0; }
+.plan .pvn b { color: var(--ink-hi); }
+.plan .pvn .muted { font-size: var(--f-meta); }
+.plan .pvn .meta { display: block; font-size: var(--f-meta); color: var(--muted); margin-top: var(--sp-1); }
+.plan .more-link { flex: none; }
+.plan .places { margin: var(--sp-2) 0 0 calc(28px + var(--sp-5)); }
+
+/* Weekly report. */
+ol.wrl { list-style: none; padding: 0; margin: var(--sp-3) 0; }
+.wrl > li { border-bottom: 1px solid var(--rule); padding: var(--sp-4) 0; }
+.wrl .wrh b { color: var(--ink-hi); }
+.wrl .wrh .small { display: block; }
+.wrl dl.kv { margin-top: var(--sp-2); }
+#v-laporan h3, #v-rencana h3 { margin-top: var(--sp-6); }
+
+@media print {
+  .print-only .wr table { margin-bottom: 6pt; }
+  .print-only .wr th { width: auto; background: #f2f2f2; }
+  .print-only .wr table.kv th, .print-only .wr table.kv td { color: #000; font-size: 10pt; font-weight: 400; padding: 3pt 5pt; border: 1px solid #000; }
+  .print-only .wr table.kv td { text-align: right; width: 20%; }
+  .print-only .wr .lines p { border-bottom: 1px solid #000; margin: 0; height: 18pt; }
+  .print-only .wr table.sign td { border: 0; width: 50%; padding-top: 14pt; vertical-align: top; }
+}
