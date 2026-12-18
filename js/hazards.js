@@ -804,7 +804,85 @@
     };
   }
 
+  /* --------------------------------------------------------- any centre
+   * data/context.json is built for the Indramayu study centre, but its fire,
+   * earthquake and GDACS lists carry their own coordinates. around() measures
+   * them again from any point in Java, so the area report can say what is near
+   * the selected box. Distances are great-circle (haversine, mean Earth radius
+   * 6371 km). Bearings are the initial compass direction from the point.
+   */
+  function distanceKm(lat1, lon1, lat2, lon2) {
+    var r = Math.PI / 180;
+    var dLat = (lat2 - lat1) * r, dLon = (lon2 - lon1) * r;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+      + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+
+  function bearingDeg(lat1, lon1, lat2, lon2) {
+    var r = Math.PI / 180;
+    var y = Math.sin((lon2 - lon1) * r) * Math.cos(lat2 * r);
+    var x = Math.cos(lat1 * r) * Math.sin(lat2 * r)
+      - Math.sin(lat1 * r) * Math.cos(lat2 * r) * Math.cos((lon2 - lon1) * r);
+    return (Math.atan2(y, x) / r + 360) % 360;
+  }
+
+  /* Eight compass points, 0 = north, 1 = north-east and so on. */
+  function octant(deg) { return Math.round(deg / 45) % 8; }
+
+  /**
+   * What in `context` lies near (lat, lon).
+   *   opts.fireKm   radii for fire counts, default [25, 100]
+   *   opts.quakeKm  earthquake radius, default 300
+   *   opts.floodKm  GDACS flood radius, default 300
+   * Returns null without a context. Every list is sorted nearest first and
+   * every record carries km, deg and oct (0..7).
+   */
+  function around(context, lat, lon, opts) {
+    if (!context || typeof lat !== 'number' || typeof lon !== 'number') return null;
+    opts = opts || {};
+    var fireKm = opts.fireKm || [25, 100];
+    var quakeKm = opts.quakeKm || 300;
+    var floodKm = opts.floodKm || 300;
+    function place(rec, la, lo) {
+      var km = distanceKm(lat, lon, la, lo), deg = bearingDeg(lat, lon, la, lo);
+      var out = {}; for (var k in rec) if (Object.prototype.hasOwnProperty.call(rec, k)) out[k] = rec[k];
+      out.km = km; out.deg = deg; out.oct = octant(deg);
+      return out;
+    }
+    var res = { generated_utc: context.generated_utc || null, fires: null, quakes: null, floods: null };
+    var F = context.fires;
+    if (F && Array.isArray(F.nearest)) {
+      var fires = F.nearest.filter(function (f) { return typeof f.lat === 'number' && typeof f.lon === 'number'; })
+        .map(function (f) { return place(f, f.lat, f.lon); })
+        .sort(function (a, b) { return a.km - b.km; });
+      res.fires = { source: F.source || null, near: fires[0] || null, total: fires.length,
+        within: fireKm.map(function (r) { return { km: r, n: fires.filter(function (f) { return f.km <= r; }).length }; }) };
+    }
+    var Q = context.earthquakes;
+    if (Q && Array.isArray(Q.events)) {
+      res.quakes = { source: Q.source || null, window_days: Q.window_days || null,
+        events: Q.events.filter(function (e) { return typeof e.lat === 'number' && typeof e.lon === 'number'; })
+          .map(function (e) { return place(e, e.lat, e.lon); })
+          .filter(function (e) { return e.km <= quakeKm; })
+          .sort(function (a, b) { return a.km - b.km; }) };
+    }
+    var G = context.gdacs;
+    if (G && Array.isArray(G.hazards)) {
+      res.floods = { source: G.source || null,
+        events: G.hazards.filter(function (h) { return h.type === 'flood' && typeof h.lat === 'number' && typeof h.lon === 'number'; })
+          .map(function (h) { return place(h, h.lat, h.lon); })
+          .filter(function (h) { return h.km <= floodKm; })
+          .sort(function (a, b) { return a.km - b.km; }) };
+    }
+    return res;
+  }
+
   ROOT.Hazards = {
+    around: around,
+    distanceKm: distanceKm,
+    bearingDeg: bearingDeg,
+    octant: octant,
     SYMBOLS: SYMBOLS,
     STR: STR,
     SEVERITY_ORDER: SEVERITY_ORDER,

@@ -1583,6 +1583,41 @@
   }
 
   /* ------------------------------------------------------------------ *
+   * USDA soil texture class from sand, silt and clay percentages.
+   * The published triangle boundaries (USDA Soil Survey Manual), the same
+   * rules js/area-report.js uses. Returns the class key in English, for
+   * example 'silty clay', or null when a share is missing.
+   * ------------------------------------------------------------------ */
+  function usdaTexture(sand, silt, clay) {
+    if (!isNum(sand) || !isNum(silt) || !isNum(clay)) return null;
+    if (silt + 1.5 * clay < 15) return 'sand';
+    if (silt + 1.5 * clay >= 15 && silt + 2 * clay < 30) return 'loamy sand';
+    if ((clay >= 7 && clay < 20 && sand > 52 && silt + 2 * clay >= 30)
+      || (clay < 7 && silt < 50 && silt + 2 * clay >= 30)) return 'sandy loam';
+    if (clay >= 7 && clay < 27 && silt >= 28 && silt < 50 && sand <= 52) return 'loam';
+    if ((silt >= 50 && clay >= 12 && clay < 27)
+      || (silt >= 50 && silt < 80 && clay < 12)) return 'silt loam';
+    if (silt >= 80 && clay < 12) return 'silt';
+    if (clay >= 20 && clay < 35 && silt < 28 && sand > 45) return 'sandy clay loam';
+    if (clay >= 27 && clay < 40 && sand > 20 && sand <= 45) return 'clay loam';
+    if (clay >= 27 && clay < 40 && sand <= 20) return 'silty clay loam';
+    if (clay >= 35 && sand > 45) return 'sandy clay';
+    if (clay >= 40 && silt >= 40) return 'silty clay';
+    if (clay >= 40 && sand <= 45 && silt < 40) return 'clay';
+    return null;
+  }
+
+  /* pH class index 0..10 on the USDA soil survey manual scale
+   * (extremely acid ... very strongly alkaline), or null. */
+  var PH_EDGES = [3.5, 4.5, 5.1, 5.6, 6.1, 6.6, 7.4, 7.9, 8.5, 9.1];
+  function phClass(v) {
+    if (!isNum(v)) return null;
+    var i = 0;
+    while (i < PH_EDGES.length && v >= PH_EDGES[i]) i++;
+    return i;
+  }
+
+  /* ------------------------------------------------------------------ *
    * 10. what this module hands to the page
    * ------------------------------------------------------------------ */
   root.Agro = {
@@ -1616,6 +1651,8 @@
     cropDemand: cropDemand,
     waterBalance: waterBalance,
     normalsFrom: normalsFrom,
+    usdaTexture: usdaTexture,
+    phClass: phClass,
 
     t: T,
     clearCache: function () { cache = Object.create(null); },

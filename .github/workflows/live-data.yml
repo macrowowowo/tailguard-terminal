@@ -1,6 +1,8 @@
 # Refreshes the live, non-model data every 6 hours and commits it:
 #   data/context.json       weather, air quality, fires, quakes, floods (tools/live/fetch_context.py)
 #   desa/data/live/         BMKG desa forecasts and NOAA ONI (tools/mac/fetch_live.py)
+#   data/live/prices.json   official rice and gabah prices for Java, Badan Pangan and
+#                           Bank Indonesia PIHPS (tools/live/prices.py), area report Market section
 # None of this feeds the model. Standard library Python only, no keys.
 name: live-data
 on:
@@ -25,10 +27,14 @@ jobs:
       - name: BMKG forecasts and ONI
         run: python tools/mac/fetch_live.py
         continue-on-error: true
+      - name: Official rice prices (Badan Pangan, Bank Indonesia PIHPS)
+        run: python tools/live/prices.py
+        continue-on-error: true
       - name: Commit if changed
         run: |
           git config user.name "tailguard-live-data"
           git config user.email "actions@users.noreply.github.com"
           git add data/context.json desa/data/live
+          if [ -d data/live ]; then git add data/live; fi
           git diff --cached --quiet || git commit -m "Refresh live data"
           git push
