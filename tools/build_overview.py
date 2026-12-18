@@ -28,6 +28,12 @@ Output  <data>/overview.json            origin, step, square counts, how it was 
 
 A square never mixes two region tiles, so the map can hide the squares of a
 region once its full cells are on screen.
+
+1 June version (added 18 Dec 2026, docs/data-0601.md)
+  python3 tools/build_overview.py --cutoff 0601
+reads cells/<TILE>_<YEAR>_0601.bin and the index's "chance_0601" block and writes
+<data>/overview_<YEAR>_0601.bin and <data>/overview_0601.json (same layout, same squares when the
+cell files hold the same cells). The 30 June files are not touched.
 """
 import argparse
 import json
@@ -42,13 +48,18 @@ SEEN_SHARE = 0.25    # same as the top chance edge, "over 25 in 100"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--data', default=os.path.join(os.path.dirname(__file__), '..', 'java', 'data'))
+    ap.add_argument('--cutoff', default='0630', choices=['0630', '0601'])
     a = ap.parse_args()
+    sfx = '' if a.cutoff == '0630' else '_' + a.cutoff
     idx = json.load(open(os.path.join(a.data, 'cells', 'index.json')))
     step, regions = idx['step'], idx['regions']
-    edges = np.array(idx['chance']['edges'])
-    mean = np.array(idx['chance']['mean'] + [np.nan, np.nan, np.nan])   # band 5..7 have no chance
+    ch = idx['chance' + sfx]
+    edges = np.array(ch['edges'])
+    mean = np.array(ch['mean'] + [np.nan, np.nan, np.nan])   # band 5..7 have no chance
     lat0 = lon0 = None
-    for m in idx['files'].values():
+    for k, m in idx['files'].items():
+        if k.endswith('_0601'):                 # the grid origin comes from the 30 June files, as before
+            continue
         b = m['bbox']
         lat0 = b[1] if lat0 is None else min(lat0, b[1])
         lon0 = b[0] if lon0 is None else min(lon0, b[0])
@@ -56,11 +67,14 @@ def main():
     lon0 = np.floor(lon0 / STEP) * STEP
     meta = {'step': STEP, 'lat0': round(lat0, 5), 'lon0': round(lon0, 5), 'seen_share': SEEN_SHARE,
             'years': {}, 'made_from': 'cells/<TILE>_<YEAR>.bin, tools/build_overview.py'}
+    if sfx:
+        meta['cutoff'] = a.cutoff
+        meta['made_from'] = f'cells/<TILE>_<YEAR>{sfx}.bin, tools/build_overview.py --cutoff {a.cutoff}'
     years = sorted({k.split('_')[1] for k in idx['files']})
     for year in years:
         out = []
         for r, tile in enumerate(regions):
-            key = tile + '_' + year
+            key = tile + '_' + year + sfx
             m = idx['files'].get(key)
             if not m:
                 continue
@@ -93,15 +107,15 @@ def main():
                 out.append((int(sq[s] // 100000), int(sq[s] % 100000), code, r, min(255, e - s)))
         arr = np.array(out, dtype=np.int64)
         n = len(arr)
-        with open(os.path.join(a.data, f'overview_{year}.bin'), 'wb') as f:
+        with open(os.path.join(a.data, f'overview_{year}{sfx}.bin'), 'wb') as f:
             f.write(arr[:, 0].astype(np.uint16).tobytes())
             f.write(arr[:, 1].astype(np.uint16).tobytes())
             f.write(arr[:, 2].astype(np.uint8).tobytes())
             f.write(arr[:, 3].astype(np.uint8).tobytes())
             f.write(arr[:, 4].astype(np.uint8).tobytes())
-        meta['years'][year] = {'n': n, 'file': f'overview_{year}.bin'}
+        meta['years'][year] = {'n': n, 'file': f'overview_{year}{sfx}.bin'}
         print(year, n, 'squares', 7 * n, 'bytes')
-    with open(os.path.join(a.data, 'overview.json'), 'w') as f:
+    with open(os.path.join(a.data, f'overview{sfx}.json'), 'w') as f:
         json.dump(meta, f, indent=1)
 
 
