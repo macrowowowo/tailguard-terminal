@@ -1,0 +1,169 @@
+{
+  "$comment": "Table Schema (Frictionless Data) for checks.csv. Each row is one field check of one rice field. The x_ keys are additions for the TailGuard page, x_id is the Indonesian text and x_values gives the meaning of each allowed code.",
+  "name": "tailguard-ground-truth",
+  "title": "TailGuard open ground-truth data",
+  "x_title_id": "Data cek lapangan terbuka TailGuard",
+  "version": "0",
+  "licenses": [{ "name": "CC-BY-4.0", "path": "https://creativecommons.org/licenses/by/4.0/", "title": "Creative Commons Attribution 4.0" }],
+  "missingValues": [""],
+  "primaryKey": "check_id",
+  "fields": [
+    {
+      "name": "check_id", "type": "string",
+      "constraints": { "required": true, "unique": true, "pattern": "^[A-Za-z0-9_-]{1,40}$" },
+      "description": "Random code for the check. It is not linked to any person",
+      "x_id": "Kode acak untuk cek ini. Tidak terkait dengan siapa pun"
+    },
+    {
+      "name": "protocol", "type": "string",
+      "constraints": { "required": true, "enum": ["blind60", "app"] },
+      "description": "How the check was made",
+      "x_id": "Cara cek dibuat",
+      "x_values": {
+        "blind60": { "en": "Blind check of 60 spots, visitors did not know which spots the satellite flagged", "id": "Cek buta 60 titik, pengunjung tidak tahu titik mana yang ditandai satelit" },
+        "app": { "en": "Field check form in the Desa tool, recorded by a farmer, PPL or P3A", "id": "Formulir cek lapangan di alat Desa, dicatat petani, PPL atau P3A" }
+      }
+    },
+    {
+      "name": "spot_id", "type": "string",
+      "description": "Spot or field code from the list used on the visit. Empty when there was none",
+      "x_id": "Kode titik atau sawah dari daftar yang dipakai saat kunjungan. Kosong bila tidak ada"
+    },
+    {
+      "name": "date", "type": "date", "format": "%Y-%m-%d",
+      "constraints": { "required": true },
+      "description": "Day of the check, year month day",
+      "x_id": "Tanggal cek, tahun bulan hari"
+    },
+    {
+      "name": "season", "type": "string",
+      "constraints": { "required": true, "enum": ["2026", "2023"] },
+      "description": "Dry season the answer is about, July to November of that year",
+      "x_id": "Musim kemarau yang ditanyakan, Juli sampai November tahun itu",
+      "x_values": {
+        "2026": { "en": "Dry season 2026", "id": "Kemarau 2026" },
+        "2023": { "en": "Dry season 2023, El Niño", "id": "Kemarau 2023, El Niño" }
+      }
+    },
+    {
+      "name": "lat", "type": "number",
+      "constraints": { "required": true, "minimum": -9, "maximum": -5.5 },
+      "description": "Latitude in degrees, rounded to 3 decimals, about 110 m. The exact GPS point is never published",
+      "x_id": "Lintang dalam derajat, dibulatkan ke 3 desimal, sekitar 110 m. Titik GPS persis tidak pernah diterbitkan"
+    },
+    {
+      "name": "lon", "type": "number",
+      "constraints": { "required": true, "minimum": 105, "maximum": 115 },
+      "description": "Longitude in degrees, rounded to 3 decimals",
+      "x_id": "Bujur dalam derajat, dibulatkan ke 3 desimal"
+    },
+    {
+      "name": "outcome", "type": "string",
+      "constraints": { "enum": ["panen_normal", "panen_rendah", "puso", "tidak_tanam", "palawija", "tidak_tahu", "tidak_ada_orang"] },
+      "description": "What the farmer said happened on the field in that dry season",
+      "x_id": "Yang dikatakan petani terjadi di sawah pada musim kemarau itu",
+      "x_values": {
+        "panen_normal": { "en": "Rice, normal harvest", "id": "Padi, panen normal" },
+        "panen_rendah": { "en": "Rice, low harvest. Blind check only", "id": "Padi, panen rendah. Hanya cek buta" },
+        "puso": { "en": "Rice, harvest lost", "id": "Padi, puso atau gagal panen" },
+        "tidak_tanam": { "en": "Nothing planted", "id": "Tidak tanam" },
+        "palawija": { "en": "Another crop instead of rice", "id": "Palawija atau tanaman lain" },
+        "tidak_tahu": { "en": "The person did not know", "id": "Orang yang ditanya tidak tahu" },
+        "tidak_ada_orang": { "en": "No one to ask. Blind check only", "id": "Tidak ada orang untuk ditanya. Hanya cek buta" }
+      }
+    },
+    {
+      "name": "condition_now", "type": "string",
+      "constraints": { "enum": ["tanam", "belum_tanam", "bera", "palawija", "lainnya"] },
+      "description": "What the field looked like on the day of the check",
+      "x_id": "Keadaan sawah pada hari cek",
+      "x_values": {
+        "tanam": { "en": "Planted", "id": "Sudah tanam" },
+        "belum_tanam": { "en": "Not planted yet", "id": "Belum tanam" },
+        "bera": { "en": "Fallow", "id": "Bera" },
+        "palawija": { "en": "Other crop", "id": "Palawija" },
+        "lainnya": { "en": "Other", "id": "Lainnya" }
+      }
+    },
+    {
+      "name": "water_source", "type": "string",
+      "constraints": { "enum": ["irigasi", "pompa", "sumur", "tadah_hujan", "campuran", "tidak_tahu"] },
+      "description": "Main water source of the field, as told",
+      "x_id": "Sumber air utama sawah, sesuai yang diceritakan",
+      "x_values": {
+        "irigasi": { "en": "Irrigation canal", "id": "Irigasi" },
+        "pompa": { "en": "Pump", "id": "Pompa" },
+        "sumur": { "en": "Well", "id": "Sumur" },
+        "tadah_hujan": { "en": "Rain-fed", "id": "Tadah hujan" },
+        "campuran": { "en": "Mixed", "id": "Campuran" },
+        "tidak_tahu": { "en": "Not known", "id": "Tidak tahu" }
+      }
+    },
+    {
+      "name": "confidence", "type": "string",
+      "constraints": { "enum": ["tinggi", "sedang", "rendah"] },
+      "description": "How sure the person who answered was. The blind check records sure or not sure only",
+      "x_id": "Seberapa yakin orang yang menjawab. Cek buta hanya mencatat yakin atau tidak yakin",
+      "x_values": {
+        "tinggi": { "en": "Sure", "id": "Yakin" },
+        "sedang": { "en": "Fairly sure", "id": "Agak yakin" },
+        "rendah": { "en": "Not sure", "id": "Kurang yakin" }
+      }
+    },
+    {
+      "name": "method", "type": "string",
+      "constraints": { "enum": ["dikunjungi", "peta_kelompok", "telepon"] },
+      "description": "How the answer was recorded",
+      "x_id": "Cara jawaban dicatat",
+      "x_values": {
+        "dikunjungi": { "en": "Visited in person", "id": "Dikunjungi langsung" },
+        "peta_kelompok": { "en": "Marked on a map with a farmer group", "id": "Ditandai di peta bersama kelompok tani" },
+        "telepon": { "en": "By phone or WhatsApp", "id": "Lewat telepon atau WhatsApp" }
+      }
+    },
+    {
+      "name": "reason", "type": "string",
+      "constraints": { "enum": ["kurang_air", "ganti_tanaman", "istirahat", "panen_sebelum_juli", "banjir_hama", "lainnya"] },
+      "description": "Why there was no rice or the harvest was lost. Blind check only, empty for app records",
+      "x_id": "Alasan tidak ada padi atau panen hilang. Hanya cek buta, kosong untuk catatan aplikasi",
+      "x_values": {
+        "kurang_air": { "en": "Not enough water", "id": "Air tidak cukup" },
+        "ganti_tanaman": { "en": "Switched to palawija or another crop", "id": "Beralih ke palawija atau tanaman lain" },
+        "istirahat": { "en": "Chose to rest the land", "id": "Memilih mengistirahatkan lahan" },
+        "panen_sebelum_juli": { "en": "Planted earlier and harvested before July", "id": "Tanam lebih awal dan panen sebelum Juli" },
+        "banjir_hama": { "en": "Flood or pests", "id": "Banjir atau hama" },
+        "lainnya": { "en": "Other", "id": "Lainnya" }
+      }
+    },
+    {
+      "name": "same_as_2025", "type": "string",
+      "constraints": { "enum": ["sama", "beda", "tidak_tahu"] },
+      "description": "Whether 2025 was the same on this field. Blind check only",
+      "x_id": "Apakah 2025 sama di sawah ini. Hanya cek buta",
+      "x_values": {
+        "sama": { "en": "Same", "id": "Sama" },
+        "beda": { "en": "Different", "id": "Berbeda" },
+        "tidak_tahu": { "en": "Not known", "id": "Tidak tahu" }
+      }
+    },
+    {
+      "name": "photo", "type": "string",
+      "constraints": { "required": true, "enum": ["ya", "tidak"] },
+      "description": "Whether a photo of the field was taken. Photos are not part of this file",
+      "x_id": "Apakah foto sawah diambil. Foto tidak termasuk dalam berkas ini",
+      "x_values": {
+        "ya": { "en": "Yes", "id": "Ya" },
+        "tidak": { "en": "No", "id": "Tidak" }
+      }
+    },
+    {
+      "name": "consent", "type": "string",
+      "constraints": { "required": true, "enum": ["ya"] },
+      "description": "The person who answered agreed that the answer may be published without their name. A check without this is never published",
+      "x_id": "Orang yang menjawab setuju jawabannya diterbitkan tanpa nama. Cek tanpa persetujuan ini tidak pernah diterbitkan",
+      "x_values": {
+        "ya": { "en": "Agreed", "id": "Setuju" }
+      }
+    }
+  ]
+}

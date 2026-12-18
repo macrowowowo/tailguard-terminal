@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open ground-truth data, TailGuard</title>
+<meta name="description" content="What people on the ground saw on rice fields in Java, one row per field check, open under CC BY 4.0. No names or ID numbers.">
+<meta name="theme-color" content="#1b1e22">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script>
+  /* The saved palette before the first paint, as the main site keeps it. */
+  try { var m = localStorage.getItem('tg-theme'); if (m === 'light' || m === 'dark') document.documentElement.setAttribute('data-theme', m); } catch (e) { /* private window */ }
+</script>
+<link href="styles.css?v=1218f" rel="stylesheet">
+<link href="theme.css?v=1218f" rel="stylesheet">
+<link href="ui.css?v=1218p3" rel="stylesheet">
+<link href="css/pages.css?v=1218x2" rel="stylesheet">
+</head>
+<body class="pg" data-scope="java">
+
+<!-- Same header as the main site. Every item is a link back to its route. -->
+<header id="statusbar">
+  <div class="brand">TailGuard</div>
+  <nav id="tabs" aria-label="Main menu" data-i18n-aria="nav.main">
+    <a class="tab" href="./#map" data-route="map" data-i18n="tab.java">Shortfall map</a>
+    <a class="tab" href="./#districts" data-route="districts" data-i18n="tab.jdist">Districts</a>
+    <a class="tab" href="desa/" data-i18n="tab.village">Desa</a>
+    <a class="tab" href="./#pilot" data-route="pilot" data-i18n="tab.pilot">Indramayu pilot (2023)</a>
+    <a class="tab" href="./#field" data-route="field" data-i18n="tab.jfield">My field</a>
+    <a class="tab" href="./#model" data-route="model" data-i18n="tab.jmodel">Model</a>
+    <a class="tab" href="./#evidence" data-route="evidence" data-i18n="tab.jevid">Evidence</a>
+    <a class="tab" href="data.html" aria-current="page" data-i18n="ui.data">Data</a>
+  </nav>
+  <div class="spacer"></div>
+  <div class="controls">
+    <button class="btn lang" id="lang-en" type="button" aria-pressed="true">EN</button>
+    <button class="btn lang" id="lang-id" type="button" aria-pressed="false">ID</button>
+    <span class="ctl-sep" aria-hidden="true"></span>
+    <button class="btn" id="theme-toggle" type="button" title="Switch between the dark and light palette" data-i18n-title="ui.themeToggle">Light</button>
+  </div>
+</header>
+
+<main id="pg">
+  <div class="pg-head">
+    <p class="crumbs"><a href="data.html" data-t="crumb">Data files</a></p>
+    <h1 data-t="h1">Open ground-truth data</h1>
+    <p class="lede" data-t="lede"></p>
+  </div>
+
+  <div class="pg-cols">
+    <section class="pg-box" id="gt-status" aria-labelledby="gt-status-h">
+      <div class="ph"><h2 id="gt-status-h" data-t="statusH"></h2><p class="pg-src" data-t="statusSrc"></p></div>
+      <div class="pg-body"><table class="pg-kv"><tbody id="gt-status-kv"></tbody></table></div>
+    </section>
+    <section class="pg-box" id="gt-why" aria-labelledby="gt-why-h">
+      <div class="ph"><h2 id="gt-why-h" data-t="whyH"></h2><p class="pg-src" data-t="whySrc"></p></div>
+      <div class="pg-body" id="gt-why-body"></div>
+    </section>
+  </div>
+
+  <section class="pg-box" id="gt-checks" aria-labelledby="gt-checks-h">
+    <div class="ph"><h2 id="gt-checks-h" data-t="checksH"></h2><p class="pg-src" data-t="checksSrc"></p></div>
+    <div class="pg-body" id="gt-checks-body"><p class="pg-empty" data-t="loading"></p></div>
+  </section>
+
+  <section class="pg-box" id="gt-schema" aria-labelledby="gt-schema-h">
+    <div class="ph"><h2 id="gt-schema-h" data-t="schemaH"></h2><p class="pg-src" data-t="schemaSrc"></p></div>
+    <div class="pg-body" id="gt-schema-body"><p class="pg-empty" data-t="loading"></p></div>
+  </section>
+
+  <div class="pg-cols">
+    <section class="pg-box" id="gt-never" aria-labelledby="gt-never-h">
+      <div class="ph"><h2 id="gt-never-h" data-t="neverH"></h2></div>
+      <div class="pg-body"><ul class="pg-list" id="gt-never-list"></ul></div>
+    </section>
+    <section class="pg-box" id="gt-add" aria-labelledby="gt-add-h">
+      <div class="ph"><h2 id="gt-add-h" data-t="addH"></h2><p class="pg-src" data-t="addSrc"></p></div>
+      <div class="pg-body" id="gt-add-body"></div>
+    </section>
+  </div>
+
+  <section class="pg-box" id="gt-protocol" aria-labelledby="gt-protocol-h">
+    <div class="ph"><h2 id="gt-protocol-h" data-t="protoH"></h2><p class="pg-src" data-t="protoSrc"></p></div>
+    <div class="pg-body"><table class="pg-kv"><tbody id="gt-protocol-kv"></tbody></table></div>
+  </section>
+
+  <section class="pg-box" id="gt-cite" aria-labelledby="gt-cite-h">
+    <div class="ph"><h2 id="gt-cite-h" data-t="citeH"></h2></div>
+    <div class="pg-body" id="gt-cite-body"></div>
+  </section>
+</main>
+
+<script src="i18n.js?v=1218p5"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const L = () => (typeof LANG === 'string' && LANG === 'id' ? 'id' : 'en');
+  const DIR = 'docs/ground-truth/';
+  const PAGE = 'https://macrowowowo.github.io/tailguard-terminal/groundtruth.html';
+  const CC = 'https://creativecommons.org/licenses/by/4.0/';
+  const CITE = 'Abdullah, I. A. and Hashmani, M. R. (2026). TailGuard open ground-truth data, version 0. ' + PAGE;
+  /* Columns shown in the table of checks. The file has more, see the column list. */
+  const SHOW = ['date', 'protocol', 'season', 'lat', 'lon', 'outcome', 'reason', 'condition_now', 'confidence', 'photo'];
+
+  const S = {
+    en: {
+      title: 'Open ground-truth data, TailGuard', crumb: 'Data files', h1: 'Open ground-truth data',
+      lede: 'What people on the ground saw on rice fields in Java, one row per field check, open to anyone. No names and no ID numbers.',
+      loading: 'Reading the file',
+      statusH: 'Status', statusSrc: 'docs/ground-truth, version 0 of 18 Dec 2026',
+      status: [
+        ['Checks so far', '{n}'],
+        ['First field check', 'Planned for the Tasikmalaya visit, early January 2027'],
+        ['Version', '0, 18 Dec 2026'],
+        ['Licence', '{cc}'],
+        ['Files', '{files}'],
+      ],
+      whyH: 'Why this exists', whySrc: 'Evidence tab and the radar cross-check of 2023',
+      why: [
+        'The shortfall label TailGuard learns from is made from Sentinel-2 images, not from the ground. No field check has tested it yet.',
+        'A cross-check with Sentinel-1 radar did not reach the pass mark set before the radar data was read. A second satellite is not ground truth either.',
+        'So the label needs people on the ground. Each check they make goes here, open, so that anyone can compare the satellite label with what was seen.',
+        'The first checks will come from two areas only, near Tasikmalaya and near Banjar. They cannot speak for the whole of Java.',
+      ],
+      checksH: 'Checks', checksSrc: 'docs/ground-truth/checks.csv',
+      cols: { date: 'Date', protocol: 'How', season: 'Season', lat: 'Lat', lon: 'Lon', outcome: 'Outcome', reason: 'Reason', condition_now: 'Field now', confidence: 'Sure', photo: 'Photo' },
+      empty: '0 checks so far. The first field check is planned for the Tasikmalaya visit, early January 2027.',
+      count: '{n} checks, {b} from the blind check and {a} from the Desa tool',
+      count1: '1 check',
+      checksFail: 'The checks file did not load. It is at docs/ground-truth/checks.csv.',
+      schemaH: 'Columns of checks.csv', schemaSrc: 'docs/ground-truth/schema.json, Table Schema',
+      schemaCols: ['Column', 'Type', 'Meaning', 'Allowed values'],
+      types: { string: 'Text', number: 'Number', date: 'Date' },
+      always: 'Always filled', anyText: 'Free code',
+      schemaFail: 'The column list did not load. It is at docs/ground-truth/schema.json.',
+      neverH: 'Never in the data',
+      never: [
+        'Names, NIK or phone numbers',
+        'The initials of the person who recorded the check',
+        'Free-text notes and the water rotation group',
+        'The exact GPS point. Latitude and longitude are rounded to 3 decimals, about 110 m',
+        'Photos. The file only says whether one was taken',
+        'Any check where the person who answered did not agree to publication',
+      ],
+      addH: 'How checks are added', addSrc: 'Desa field check, README in docs/ground-truth',
+      add: [
+        ['Ask first', 'Ask the farmer whether the answer may be published without a name. Only a yes is added here.'],
+        ['Record at the field', 'Use the field check in the Desa tool. Records stay on the phone and work without signal.'],
+        ['Export and send', 'Export the CSV and send it to the team. Do not post it in public, it still holds notes and initials.'],
+        ['Cleaned and added', 'The team drops notes, initials and the water group, rounds the location and adds the rows here with a new version number.'],
+      ],
+      addLink: 'Open the field check in Desa',
+      protoH: 'The blind 60-spot field check', protoSrc: 'Field check package of 17 Dec 2026',
+      proto: [
+        ['Spots', '60 spots of rice land, each one 80 m square. Half were flagged by the satellite and half were not'],
+        ['Where', 'Zone A, 30 spots within 25 km of Tasikmalaya city. Zone B, 30 spots around Lakbok, Padaherang and Banjar, about 60 km east, where most of the flagged land is. If only one zone is possible, Zone B'],
+        ['Visit date', 'By 3 January 2027'],
+        ['Blind', 'The list the visitors carry does not say which spots were flagged. Nobody on a visit holds the key. An adult in the family who visits no spot keeps it'],
+        ['At each spot', 'About 5 minutes. One photo of the field with no faces. The visitor finds someone who farms there, says it is for a school science project and asks if they are willing to answer four questions'],
+        ['Question 1', 'Between July and November 2026, was there a crop on this field? Rice, another crop, or nothing'],
+        ['Question 2', 'If rice, when was it planted, and was the harvest normal, low or lost?'],
+        ['Question 3', 'If nothing, lost or not rice, why? Not enough water, switched to palawija or another crop and on whose advice, chose to rest the land, planted earlier and harvested before July, flood or pests, or other'],
+        ['Question 4', 'Was 2025 the same, or different?'],
+        ['Written down', 'Spot code, date, the four answers and sure or not sure, at the spot before walking on. If no one is around, no one to ask and what the field looks like now'],
+        ['Rules', 'No names, no NIK, no phone numbers, faces blurred. A no is thanked and left. No answer is changed later'],
+        ['Enough', '40 answered spots is enough, 60 is better'],
+        ['Pass mark', 'Written, signed and dated by the students before the first visit. It fixes how each answer becomes shortfall or normal and what agreement counts as confirmed'],
+        ['After the visits', 'The answers are typed in and their fingerprint is published. Only then is the key handed over and the agreement counted. The result is reported against the pass mark, whatever it shows, and the answers are added here'],
+      ],
+      citeH: 'Licence and citation',
+      lic: 'The data in docs/ground-truth is released under Creative Commons Attribution 4.0. You may share and adapt it, also for commercial use, if you give credit.',
+      citeL: 'Please cite it as', copy: 'Copy citation', copied: 'Citation copied.', copyNo: 'Select the text above to copy it.',
+      also: 'See also', alsoRep: 'Reproduce our results', alsoData: 'Data files', alsoEv: 'Evidence',
+    },
+    id: {
+      title: 'Data cek lapangan terbuka, TailGuard', crumb: 'Berkas data', h1: 'Data cek lapangan terbuka',
+      lede: 'Yang dilihat orang di lapangan pada sawah di Jawa, satu baris per cek lapangan, terbuka untuk siapa pun. Tanpa nama dan tanpa nomor identitas.',
+      loading: 'Membaca berkas',
+      statusH: 'Status', statusSrc: 'docs/ground-truth, versi 0 tanggal 18 Des 2026',
+      status: [
+        ['Cek sejauh ini', '{n}'],
+        ['Cek lapangan pertama', 'Direncanakan pada kunjungan ke Tasikmalaya, awal Januari 2027'],
+        ['Versi', '0, 18 Des 2026'],
+        ['Lisensi', '{cc}'],
+        ['Berkas', '{files}'],
+      ],
+      whyH: 'Mengapa ini ada', whySrc: 'Tab Bukti dan cek silang radar 2023',
+      why: [
+        'Label kurang tanam yang dipelajari TailGuard dibuat dari citra Sentinel-2, bukan dari lapangan. Belum ada cek lapangan yang mengujinya.',
+        'Cek silang dengan radar Sentinel-1 tidak mencapai batas lulus yang ditetapkan sebelum data radar dibaca. Satelit kedua juga bukan kebenaran lapangan.',
+        'Jadi label ini butuh orang di lapangan. Setiap cek mereka masuk ke sini, terbuka, agar siapa pun bisa membandingkan label satelit dengan yang terlihat.',
+        'Cek pertama hanya dari dua wilayah, dekat Tasikmalaya dan dekat Banjar. Cek itu tidak mewakili seluruh Jawa.',
+      ],
+      checksH: 'Cek', checksSrc: 'docs/ground-truth/checks.csv',
+      cols: { date: 'Tanggal', protocol: 'Cara', season: 'Musim', lat: 'Lintang', lon: 'Bujur', outcome: 'Hasil', reason: 'Alasan', condition_now: 'Sawah kini', confidence: 'Yakin', photo: 'Foto' },
+      empty: '0 cek sejauh ini. Cek lapangan pertama direncanakan pada kunjungan ke Tasikmalaya, awal Januari 2027.',
+      count: '{n} cek, {b} dari cek buta dan {a} dari alat Desa',
+      count1: '1 cek',
+      checksFail: 'Berkas cek tidak termuat. Berkasnya ada di docs/ground-truth/checks.csv.',
+      schemaH: 'Kolom checks.csv', schemaSrc: 'docs/ground-truth/schema.json, Table Schema',
+      schemaCols: ['Kolom', 'Jenis', 'Arti', 'Nilai yang boleh'],
+      types: { string: 'Teks', number: 'Angka', date: 'Tanggal' },
+      always: 'Selalu diisi', anyText: 'Kode bebas',
+      schemaFail: 'Daftar kolom tidak termuat. Berkasnya ada di docs/ground-truth/schema.json.',
+      neverH: 'Tidak pernah ada di data',
+      never: [
+        'Nama, NIK atau nomor telepon',
+        'Inisial orang yang mencatat cek',
+        'Catatan bebas dan golongan air',
+        'Titik GPS persis. Lintang dan bujur dibulatkan ke 3 desimal, sekitar 110 m',
+        'Foto. Berkas hanya mencatat apakah foto diambil',
+        'Cek apa pun yang orang yang menjawabnya tidak setuju diterbitkan',
+      ],
+      addH: 'Cara cek ditambahkan', addSrc: 'Cek lapangan Desa, README di docs/ground-truth',
+      add: [
+        ['Tanya dulu', 'Tanyakan kepada petani apakah jawabannya boleh diterbitkan tanpa nama. Hanya yang setuju yang masuk ke sini.'],
+        ['Catat di sawah', 'Pakai cek lapangan di alat Desa. Catatan tersimpan di HP dan tetap jalan tanpa sinyal.'],
+        ['Ekspor dan kirim', 'Ekspor CSV dan kirim ke tim. Jangan diunggah ke publik, berkas itu masih memuat catatan dan inisial.'],
+        ['Dibersihkan lalu ditambahkan', 'Tim membuang catatan, inisial dan golongan air, membulatkan lokasi lalu menambahkan barisnya di sini dengan nomor versi baru.'],
+      ],
+      addLink: 'Buka cek lapangan di Desa',
+      protoH: 'Cek lapangan buta 60 titik', protoSrc: 'Paket cek lapangan 17 Des 2026',
+      proto: [
+        ['Titik', '60 titik sawah, masing-masing kotak 80 m. Separuh ditandai satelit dan separuh tidak'],
+        ['Lokasi', 'Zona A, 30 titik dalam 25 km dari kota Tasikmalaya. Zona B, 30 titik di sekitar Lakbok, Padaherang dan Banjar, sekitar 60 km ke timur, tempat sebagian besar lahan yang ditandai. Bila hanya satu zona yang bisa, Zona B'],
+        ['Tanggal kunjungan', 'Paling lambat 3 Januari 2027'],
+        ['Buta', 'Daftar yang dibawa pengunjung tidak menyebut titik mana yang ditandai. Tidak ada orang di kunjungan yang memegang kunci. Kunci disimpan orang dewasa di keluarga yang tidak mengunjungi titik mana pun'],
+        ['Di setiap titik', 'Sekitar 5 menit. Satu foto sawah tanpa wajah. Pengunjung mencari orang yang bertani di sana, menjelaskan bahwa ini untuk proyek sains sekolah dan bertanya apakah mereka bersedia menjawab empat pertanyaan'],
+        ['Pertanyaan 1', 'Antara Juli dan November 2026, apakah ada tanaman di sawah ini? Padi, tanaman lain, atau tidak ada'],
+        ['Pertanyaan 2', 'Bila padi, kapan ditanam, dan apakah panennya normal, rendah atau hilang?'],
+        ['Pertanyaan 3', 'Bila tidak ada, hilang atau bukan padi, mengapa? Air tidak cukup, beralih ke palawija atau tanaman lain dan atas saran siapa, memilih mengistirahatkan lahan, tanam lebih awal dan panen sebelum Juli, banjir atau hama, atau lainnya'],
+        ['Pertanyaan 4', 'Apakah 2025 sama, atau berbeda?'],
+        ['Yang ditulis', 'Kode titik, tanggal, empat jawaban dan yakin atau tidak yakin, di titik itu sebelum berjalan ke titik berikutnya. Bila tidak ada orang, tulis tidak ada orang untuk ditanya dan keadaan sawah saat itu'],
+        ['Aturan', 'Tanpa nama, tanpa NIK, tanpa nomor telepon, wajah diburamkan. Yang menolak diberi terima kasih dan ditinggalkan. Tidak ada jawaban yang diubah kemudian'],
+        ['Cukup', '40 titik terjawab sudah cukup, 60 lebih baik'],
+        ['Batas lulus', 'Ditulis, ditandatangani dan diberi tanggal oleh para siswa sebelum kunjungan pertama. Batas ini menetapkan bagaimana setiap jawaban menjadi kurang tanam atau normal dan kesesuaian berapa yang dianggap terbukti'],
+        ['Setelah kunjungan', 'Jawaban diketik dan sidik jarinya diterbitkan. Baru setelah itu kunci diserahkan dan kesesuaian dihitung. Hasilnya dilaporkan terhadap batas lulus, apa pun hasilnya, dan jawabannya ditambahkan di sini'],
+      ],
+      citeH: 'Lisensi dan sitasi',
+      lic: 'Data di docs/ground-truth dirilis dengan lisensi Creative Commons Atribusi 4.0. Anda boleh membagikan dan mengubahnya, juga untuk tujuan komersial, asal menyebut sumbernya.',
+      citeL: 'Mohon dikutip sebagai', copy: 'Salin sitasi', copied: 'Sitasi disalin.', copyNo: 'Pilih teks di atas untuk menyalinnya.',
+      also: 'Lihat juga', alsoRep: 'Ulangi hasil kami', alsoData: 'Berkas data', alsoEv: 'Bukti',
+    },
+  };
+  const T = (k, v) => {
+    let s = S[L()][k];
+    if (s == null) s = S.en[k];
+    if (s == null) return k;
+    if (typeof s === 'string' && v) s = s.replace(/\{(\w+)\}/g, (m, x) => (v[x] != null ? v[x] : m));
+    return s;
+  };
+  const num = (v, d) => {
+    if (typeof v !== 'number' || !isFinite(v)) return '\u2013';
+    const s = Math.abs(v).toFixed(d);
+    return (v < 0 ? '\u2212' : '') + (L() === 'id' ? s.replace('.', ',') : s);
+  };
+
+  let SCHEMA = null, SCHEMA_FAILED = false;
+  let ROWS = null, ROWS_FAILED = false;
+
+  /* A small CSV reader, quoted fields and doubled quotes as in RFC 4180. */
+  function parseCsv(text) {
+    const out = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); cell = '';
+        if (row.length > 1 || row[0] !== '') out.push(row);
+        row = [];
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); out.push(row); }
+    if (!out.length) return [];
+    const head = out[0].map((h) => h.trim());
+    return out.slice(1).map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()])));
+  }
+
+  const field = (name) => (SCHEMA && SCHEMA.fields ? SCHEMA.fields.find((f) => f.name === name) : null);
+  function valueLabel(name, v) {
+    if (v === '' || v == null) return '\u2013';
+    if (name === 'lat' || name === 'lon') { const n = Number(v); return isFinite(n) ? num(n, 3) : '\u2013'; }
+    const f = field(name);
+    const x = f && f.x_values && f.x_values[v];
+    return x ? (x[L()] || x.en) : v;
+  }
+
+  function renderStatus() {
+    const n = ROWS ? ROWS.length : (ROWS_FAILED ? '\u2013' : '0');
+    const files = ['checks.csv', 'schema.json', 'README.md'].map((f) => `<a href="${DIR}${f}">${f}</a>`).join(', ');
+    $('gt-status-kv').innerHTML = T('status').map((r) => {
+      const v = r[1] === '{n}' ? esc(String(n)) : r[1] === '{cc}' ? `<a href="${CC}">CC BY 4.0</a>` : r[1] === '{files}' ? files : esc(r[1]);
+      return `<tr><th scope="row">${esc(r[0])}</th><td>${v}</td></tr>`;
+    }).join('');
+  }
+
+  function renderWhy() {
+    $('gt-why-body').innerHTML = T('why').map((p) => `<p>${esc(p)}</p>`).join('')
+      + `<ul class="pg-links"><li><a href="./#evidence">${esc(T('alsoEv'))}</a></li><li><a href="reproduce.html">${esc(T('alsoRep'))}</a></li></ul>`;
+  }
+
+  function renderChecks() {
+    const box = $('gt-checks-body');
+    if (ROWS_FAILED) { box.innerHTML = `<p class="pg-empty">${esc(T('checksFail'))}</p>`; return; }
+    if (!ROWS) { box.innerHTML = `<p class="pg-empty">${esc(T('loading'))}</p>`; return; }
+    const cols = T('cols');
+    const head = `<thead><tr>${SHOW.map((c) => `<th scope="col"${c === 'lat' || c === 'lon' ? ' class="num"' : ''}>${esc(cols[c])}</th>`).join('')}</tr></thead>`;
+    let body = '', sum;
+    if (!ROWS.length) {
+      /* The message sits above the table so it is never cut off on a phone, where the table scrolls sideways. */
+      sum = `<p class="pg-empty" id="gt-empty">${esc(T('empty'))}</p>`;
+    } else {
+      const b = ROWS.filter((r) => r.protocol === 'blind60').length;
+      sum = `<p class="quiet" id="gt-count">${esc(ROWS.length === 1 ? T('count1') : T('count', { n: ROWS.length, b, a: ROWS.length - b }))}</p>`;
+      body = ROWS.map((r) => `<tr>${SHOW.map((c) => `<td${c === 'lat' || c === 'lon' ? ' class="num"' : ''}>${esc(c === 'date' ? (r[c] || '\u2013') : valueLabel(c, r[c]))}</td>`).join('')}</tr>`).join('');
+    }
+    box.innerHTML = `${sum}<div class="pg-scroll"><table class="pg-t" id="gt-table">${head}<tbody>${body}</tbody></table></div>`;
+  }
+
+  function renderSchema() {
+    const box = $('gt-schema-body');
+    if (SCHEMA_FAILED) { box.innerHTML = `<p class="pg-empty">${esc(T('schemaFail'))}</p>`; return; }
+    if (!SCHEMA) { box.innerHTML = `<p class="pg-empty">${esc(T('loading'))}</p>`; return; }
+    const cols = T('schemaCols'), types = T('types');
+    const rows = (SCHEMA.fields || []).map((f) => {
+      const c = f.constraints || {};
+      const vals = f.x_values ? Object.keys(f.x_values).map((k) => `<li><code>${esc(k)}</code> ${esc(f.x_values[k][L()] || f.x_values[k].en)}</li>`).join('') : '';
+      const allowed = vals ? `<ul class="pg-vals">${vals}</ul>`
+        : (c.minimum != null && c.maximum != null ? esc(`${num(c.minimum, 1)} ${L() === 'id' ? 'sampai' : 'to'} ${num(c.maximum, 1)}`)
+          : (f.type === 'date' ? '<code>YYYY-MM-DD</code>' : esc(T('anyText'))));
+      const mean = esc(L() === 'id' ? (f.x_id || f.description) : f.description) + (c.required ? `<span class="sub">${esc(T('always'))}</span>` : '');
+      return `<tr><td><code>${esc(f.name)}</code></td><td class="dim">${esc(types[f.type] || f.type)}</td><td>${mean}</td><td data-h="${esc(cols[3])}">${allowed}</td></tr>`;
+    }).join('');
+    box.innerHTML = `<div class="pg-scroll"><table class="pg-t pg-stack" id="gt-schema-t">
+      <thead><tr>${cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function renderAdd() {
+    $('gt-add-body').innerHTML = `<ol class="pg-steps">${T('add').map((s) => `<li><span class="st">${esc(s[0])}</span><p>${esc(s[1])}</p></li>`).join('')}</ol>
+      <ul class="pg-links"><li><a href="desa/#cek">${esc(T('addLink'))}</a></li></ul>`;
+  }
+
+  function renderCite() {
+    $('gt-cite-body').innerHTML = `<p>${esc(T('lic'))} <a href="${CC}">CC BY 4.0</a></p>
+      <p class="quiet">${esc(T('citeL'))}</p>
+      <blockquote class="pg-cite" id="gt-cite-text">${esc(CITE)}</blockquote>
+      <div class="pg-row"><button class="btn" id="gt-copy" type="button">${esc(T('copy'))}</button><span class="pg-out" id="gt-copy-out" role="status" aria-live="polite"></span></div>
+      <p class="quiet">${esc(T('also'))}</p>
+      <ul class="pg-links"><li><a href="reproduce.html">${esc(T('alsoRep'))}</a></li><li><a href="data.html">${esc(T('alsoData'))}</a></li><li><a href="./#evidence">${esc(T('alsoEv'))}</a></li></ul>`;
+    $('gt-copy').addEventListener('click', () => {
+      const out = $('gt-copy-out');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(CITE).then(() => { out.textContent = T('copied'); }, () => { out.textContent = T('copyNo'); });
+      } else out.textContent = T('copyNo');
+    });
+  }
+
+  function applyPage() {
+    document.title = T('title');
+    document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T(el.getAttribute('data-t')); });
+    renderStatus(); renderWhy(); renderChecks(); renderSchema(); renderAdd(); renderCite();
+    $('gt-never-list').innerHTML = T('never').map((s) => `<li>${esc(s)}</li>`).join('');
+    $('gt-protocol-kv').innerHTML = T('proto').map((r) => `<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td></tr>`).join('');
+  }
+
+  /* ---- header: language, palette and the menu edge cue, as on the main site */
+  function setTheme(mode) {
+    const root = document.documentElement;
+    if (mode === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', mode);
+    try { localStorage.setItem('tg-theme', mode); } catch (e) { /* private window */ }
+    themeLabel();
+  }
+  function isDark() {
+    const a = document.documentElement.getAttribute('data-theme');
+    return a === 'dark' || (!a && !window.matchMedia('(prefers-color-scheme: light)').matches);
+  }
+  function themeLabel() {
+    const b = $('theme-toggle'); if (!b) return;
+    b.textContent = t(isDark() ? 'ui.toLight' : 'ui.toDark');
+    b.dataset.dark = String(isDark());
+  }
+  function menuCue() {
+    const nav = $('tabs'); if (!nav) return;
+    const more = nav.scrollWidth - nav.clientWidth > 2;
+    nav.dataset.moreLeft = String(more && nav.scrollLeft > 2);
+    nav.dataset.moreRight = String(more && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+  }
+
+  ['en', 'id'].forEach((l) => $('lang-' + l).addEventListener('click', () => setLang(l, () => { themeLabel(); applyPage(); })));
+  $('theme-toggle').addEventListener('click', () => setTheme(isDark() ? 'light' : 'dark'));
+  $('tabs').addEventListener('scroll', menuCue, { passive: true });
+  window.addEventListener('resize', menuCue);
+
+  document.documentElement.lang = LANG;
+  applyStaticText();
+  themeLabel();
+  applyPage();
+  menuCue();
+  fetch(DIR + 'schema.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then((d) => { SCHEMA = d; renderSchema(); renderChecks(); })
+    .catch(() => { SCHEMA_FAILED = true; renderSchema(); });
+  fetch(DIR + 'checks.csv', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    /* Only rows with consent are ever published. A row without it is skipped here too. */
+    .then((txt) => { ROWS = parseCsv(txt).filter((r) => r.consent === 'ya'); renderChecks(); renderStatus(); })
+    .catch(() => { ROWS_FAILED = true; renderChecks(); renderStatus(); });
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+})();
+</script>
+</body>
+</html>
