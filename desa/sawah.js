@@ -35,18 +35,22 @@
       h: 'Sawah saya', weak: 'Di wilayah ini model tidak lebih baik dari menebak (nilai uji di bawah 0,6). Jangan pakai angka ini sendirian.',
       intro: 'Tandai satu sawah. Aplikasi mencari petak satelit terdekat dan menunjukkan perkiraan model untuk kemarau 2026.',
       gps: 'Pakai lokasi saya', map: 'Pilih di peta', mapHint: 'Ketuk sawah Anda di peta.',
+      tilefail: 'Citra satelit tidak termuat, jadi peta polos ditampilkan. Sawah dan batas wilayah tetap tampil.',
+      mapKey: 'Titik menunjukkan peluang kurang tanam, hijau rendah sampai merah tinggi.',
+      placeNone: 'Tidak ada sawah yang dinilai dalam {m} m dari {name}. Ketuk sawah Anda di peta.',
+      placeArea: 'Menampilkan {name}. Ketuk sawah Anda di peta.', openDesa: 'Buka halaman desa {name}',
+      cellAt: 'Sel (80 m)',
       gpsWait: 'Mencari lokasi…', gpsFail: 'Lokasi tidak didapat. Coba pilih di peta.',
       loading: 'Membaca data satelit…', none: 'Tidak ada sawah yang dinilai dalam {m} m dari titik ini. Coba ketuk tepat di sawah.',
       outside: 'Titik ini di luar wilayah yang dinilai model (sebagian besar Jawa bagian barat dan tengah).',
-      lvlHi: 'Perlu dicek bersama PPL', lvlLo: 'Rendah',
+      noLevel: 'Tingkat dan alasan ada di Sawah saya pada situs utama.',
       of100: 'Dari 100 sawah dengan skor seperti ini, sekitar {x} kurang tanam pada kemarau.',
       lt1: 'Dari 100 sawah dengan skor seperti ini, kurang dari 1 yang kurang tanam pada kemarau.',
-      whyLo: 'Alasan utama skornya rendah', gN: ['Kehijauan menjelang akhir Juni', 'Tanaman sepanjang musim', 'Kebasahan dan genangan', 'Sawah di sekitarnya', 'Ketinggian dan tutupan lahan', 'Jumlah citra jernih'], normal: 'terlihat normal',
       when: 'Tayangan ulang kemarau 2026, data satelit sampai 30 Juni 2026. Prakiraan berikutnya pada Juni 2027.',
-      why: 'Alasan utama dari model', whyNone: 'Alasan per petak belum tersedia untuk wilayah ini.',
-      g: ['Kurang hijau menjelang akhir Juni', 'Tanaman musim ini lemah atau terlambat', 'Tanah kering atau belum ada genangan', 'Sawah di sekitarnya terlihat sama', 'Tanah lebih tinggi atau miring', 'Sedikit citra jernih karena awan'],
+      whyNone: 'Alasan per petak belum tersedia untuk wilayah ini.',
       act: 'Langkah yang disarankan',
       actHi: 'Tanyakan PPL Anda soal giliran air dan jadwal tanam kemarau. Cek sawah langsung.',
+      actWatch: 'Pantau air dan kapan sawah di sekitarnya mulai tanam. Tanyakan PPL bila ragu.',
       actLo: 'Tidak ada tanda khusus. Tetap ikuti jadwal tanam dari PPL atau P3A.',
       actSrc: 'Saran umum, bukan hasil model.',
       honest: 'Ini perkiraan dari satelit, bukan kepastian. Cek langsung di sawah dan tanyakan PPL.',
@@ -62,9 +66,8 @@
       ask: 'Tanya TailGuard', askP: 'Jawaban dari file data aplikasi ini, dengan sumbernya.',
       qs: ['Kenapa sawah saya begini?', 'Seberapa yakin perkiraan ini?', 'Apa yang harus saya lakukan?', 'Bagaimana El Niño sekarang?', 'Apa yang tidak bisa dilakukan TailGuard?'],
       src: 'Sumber', noData: 'Data ini tidak ada di aplikasi, jadi tidak dijawab.',
-      aWhyHi: '{head} adalah {g}. {hint}', aWhyLo: 'Skornya rendah terutama karena {g}.',
+      aUp: 'Yang paling menaikkan skor adalah {g}. {hint}', aDn: 'Yang paling menurunkan skor adalah {g}. {hint}',
       aGreen: 'Kehijauan di citra jernih terakhir adalah {v} (umumnya di wilayah ini {t}).', aWet: 'Kebasahan adalah {v} (umumnya {t}).',
-      hint: ['Biasanya berarti lahan kurang hijau dibanding sekitarnya pada bulan Juni, jadi tanda tanaman baru sedikit.', 'Biasanya berarti tanaman utama musim ini puncaknya terlambat atau lemah.', 'Biasanya berarti tanah lebih kering atau belum digenangi untuk tanam.', 'Biasanya berarti sawah di sekitarnya juga terlihat begitu.', 'Biasanya berarti lahan lebih tinggi atau miring, atau sawah di sekitarnya sedikit.', 'Biasanya berarti awan membuat citra jernih sedikit, jadi model kurang yakin.'],
       aSure1: '{x100}', aSure2: 'Di wilayah {r}, pada kemarau 2026 model mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}, dengan 1 berarti sempurna dan 0,5 berarti sama dengan menebak).',
       aSure2lo: 'Di wilayah {r}, pada kemarau 2026 model tidak mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}, dengan 1 berarti sempurna dan 0,5 berarti sama dengan menebak).',
       aSure2no: 'Wilayah {r} belum punya cukup sawah gagal di 2026 untuk diuji sendiri.',
@@ -77,18 +80,22 @@
       h: 'My field', weak: 'In this region the model did no better than guessing (test score under 0.6). Do not rely on this number alone.',
       intro: 'Mark one field. The app finds the nearest satellite cell and shows the model\'s estimate for the 2026 dry season.',
       gps: 'Use my location', map: 'Pick on the map', mapHint: 'Tap your field on the map.',
+      tilefail: 'Satellite images did not load, so a plain map is shown. Fields and borders still show.',
+      mapKey: 'Dots show the chance of a planting shortfall, green low to red high.',
+      placeNone: 'No scored rice land within {m} m of {name}. Tap your field on the map.',
+      placeArea: 'Showing {name}. Tap your field on the map.', openDesa: 'Open the Desa page for {name}',
+      cellAt: 'Cell (80 m)',
       gpsWait: 'Finding your location…', gpsFail: 'No location. Try picking on the map.',
       loading: 'Reading satellite data…', none: 'No scored rice land within {m} m of this point. Tap right on the field.',
       outside: 'This point is outside the area the model scores (mostly western and central Java).',
-      lvlHi: 'Worth checking with your PPL', lvlLo: 'Low',
+      noLevel: 'The level and reasons are in My field on the main site.',
       of100: 'Of 100 fields with a score like this, about {x} had a dry-season planting shortfall.',
       lt1: 'Of 100 fields with a score like this, fewer than 1 had a dry-season planting shortfall.',
-      whyLo: 'Main reason the score is low', gN: ['Greenness near the end of June', 'The crop over the season', 'Wetness and flooding', 'Fields around it', 'Height and land cover', 'Number of clear images'], normal: 'looks normal',
       when: 'Replay of the 2026 dry season, satellite data to 30 June 2026. Next forecast in June 2027.',
-      why: 'Main reason from the model', whyNone: 'Per-cell reasons are not available for this region yet.',
-      g: ['Less green near the end of June', 'This season\'s crop weak or late', 'Dry soil or no recent flooding', 'Fields around it look the same', 'Higher or sloping ground', 'Few clear images because of cloud'],
+      whyNone: 'Per-cell reasons are not available for this region yet.',
       act: 'Suggested next step',
       actHi: 'Ask your PPL about water turns and the dry-season planting date. Check the field yourself.',
+      actWatch: 'Keep an eye on water and on when the fields around you plant. Ask your PPL if unsure.',
       actLo: 'No special sign. Keep to the planting schedule from your PPL or P3A.',
       actSrc: 'General guidance, not a model output.',
       honest: 'This is a satellite estimate, not a certainty. Check the field yourself and ask your PPL.',
@@ -104,9 +111,8 @@
       ask: 'Ask TailGuard', askP: 'Answers from this app\'s data files, with the source.',
       qs: ['Why does my field show this?', 'How sure is this?', 'What should I do?', 'What is El Niño doing now?', 'What can TailGuard not do?'],
       src: 'Source', noData: 'This data is not in the app, so there is no answer.',
-      aWhyHi: '{head} is {g}. {hint}', aWhyLo: 'The score is low mainly because {g}.',
+      aUp: 'What raised the score most is {g}. {hint}', aDn: 'What lowered it most is {g}. {hint}',
       aGreen: 'Greenness in the last clear image was {v} (typical for this region {t}).', aWet: 'Wetness was {v} (typical {t}).',
-      hint: ['This usually means less green than the land around it in June, so little sign of a new crop.', 'This usually means this season\'s main crop peaked late or weakly.', 'This usually means drier soil or no flooding for planting yet.', 'This usually means the fields around it look the same way.', 'This usually means higher or sloping ground, or little rice land around it.', 'This usually means clouds left few clear images, so the model is less sure.'],
       aSure1: '{x100}', aSure2: 'In the {r} region in the 2026 dry season, the model ranked fields better than the best simple rule (AUC {m} vs {rr}, where 1 is perfect and 0.5 is guessing).',
       aSure2lo: 'In the {r} region in the 2026 dry season, the model did not rank fields better than the best simple rule (AUC {m} vs {rr}, where 1 is perfect and 0.5 is guessing).',
       aSure2no: 'The {r} region did not have enough shortfall fields in 2026 to be tested on its own.',
@@ -163,6 +169,7 @@
     if (!best || best.d > MAX_M) return { none: true };
     const c = best.code;
     best.band = (c >> 4) & 7;          // 0..4 chance band, 7 = no chance
+    best.q = c & 7;                    // rank fifth in its region, 0..4
     best.seen = (c >> 3) & 1;          // 1 = shortfall seen July-November
     best.tile = best.key.split('_')[0];
     best.why = await cellReason(best);
@@ -177,11 +184,13 @@
       const n = D.index.files[c.key].n;
       if (!D.files[c.key].why) D.files[c.key].why = new Uint8Array(await bin('cells/' + c.key + '.why'), 0, 3 * n);
       const W = D.files[c.key].why, g = W[c.i];
+      /* bytes 2 and 3: greenness (NDVI x 250) and wetness ((LSWI + 0.5) x 250)
+         of the last clear image, 255 = no clear image. Decoded by the same
+         function the Java map uses when js/level.js is loaded. */
+      const nd = W[n + c.i], lw = W[2 * n + c.i];
+      if (window.TGLevel) { const w = TGLevel.decodeWhy(g, nd, lw, D.why.files[c.key]); return w === 'none' ? null : w; }
       if (g === 63) return null;
       const up = g & 7, dn = (g >> 3) & 7;
-      /* bytes 2 and 3: greenness (NDVI x 250) and wetness ((LSWI + 0.5) x 250)
-         of the last clear image, 255 = no clear image */
-      const nd = W[n + c.i], lw = W[2 * n + c.i];
       return { up: up < 6 ? up : null, dn: dn < 6 ? dn : null,
         ndvi: nd === 255 ? null : nd / 250, lswi: lw === 255 ? null : lw / 250 - 0.5,
         typ: D.why.files[c.key] };
@@ -197,9 +206,21 @@
 
   function chanceText(band) {
     const mean = (D.index.chance && D.index.chance.mean) || [];
+    if (window.TGLevel) return TGLevel.chanceIn100(band, L(), mean);
     const v = mean[band];
     if (typeof v !== 'number') return '';
     return v * 100 < 1 ? T('lt1') : T('of100', { x: String(Math.round(v * 100)) });
+  }
+
+  /* Level, chance, rank and reasons of a cell from TGLevel (js/level.js), the
+     same function the Java map card uses. Without it (the Desa app offline)
+     only the chance is shown, with no level word, so the two views can never
+     disagree. */
+  function describe(c) {
+    const mean = (D.index && D.index.chance && D.index.chance.mean) || [];
+    if (window.TGLevel) return TGLevel.describe({ band: c.band, q: c.q, why: c.why }, L(), { mean });
+    return { key: c.band >= 3 && c.band <= 4 ? 'high' : 'plain', level: '', chance: '', rank: '', chanceIn100: chanceText(c.band),
+      reasons: { has: false }, summary: chanceText(c.band), fallback: true };
   }
 
   /* The 10 regions of the locked test, or the 18 checked later with the
@@ -219,6 +240,8 @@
     const box = $('sw-body');
     if (!box) return;
     step('opened');
+    /* A new render replaces the map's element, so the old map goes. */
+    if (D.map) { try { D.map.remove(); } catch (e) { /* already gone */ } D.map = null; D.marker = null; D.mapState = null; }
     const p = saved();
     box.innerHTML = `<h1>${esc(T('h'))}</h1>
       <p class="sw-intro">${esc(T('intro'))}</p>
@@ -227,11 +250,14 @@
         <button class="btn ghost sw-big" id="sw-mapbtn" type="button">${esc(T('map'))}</button>
       </div>
       <p id="sw-status" class="muted" role="status"></p>
+      <p id="sw-place" class="small" hidden></p>
       <div id="sw-map" class="map sw-map" hidden></div>
+      <p id="sw-mapnote" class="small muted" role="status" hidden></p>
+      <p id="sw-mapkey" class="small muted" hidden>${esc(T('mapKey'))}</p>
       <div id="sw-card"></div>
       ${ujiHtml()}`;
     $('sw-gps').onclick = useGps;
-    $('sw-mapbtn').onclick = openMap;
+    $('sw-mapbtn').onclick = () => openMap();
     wireUji();
     if (p) show(p.lat, p.lon);
   }
@@ -247,25 +273,177 @@
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
   }
 
-  function openMap() {
+  /* ------------------------------------------------------------- map
+     Satellite picture, with the scored rice land and district borders drawn
+     on top. When the satellite tiles fail (blocked network, ad blocker) the
+     picture is switched off and a plain map with the dots and borders stays,
+     like the main Java map, so a field can always be found. */
+  const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+  const RISK = ['#1f6f54', '#35997a', '#ffb000', '#f0701e', '#ff5a5f'];
+  const CELL_ZOOM = 12;        // full 80 m cells from this zoom, about 2 km squares below it
+  const EMPTY = { type: 'FeatureCollection', features: [] };
+
+  function openMap(center, zoom) {
     const el = $('sw-map');
+    if (!el) return;
     el.hidden = false;
-    status(T('mapHint'));
-    if (D.map) { D.map.resize(); return; }
+    const key = $('sw-mapkey'); if (key) key.hidden = false;
+    if (!center) status(T('mapHint'));
+    if (D.map) {
+      D.map.resize();
+      if (center) D.map.jumpTo({ center, zoom: zoom || Math.max(D.map.getZoom(), 15) });
+      return;
+    }
     if (!window.maplibregl) return;
     const p = saved();
+    const dotColor = ['match', ['get', 'p'], 0, RISK[0], 1, RISK[1], 2, RISK[2], 3, RISK[3], 4, RISK[4], '#7a828c'];
+    D.mapState = { plain: false, fails: 0, ok: 0 };
     D.map = new maplibregl.Map({
       container: el,
-      style: { version: 8, sources: { sat: { type: 'raster', tileSize: 256, maxzoom: 18,
-        tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-        attribution: 'Esri, Maxar, Earthstar Geographics' } },
-      layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe5e1' } }, { id: 'sat', type: 'raster', source: 'sat' }] },
-      center: p ? [p.lon, p.lat] : [108.2, -7.0], zoom: p ? 15 : 7
+      style: { version: 8,
+        sources: {
+          sat: { type: 'raster', tileSize: 256, maxzoom: 18, tiles: [SAT], attribution: 'Esri, Maxar, Earthstar Geographics' },
+          squares: { type: 'geojson', data: EMPTY }, cells: { type: 'geojson', data: EMPTY },
+          kab: { type: 'geojson', data: EMPTY }, kec: { type: 'geojson', data: EMPTY } },
+        layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe5e1' } }, { id: 'sat', type: 'raster', source: 'sat' },
+          { id: 'kec-line', type: 'line', source: 'kec', minzoom: 10, paint: { 'line-color': 'rgba(255,255,255,0.5)', 'line-width': 0.7 } },
+          { id: 'kab-line', type: 'line', source: 'kab', paint: { 'line-color': 'rgba(255,255,255,0.8)', 'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.6, 12, 1.6] } },
+          { id: 'squares', type: 'circle', source: 'squares', maxzoom: CELL_ZOOM,
+            paint: { 'circle-color': dotColor, 'circle-opacity': 0.9, 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 5, 1.1, 8, 3, 11, 12] } },
+          { id: 'cells', type: 'circle', source: 'cells', minzoom: CELL_ZOOM,
+            paint: { 'circle-color': dotColor, 'circle-opacity': 0.85, 'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 12, 1.6, 15, 9, 17, 30],
+              'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0, 14, 0.6], 'circle-stroke-color': '#0b0d10' } }] },
+      center: center || (p ? [p.lon, p.lat] : [108.2, -7.0]), zoom: zoom || (p ? 15 : 7),
+      attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false
     });
+    D.map.touchZoomRotate.disableRotation();
+    D.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     D.map.on('click', (e) => pick(e.lngLat.lat, e.lngLat.lng));
+    /* A small map asks for few tiles, so three failures with none loaded
+       is enough to call the satellite unreachable. */
+    D.map.on('sourcedata', (ev) => { if (ev && ev.sourceId === 'sat' && ev.tile) D.mapState.ok += 1; });
+    D.map.on('error', (ev) => {
+      if (!ev || ev.sourceId !== 'sat' || D.mapState.plain) return;
+      D.mapState.fails += 1;
+      if ((D.mapState.fails >= 3 && !D.mapState.ok) || D.mapState.fails >= 12) plainMap();
+    });
+    D.map.on('moveend', mapCells);
+    mapLayers();
+  }
+
+  /* Switch the satellite picture off once, keep everything else. */
+  function plainMap() {
+    const m = D.map; if (!m || D.mapState.plain) return;
+    D.mapState.plain = true;
+    m.setLayoutProperty('sat', 'visibility', 'none');
+    m.setPaintProperty('kab-line', 'line-color', '#55606b');
+    m.setPaintProperty('kec-line', 'line-color', 'rgba(85,96,107,0.6)');
+    const n = $('sw-mapnote'); if (n) { n.hidden = false; n.textContent = T('tilefail'); }
+  }
+
+  /* Borders and the about 2 km squares of all of Java (java/data/overview.json,
+     tools/build_overview.py), then the full cells around the view. */
+  /* The style itself, not its tiles: isStyleLoaded() also waits for the
+     satellite tiles, which may never come. */
+  const styleReady = (m) => (m.style && m.style._loaded ? Promise.resolve() : new Promise((r) => m.once('style.load', r)));
+  async function mapLayers() {
+    const m = D.map;
+    const ready = () => styleReady(m);
+    try {
+      const kab = await json('admin/kab.geojson');
+      await ready(); if (D.map !== m) return;
+      m.getSource('kab').setData(kab);
+    } catch (e) { /* borders are a help, not a must */ }
+    try {
+      const meta = await json('overview.json'), y = meta.years[String(YEAR)];
+      const buf = await bin(y.file), n = y.n, half = meta.step / 2;
+      const la = new Uint16Array(buf, 0, n), lo = new Uint16Array(buf, 2 * n, n), co = new Uint8Array(buf, 4 * n, n);
+      const fs = new Array(n);
+      for (let i = 0; i < n; i++) {
+        fs[i] = { type: 'Feature', properties: { p: (co[i] >> 4) & 7 },
+          geometry: { type: 'Point', coordinates: [meta.lon0 + lo[i] * meta.step + half, meta.lat0 + la[i] * meta.step + half] } };
+      }
+      await ready(); if (D.map !== m) return;
+      m.getSource('squares').setData({ type: 'FeatureCollection', features: fs });
+    } catch (e) { /* the full cells still load on zoom */ }
+    mapCells();
+  }
+
+  /* Full cells of the region files under the view, from zoom 12. At most two
+     files are kept on the map; the cell files are the ones My field reads. */
+  async function mapCells() {
+    const m = D.map; if (!m || m.getZoom() < CELL_ZOOM - 0.5) return;
+    if (!D.mapState.kec) {
+      D.mapState.kec = true;
+      json('admin/kec.geojson').then((k) => { if (D.map === m) m.getSource('kec').setData(k); }).catch(() => {});
+    }
+    try {
+      if (!D.index) D.index = await json('cells/index.json');
+      const c = m.getCenter();
+      const keys = Object.keys(D.index.files).filter((k) => {
+        const b = D.index.files[k].bbox;
+        return k.endsWith('_' + YEAR) && c.lng >= b[0] - 0.02 && c.lng <= b[2] + 0.02 && c.lat >= b[1] - 0.02 && c.lat <= b[3] + 0.02;
+      }).slice(0, 2);
+      /* Only cells within about 11 km of the view centre, kept until the
+         view moves to another 5 km step, so a phone never holds a whole region. */
+      const cy = Math.round(c.lat * 20) / 20, cx = Math.round(c.lng * 20) / 20, R = 0.1;
+      const want = keys.join(',') + '@' + cy + ',' + cx;
+      if (!keys.length || D.mapState.shown === want) return;
+      if (D.mapState.busy === want) return;
+      D.mapState.busy = want;
+      for (const key of keys) await cellFile(key);
+      await styleReady(m);
+      if (D.map !== m) return;
+      D.mapState.busy = null;
+      const fs = [];
+      keys.forEach((key) => {
+        const f = D.files[key], meta = D.index.files[key], step = D.index.step;
+        for (let i = 0; i < meta.n; i++) {
+          const la = meta.lat0 + f.la[i] * step, lo = meta.lon0 + f.lo[i] * step;
+          if (Math.abs(la - cy) > R || Math.abs(lo - cx) > R) continue;
+          fs.push({ type: 'Feature', properties: { p: (f.co[i] >> 4) & 7 }, geometry: { type: 'Point', coordinates: [lo, la] } });
+        }
+      });
+      m.getSource('cells').setData({ type: 'FeatureCollection', features: fs });
+      D.mapState.shown = want;
+    } catch (e) { if (D.mapState) D.mapState.busy = null; /* the squares stay */ }
+  }
+
+  async function cellFile(key) {
+    if (!D.files[key]) {
+      const n = D.index.files[key].n, buf = await bin('cells/' + key + '.bin');
+      D.files[key] = { la: new Uint16Array(buf, 0, n), lo: new Uint16Array(buf, 2 * n, n), co: new Uint8Array(buf, 4 * n, n) };
+    }
+    return D.files[key];
   }
 
   function pick(lat, lon) {
+    step('located');
+    save({ lat, lon, saved: new Date().toISOString() });
+    const pl = $('sw-place'); if (pl) pl.hidden = true;
+    show(lat, lon);
+  }
+
+  /* Called by the header search (java/java.js) while My field is open: put
+     the field at a searched place, or show a searched district to tap in.
+     opts { name, area: 'kab' | 'kec' for a district, link: { href, village } for a pilot village } */
+  async function placeAt(lat, lon, opts) {
+    const o = opts || {};
+    if (!$('sw-body')) return;
+    if (!$('sw-card')) render();
+    step('searched');
+    const pl = $('sw-place');
+    if (pl) {
+      pl.hidden = !o.link;
+      pl.innerHTML = o.link ? `<a href="${esc(o.link.href)}">${esc(T('openDesa', { name: o.link.village }))}</a>` : '';
+    }
+    if (o.area) { openMap([lon, lat], o.area === 'kab' ? 10 : 12); status(T('placeArea', { name: o.name || '' })); return; }
+    openMap([lon, lat], 15);
+    let c;
+    try { c = await nearestCell(lat, lon); } catch (e) { c = { none: true }; }
+    if (c.outside) { status(T('outside')); return; }
+    if (c.none) { status(T('placeNone', { m: MAX_M, name: o.name || '' })); return; }
+    status('');
     step('located');
     save({ lat, lon, saved: new Date().toISOString() });
     show(lat, lon);
@@ -285,23 +463,28 @@
       if (D.marker) D.marker.remove();
       D.marker = new maplibregl.Marker({ color: '#c2272d' }).setLngLat([c.lon, c.lat]).addTo(D.map);
     }
-    const hi = c.band >= 3 && c.band <= 4;     // stated chance 10 in 100 or more
-    const lvl = c.band === 7 ? '—' : (hi ? T('lvlHi') : T('lvlLo'));
-    /* A high cell shows what raised its score most; a low cell shows what
-       lowered it most. Both come from the model's own contributions. */
-    const w = c.why || {};
-    const reasonHead = hi ? T('why') : T('whyLo');
-    const reason = hi
-      ? (w.up != null ? T('g')[w.up] : T('whyNone'))
-      : (w.dn != null ? T('gN')[w.dn] + ' ' + T('normal') : T('whyNone'));
-    card.innerHTML = `<div class="card sw-card ${hi ? 'hi' : 'lo'}">
-        <p class="sw-lvl">${esc(lvl)}</p>
-        <p class="sw-x">${esc(chanceText(c.band))}</p>
-        <p><span class="small muted">${esc(reasonHead)}</span><br>${esc(reason)}</p>
-        <p><span class="small muted">${esc(T('act'))}</span><br>${esc(hi ? T('actHi') : T('actLo'))} <span class="small muted">(${esc(T('actSrc'))})</span></p>
+    const d = describe(c);
+    const lv = window.TGLevel ? (k) => TGLevel.t(k, L()) : null;
+    const cls = { high: 'hi', watch: 'watch', low: 'lo' }[d.key] || 'lo';
+    const act = d.key === 'high' ? T('actHi') : (d.key === 'watch' || d.fallback) ? T('actWatch') : T('actLo');
+    const R = d.reasons || {};
+    const one = (r) => (r ? `${esc(r.label)}<br><span class="small muted">${esc(r.hint)}</span>` : esc(lv('nothing')));
+    const why = !lv ? `<p class="small muted">${esc(T('noLevel'))}</p>`
+      : !R.has ? `<p><span class="small muted">${esc(lv('whyHead'))}</span><br>${esc(T('whyNone'))}</p>`
+      : `<p class="sw-whyh small muted">${esc(lv('whyHead'))}</p><dl class="sw-kv">
+          <dt>${esc(lv('raised'))}</dt><dd>${one(R.up)}</dd>
+          <dt>${esc(lv('lowered'))}</dt><dd>${one(R.dn)}</dd></dl>`;
+    card.innerHTML = `<div class="card sw-card ${cls}">
+        ${d.level ? `<p class="sw-lvl">${esc(d.level)}</p>` : ''}
+        <p class="sw-x">${esc(d.chanceIn100)}</p>
+        ${lv ? `<dl class="sw-kv">
+          <dt>${esc(lv('chanceHead'))} ${YEAR}</dt><dd>${esc(d.chance)}</dd>
+          <dt>${esc(lv('rankHead'))}</dt><dd>${esc(d.rank)}</dd></dl>` : ''}
+        ${why}
+        <p><span class="small muted">${esc(T('act'))}</span><br>${esc(act)} <span class="small muted">(${esc(T('actSrc'))})</span></p>
         ${weak(c.tile) ? `<p class="card warn">${esc(T('weak'))}</p>` : ''}
         <p class="sw-honest">${esc(T('honest'))}</p>
-        <p class="small muted">${esc(T('when'))}<br>${esc(T('region'))} ${esc(regionText(c.tile))} · ${esc(T('dist', { m: Math.round(c.d) }))}</p>
+        <p class="small muted">${esc(T('when'))}<br>${esc(T('region'))} ${esc(regionText(c.tile))} · ${esc(T('cellAt'))} ${c.lat.toFixed(4)}, ${c.lon.toFixed(4)} · ${esc(T('dist', { m: Math.round(c.d) }))}</p>
         <div class="row">
           <button class="btn" id="sw-say" type="button">${esc(T('say'))}</button>
           <button class="btn" id="sw-share" type="button">${esc(T('share'))}</button>
@@ -313,7 +496,8 @@
         <p id="sw-seen" hidden></p>
       </div>
       ${askHtml()}`;
-    const text = () => [lvl + '.', chanceText(c.band), reasonHead + '. ' + reason + '.', T('honest')].join(' ');
+    const lvl = d.level || '';
+    const text = () => [lvl ? lvl + '.' : '', d.chanceIn100, d.fallback ? '' : d.summary, T('honest')].filter(Boolean).join(' ');
     $('sw-say').onclick = () => {
       step('read_aloud');
       if (!('speechSynthesis' in window)) return;
@@ -324,7 +508,7 @@
     $('sw-share').onclick = () => {
       step('shared');
       const url = 'https://maps.google.com/?q=' + c.lat.toFixed(5) + ',' + c.lon.toFixed(5);
-      const msg = T('msg', { ll: c.lat.toFixed(5) + ', ' + c.lon.toFixed(5), lvl, x100: chanceText(c.band), when: T('when'), url });
+      const msg = T('msg', { ll: c.lat.toFixed(5) + ', ' + c.lon.toFixed(5), lvl: lvl || d.chance, x100: d.chanceIn100 + (d.fallback ? '' : ' ' + d.summary), when: T('when'), url });
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
     };
     $('sw-reveal').onclick = () => {
@@ -333,7 +517,7 @@
       el.className = 'card ' + (c.seen ? 'warn' : '');
       el.textContent = c.seen ? T('seenS') : T('seenN');
     };
-    wireAsk(c, hi);
+    wireAsk(c, d, act);
     $('sw-check').onclick = () => {
       step('field_check');
       try { sessionStorage.setItem('tgd-check-at', JSON.stringify({ lat: c.lat, lon: c.lon })); } catch (e) { /* */ }
@@ -352,14 +536,18 @@
       <div id="sw-ans" aria-live="polite"></div></details>`;
   }
 
-  async function answer(q, c, hi) {
-    const w = c.why || {}, n2 = (v) => (v == null ? '—' : v.toFixed(2).replace('.', L() === 'id' ? ',' : '.'));
+  async function answer(q, c, d, act) {
+    const w = c.why || {}, n2 = (v) => (v == null ? '\u2013' : v.toFixed(2).replace('.', L() === 'id' ? ',' : '.'));
     if (q === 0) {
-      if (!c.why) return { a: T('whyNone'), src: 'java/data/cells/why.json' };
-      const g = hi ? (w.up != null ? T('g')[w.up] : null) : (w.dn != null ? T('gN')[w.dn] + ' ' + T('normal') : null);
-      if (!g) return { a: T('whyNone'), src: 'java/data/cells/why.json' };
-      const gl = g.charAt(0).toLowerCase() + g.slice(1);
-      let a = hi ? T('aWhyHi', { head: T('why'), g: gl, hint: T('hint')[w.up] }) : T('aWhyLo', { head: T('whyLo'), g: gl });
+      /* The same reasons as the card and the Java map card, from TGLevel. */
+      const R = d.reasons || {};
+      if (!c.why || !R.has) return { a: d.fallback ? T('noLevel') : T('whyNone'), src: 'java/data/cells/why.json' };
+      const low = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+      const parts = [];
+      if (R.up) parts.push(T('aUp', { g: low(R.up.label), hint: R.up.hint }));
+      if (R.dn) parts.push(T('aDn', { g: low(R.dn.label), hint: R.dn.hint }));
+      if (!parts.length) return { a: T('whyNone'), src: 'java/data/cells/why.json' };
+      let a = parts.join(' ');
       if (w.typ) {
         a += ' ' + T('aGreen', { v: n2(w.ndvi), t: n2(w.typ.ndvi) }) + ' ' + T('aWet', { v: n2(w.lswi), t: n2(w.typ.lswi) });
       }
@@ -371,11 +559,11 @@
       const name = r ? (r.short || r.name) : c.tile;
       const part2 = f && f.ok && f.m != null
         ? T(f.m > f.r ? 'aSure2' : 'aSure2lo', { r: name, m: n2(f.m), rr: n2(f.r) }) : T('aSure2no', { r: name });
-      return { a: [chanceText(c.band), part2, T('aSure3')].join(' '),
+      return { a: [d.chanceIn100, part2, T('aSure3')].join(' '),
         src: 'java/data/cells/index.json (chance), java/data/java.json (regions, lead)' };
     }
     if (q === 2) {
-      return { a: T('aDo', { act: hi ? T('actHi') : T('actLo') }), src: 'KATAM Terpadu (katam.litbang.pertanian.go.id), IRRI alternate wetting and drying' };
+      return { a: T('aDo', { act }), src: 'KATAM Terpadu (katam.litbang.pertanian.go.id), IRRI alternate wetting and drying' };
     }
     if (q === 3) {
       let o = null;
@@ -389,12 +577,12 @@
     return { a: T('aCant'), src: 'java/data/java.json, Metode' };
   }
 
-  function wireAsk(c, hi) {
+  function wireAsk(c, d, act) {
     document.querySelectorAll('.sw-qs [data-q]').forEach((b) => {
       b.onclick = async () => {
         step('asked_' + b.dataset.q);
         document.querySelectorAll('.sw-qs [data-q]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        const r = await answer(+b.dataset.q, c, hi);
+        const r = await answer(+b.dataset.q, c, d, act);
         $('sw-ans').innerHTML = `<p class="sw-a"><b>${esc(T('qs')[+b.dataset.q])}</b><br>${esc(r.a)}</p>
           <p class="small muted">${esc(T('src'))} ${esc(r.src)}</p>
           <button class="btn ghost" type="button" id="sw-asay">${esc(T('say'))}</button>`;
@@ -458,5 +646,5 @@
     };
   }
 
-  window.Sawah = { render, nearestCell };
+  window.Sawah = { render, nearestCell, placeAt, state: D };
 })();

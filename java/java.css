@@ -210,3 +210,14 @@ table.t.jv-head td:last-child, table.t.jv-head td:last-child .sub { white-space:
   #jv-adds th, #jv-adds td { white-space: normal; padding-right: 6px; font-size: 12px; }
   .jv-head th, .jv-head td { font-size: 11.5px; padding-right: 4px; }
 }
+
+/* Level on the cell card (TGLevel). */
+#jv-sel dd.lvl { font-weight: 600; }
+#jv-sel dd.lvl.high { color: #f0701e; }
+
+/* My field card on the main site: the third level and the chance, rank and reasons list. */
+#panel-jfield .sw-card.watch { border-left-color: #ffb000; }
+#panel-jfield .sw-kv { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 4px 12px; margin: 0 0 10px; }
+#panel-jfield .sw-kv dt { color: var(--faint); font-size: 13px; }
+#panel-jfield .sw-kv dd { margin: 0; }
+#panel-jfield .sw-whyh { margin: 0 0 4px; }

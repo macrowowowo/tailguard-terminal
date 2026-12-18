@@ -54,7 +54,8 @@ const T = {
     'f.about': 'about', 'f.in100': 'in 100', 'f.under1': 'under 1 in 100', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
     'leg.outcome': 'Dry-season crop', 'leg.short': 'Shortfall', 'leg.normal': 'Normal',
     'leg.home': 'First study area', 'leg.kab': 'District boundary', 'home.open': 'Indramayu field study',
-    'leg.note.wide': 'Sample of cells',
+    'leg.note.wide': 'Sample of cells', 'leg.note.light': 'Squares of about 2 km, averaged. Zoom in for every cell',
+    'note.of': 'of',
     'leg.note.detail': 'Every cell in view',
     'sel.none': 'Click a dot or a subdistrict on the map, or search for a district',
     'why.h': 'What drives this chance', 'why.pick': 'Click a dot, or drag a box with Select area, to see what drives the chance there.', 'why.up': 'Raised the score most', 'why.dn': 'Lowered it most', 'why.nothing': 'nothing stands out',
@@ -72,7 +73,7 @@ const T = {
     'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen', 'scout.h': 'Places to check first', 'scout.none': 'No cell in this box has a chance of 3 in 100 or more.', 'scout.where': 'Location (opens Google Maps)', 'scout.note': 'Chance 3 in 100 or more, highest first, at least 300 m apart. 80 m satellite cells, not single plots.', 'scout.wa': 'Send to WhatsApp', 'scout.print': 'Print', 'scout.done': 'Checked', 'scout.msg': 'TailGuard places to check, dry season', 'scout.honest': 'Satellite estimate (data to 30 June), not a certainty. Check on the ground.',
     'side.area': 'Selected area', 'area.none': 'Press Select area, then drag a box on the map', 'area.big': 'Box too large. Zoom in and draw a smaller one.', 'area.hint': 'Drag a box on the map to select an area', 'area.cancel': 'Cancel (Esc)', 'map.tilefail': 'Basemap images did not load, so the plain map is shown. The data dots are not affected.', 'area.empty': 'No scored rice land in this box', 'area.wait': 'Counting', 'area.done': 'Results are in the panel under Selected area',
     'side.check': 'Chance stated against shortfall seen', 'chk.band': 'Stated chance', 'chk.seen': 'Seen', 'chk.share': 'Share of land',
-    'sel.open': 'Districts table', 'top.ha': 'Expected (ha)', 'top.share': 'In 100', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'find.places': 'Places and streets', 'find.busy': 'Searching streets', 'find.outside': 'No scored rice land here', 'unit.ha': 'ha', 'unit.cells': 'cells',
+    'sel.open': 'Districts table', 'top.ha': 'Expected (ha)', 'top.share': 'In 100', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'find.desa': 'Village', 'find.places': 'Places and streets', 'find.busy': 'Searching streets', 'find.outside': 'No scored rice land here', 'unit.ha': 'ha', 'unit.cells': 'cells',
     'dist.title': 'Districts', 'dist.src': 'Kemendagri 2025 boundaries, simplified',
     'dist.name': 'District', 'dist.cells': 'Rice area scored (ha)', 'dist.chance': 'Chance (in 100)', 'dist.exp': 'Expected shortfall (ha)', 'dist.seen': 'Seen (in 100)',
     'dist.short': 'Shortfall seen (ha)', 'dist.map': 'Map', 'dist.sub': 'subdistricts', 'dist.sub1': 'subdistrict', 'dist.sub0': 'too little rice to list by subdistrict',
@@ -125,7 +126,7 @@ const T = {
       ['Hosting and live data', 'Rp 0, GitHub Pages and GitHub Actions'],
       ['Compute, ten-region test', '191 minutes on one 4-core computer'],
       ['Compute cost, ten-region test', 'Rp 0 on an own computer, about US$0.64 (Rp 12,000) rented at US$0.20 an hour'],
-      ['Compute cost per season, all of Java', 'Under US$7 (Rp 129,000) rented, Rp 18,417 per US$'],
+      ['Compute cost per season, all of Java', '{cost}'],
       ['Compute cost per 1,000 ha, all of Java', 'Under Rp {per1000}'],
       ['Area covered', '{area} ha of rice land, 104 districts, 80 m cells'],
       ['Extension staff time', 'Check one fifth of the land first'],
@@ -190,7 +191,7 @@ const T = {
     'f.about': 'sekitar', 'f.in100': 'dari 100', 'f.under1': 'di bawah 1 dari 100', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
     'leg.outcome': 'Tanaman musim kemarau', 'leg.short': 'Kekurangan', 'leg.normal': 'Normal',
     'leg.home': 'Wilayah studi pertama', 'leg.kab': 'Batas kabupaten/kota', 'home.open': 'Studi petak Indramayu',
-    'leg.note.wide': 'Contoh sel',
+    'leg.note.wide': 'Contoh sel', 'leg.note.light': 'Kotak sekitar 2 km, dirata-rata. Perbesar untuk melihat tiap sel',
     'leg.note.detail': 'Semua sel di layar',
     'sel.none': 'Klik titik atau kecamatan di peta, atau cari kabupaten',
     'why.h': 'Penyebab peluang ini', 'why.pick': 'Klik titik, atau seret kotak dengan Pilih area, untuk melihat penyebab peluang di sana.', 'why.up': 'Paling menaikkan skor', 'why.dn': 'Paling menurunkan', 'why.nothing': 'tidak ada yang menonjol',
@@ -208,7 +209,7 @@ const T = {
     'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati', 'scout.h': 'Tempat yang dicek dulu', 'scout.none': 'Tidak ada sel di kotak ini dengan peluang 3 dari 100 atau lebih.', 'scout.where': 'Lokasi (buka Google Maps)', 'scout.note': 'Peluang 3 dari 100 atau lebih, tertinggi dulu, berjarak minimal 300 m. Sel satelit 80 m, bukan satu petak.', 'scout.wa': 'Kirim ke WhatsApp', 'scout.print': 'Cetak', 'scout.done': 'Sudah dicek', 'scout.msg': 'Tempat yang dicek dulu menurut TailGuard, kemarau', 'scout.honest': 'Perkiraan satelit (data sampai 30 Juni), bukan kepastian. Cek langsung di lapangan.',
     'side.area': 'Area terpilih', 'area.none': 'Tekan Pilih area, lalu seret kotak di peta', 'area.big': 'Kotak terlalu besar. Perbesar peta dan buat kotak yang lebih kecil.', 'area.hint': 'Seret kotak di peta untuk memilih wilayah', 'area.cancel': 'Batal (Esc)', 'map.tilefail': 'Gambar peta dasar tidak termuat, jadi peta polos ditampilkan. Titik data tidak terpengaruh.', 'area.empty': 'Tidak ada sawah yang dinilai di kotak ini', 'area.wait': 'Menghitung', 'area.done': 'Hasil ada di panel, bagian Area terpilih',
     'side.check': 'Peluang dinyatakan dibanding kekurangan teramati', 'chk.band': 'Peluang dinyatakan', 'chk.seen': 'Teramati', 'chk.share': 'Porsi lahan',
-    'sel.open': 'Tabel kabupaten', 'top.ha': 'Perkiraan (ha)', 'top.share': 'Dari 100', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'find.places': 'Tempat dan jalan', 'find.busy': 'Mencari jalan', 'find.outside': 'Tidak ada sawah yang dinilai di sini', 'unit.ha': 'ha', 'unit.cells': 'sel',
+    'sel.open': 'Tabel kabupaten', 'top.ha': 'Perkiraan (ha)', 'top.share': 'Dari 100', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'find.desa': 'Desa', 'find.places': 'Tempat dan jalan', 'find.busy': 'Mencari jalan', 'find.outside': 'Tidak ada sawah yang dinilai di sini', 'unit.ha': 'ha', 'unit.cells': 'sel',
     'dist.title': 'Kabupaten', 'dist.src': 'Batas Kemendagri 2025, disederhanakan',
     'dist.name': 'Kabupaten/kota', 'dist.cells': 'Luas sawah dinilai (ha)', 'dist.chance': 'Peluang (dari 100)', 'dist.exp': 'Perkiraan kekurangan (ha)', 'dist.seen': 'Teramati (dari 100)',
     'dist.short': 'Kekurangan teramati (ha)', 'dist.map': 'Peta', 'dist.sub': 'kecamatan', 'dist.sub1': 'kecamatan', 'dist.sub0': 'sawah terlalu sedikit untuk dirinci per kecamatan',
@@ -233,7 +234,7 @@ const T = {
     },
     'ev.title': 'Bukti', 'ev.checks': 'Pemeriksaan', 'ev.since': 'Sejak versi pertama', 'ev.first': 'Versi pertama', 'ev.now': 'Sekarang',
     'ev.open': 'Versi pertama', 'ev.pilot': 'Uji coba pertama, Indramayu 2023',
-    'pop.chance': 'Peluang', 'pop.rank': 'Peringkat', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
+    'pop.chance': 'Peluang', 'pop.rank': 'Peringkat', 'pop.out': 'Hasil', 'note.loading': 'Memuat sel', 'note.of': 'dari', 'note.none': 'Wilayah ini tidak memiliki skor untuk',
     limits: [
       ['Sel kekurangan tanpa tanaman musim kemarau', '84%'],
       ['Sel kekurangan yang ditanami lalu gagal', '16%'],
@@ -261,7 +262,7 @@ const T = {
       ['Hosting dan data langsung', 'Rp 0, GitHub Pages dan GitHub Actions'],
       ['Komputasi, uji sepuluh wilayah', '191 menit di satu komputer 4 inti'],
       ['Biaya komputasi, uji sepuluh wilayah', 'Rp 0 di komputer sendiri, sekitar US$0,64 (Rp 12.000) bila sewa US$0,20 per jam'],
-      ['Biaya komputasi per musim, seluruh Jawa', 'Di bawah US$7 (Rp 129.000) bila sewa, Rp 18.417 per US$'],
+      ['Biaya komputasi per musim, seluruh Jawa', '{cost}'],
       ['Biaya komputasi per 1.000 ha, seluruh Jawa', 'Di bawah Rp {per1000}'],
       ['Luas tercakup', '{area} ha sawah, 104 kabupaten/kota, sel 80 m'],
       ['Waktu penyuluh', 'Cek seperlima lahan lebih dulu'],
@@ -323,6 +324,9 @@ const S = {
   find: null,          // district search box
   prov: 'all', sort: 'exp', open: new Set(),   // district table
   overview: {},        // year -> FeatureCollection
+  light: {}, lightMeta: null,   // phones: year -> FeatureCollection of about 2 km squares (data/overview.json)
+  phone: false,        // small screen or touch: draw the light overview first, full cells on zoom
+  prog: { n: 0, d: 0 },   // cell files asked for and finished, for the progress line
   detail: {},          // "TILE_YEAR" -> 'loading' | 'ready' | 'none'
   labels: [],
 };
@@ -390,7 +394,7 @@ function drawLegend() {
   rows.push('<div class="row"><span class="line solid"></span>' + t('leg.kab') + '</div>');
   $('legend').innerHTML = rows.join('');
   const detail = S.map && S.map.getZoom() >= DETAIL_ZOOM;
-  $('legend-note').textContent = t(detail ? 'leg.note.detail' : 'leg.note.wide');
+  $('legend-note').textContent = t(detail ? 'leg.note.detail' : S.phone ? 'leg.note.light' : 'leg.note.wide');
 }
 
 const pair = (c) => (c ? num(c.m) + ' <span class="rule">' + num(c.r) + '</span>' : '\u2013');
@@ -464,9 +468,13 @@ function drawImpact() {
   const rows = [['imp.n', f(n * HA()) + ' ha'], ['imp.exp', f(e * HA()) + ' ha'], ['imp.seen', f(sh * HA()) + ' ha'],
     ['imp.visit', (sh ? Math.round(100 * both / sh) : '\u2013') + '%'], ['imp.time', t('imp.timev')], ['imp.water', t('imp.waterv')], ['imp.t', t('imp.tv')]];
   $('impact').innerHTML = rows.map((r) => '<tr><td>' + t(r[0]) + '</td><td>' + r[1] + '</td></tr>').join('');
-  /* Paper Section 7: under US$7 a season for all of Java on a rented computer, Rp 18,417 per US$. */
-  const rpHi = 7 * 18417, per1000 = n ? Math.ceil(rpHi / (n * HA() / 1000)) : 0;
-  $('cost').innerHTML = t('cost').map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1].replace('{area}', f(n * HA())).replace('{per1000}', per1000) + '</td></tr>').join('');
+  /* Paper Section 7. The figure lives in one place, TGLevel.COST (js/level.js).
+     Without that file the two rows that depend on it are left out. */
+  const C = window.TGLevel && TGLevel.COST;
+  const rpHi = C ? C.usdPerSeason * C.rpPerUsd : 0, per1000 = n && C ? Math.ceil(rpHi / (n * HA() / 1000)) : 0;
+  $('cost').innerHTML = t('cost').filter((r) => C || !/\{cost\}|\{per1000\}/.test(r[1]))
+    .map((r) => '<tr><td>' + r[0] + '</td><td>' + r[1].replace('{area}', f(n * HA())).replace('{per1000}', big(per1000))
+      .replace('{cost}', C ? TGLevel.costText(lang()) : '') + '</td></tr>').join('');
 }
 
 function drawSince() {
@@ -489,7 +497,19 @@ function drawSel() {
   let h = '<p class="path"><span>' + t('prov.' + S.sel.k.slice(0, 2)) + '</span>'
     + (isKec && kab ? '<button data-go="' + kabOf(S.sel.k) + '">' + kab[0] + '</button>' : '') + '<span class="here">' + S.sel.n + '</span></p>';
   const c = S.sel.cell;
-  if (c) {
+  const d = c && cellLevel(c);
+  if (d) {
+    /* Level, chance, rank and reasons come from TGLevel (js/level.js), the
+       same function My field uses, so both say the same about one spot. */
+    h += '<h4>' + t('cell.h') + '</h4><dl class="kv">'
+      + '<dt>' + t('cell.at') + '</dt><dd>' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + '</dd>'
+      + '<dt>' + TGLevel.t('levelHead', lang()) + '</dt><dd class="lvl ' + d.key + '">' + d.level + '</dd>'
+      + '<dt>' + t('cell.chance') + ' ' + S.year + '</dt><dd>' + d.chance + '</dd>'
+      + '<dt>' + t('cell.rank') + '</dt><dd>' + d.rank + '</dd>'
+      + '<dt>' + t('cell.out') + ' ' + S.year + '</dt><dd>' + (c.s ? t('leg.short').split(' (')[0] : t('leg.normal')) + '</dd>'
+      + '</dl>' + (c.key ? whyHtml(c.why, d) : '<h4>' + t('why.h') + '</h4><p class="quiet">' + t('cell.whyv') + '</p>')
+      + (S.mode === 'rank' ? '<p class="src">' + t('why.rel') + '</p>' : '');
+  } else if (c) {
     h += '<h4>' + t('cell.h') + '</h4><dl class="kv">'
       + '<dt>' + t('cell.at') + '</dt><dd>' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + '</dd>'
       + '<dt>' + t('cell.chance') + ' ' + S.year + '</dt><dd>' + (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance')) + '</dd>'
@@ -529,7 +549,8 @@ function shareText(v, c) {
   const L = ['TailGuard, ' + S.sel.n + (S.sel.k.length > 5 && kab ? ', ' + kab[0] : '')];
   if (v) L.push(t('sel.chance') + ' ' + S.year + ', ' + t('f.about') + ' ' + in100(v[4] / v[0]) + ' (' + t('share.avg') + ' ' + in100(javaRate()) + ')',
     t('sel.exp') + ' ' + big(v[4] * HA()) + ' ' + t('unit.ha'));
-  if (c) L.push(t('cell.h') + ' ' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + ', ' + (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance')));
+  const d = c && cellLevel(c);
+  if (c) L.push(t('cell.h') + ' ' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + ', ' + (d ? d.level + '. ' + d.summary : (c.p <= 4 ? t('leg.p')[c.p] : t('cell.nochance'))));
   const band = c && c.p <= 4 ? c.p : v && v[0] ? bandOf(v[4] / v[0]) : null;
   if (band !== null) L.push(t('adv')[band].join(' '));
   L.push(t('share.src') + ' ' + S.year + '. ' + location.href.split('#')[0]);
@@ -595,10 +616,22 @@ function initFind(input, list) {
   S.find = { input, list, hits: [], at: 0 };
   const F = S.find;
   const close = () => { list.hidden = true; F.hits = []; F.places = []; };
+  /* On My field a result places the farmer's field there (desa/sawah.js)
+     and stays on My field. Elsewhere a pilot village opens its Desa page,
+     a place flies the map there and a district opens on the map. */
   const pick = (code) => {
     const h = F.hits.concat(F.places).find((x) => x.code === code);
     close(); input.value = ''; input.blur();
-    if (h && h.place) goPlace(h.place); else goDistrict(code);
+    if (!h) return;
+    const v = h.village, link = v ? { href: desaUrl(v.kode), village: v.nama } : null;
+    if (fieldActive()) {
+      if (v) Sawah.placeAt(v.lat, v.lng, { name: v.nama, link });
+      else if (h.place) Sawah.placeAt(h.place.lat, h.place.lon, { name: h.place.name });
+      else { const d = (code.length > 5 ? S.dist.kec : S.dist.kab)[code]; if (d) Sawah.placeAt(d[1], d[2], { name: d[0], area: code.length > 5 ? 'kec' : 'kab' }); }
+      return;
+    }
+    if (v) { location.href = link.href; return; }
+    if (h.place) goPlace(h.place); else goDistrict(code);
   };
   const draw = () => {
     const all = F.hits.concat(F.places);
@@ -624,7 +657,7 @@ function initFind(input, list) {
       try {
         const r = await fetch('https://photon.komoot.io/api/?limit=6&bbox=105.0,-8.9,114.7,-5.8&q=' + encodeURIComponent(q), { signal: F.ctrl.signal });
         const j = await r.json();
-        F.places = placeHits(j.features || []);
+        F.places = placeHits(j.features || []).map(withVillage);
       } catch (err) { if (err.name === 'AbortError') return; F.places = []; }
       F.busy = false;
       if (fold(input.value.trim()) === fold(q) && document.activeElement === input) draw();
@@ -640,13 +673,17 @@ function initFind(input, list) {
     });
     scan(S.dist.kab, () => '');
     scan(S.dist.kec, (c) => (S.dist.kab[kabOf(c)] || [''])[0]);
-    F.hits = out.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name)).slice(0, F.hits.length ? 6 : 6);
+    (S.villages || []).forEach((v) => {
+      const at = fold(v.nama).indexOf(q);
+      if (at >= 0) out.push({ code: 'desa' + v.kode, name: v.nama, parent: t('find.desa') + ', ' + v.kec + ', ' + v.kab.replace(/^Kabupaten /, ''), rank: at === 0 ? 0 : 2, village: v });
+    });
+    F.hits = out.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name)).slice(0, 6);
     F.at = 0;
     geocode(input.value.trim());
     draw();
   };
   input.addEventListener('input', search);
-  input.addEventListener('focus', search);
+  input.addEventListener('focus', () => { loadVillages(); search(); });
   input.addEventListener('blur', () => setTimeout(close, 150));
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { input.value = ''; close(); input.blur(); return; }
@@ -664,6 +701,29 @@ function initFind(input, list) {
     const li = e.target.closest('li[data-go]');
     if (li) { e.preventDefault(); pick(li.dataset.go); }
   });
+}
+
+/* The 32 pilot villages with a Desa page (desa/data/wilayah.json, n > 0). */
+function loadVillages() {
+  if (S.villages || S.villagesAsked) return;
+  S.villagesAsked = true;
+  fetch(ROOT() + 'desa/data/wilayah.json').then((r) => r.json())
+    .then((w) => { S.villages = w.filter((v) => v.n > 0 && typeof v.lat === 'number'); })
+    .catch(() => { S.villages = []; });
+}
+const ROOT = () => BASE.replace(/java\/$/, '');
+const desaUrl = (kode) => ROOT() + 'desa/#desa/' + kode;
+/* A street search result named like a pilot village and inside its outline
+   is that village. */
+function withVillage(h) {
+  const p = h.place, n = fold(h.name);
+  const v = (S.villages || []).find((x) => fold(x.nama) === n && p.lon >= x.bbox[0] - 0.01 && p.lon <= x.bbox[2] + 0.01 && p.lat >= x.bbox[1] - 0.01 && p.lat <= x.bbox[3] + 0.01);
+  if (v) { h.village = v; h.parent = t('find.desa') + ', ' + v.kec + ', ' + v.kab.replace(/^Kabupaten /, ''); }
+  return h;
+}
+function fieldActive() {
+  const p = document.getElementById('panel-jfield');
+  return !!(p && p.getAttribute('data-active') === 'true' && window.Sawah && window.Sawah.placeAt);
 }
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -931,6 +991,69 @@ function restyleDots() {
     Object.keys(p).forEach((k) => S.map.setPaintProperty(l.id, k, p[k]));
     S.map.setLayoutProperty(l.id, 'circle-sort-key', sortKey());
   });
+  if (S.map.getLayer('light-dots')) {
+    const q = lightPaint();
+    Object.keys(q).forEach((k) => S.map.setPaintProperty('light-dots', k, q[k]));
+  }
+}
+
+/* The light overview on phones: one dot per square of about 2 km, coloured
+   like a cell (tools/build_overview.py). The squares are not cells, so they
+   are not clickable as cells and the card never describes one. */
+function lightPaint() {
+  const p = dotPaint(), key = S.mode === 'chance' ? 'p' : 'q';
+  const f = S.mode === 'outcome' ? ['case', ['==', ['get', 's'], 1], 1.3, 0.8]
+    : ['match', ['get', key], 0, SIZE[0], 1, SIZE[1], 2, SIZE[2], 3, SIZE[3], 4, SIZE[4], SIZE[0]];
+  p['circle-radius'] = ['interpolate', ['exponential', 2], ['zoom'], 5, ['*', 1.1, f], 8, ['*', 3.2, f], 11, ['*', 14, f]];
+  p['circle-stroke-width'] = 0;
+  return p;
+}
+
+/* Fetch a file as bytes and report progress in whole percent, where the
+   server sends its length. */
+async function fetchBuf(url, onPct) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url);
+  const len = Number(r.headers.get('content-length')) || 0;
+  if (!len || !r.body || !onPct) return r.arrayBuffer();
+  const reader = r.body.getReader(), parts = [];
+  let got = 0, last = -1;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value); got += value.length;
+    const pc = Math.min(99, Math.floor((100 * got) / len));
+    if (pc !== last) { last = pc; onPct(pc); }
+  }
+  const out = new Uint8Array(got); let o = 0;
+  parts.forEach((p) => { out.set(p, o); o += p.length; });
+  return out.buffer;
+}
+const pctNote = (pc) => showNote(t('note.loading') + (pc < 99 ? ' ' + pc + '%' : ''));
+
+/* Progress line while full cell files load, e.g. "Loading cells 2 of 3". */
+function progStart() { S.prog.n += 1; progShow(); return S.prog; }
+function progDone(p) {
+  if (p !== S.prog) return;     // a count from before a season change
+  S.prog.d += 1;
+  if (S.prog.d >= S.prog.n) { S.prog = { n: 0, d: 0 }; showNote(null); } else progShow();
+}
+function progShow() {
+  showNote(t('note.loading') + ' ' + Math.min(S.prog.d + 1, S.prog.n) + ' ' + t('note.of') + ' ' + S.prog.n);
+}
+
+async function loadLight(year) {
+  if (S.light[year]) return S.light[year];
+  if (!S.lightMeta) S.lightMeta = await (await fetch(BASE + 'data/overview.json')).json();
+  const M = S.lightMeta, y = M.years[String(year)];
+  if (!y) return { type: 'FeatureCollection', features: [] };
+  const buf = await fetchBuf(BASE + 'data/' + y.file, pctNote), n = y.n;
+  const la = new Uint16Array(buf, 0, n), lo = new Uint16Array(buf, 2 * n, n);
+  const co = new Uint8Array(buf, 4 * n, n), rg = new Uint8Array(buf, 5 * n, n);
+  const lat = new Float64Array(n), lon = new Float64Array(n), half = M.step / 2;
+  for (let i = 0; i < n; i++) { lat[i] = M.lat0 + la[i] * M.step + half; lon[i] = M.lon0 + lo[i] * M.step + half; }
+  S.light[year] = featuresFrom(lat, lon, co, rg);
+  return S.light[year];
 }
 
 function featuresFrom(lat, lon, code, region) {
@@ -948,7 +1071,7 @@ function featuresFrom(lat, lon, code, region) {
 async function loadOverview(year) {
   if (S.overview[year]) return S.overview[year];
   const n = S.index.overview[String(year)];
-  const buf = await (await fetch(BASE + 'data/cells/overview_' + year + '.bin')).arrayBuffer();
+  const buf = await fetchBuf(BASE + 'data/cells/overview_' + year + '.bin', pctNote);
   const la = new Int32Array(buf, 0, n), lo = new Int32Array(buf, 4 * n, n);
   const co = new Uint8Array(buf, 8 * n, n), rg = new Uint8Array(buf, 9 * n, n);
   const lat = new Float64Array(n), lon = new Float64Array(n);
@@ -963,13 +1086,14 @@ async function loadDetail(tile, year) {
   const meta = S.index.files[key];
   if (!meta) { S.detail[key] = 'none'; return; }
   S.detail[key] = 'loading';
-  showNote(t('note.loading'));
-  const buf = await (await fetch(BASE + 'data/cells/' + key + '.bin')).arrayBuffer();
+  const prog = progStart();
+  let buf;
+  try { buf = await (await fetch(BASE + 'data/cells/' + key + '.bin')).arrayBuffer(); } catch (e) { progDone(prog); throw e; }
   const n = meta.n, step = S.index.step;
   const la = new Uint16Array(buf, 0, n), lo = new Uint16Array(buf, 2 * n, n), co = new Uint8Array(buf, 4 * n, n);
   const lat = new Float64Array(n), lon = new Float64Array(n);
   for (let i = 0; i < n; i++) { lat[i] = meta.lat0 + la[i] * step; lon[i] = meta.lon0 + lo[i] * step; }
-  if (year !== S.year) { delete S.detail[key]; return; }
+  if (year !== S.year || S.detail[key] !== 'loading') { if (S.detail[key] === 'loading') delete S.detail[key]; progDone(prog); return; }
   S.map.addSource('cells-' + key, { type: 'geojson', data: featuresFrom(lat, lon, co, null) });
   addDotLayer('dots-' + key, 'cells-' + key);
   /* Keep the sample on screen until the full set has been drawn. */
@@ -978,7 +1102,7 @@ async function loadDetail(tile, year) {
     S.map.off('sourcedata', done); S.map.off('idle', done);
     S.detail[key] = 'ready';
     hideLoaded();
-    if (!Object.values(S.detail).includes('loading')) showNote(null);
+    progDone(prog);
   };
   S.map.on('sourcedata', done);
   S.map.on('idle', done);
@@ -1017,13 +1141,33 @@ async function cellWhy(c) {
     const i0 = Math.round((c.lat - m.lat0) / step), j0 = Math.round((c.lon - m.lon0) / step);
     let at = -1;
     for (let i = 0; i < m.n; i++) if (raw.la[i] === i0 && raw.lo[i] === j0) { at = i; break; }
-    c.why = at < 0 || w.g[at] === 63 ? 'none' : { up: w.g[at] & 7, dn: (w.g[at] >> 3) & 7, nd: w.nd[at], lw: w.lw[at], typ: w.typ };
+    if (at < 0) c.why = 'none';
+    else if (window.TGLevel) c.why = TGLevel.decodeWhy(w.g[at], w.nd[at], w.lw[at], w.typ);
+    else c.why = w.g[at] === 63 ? 'none' : { up: w.g[at] & 7, dn: (w.g[at] >> 3) & 7, nd: w.nd[at], lw: w.lw[at], typ: w.typ };
   } catch (e) { c.why = 'none'; }
   if (S.sel && S.sel.cell === c) drawSel();
 }
 
-function whyHtml(w) {
+/* The shared description of a selected cell, or null without js/level.js. */
+function cellLevel(c) {
+  if (!window.TGLevel || !c) return null;
+  return TGLevel.describe({ band: c.p, q: c.q, why: c.why }, lang(), { mean: S.index && S.index.chance && S.index.chance.mean });
+}
+
+function whyHtml(w, d) {
   if (!w) return '<p class="quiet">' + t('why.wait') + '</p>';
+  if (d) {
+    const L = lang(), R = d.reasons, tt = (k) => TGLevel.t(k, L);
+    if (!R.has) return '<h4>' + tt('whyHead') + '</h4><p class="quiet">' + tt('whyNone') + '</p>';
+    const one = (r) => (r ? r.label + '<br><span class="hint">' + r.hint + '</span>' : tt('nothing'));
+    const val = (v, typ) => (v == null ? tt('noimg') : TGLevel.two(v, L) + ' (' + tt('typical') + ' ' + TGLevel.two(typ, L) + ')');
+    return '<h4>' + tt('whyHead') + '</h4><dl class="kv">'
+      + '<dt>' + tt('raised') + '</dt><dd>' + one(R.up) + '</dd>'
+      + '<dt>' + tt('lowered') + '</dt><dd>' + one(R.dn) + '</dd>'
+      + '<dt>' + tt('green') + '</dt><dd>' + val(R.ndvi, R.typNdvi) + '</dd>'
+      + '<dt>' + tt('wet') + '</dt><dd>' + val(R.lswi, R.typLswi) + '</dd></dl>'
+      + '<p class="src">' + tt('src') + '</p>';
+  }
   if (w === 'none') return '';
   const g = t('why.g'), v2 = (x) => num(x, 2);
   return '<h4>' + t('why.h') + '</h4><dl class="kv">'
@@ -1168,7 +1312,8 @@ function clearArea() { S.area = null; if (S.map) showAreaBox(); drawArea(); }
 function areaWhy(r) {
   const tot = r.up.slice(0, 6).reduce((x, y) => x + y, 0);
   if (!tot || !r.nn) return '';
-  const g = t('why.g'), top = r.up.slice(0, 6).map((n, i) => [n, i]).sort((x, y) => y[0] - x[0]).filter((x) => x[0] / tot >= 0.1).slice(0, 3);
+  /* Group names from TGLevel when present, so the box and the cell card use the same words. */
+  const g = window.TGLevel ? TGLevel.strings[lang() === 'en' ? 'en' : 'id'].group : t('why.g'), top = r.up.slice(0, 6).map((n, i) => [n, i]).sort((x, y) => y[0] - x[0]).filter((x) => x[0] / tot >= 0.1).slice(0, 3);
   return '<h4>' + t('why.h') + '</h4><dl class="kv"><dt>' + t('why.areaup') + '</dt><dd>'
     + top.map((x) => g[x[1]] + ' (' + Math.round(100 * x[0] / tot) + '% ' + t('why.cells') + ')').join('<br>') + '</dd>'
     + '<dt>' + t('why.green') + '</dt><dd>' + num(r.nd / r.nn, 2) + ' (' + t('why.typ') + ' ' + num(r.typ / r.nn, 2) + ')</dd></dl>'
@@ -1251,7 +1396,9 @@ function wireAreaTool() {
 /* The wide-view sample is hidden for regions whose full set is on the map. */
 function hideLoaded() {
   const loaded = S.index.regions.map((tile, i) => (S.detail[tile + '_' + S.year] === 'ready' ? i : -1)).filter((i) => i >= 0);
-  S.map.setFilter('dots-overview', loaded.length ? ['!', ['in', ['get', 'r'], ['literal', loaded]]] : null);
+  const f = loaded.length ? ['!', ['in', ['get', 'r'], ['literal', loaded]]] : null;
+  S.map.setFilter('dots-overview', f);
+  if (S.map.getLayer('light-dots')) S.map.setFilter('light-dots', f);
 }
 
 function showNote(text) {
@@ -1287,7 +1434,7 @@ function loadVisible() {
     /* Skip a region that only clips the edge of the view. */
     const view = (b.getEast() - b.getWest()) * (b.getNorth() - b.getSouth());
     if ((ox * oy) / view < 0.1) return;
-    loadDetail(r.tile, S.year).catch(() => { delete S.detail[r.tile + '_' + S.year]; showNote(null); });
+    loadDetail(r.tile, S.year).catch(() => { delete S.detail[r.tile + '_' + S.year]; });
   });
 }
 
@@ -1307,10 +1454,11 @@ async function setYear(year) {
   S.map.getStyle().layers.filter((l) => l.id.startsWith('dots-') && l.id !== 'dots-overview').forEach((l) => {
     S.map.removeLayer(l.id); S.map.removeSource(l.source);
   });
-  S.detail = {};
+  S.detail = {}; S.prog = { n: 0, d: 0 }; showNote(null);
   if (S.sel) { S.sel.cell = null; drawSel(); }
   if (S.area) countArea();
-  S.map.getSource('overview').setData(await loadOverview(year));
+  if (S.phone) S.map.getSource('light').setData(await loadLight(year));
+  else S.map.getSource('overview').setData(await loadOverview(year));
   hideLoaded();
   applyText(); loadVisible();
 }
@@ -1338,10 +1486,13 @@ async function buildMap() {
   const home = S.data.home_box;   // [west, south, east, north]
   const ring = [[home[0], home[1]], [home[2], home[1]], [home[2], home[3]], [home[0], home[3]], [home[0], home[1]]];
   const src = baseSource(S.base);
+  /* Phones draw the light overview (about 130 KB) instead of the wide-view
+     sample (about 1.1 MB), and load full cells for the view on zoom-in. */
+  const empty = { type: 'FeatureCollection', features: [] };
   const style = {
     version: 8,
     sources: {
-      overview: { type: 'geojson', data: await loadOverview(S.year) },
+      overview: { type: 'geojson', data: S.phone ? empty : await loadOverview(S.year) },
       home: { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ring } } },
     },
     layers: [
@@ -1350,6 +1501,10 @@ async function buildMap() {
       { id: 'home-line', type: 'line', source: 'home', paint: { 'line-opacity': 0 } },   // not drawn; kept as the layer the dots sit under
     ],
   };
+  if (S.phone) {
+    style.sources.light = { type: 'geojson', data: await loadLight(S.year) };
+    style.layers.splice(1, 0, { id: 'light-dots', type: 'circle', source: 'light', paint: lightPaint() });
+  }
   if (src) {
     style.sources.base = src;
     style.layers.splice(1, 0, { id: 'base', type: 'raster', source: 'base' });
@@ -1391,8 +1546,9 @@ async function buildMap() {
   });
   S.map.on('moveend', loadVisible);
   S.map.on('moveend', placeNames);
-  /* Not tied to the map's load event: that event waits for the basemap tiles. */
-  loadAdmin().catch(() => {});
+  /* Not tied to the map's load event: that event waits for the basemap tiles.
+     Phones ask for the outlines (1.4 MB) only after the first dots are drawn. */
+  if (!S.phone) loadAdmin().catch(() => {});
   wireAreaTool();
   new ResizeObserver(() => resize()).observe($('map'));
 }
@@ -1552,16 +1708,25 @@ async function mount(opts) {
   document.querySelectorAll('#jv-prov button').forEach((b) => b.addEventListener('click', () => { S.prov = b.dataset.prov; drawDistricts(); }));
   $('dist-table').querySelectorAll('th[data-sort]').forEach((th) => th.addEventListener('click', () => { S.sort = th.dataset.sort; drawDistricts(); }));
 
+  S.phone = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
   showNote(t('note.loading'));
   try {
     await buildMap();
-    const ready = (e) => {
-      if (e && e.sourceId && e.sourceId !== 'overview') return;
-      if (!S.map.getSource('overview') || !S.map.isSourceLoaded('overview')) return;
-      S.map.off('sourcedata', ready);
-      if (!Object.values(S.detail).includes('loading')) showNote(null);
+    const first = S.phone ? 'light' : 'overview';
+    /* The first dots are drawn when their source is loaded. Checked on every
+       source event and on a short timer, because the map's idle event waits
+       for basemap tiles that may never arrive. */
+    let done = false;
+    const ready = () => {
+      if (done || !S.map.getSource(first) || !S.map.isSourceLoaded(first)) return;
+      done = true;
+      S.map.off('sourcedata', ready); clearInterval(timer);
+      if (!S.prog.n) showNote(null);
+      if (S.phone && !S.adminAsked) { S.adminAsked = true; loadAdmin().catch(() => {}); }
     };
-    S.map.on('sourcedata', ready); S.map.once('idle', ready); ready();
+    const timer = setInterval(ready, 300);
+    setTimeout(() => clearInterval(timer), 60000);
+    S.map.on('sourcedata', ready); ready();
   } catch (err) {
     const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } })();
     $('map').innerHTML = '<div class="empty"><span class="tag">Map unavailable</span><p>' + (gl
