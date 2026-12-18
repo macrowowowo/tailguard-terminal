@@ -217,7 +217,7 @@ footer { display: none; }
 }
 #find-input::placeholder { color: var(--faint); }
 #find-input:focus { outline: none; border-color: var(--amber); box-shadow: none; }
-body[data-scope="indramayu"] #find { visibility: hidden; }
+body[data-scope="indramayu"] #find { display: none; }
 #find-list {
   position: absolute; top: 38px; left: 0; right: 0; z-index: 40; margin: 0; padding: 4px 0; list-style: none;
   background: var(--panel); border: 1px solid var(--line-ctl); border-radius: 6px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
@@ -371,4 +371,32 @@ table.t tbody tr { transition: none; }
   #panel-map[data-active="true"] { display: block; overflow-y: auto; }
   #panel-map > .box:first-child { height: 68vh; min-height: 380px; display: flex; flex-direction: column; }
   #panel-map > .box:first-child .body { flex: 1; min-height: 0; }
+}
+
+/* ------------------------------------------------------------ Main menu
+   Eight items, all links (Desa and Data are their own pages). On a narrow
+   screen the row scrolls sideways and the edge with more items fades out. */
+#tabs a.tab { cursor: pointer; background: transparent; }
+@media (min-width: 1201px) and (max-width: 1400px) {
+  #tabs a.tab { padding: 0 11px; }
+  #find { min-width: 150px; }
+}
+#tabs a.tab[aria-current="page"]:hover { background: var(--row-hover); }
+#tabs[data-more-right="true"], #subtabs[data-more-right="true"] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+          mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
+#tabs[data-more-left="true"], #subtabs[data-more-left="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 40px);
+          mask-image: linear-gradient(to right, transparent, #000 40px);
+}
+#tabs[data-more-left="true"][data-more-right="true"], #subtabs[data-more-left="true"][data-more-right="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+          mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+@media (max-width: 900px) {
+  #tabs { height: 44px; scroll-snap-type: x proximity; }
+  #tabs a.tab { min-height: 44px; padding: 0 12px; font-size: 14px; scroll-snap-align: start; }
+  #subtabs { height: 44px; }
+  #subtabs button[role="tab"] { min-height: 44px; padding: 0 12px; font-size: 14px; }
 }

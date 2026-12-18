@@ -727,15 +727,15 @@ function renderBook() {
   mkChart('cum-chart', {
     cursor: { y: false },
     scales: { x: { time: false } },
-    axes: [Object.assign({}, AXIS, { label: 'day of year' }),
-      Object.assign({}, AXIS, { label: 'cumulative fields' })],
+    axes: [Object.assign({}, AXIS, { label: t('pl.doy') }),
+      Object.assign({}, AXIS, { label: t('pl.cumfields') })],
     series: [{}, { label: '2022', stroke: '#808791', width: 1.5 },
       { label: '2023', stroke: '#ffb000', width: 1.6 }],
   }, [xs, cum(y22), cum(y23)]);
 
   const n23 = y23.reduce((a, b) => a + b, 0);
   const n22 = y22.reduce((a, b) => a + b, 0);
-  $('book-note').textContent = n23 + ' fields dated in 2023 / ' + n22 + ' in 2022';
+  $('book-note').textContent = t('pl.dated').replace('{a}', n23).replace('{b}', n22);
 }
 
 /* -------------------------------------------------------- 3. field detail */
@@ -786,33 +786,33 @@ function renderField() {
   const lab = why('labels');
   const pred = why('predictions');
   meta.innerHTML = '<dl class="kv">'
-    + kv('field id', esc(p.point_id))
-    + kv('longitude', p.lon.toFixed(5))
-    + kv('latitude', p.lat.toFixed(5))
-    + kv('canal position', cell(fmt(p.head_tail_position, 3), 'this field is not within 2 km of the mapped main canal network'))
-    + kv('dist to canal', cell(fmt(p.distance_to_canal_m, 0), 'canal features missing') + ' m')
-    + kv('elevation', cell(fmt(p.elevation_m, 1), 'DEM missing') + ' m')
-    + kv('planted 2023', cell(isNum(p.planting_doy_2023) ? 'DOY ' + p.planting_doy_2023 : null, lab))
-    + kv('planted 2022', cell(isNum(p.planting_doy_2022) ? 'DOY ' + p.planting_doy_2022 : null, lab))
-    + kv('peak NDVI 2022', cell(fmt(p.peak_ndvi_2022, 3), lab))
-    + kv('peak NDVI 2023', cell(fmt(p.peak_ndvi_2023, 3), lab))
-    + kv('NDVI ratio', cell(fmt(p.ndvi_ratio, 3), lab))
-    + kv('2023 outcome', cell(p.outcome_2023, lab))
-    + kv('rank', (() => { const k = rankOf(p); return k ? k.r + ' of ' + k.n + ', top ' + Math.max(1, Math.round(100 * k.r / k.n)) + '%' : cell(null, pred); })())
-    + kv('predicted risk', cell(fmt(riskOf(p), 3), pred) + (isNum(riskOf(p)) ? ' <span style="color:var(--faint)">(relative score, use the rank)</span>' : ''))
-    + kv('upstream early', cell(fmt(p.upstream_early_share, 3), pred))
+    + kv(esc(t('pl.fid')), esc(p.point_id))
+    + kv(esc(t('pl.lon')), p.lon.toFixed(5))
+    + kv(esc(t('pl.lat')), p.lat.toFixed(5))
+    + kv(esc(t('pl.canalpos')), cell(fmt(p.head_tail_position, 3), 'this field is not within 2 km of the mapped main canal network'))
+    + kv(esc(t('pl.dcanal')), cell(fmt(p.distance_to_canal_m, 0), 'canal features missing') + ' m')
+    + kv(esc(t('pl.elev')), cell(fmt(p.elevation_m, 1), 'DEM missing') + ' m')
+    + kv(esc(t('pl.pl23')), cell(isNum(p.planting_doy_2023) ? 'DOY ' + p.planting_doy_2023 : null, lab))
+    + kv(esc(t('pl.pl22')), cell(isNum(p.planting_doy_2022) ? 'DOY ' + p.planting_doy_2022 : null, lab))
+    + kv(esc(t('pl.pk22')), cell(fmt(p.peak_ndvi_2022, 3), lab))
+    + kv(esc(t('pl.pk23')), cell(fmt(p.peak_ndvi_2023, 3), lab))
+    + kv(esc(t('pl.ratio')), cell(fmt(p.ndvi_ratio, 3), lab))
+    + kv(esc(t('pl.out23')), cell(p.outcome_2023, lab))
+    + kv(esc(t('pl.rank')), (() => { const k = rankOf(p); return k ? t('pl.rankof').replace('{r}', k.r).replace('{n}', k.n).replace('{p}', Math.max(1, Math.round(100 * k.r / k.n))) : cell(null, pred); })())
+    + kv(esc(t('pl.risk')), cell(fmt(riskOf(p), 3), pred) + (isNum(riskOf(p)) ? ' <span style="color:var(--faint)">(' + esc(t('pl.relscore')) + ')</span>' : ''))
+    + kv(esc(t('pl.upstream')), cell(fmt(p.upstream_early_share, 3), pred))
     + '</dl><div id="field-reasons" style="margin-top:12px"></div>';
 
   const reasons = $('field-reasons');
   const ex = S.model && S.model.explanations ? S.model.explanations[p.point_id] : null;
   if (ex && ex.length) {
     reasons.innerHTML = '<div class="ph" style="padding:4px 0;background:none">'
-      + '<h2>Top reasons</h2><span class="src">coefficient × input</span></div>'
+      + '<h2>' + esc(t('pl.reasons')) + '</h2><span class="src">' + esc(t('pl.coefin')) + '</span></div>'
       + '<ol style="padding-left:18px;margin:8px 0;font-size:12px;line-height:1.6">'
       + ex.map((r) => '<li>' + esc(r) + '</li>').join('') + '</ol>';
   } else {
     reasons.innerHTML = '<p class="missing" style="font-size:11px" title="' + esc(why('model.json'))
-      + '">Top reasons ' + DASH + ' not available until the model is trained.</p>';
+      + '">' + esc(t('pl.noreasons')) + '</p>';
   }
 
   const ser = S.series[p.point_id] || {};
@@ -824,7 +824,7 @@ function renderField() {
     mkChart('field-ndvi', {
       cursor: { y: false },
       scales: { x: { time: false } },
-      axes: [Object.assign({}, AXIS, { label: 'day of year' }),
+      axes: [Object.assign({}, AXIS, { label: t('pl.doy') }),
         Object.assign({}, AXIS, { label: 'NDVI' })],
       series: [{},
         { label: 'NDVI 2022', stroke: '#5b626c', width: 1.4, spanGaps: true },
@@ -841,7 +841,7 @@ function renderField() {
     mkChart('field-vh', {
       cursor: { y: false },
       scales: { x: { time: false } },
-      axes: [Object.assign({}, AXIS, { label: 'day of year' }),
+      axes: [Object.assign({}, AXIS, { label: t('pl.doy') }),
         Object.assign({}, AXIS, { label: 'VH (dB)' })],
       series: [{},
         { label: 'VH 2022', stroke: '#808791', width: 1.4, spanGaps: true },
@@ -880,11 +880,11 @@ function pval(v) {
 }
 
 function renderModel() {
-  const t = $('model-table');
+  const tbl = $('model-table');
   const f = $('model-feats');
   if (!S.model) {
     const r = why('model.json');
-    t.innerHTML = emptyState('awaiting model', r);
+    tbl.innerHTML = emptyState('awaiting model', r);
     f.innerHTML = emptyState('awaiting model', r);
     $('roc-chart').innerHTML = emptyState('awaiting model', r);
     return;
@@ -901,16 +901,16 @@ function renderModel() {
     + '<td class="num">' + cell(fmt(s.recall_top20, 3)) + '</td>'
     + '<td class="num">' + cell(pval(s.p_permutation), 'permutation test run for the best model only') + '</td>'
     + '</tr>').join('');
-  t.innerHTML = '<table class="t"><thead><tr>'
-    + '<th>model</th><th>kind</th><th class="num">ROC-AUC</th><th class="num">95% CI</th>'
+  tbl.innerHTML = '<table class="t"><thead><tr>'
+    + '<th>' + esc(t('pl.model')) + '</th><th>' + esc(t('pl.kind')) + '</th><th class="num">ROC-AUC</th><th class="num">95% CI</th>'
     + '<th class="num">prec@10%</th><th class="num">rec@10%</th>'
     + '<th class="num">prec@20%</th><th class="num">rec@20%</th><th class="num">perm p</th>'
     + '</tr></thead><tbody>' + rows + '</tbody></table>'
     + (M.best && M.best.p_permutation_refit !== undefined && M.best.p_permutation_refit !== null
       ? '<dl class="kv" style="margin-top:12px">'
-        + '<dt>refit permutation p</dt><dd>' + cell(pval(M.best.p_permutation_refit)) + '</dd>'
-        + '<dt>shuffles</dt><dd>' + cell(M.best.permutation_refit_shuffles) + '</dd>'
-        + '<dt>null AUC mean</dt><dd>' + cell(fmt(M.best.permutation_refit_null_auc_mean, 3)) + '</dd>'
+        + '<dt>' + esc(t('pl.refitp')) + '</dt><dd>' + cell(pval(M.best.p_permutation_refit)) + '</dd>'
+        + '<dt>' + esc(t('pl.shuffles')) + '</dt><dd>' + cell(M.best.permutation_refit_shuffles) + '</dd>'
+        + '<dt>' + esc(t('pl.nullauc')) + '</dt><dd>' + cell(fmt(M.best.permutation_refit_null_auc_mean, 3)) + '</dd>'
         + '</dl>' : '')
     + '<p class="note" style="color:var(--faint);font-size:11px;margin:10px 0 0;line-height:1.6">'
     + esc(LANG === 'id' ? I18N.id['model.valnote'] : (M.validation_note || '')) + '</p>';
@@ -926,8 +926,8 @@ function renderModel() {
     mkChart('roc-chart', {
       cursor: { y: false },
       scales: { x: { time: false, range: [0, 1] }, y: { range: [0, 1] } },
-      axes: [Object.assign({}, AXIS, { label: 'false positive rate' }),
-        Object.assign({}, AXIS, { label: 'true positive rate' })],
+      axes: [Object.assign({}, AXIS, { label: t('pl.fpr') }),
+        Object.assign({}, AXIS, { label: t('pl.tpr') })],
       series: series,
     }, data);
   } else {
@@ -937,8 +937,8 @@ function renderModel() {
   const ab = M.ablation || [];
   let html = '';
   if (ab.length) {
-    html += '<table class="t"><thead><tr><th>feature removed</th><th class="num">AUC</th>'
-      + '<th class="num">change</th></tr></thead><tbody>'
+    html += '<table class="t"><thead><tr><th>' + esc(t('pl.featrm')) + '</th><th class="num">AUC</th>'
+      + '<th class="num">' + esc(t('pl.change')) + '</th></tr></thead><tbody>'
       + ab.map((a) => '<tr><td>' + esc(featLabel(a.feature)) + '</td>'
         + '<td class="num">' + cell(fmt(a.auc, 3)) + '</td>'
         + '<td class="num" style="color:' + (a.delta < 0 ? 'var(--bad)' : 'var(--ok)') + '">'
@@ -947,7 +947,7 @@ function renderModel() {
   }
   if (M.shap && M.shap.length) {
     const mx = Math.max.apply(null, M.shap.map((s) => s.mean_abs));
-    html += '<table class="t" style="margin-top:14px"><thead><tr><th>feature</th>'
+    html += '<table class="t" style="margin-top:14px"><thead><tr><th>' + esc(t('pl.feat')) + '</th>'
       + '<th class="num">mean |coef × input|</th><th style="width:110px"></th></tr></thead><tbody>'
       + M.shap.map((s) => '<tr><td>' + esc(featLabel(s.feature)) + '</td>'
         + '<td class="num">' + cell(fmt(s.mean_abs, 4)) + '</td>'
@@ -960,8 +960,8 @@ function renderModel() {
 
 /* ----------------------------------------------------------- 5. evidence */
 function rateTable(rows) {
-  return '<table class="t"><thead><tr><th>group</th><th class="num">n</th>'
-    + '<th class="num">failed</th><th class="num">rate</th><th class="num">95% CI</th>'
+  return '<table class="t"><thead><tr><th>' + esc(t('pl.group')) + '</th><th class="num">n</th>'
+    + '<th class="num">' + esc(t('pl.failed')) + '</th><th class="num">' + esc(t('pl.rate')) + '</th><th class="num">95% CI</th>'
     + '</tr></thead><tbody>'
     + (rows || []).map((r) => '<tr><td>' + esc(r.band || r.group) + '</td>'
       + '<td class="num">' + r.n + '</td><td class="num">' + r.failed + '</td>'
@@ -985,25 +985,24 @@ function renderEvidence() {
   const kv = (k, v) => '<dt>' + k + '</dt><dd>' + v + '</dd>';
   const ht2 = E.head_tail_transplanted_only || {};
   a.innerHTML = '<p style="font-size:11px;color:var(--faint);margin:0 0 6px">'
-    + 'All labelled fields. Fields never transplanted by the cut-off ('
-    + cell(E.n_never_transplanted) + ') count as failures here.</p>'
+    + esc(t('pl.allfields')).replace('{n}', cell(E.n_never_transplanted)) + '</p>'
     + rateTable(ht.bands)
     + '<dl class="kv" style="margin-top:12px">'
-    + kv('test', cell(ht.test_name))
-    + kv('statistic', cell(fmt(ht.statistic, 3)))
-    + kv('p-value', cell(pval(ht.p_value)))
+    + kv(esc(t('pl.test')), cell(ht.test_name))
+    + kv(esc(t('pl.stat')), cell(fmt(ht.statistic, 3)))
+    + kv(esc(t('pl.pval')), cell(pval(ht.p_value)))
     + '</dl>'
     + (ht2.bands && ht2.bands.length
       ? '<div class="ph" style="padding:12px 0 4px;background:none">'
-        + '<h2>Transplanted fields only</h2>'
-        + '<span class="src">the population the model is trained on</span></div>'
+        + '<h2>' + esc(t('pl.transonly')) + '</h2>'
+        + '<span class="src">' + esc(t('pl.transsrc')) + '</span></div>'
         + rateTable(ht2.bands)
         + '<dl class="kv" style="margin-top:8px">'
-        + kv('p-value', cell(pval(ht2.p_value)))
+        + kv(esc(t('pl.pval')), cell(pval(ht2.p_value)))
         + '</dl>' : '')
     + (E.timing
-      ? '<div class="ph" style="padding:12px 0 4px;background:none"><h2>Planting timing</h2>'
-        + '<span class="src">observational, not causal</span></div>'
+      ? '<div class="ph" style="padding:12px 0 4px;background:none"><h2>' + esc(t('pl.timing')) + '</h2>'
+        + '<span class="src">' + esc(t('pl.timingsrc')) + '</span></div>'
         + rateTable(E.timing.groups)
         + '<p class="note" style="color:var(--faint);font-size:11px;margin:8px 0 0;line-height:1.6">'
         + esc(E.timing.note || '') + '</p>'
@@ -1013,9 +1012,9 @@ function renderEvidence() {
   const lv = E.label_validation;
   const lvWhy = 'the manual Sentinel-2 chip check has not been completed by the team yet';
   b.innerHTML =
-    '<div class="ph" style="padding:0 0 4px;background:none"><h2>Label sensitivity</h2>'
-    + '<span class="src">failure threshold swept</span></div>'
-    + '<table class="t"><thead><tr><th class="num">ratio</th><th class="num">n failed</th>'
+    '<div class="ph" style="padding:0 0 4px;background:none"><h2>' + esc(t('pl.lsens')) + '</h2>'
+    + '<span class="src">' + esc(t('pl.lsenssrc')) + '</span></div>'
+    + '<table class="t"><thead><tr><th class="num">' + esc(t('pl.lratio')) + '</th><th class="num">' + esc(t('pl.nfailed')) + '</th>'
     + '<th class="num">AUC</th><th class="num">95% CI</th></tr></thead><tbody>'
     + ls.map((r) => '<tr><td class="num">' + fmt(r.ratio, 2) + '</td>'
       + '<td class="num">' + r.n_failed + '</td>'
@@ -1023,16 +1022,16 @@ function renderEvidence() {
       + '<td class="num">' + (r.ci95 ? fmt(r.ci95[0], 3) + CI_SEP + fmt(r.ci95[1], 3) : cell(null))
       + '</td></tr>').join('')
     + '</tbody></table>'
-    + '<div class="ph" style="padding:12px 0 4px;background:none"><h2>Label validation</h2>'
-    + '<span class="src">manual check of Sentinel-2 chips</span></div>'
+    + '<div class="ph" style="padding:12px 0 4px;background:none"><h2>' + esc(t('pl.lval')) + '</h2>'
+    + '<span class="src">' + esc(t('pl.lvalsrc')) + '</span></div>'
     + '<dl class="kv">'
-    + kv('points checked', cell(lv ? lv.n_checked : null, lvWhy))
-    + kv('agreement', cell(lv && isNum(lv.accuracy) ? fmt(lv.accuracy * 100, 1) + '%' : null, lvWhy))
+    + kv(esc(t('pl.npts')), cell(lv ? lv.n_checked : null, lvWhy))
+    + kv(esc(t('pl.agree')), cell(lv && isNum(lv.accuracy) ? fmt(lv.accuracy * 100, 1) + '%' : null, lvWhy))
     + '</dl>'
     + '<div class="ph" style="padding:12px 0 4px;background:none"><h2>' + esc(t('ev.nolookahead')) + '</h2></div>'
     + '<p style="font-size:11.5px;line-height:1.7;color:var(--dim);margin:4px 0">'
     + esc((E.leakage_check || {}).statement || 'not recorded') + '</p>'
-    + '<div class="ph" style="padding:12px 0 4px;background:none"><h2>Limitations</h2></div>'
+    + '<div class="ph" style="padding:12px 0 4px;background:none"><h2>' + esc(t('pl.limits')) + '</h2></div>'
     + '<ul style="font-size:12px;padding-left:18px;margin:4px 0;line-height:1.6;color:var(--dim)">'
     + (E.limitations || []).map((l) => '<li>' + esc(l) + '</li>').join('')
     + '</ul>';
@@ -1286,8 +1285,8 @@ function renderArea() {
   if (data) {
     mkChart('area-ndvi', {
       cursor: { y: false }, scales: { x: { time: false } },
-      axes: [Object.assign({}, AXIS, { label: 'day of year' }),
-        Object.assign({}, AXIS, { label: 'mean NDVI' })],
+      axes: [Object.assign({}, AXIS, { label: t('pl.doy') }),
+        Object.assign({}, AXIS, { label: t('pl.meanndvi') })],
       series: [{}, { label: '2022', stroke: '#808791', width: 1.4, spanGaps: true },
         { label: '2023', stroke: '#ffb000', width: 1.8, spanGaps: true }],
     }, data);
@@ -1306,7 +1305,7 @@ function renderArea() {
   if (xs.length) {
     mkChart('area-book', {
       cursor: { y: false }, scales: { x: { time: false } },
-      axes: [Object.assign({}, AXIS, { label: 'day of year' }),
+      axes: [Object.assign({}, AXIS, { label: t('pl.doy') }),
         Object.assign({}, AXIS, { label: t('area.plant') })],
       series: [{}, { label: '2023', stroke: '#ffb000', fill: 'rgba(255,176,0,0.40)',
         width: 1, paths: uPlot.paths.bars({ size: [0.5, 18] }) }],
@@ -1403,8 +1402,8 @@ function renderContext() {
     }
     html += '</dl>';
     if (fr && fr.by_bearing) {
-      html += '<table class="t" style="margin-top:10px"><thead><tr><th>bearing</th>'
-        + '<th class="num">fires</th></tr></thead><tbody>'
+      html += '<table class="t" style="margin-top:10px"><thead><tr><th>' + esc(t('pl.bearing')) + '</th>'
+        + '<th class="num">' + esc(t('pl.fires')) + '</th></tr></thead><tbody>'
         + Object.entries(fr.by_bearing).slice(0, 8).map((kvp) =>
           '<tr><td>' + esc(kvp[0]) + '</td><td class="num">' + kvp[1] + '</td></tr>').join('')
         + '</tbody></table>';
@@ -1432,7 +1431,7 @@ function renderContext() {
       + kv(t('ctx.qnearest'), cell(q.nearest_km) + ' km')
       + '</dl>'
       + '<table class="t" style="margin-top:10px"><thead><tr><th class="num">M</th>'
-      + '<th class="num">km</th><th>dir</th><th>place</th><th class="num">MMI</th>'
+      + '<th class="num">km</th><th>' + esc(t('pl.dir')) + '</th><th>' + esc(t('pl.place')) + '</th><th class="num">MMI</th>'
       + '</tr></thead><tbody>'
       + (q.events || []).slice(0, 12).map((e) => '<tr>'
         + '<td class="num">' + cell(e.magnitude) + '</td>'
@@ -1467,25 +1466,88 @@ window.TG = {
 };
 
 /* ------------------------------------------------------- panels and keys */
-/* Tabs 1 to 4 cover all of Java. Tab 5 opens the Indramayu study, which has
-   its own row of tabs. */
+/* Main menu, in this order (keys 1 to 8 follow it).
+   1 Shortfall map #map, 2 Districts #districts, 3 Desa (page desa/),
+   4 Indramayu pilot (2023) #pilot or #pilot/<sub>, 5 My field #field,
+   6 Model #model, 7 Evidence #evidence, 8 Data (page data.html).
+   The pilot has its own row of 7 sub-tabs. Old links still work.
+   #1 map, #2 districts, #3 model, #4 evidence, #5 field, #sawah field. */
 const JAVA_PANELS = ['panel-java', 'panel-jdist', 'panel-jmodel', 'panel-jevid', 'panel-jfield'];
+const ROUTES = { map: 'panel-java', districts: 'panel-jdist', field: 'panel-jfield', model: 'panel-jmodel', evidence: 'panel-jevid' };
+const LEGACY = { 1: 'map', 2: 'districts', 3: 'model', 4: 'evidence', 5: 'field', sawah: 'field' };
+const PILOT_SUBS = ['map', 'book', 'field', 'area', 'context', 'model', 'evidence'];
+const MENU_KEYS = ['map', 'districts', 'desa/', 'pilot', 'field', 'model', 'evidence', 'data.html'];
 const openStudy = () => showPanel(S.studyPanel || 'panel-map');
-const openTab = (n) => { if (n >= 1 && n <= 5) showPanel(JAVA_PANELS[n - 1]); };
+
+/** The hash that opens a panel, for sharing. */
+function routeOf(id) {
+  const main = Object.keys(ROUTES).find((k) => ROUTES[k] === id);
+  if (main) return main;
+  const sub = id.replace(/^panel-/, '');
+  return PILOT_SUBS.indexOf(sub) >= 0 ? (sub === 'map' ? 'pilot' : 'pilot/' + sub) : null;
+}
+
+/* Keep the address in step with what is open, without adding history entries,
+   so a link copied from the address bar opens the same view. */
+function syncHash(id) {
+  const r = routeOf(id);
+  if (!r || (window.location.hash || '').slice(1) === r) return;
+  try { history.replaceState(history.state, '', '#' + r); } catch (e) { /* file:// or sandbox */ }
+}
+
+/** Open a route: a menu hash, a pilot sub-tab or a legacy hash. Returns false if unknown. */
+function openRoute(raw) {
+  const h = decodeURIComponent(String(raw || '')).replace(/^#/, '').replace(/\/+$/, '').toLowerCase();
+  if (!h) return false;
+  const r = LEGACY[h] || h;
+  if (ROUTES[r]) { showPanel(ROUTES[r]); return true; }
+  if (r === 'pilot') { openStudy(); return true; }
+  const m = r.match(/^pilot\/([a-z]+)$/);
+  if (m && PILOT_SUBS.indexOf(m[1]) >= 0) { showPanel('panel-' + m[1]); return true; }
+  /* #desa or #desa/<kode> on the main site opens the Desa page. */
+  if (r === 'desa' || r.indexOf('desa/') === 0) {
+    window.location.assign('desa/' + (r.length > 5 ? '#' + String(raw).replace(/^#?desa\//i, 'desa/') : ''));
+    return true;
+  }
+  return false;
+}
+
+/* Menu cue on narrow screens: fade the edge that has more items behind it. */
+function updateMenuCue() {
+  ['tabs', 'subtabs'].forEach((id) => {
+    const nav = $(id);
+    if (!nav) return;
+    const more = nav.scrollWidth - nav.clientWidth > 2;
+    nav.dataset.moreLeft = String(more && nav.scrollLeft > 2);
+    nav.dataset.moreRight = String(more && nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2);
+  });
+}
+
+/** Bring the open item into view in a row that scrolls sideways. */
+function revealInRow(b) {
+  const row = b.parentElement;
+  if (!row || row.scrollWidth <= row.clientWidth || !row.offsetParent) return;
+  const l = b.offsetLeft - row.offsetLeft;
+  if (l < row.scrollLeft || l + b.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = Math.max(0, l - 24);
+}
 
 function showPanel(id) {
   document.querySelectorAll('.panel').forEach((p) =>
     p.setAttribute('data-active', String(p.id === id)));
   const study = !JAVA_PANELS.includes(id);
   if (study) S.studyPanel = id;
-  document.querySelectorAll('#tabs button').forEach((b) =>
-    b.setAttribute('aria-selected', String(b.dataset.group ? study : b.dataset.panel === id)));
-  /* The 2023 pilot is opened from the Evidence tab. Its tab shows only while it is open. */
-  document.querySelectorAll('#tabs button[data-group]').forEach((b) => { b.hidden = !study; });
+  /* The menu marks the open item. The Indramayu pilot item stays visible at all times. */
+  document.querySelectorAll('#tabs a.tab').forEach((b) => {
+    const on = b.dataset.group ? study : (!!b.dataset.panel && b.dataset.panel === id);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   document.querySelectorAll('#subtabs button').forEach((b) =>
     b.setAttribute('aria-selected', String(b.dataset.panel === id)));
   // The status bar and the second row of tabs follow the part of the site that is open.
   document.body.dataset.scope = study ? 'indramayu' : 'java';
+  document.querySelectorAll('#tabs a.tab[aria-current], #subtabs button[aria-selected="true"]').forEach(revealInRow);
+  syncHash(id);
+  updateMenuCue();
   resizeCharts();
   if (id === 'panel-java' && window.JavaMap) JavaMap.resize();
   if (id === 'panel-jfield' && window.Sawah && !S.sawahShown) { S.sawahShown = true; Sawah.render(); }
@@ -1651,8 +1713,20 @@ function wire() {
   }
   const ex = $('export-csv');
   if (ex) ex.addEventListener('click', exportCsv);
-  document.querySelectorAll('#tabs button, #subtabs button').forEach((b) =>
-    b.addEventListener('click', () => (b.dataset.group ? openStudy() : showPanel(b.dataset.panel))));
+  /* Menu links. In-page items open without a reload; Desa and Data are pages.
+     A click with a modifier key keeps the browser's own behaviour (new tab). */
+  document.querySelectorAll('#tabs a.tab[data-route]').forEach((b) =>
+    b.addEventListener('click', (e) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (b.dataset.group) openStudy(); else showPanel(b.dataset.panel);
+    }));
+  document.querySelectorAll('#subtabs button').forEach((b) =>
+    b.addEventListener('click', () => showPanel(b.dataset.panel)));
+  ['tabs', 'subtabs'].forEach((id) => {
+    const nav = $(id);
+    if (nav) nav.addEventListener('scroll', updateMenuCue, { passive: true });
+  });
   ['risk', 'outcome', 'position'].forEach((m) =>
     $('mode-' + m).addEventListener('click', () => setMode(m)));
   BASEMAP_KEYS.forEach((k) => {
@@ -1714,10 +1788,13 @@ function wire() {
     if (e.key === '/' && document.body.dataset.scope === 'java') { e.preventDefault(); find.focus(); return; }
     if (e.key === '/') { e.preventDefault(); open(); return; }
     if (e.key === 'Escape') { if (S.selecting) setSelecting(false); close(); return; }
-    if (e.key >= '1' && e.key <= '5' && !e.metaKey && !e.ctrlKey && !e.altKey) openTab(Number(e.key));
+    if (e.key >= '1' && e.key <= '8' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const go = MENU_KEYS[Number(e.key) - 1];
+      if (go.indexOf('.') > 0 || go.slice(-1) === '/') window.location.assign(go); else openRoute(go);
+    }
   });
   wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
-  window.addEventListener('resize', resizeCharts);
+  window.addEventListener('resize', () => { resizeCharts(); updateMenuCue(); });
 }
 
 wire();
@@ -1730,11 +1807,35 @@ if (window.JavaMap) {
     showMap: () => showPanel('panel-java'), showDistricts: () => showPanel('panel-jdist'),
   });
 }
-/* A link such as index.html#3 opens that tab. */
+/* A link such as index.html#model, #pilot/area or an old #3 opens that view. */
 function openFromHash() {
-  const h = (window.location.hash || '').slice(1);
-  /* #field opens My field, for a QR code or a link sent to a PPL officer or farmer. */
-  if (h === 'field' || h === 'sawah') showPanel('panel-jfield'); else openTab(Number(h));
+  openRoute(window.location.hash);
 }
 openFromHash();
+updateMenuCue();
+/* Web fonts change the label widths, so the fade is checked again once they are in. */
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateMenuCue);
+window.addEventListener('load', updateMenuCue);
+if (window.ResizeObserver) ['tabs', 'subtabs'].forEach((id) => { if ($(id)) new ResizeObserver(updateMenuCue).observe($(id)); });
 window.addEventListener('hashchange', openFromHash);
+
+/* Offline app. The service worker at the site root keeps the app files and the
+   data already seen, so the site opens without a signal after one visit. */
+if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', { scope: './' }).then((reg) => {
+      /* Files fetched before the worker took control (the first visit) are
+         handed to it once, so they are kept too. Repeated after data loads late. */
+      const send = () => {
+        const sw = reg.active || navigator.serviceWorker.controller;
+        if (!sw) return;
+        const here = new URL('./', window.location.href).href;
+        const urls = performance.getEntriesByType('resource').map((r) => r.name)
+          .filter((u) => u.indexOf(here) === 0 || /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(u));
+        urls.push(window.location.href.split('#')[0]);
+        sw.postMessage({ type: 'keep', urls });
+      };
+      navigator.serviceWorker.ready.then(() => { send(); setTimeout(send, 15000); });
+    }).catch(() => { /* offline app is optional */ });
+  });
+}
