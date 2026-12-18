@@ -1029,7 +1029,7 @@ async function fetchBuf(url, onPct) {
   parts.forEach((p) => { out.set(p, o); o += p.length; });
   return out.buffer;
 }
-const pctNote = (pc) => showNote(t('note.loading') + (pc < 99 ? ' ' + pc + '%' : ''));
+const pctNote = (pc) => showNote(t('note.loading') + (pc < 99 ? ' ' + pc + '%' : ''), pc);
 
 /* Progress line while full cell files load, e.g. "Loading cells 2 of 3". */
 function progStart() { S.prog.n += 1; progShow(); return S.prog; }
@@ -1039,7 +1039,8 @@ function progDone(p) {
   if (S.prog.d >= S.prog.n) { S.prog = { n: 0, d: 0 }; showNote(null); } else progShow();
 }
 function progShow() {
-  showNote(t('note.loading') + ' ' + Math.min(S.prog.d + 1, S.prog.n) + ' ' + t('note.of') + ' ' + S.prog.n);
+  showNote(t('note.loading') + ' ' + Math.min(S.prog.d + 1, S.prog.n) + ' ' + t('note.of') + ' ' + S.prog.n,
+    Math.round((100 * S.prog.d) / Math.max(1, S.prog.n)));
 }
 
 async function loadLight(year) {
@@ -1401,10 +1402,28 @@ function hideLoaded() {
   if (S.map.getLayer('light-dots')) S.map.setFilter('light-dots', f);
 }
 
-function showNote(text) {
+/* The note under the map. While cells load it also carries a thin progress bar
+   (role progressbar), so a phone user sees that something is happening. */
+function showNote(text, pc) {
   const el = $('map-note');
   el.hidden = !text;
-  if (text) el.textContent = text;
+  if (!text) return;
+  el.textContent = text;
+  const loading = typeof pc === 'number' || text.indexOf(t('note.loading')) === 0;
+  if (loading) {
+    const bar = document.createElement('span');
+    bar.className = 'jv-prog';
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-label', t('note.loading'));
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', '100');
+    const v = typeof pc === 'number' ? Math.max(0, Math.min(100, pc)) : null;
+    if (v === null) bar.dataset.indeterminate = 'true'; else bar.setAttribute('aria-valuenow', String(v));
+    const fill = document.createElement('span');
+    fill.style.width = (v === null ? 30 : Math.max(4, v)) + '%';
+    bar.appendChild(fill);
+    el.appendChild(bar);
+  }
 }
 
 /* At most a few regions keep their full cell set in memory: the ones out of view are dropped. */

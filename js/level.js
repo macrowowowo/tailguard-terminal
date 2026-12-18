@@ -127,8 +127,10 @@
     const w = cell && cell.why && cell.why !== 'none' ? cell.why : null;
     const reasons = { up: null, dn: null, ndvi: null, lswi: null, typNdvi: null, typLswi: null, has: !!w };
     if (w) {
-      if (w.up != null) reasons.up = { group: w.up, label: s.group[w.up], hint: s.hintUp[w.up] };
-      if (w.dn != null) reasons.dn = { group: w.dn, label: s.group[w.dn], hint: s.hintDn[w.dn] };
+      /* Group codes 0 to 5 name a reason. 6 and 7 mean none (raw .why codes). */
+      const ok = (g) => typeof g === 'number' && g >= 0 && g < 6 && !!s.group[g];
+      if (ok(w.up)) reasons.up = { group: w.up, label: s.group[w.up], hint: s.hintUp[w.up] };
+      if (ok(w.dn)) reasons.dn = { group: w.dn, label: s.group[w.dn], hint: s.hintDn[w.dn] };
       reasons.ndvi = w.ndvi; reasons.lswi = w.lswi;
       if (w.typ) { reasons.typNdvi = w.typ.ndvi; reasons.typLswi = w.typ.lswi; }
     }

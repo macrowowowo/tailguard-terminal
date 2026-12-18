@@ -392,3 +392,9 @@ h1, h2, .card, .sub, #map, .strip { scroll-margin-top: 110px; }
   .dtop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 2.5rem; align-items: start; }
   .dtop .season .card { margin-top: .25rem; }
 }
+
+/* My field card, when sawah.js runs inside Desa (offline). Same rules as java/java.css #panel-jfield. */
+.sw-card.watch { border-color: #ffb000; }
+.sw-kv { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 4px 12px; margin: 0 0 10px; }
+.sw-kv dt { color: var(--faint, #6b7280); font-size: 13px; }
+.sw-kv dd { margin: 0; }

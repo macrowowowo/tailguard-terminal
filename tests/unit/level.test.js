@@ -33,6 +33,8 @@ function load() {
 
 const NAMES = ['describe', 'forCell', 'cell', 'of', 'level', 'get', 'info'];
 const SHAPES = [
+  /* The real API, pinned first: TGLevel.describe({band, q, why}, lang), why as from TGLevel.decodeWhy. */
+  (b, q, up, dn, lang) => [{ band: b, q, why: { up, dn } }, lang],
   (b, q, up, dn, lang) => [{ p: b, q, why: { up, dn } }, lang],
   (b, q, up, dn, lang) => [{ band: b, rank: q, up, dn }, lang],
   (b, q, up, dn, lang) => [{ band: b, q, why: { up, dn }, lang }],

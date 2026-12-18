@@ -132,6 +132,8 @@ async function load() {
 /* ------------------------------------------------------------ status bar */
 function rerenderAll() {
   if (window.Sawah && S.sawahShown) Sawah.render();
+  if (window.JavaMap) JavaMap.refresh();
+  if (!S.pilotReady) return;
   renderStatus();
   renderSide();
   renderBook();
@@ -140,11 +142,12 @@ function rerenderAll() {
   renderContext();
   renderModel();
   renderEvidence();
-  if (window.JavaMap) JavaMap.refresh();
 }
 
 function renderStatus() {
   const m = S.manifest;
+  /* The pilot data loads only when the pilot is first opened. */
+  if (!m) return;
   $('sb-area').textContent = t('sb.studyarea').replace('{y}', S.season);
   $('sb-area').title = t(S.season === '2026' ? 'season.note2026' : 'season.note2023');
   $('sb-n').textContent = m.n_points;
@@ -1535,7 +1538,7 @@ function showPanel(id) {
   document.querySelectorAll('.panel').forEach((p) =>
     p.setAttribute('data-active', String(p.id === id)));
   const study = !JAVA_PANELS.includes(id);
-  if (study) S.studyPanel = id;
+  if (study) { S.studyPanel = id; ensurePilot(); }
   /* The menu marks the open item. The Indramayu pilot item stays visible at all times. */
   document.querySelectorAll('#tabs a.tab').forEach((b) => {
     const on = b.dataset.group ? study : (!!b.dataset.panel && b.dataset.panel === id);
@@ -1798,7 +1801,23 @@ function wire() {
 }
 
 wire();
-load();
+/* Static labels in the saved language. load() used to do this at start. */
+document.documentElement.lang = LANG;
+applyStaticText();
+/* The Indramayu pilot files (about 7 MB, most of it data/series.json) load only
+   when the pilot is first opened, so phones that open on the Java map do not
+   wait for them. */
+var pilotLoad = null;
+function ensurePilot() {
+  if (!pilotLoad) {
+    pilotLoad = load().then(() => {
+      S.pilotReady = !!S.manifest;
+      const cur = document.querySelector('.panel[data-active="true"]');
+      if (cur && !JAVA_PANELS.includes(cur.id)) showPanel(cur.id);
+    });
+  }
+  return pilotLoad;
+}
 if (window.JavaMap) {
   JavaMap.mount({
     panels: { map: $('panel-java'), districts: $('panel-jdist'), model: $('panel-jmodel'), evidence: $('panel-jevid') },
