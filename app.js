@@ -1838,7 +1838,7 @@ function ensurePilot() {
       S.pilotReady = !!S.manifest;
       if (!S.pilotReady) pilotLoad = null;   // try again on the next open
       const cur = document.querySelector('.panel[data-active="true"]');
-      if (cur && !JAVA_PANELS.includes(cur.id)) showPanel(cur.id);
+      if (S.pilotReady && cur && !JAVA_PANELS.includes(cur.id)) showPanel(cur.id);
     });
   }
   return pilotLoad;
