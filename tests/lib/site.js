@@ -123,7 +123,7 @@ async function renderedCells(page) {
     if (!m || !m.getStyle || !m.isStyleLoaded) return -1;
     let st; try { st = m.getStyle(); } catch (e) { return -1; }
     if (!st) return -1;
-    const ids = st.layers.filter((l) => /^(dots-|cells|overview)/.test(l.id) && l.type !== 'raster').map((l) => l.id);
+    const ids = st.layers.filter((l) => /^(dots-|light-dots|cells|overview)/.test(l.id) && l.type !== 'raster').map((l) => l.id);
     if (!ids.length) return 0;
     try { return m.queryRenderedFeatures({ layers: ids }).length; } catch (e) { return -2; }
   });

@@ -27,7 +27,7 @@ async function clickACell(t) {
   await t.waitFn(() => { const m = JavaMap.state.map; return m.getLayer('kec-fill') && m.isSourceLoaded('kec'); }, null, 'kecamatan layer (kec-fill) not loaded', 15000);
   const pt = await t.page.evaluate(() => {
     const m = JavaMap.state.map, cv = m.getCanvas(), W = cv.clientWidth, H = cv.clientHeight, r = cv.getBoundingClientRect();
-    const ids = m.getStyle().layers.filter((l) => /^dots-/.test(l.id)).map((l) => l.id);
+    const ids = m.getStyle().layers.filter((l) => /^(dots-|light-dots)/.test(l.id)).map((l) => l.id);
     const fs = m.queryRenderedFeatures([[W * 0.2, H * 0.2], [W * 0.8, H * 0.8]], { layers: ids });
     for (const f of fs) {
       if (f.properties.p > 4) continue;

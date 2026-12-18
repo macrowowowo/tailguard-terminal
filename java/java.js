@@ -683,7 +683,9 @@ function initFind(input, list) {
     draw();
   };
   input.addEventListener('input', search);
-  input.addEventListener('focus', () => { loadVillages(); search(); });
+  /* The village list arrives a moment after the first focus. A search typed
+     before it arrived is run again so pilot villages are not missed. */
+  input.addEventListener('focus', () => { loadVillages(() => { if (input.value.trim()) search(); }); search(); });
   input.addEventListener('blur', () => setTimeout(close, 150));
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { input.value = ''; close(); input.blur(); return; }
@@ -704,12 +706,15 @@ function initFind(input, list) {
 }
 
 /* The 32 pilot villages with a Desa page (desa/data/wilayah.json, n > 0). */
-function loadVillages() {
-  if (S.villages || S.villagesAsked) return;
+function loadVillages(done) {
+  if (S.villages) return;
+  if (done) (S.villagesWait = S.villagesWait || []).push(done);
+  if (S.villagesAsked) return;
   S.villagesAsked = true;
+  const finish = () => { (S.villagesWait || []).forEach((f) => f()); S.villagesWait = []; };
   fetch(ROOT() + 'desa/data/wilayah.json').then((r) => r.json())
-    .then((w) => { S.villages = w.filter((v) => v.n > 0 && typeof v.lat === 'number'); })
-    .catch(() => { S.villages = []; });
+    .then((w) => { S.villages = w.filter((v) => v.n > 0 && typeof v.lat === 'number'); finish(); })
+    .catch(() => { S.villages = []; finish(); });
 }
 const ROOT = () => BASE.replace(/java\/$/, '');
 const desaUrl = (kode) => ROOT() + 'desa/#desa/' + kode;

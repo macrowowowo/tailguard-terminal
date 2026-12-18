@@ -18,7 +18,7 @@ module.exports = [
         const bad = S.MENU.filter((m, i) => items[i].text.replace(/^\d+\s*/, '') !== m.en).map((m, i) => '"' + items[i].text + '" vs "' + m.en + '"');
         t.ok(!bad.length, 'EN menu labels differ: ' + bad.join(', '));
       } else {
-        const same = S.MENU.filter((m, i) => m.key !== 'desa' && m.key !== 'data' && items[i].text === m.en).map((m) => m.en);
+        const same = S.MENU.filter((m, i) => !['desa', 'data', 'model'].includes(m.key) && items[i].text === m.en).map((m) => m.en);
         if (same.length) t.warn('ID menu labels still English: ' + same.join(', '));
       }
     },
