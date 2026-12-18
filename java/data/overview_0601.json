@@ -1,0 +1,18 @@
+{
+ "step": 0.02,
+ "lat0": -8.64,
+ "lon0": 105.0,
+ "seen_share": 0.25,
+ "years": {
+  "2023": {
+   "n": 18696,
+   "file": "overview_2023_0601.bin"
+  },
+  "2026": {
+   "n": 18367,
+   "file": "overview_2026_0601.bin"
+  }
+ },
+ "made_from": "cells/<TILE>_<YEAR>_0601.bin, tools/build_overview.py --cutoff 0601",
+ "cutoff": "0601"
+}
