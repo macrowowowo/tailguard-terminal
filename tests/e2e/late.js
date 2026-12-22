@@ -145,25 +145,23 @@ const start = T('start', 'start.html renders in EN and ID, numbers from the data
   t.ok(!errs.length, errs.length + ' own errors on start.html: ' + errs.slice(0, 6).join(' | '));
 });
 
-const startDemo = T('start-demo', 'start.html demo, picking a kabupaten changes its chance and rank, top villages open in Desa', async (t) => {
+const startDemo = T('start-demo', 'start.html demo, picking a kabupaten changes its chance, top villages open in Desa', async (t) => {
   await openStart(t);
   const L = t.lang;
   const d01 = await getJSON(t, 'java/data/districts_0601.json');
   const d30 = await getJSON(t, 'java/data/districts.json');
   const standing = (dist, code) => {
-    const Y = dist.years['2026'].kab, ch = (v) => (v[0] ? v[4] / v[0] : -1);
-    const order = Object.keys(Y).filter((k) => Y[k][0]).sort((a, b) => ch(Y[b]) - ch(Y[a]) || (a < b ? -1 : 1));
-    return { c: ch(Y[code]), rank: order.indexOf(code) + 1, n: order.length };
+    const v = dist.years['2026'].kab[code];
+    return { c: v[0] ? v[4] / v[0] : -1 };
   };
   const read = async () => ({
-    a: await t.text('#st-demo-t tr[data-cut="0601"] td[data-v="chance"]'), ar: await t.text('#st-demo-t tr[data-cut="0601"] td[data-v="rank"]'),
-    b: await t.text('#st-demo-t tr[data-cut="0630"] td[data-v="chance"]'), br: await t.text('#st-demo-t tr[data-cut="0630"] td[data-v="rank"]'),
+    a: await t.text('#st-demo-t tr[data-cut="0601"] td[data-v="chance"]'),
+    b: await t.text('#st-demo-t tr[data-cut="0630"] td[data-v="chance"]'),
   });
   const expect = (got, code) => {
-    for (const [k, kr, dist] of [['a', 'ar', d01], ['b', 'br', d30]]) {
+    for (const [k, dist] of [['a', d01], ['b', d30]]) {
       const s = standing(dist, code);
       t.ok(got[k].includes(in100num(s.c, L)), code + ' ' + k + ' chance shows "' + got[k] + '", the districts file gives ' + in100num(s.c, L));
-      t.ok(got[kr].includes(String(s.rank)) && got[kr].includes(String(s.n)), code + ' rank shows "' + got[kr] + '", the districts file gives ' + s.rank + ' of ' + s.n);
     }
   };
   const first = await t.page.locator('#st-kab').inputValue();
@@ -172,7 +170,7 @@ const startDemo = T('start-demo', 'start.html demo, picking a kabupaten changes 
   /* Another kabupaten: Grobogan. */
   const code = first === '33.15' ? '32.12' : '33.15';
   await t.page.selectOption('#st-kab', code);
-  await t.waitFn((v) => (document.querySelector('#st-demo-t tr[data-cut="0630"] td[data-v="rank"]') || {}).textContent !== v, r1.br, 'demo numbers did not change after picking ' + code);
+  await t.waitFn((v) => (document.querySelector('#st-demo-t tr[data-cut="0630"] td[data-v="chance"]') || {}).textContent !== v, r1.b, 'demo numbers did not change after picking ' + code);
   const r2 = await read();
   t.ok(JSON.stringify(r1) !== JSON.stringify(r2), 'demo numbers are the same for ' + first + ' and ' + code);
   expect(r2, code);
@@ -180,12 +178,14 @@ const startDemo = T('start-demo', 'start.html demo, picking a kabupaten changes 
     'top villages are not 3 villages of ' + code, 15000);
   const tops = await t.page.locator('#st-top-list a').evaluateAll((as) => as.map((a) => ({ href: a.getAttribute('href'), kode: a.dataset.kode, name: a.textContent.trim() })));
   tops.forEach((x) => t.ok(x.href === 'desa/#desa/' + x.kode && /^\d{2}\.\d{2}\.\d{2}\.\d{4}$/.test(x.kode), 'top village link ' + x.href + ' is not a Desa village link'));
-  /* The highest chance of the kabupaten file comes first. */
+  /* The highest chance of the kabupaten file comes first, in steps of 0.5 in
+     100, among the villages with 20 ha of rice or more. */
   const kf = await getJSON(t, 'desa/data/villages/' + code + '.json');
   const cut = ['0601', '0630'].find((c) => kf.cutoffs.indexOf(c) >= 0);
-  const best = kf.d.filter((v) => v.n && v.n[cut] > 0).reduce((m, v) => (v.chance[cut] > m ? v.chance[cut] : m), -1);
+  const step = (v) => Math.round(v.chance[cut] * 200), big = kf.d.filter((v) => v.n && v.n[cut] > 0 && v.rice * kf.cell_ha >= 20);
+  const best = big.reduce((m, v) => Math.max(m, step(v)), -1), top = big.filter((v) => step(v) === best).reduce((m, v) => Math.max(m, v.top[cut]), 0);
   const firstRec = kf.d.find((v) => v.kode === tops[0].kode);
-  t.ok(firstRec && firstRec.chance[cut] === best, 'first top village ' + tops[0].kode + ' is not the highest chance in ' + code);
+  t.ok(firstRec && big.includes(firstRec) && step(firstRec) === best && firstRec.top[cut] === top, 'first top village ' + tops[0].kode + ' is not the highest chance in ' + code);
   /* Open it in Desa. */
   await t.click('#st-top-list a >> nth=0', 'top village 1');
   await t.page.waitForURL(/desa\/#desa\//, { timeout: 15000 });

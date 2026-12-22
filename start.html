@@ -130,11 +130,11 @@
       title: 'Start, TailGuard', h1: 'TailGuard, dry-season rice shortfall in Java',
       lede: 'TailGuard ranks Java\'s rice land by its chance of a dry-season planting shortfall, from Sentinel-2 satellite images, before the season starts. An estimate for 80 m cells, not an official decision.',
       goMap: 'Open the map', goDesa: 'Open Desa', goField: 'My field',
-      goNote: 'The map opens on the 1 June version. A switch on the map shows the 30 June version.',
+      goNote: 'The map opens on the 2026 season, which is over, with places ranked by the 1 June version. Switches on the map show the chance and the 30 June version.',
       loading: 'Reading the data files', loadFail: 'The data files did not load. The numbers are in java/data/java.json and java/data/districts.json.',
       probH: 'The problem', probSrc: 'java/data/districts.json, as on the Districts tab. Evidence tab, test report of 16 Dec 2026',
       prob1: 'Every dry season, from July to November, part of Java\'s rice land carries no proper rice crop. Satellite images showed this on about {ha23} ha in 2023, {r23} of the rice land scored, and on about {ha26} ha in 2026.',
-      prob2: 'In the test regions, 84 in 100 of these shortfall cells were left unplanted, most of them after an early crop. 16 in 100 were planted, then lost.',
+      prob2: 'In the test regions, 84 in 100 of these shortfall cells had no dry-season crop seen, most of them after an early crop. 16 in 100 were planted, then lost.',
       prob3: 'An extension officer (PPL) cannot visit every field before the season. TailGuard ranks the land so that visits start where a shortfall is most likely.',
       howH: 'How it works', howSrc: 'PRESPEC.md, java/data/java.json, java/data/cells/index.json',
       steps: [
@@ -151,15 +151,15 @@
       read0630: 'More accurate overall, {m} against {r}, but only a small lead over the rule, {d} with a 95% range from {lo} to {hi}.',
       readLaterK: 'Later check', readLater: '{n} more tiles, same rules. At 1 June {m1} against {r1}, ahead in {w1} of {n}. At 30 June {m2} against {r2}, ahead in {w2} of {n}, and its lead could be zero.',
       labelK: 'Label', labelV: 'Made from satellite images only. No field check has been done yet. The first is planned for early January 2027 in Tasikmalaya.',
-      mapK: 'On the map', mapV: 'Opens on the 1 June version. A switch on the map shows the 30 June version.',
+      mapK: 'On the map', mapV: 'Opens on the rank from the 1 June version. Switches on the map show the chance and the 30 June version.',
       resLinks: [['reproduce.html', 'Reproduce our results'], ['groundtruth.html', 'Open ground-truth data']],
       demoH: 'Try one kabupaten', demoSrc: 'java/data/districts_0601.json, districts.json, desa/data/villages, season 2026',
-      demoLabel: 'Kabupaten or kota', demoCols: ['Version', 'Chance', 'Rank in Java'],
-      rankOf: '{r} of {n}', noVer: 'Not published for this kabupaten',
+      demoLabel: 'Kabupaten or kota', demoCols: ['Version', 'Chance'],
+      noVer: 'Not published for this kabupaten',
       riceK: 'Rice land scored', seenK: 'Shortfall seen in 2026, satellite label',
-      demoNote: 'Chance is the mean over the rice cells of the kabupaten, season 2026. Rank 1 has the highest chance in Java.',
+      demoNote: 'Chance is the mean over the rice cells of the kabupaten, season 2026. It does not show which kabupaten was hit hardest.',
       openMap: 'Open on the map', openDist: 'Districts table',
-      topH: 'Villages with the highest chance', topCut: 'Desa, {cut}', topNone: 'No village here has scored rice cells.', topFail: 'The village file did not load.',
+      topH: 'Villages with the highest chance', topCut: 'Desa, {cut}', topRule: 'Only villages with 20 ha of rice or more. Chances less than 0.5 in 100 apart count as equal, then the share of cells in the highest 20% decides.', topNone: 'No village here has 20 ha of scored rice land.', topFail: 'The village file did not load.',
       topLoad: 'Reading the village file', kec: 'Kec. {k}',
       cut0601: 'data to 1 June 2026', cut0630: 'data to 30 June 2026',
       countH: 'Coverage', countSrc: 'java/data/java.json, cells/index.json, districts.json, desa/data/villages/index.json',
@@ -168,7 +168,7 @@
       whoH: 'Who it is for', whoCols: ['Who', 'Screen', 'What for'],
       who: [
         ['PPL officers', [['desa/', 'Desa'], ['desa/#rencana', 'Visit plan']], 'A village\'s places to check first, one visit plan across villages, field checks and a weekly report'],
-        ['Dinas planners', [['./#districts', 'Districts'], ['./#map', 'Select area']], 'Compare kabupaten and kecamatan, or draw a box on the map for a full area report'],
+        ['Dinas planners', [['./#districts', 'Districts'], ['./#map', 'Select area']], 'See the expected and the seen shortfall of each kabupaten and kecamatan, or draw a box on the map for a full area report'],
         ['Farmers, through their PPL', [['./#field', 'My field']], 'The chance, rank and reasons for one field, to talk over with the PPL'],
       ],
       limH: 'Limits', limSrc: 'Evidence tab, Reproduce our results',
@@ -177,7 +177,8 @@
         ['What it can do', 'Make these easier with better information, evidence and planning'],
         ['Not an official decision', 'Satellite estimates for 80 m cells. Not a decision on puso status, insurance claims or land status'],
         ['Where it fails', 'Jember. At 1 June it scores {a}, below the 0.5 of a guess. At 30 June {b} against {c} for the best simple rule'],
-        ['Normal years', 'It finds dry-season land left unplanted in general, not drought damage. On a normal-year label it also scores {p}'],
+        ['Normal years', 'It finds land with no dry-season crop seen in general, not drought damage. On a normal-year label it also scores {p}'],
+        ['Radar check of the label', 'Failed the pass mark we set first'],
       ],
       contactH: 'Contact', contactL: 'Contact the team',
       contactP: 'Questions and corrections go to the issues page of the public repository. Reading needs no account, writing needs a free GitHub account.',
@@ -188,11 +189,11 @@
       title: 'Mulai, TailGuard', h1: 'TailGuard, kekurangan tanam padi musim kemarau di Jawa',
       lede: 'TailGuard mengurutkan sawah di Jawa menurut peluang kekurangan tanam musim kemarau, dari citra satelit Sentinel-2, sebelum musim dimulai. Perkiraan untuk sel 80 m, bukan keputusan resmi.',
       goMap: 'Buka peta', goDesa: 'Buka Desa', goField: 'Sawah saya',
-      goNote: 'Peta terbuka pada versi 1 Juni. Tombol di peta menampilkan versi 30 Juni.',
+      goNote: 'Peta terbuka pada musim 2026, yang sudah selesai, dengan peringkat dari versi 1 Juni. Tombol di peta menampilkan peluang dan versi 30 Juni.',
       loading: 'Membaca berkas data', loadFail: 'Berkas data tidak termuat. Angkanya ada di java/data/java.json dan java/data/districts.json.',
       probH: 'Masalahnya', probSrc: 'java/data/districts.json, seperti di tab Kabupaten. Tab Bukti, laporan uji 16 Des 2026',
       prob1: 'Setiap musim kemarau, Juli sampai November, sebagian sawah di Jawa tidak ditanami padi dengan baik. Citra satelit menunjukkan ini pada sekitar {ha23} ha di 2023, {r23} sawah yang dinilai, dan sekitar {ha26} ha di 2026.',
-      prob2: 'Di wilayah uji, 84 dari 100 sel kekurangan tanam ini tidak ditanami, kebanyakan setelah tanam lebih awal. 16 dari 100 sempat ditanam, lalu gagal.',
+      prob2: 'Di wilayah uji, 84 dari 100 sel kekurangan tanam ini tidak terlihat ada tanaman kemarau, kebanyakan setelah tanam lebih awal. 16 dari 100 sempat ditanam, lalu gagal.',
       prob3: 'Penyuluh (PPL) tidak bisa mengunjungi setiap sawah sebelum musim. TailGuard mengurutkan sawah agar kunjungan dimulai dari tempat yang paling mungkin kekurangan tanam.',
       howH: 'Cara kerja', howSrc: 'PRESPEC.md, java/data/java.json, java/data/cells/index.json',
       steps: [
@@ -209,15 +210,15 @@
       read0630: 'Lebih akurat secara keseluruhan, {m} lawan {r}, tetapi hanya sedikit di atas aturan, {d} dengan rentang 95% dari {lo} sampai {hi}.',
       readLaterK: 'Cek lanjutan', readLater: '{n} petak tambahan, aturan sama. Pada 1 Juni {m1} lawan {r1}, unggul di {w1} dari {n}. Pada 30 Juni {m2} lawan {r2}, unggul di {w2} dari {n}, dan keunggulannya bisa nol.',
       labelK: 'Label', labelV: 'Dibuat dari citra satelit saja. Belum ada cek lapangan. Yang pertama direncanakan awal Januari 2027 di Tasikmalaya.',
-      mapK: 'Di peta', mapV: 'Terbuka pada versi 1 Juni. Tombol di peta menampilkan versi 30 Juni.',
+      mapK: 'Di peta', mapV: 'Terbuka pada peringkat dari versi 1 Juni. Tombol di peta menampilkan peluang dan versi 30 Juni.',
       resLinks: [['reproduce.html', 'Ulangi hasil kami'], ['groundtruth.html', 'Data cek lapangan terbuka']],
       demoH: 'Coba satu kabupaten', demoSrc: 'java/data/districts_0601.json, districts.json, desa/data/villages, musim 2026',
-      demoLabel: 'Kabupaten atau kota', demoCols: ['Versi', 'Peluang', 'Peringkat di Jawa'],
-      rankOf: '{r} dari {n}', noVer: 'Tidak diterbitkan untuk kabupaten ini',
+      demoLabel: 'Kabupaten atau kota', demoCols: ['Versi', 'Peluang'],
+      noVer: 'Tidak diterbitkan untuk kabupaten ini',
       riceK: 'Luas sawah dinilai', seenK: 'Kekurangan teramati 2026, label satelit',
-      demoNote: 'Peluang adalah rata-rata sel sawah di kabupaten itu, musim 2026. Peringkat 1 berpeluang tertinggi di Jawa.',
+      demoNote: 'Peluang adalah rata-rata sel sawah di kabupaten itu, musim 2026. Angka ini tidak menunjukkan kabupaten yang paling terdampak.',
       openMap: 'Buka di peta', openDist: 'Tabel kabupaten',
-      topH: 'Desa dengan peluang tertinggi', topCut: 'Desa, {cut}', topNone: 'Tidak ada desa di sini dengan sel sawah yang dinilai.', topFail: 'Berkas desa tidak termuat.',
+      topH: 'Desa dengan peluang tertinggi', topCut: 'Desa, {cut}', topRule: 'Hanya desa dengan sawah 20 ha atau lebih. Selisih peluang di bawah 0,5 dari 100 dianggap sama, lalu diurutkan menurut bagian sel di 20% tertinggi.', topNone: 'Tidak ada desa di sini dengan sawah dinilai minimal 20 ha.', topFail: 'Berkas desa tidak termuat.',
       topLoad: 'Membaca berkas desa', kec: 'Kec. {k}',
       cut0601: 'data sampai 1 Juni 2026', cut0630: 'data sampai 30 Juni 2026',
       countH: 'Cakupan', countSrc: 'java/data/java.json, cells/index.json, districts.json, desa/data/villages/index.json',
@@ -226,7 +227,7 @@
       whoH: 'Untuk siapa', whoCols: ['Siapa', 'Layar', 'Untuk apa'],
       who: [
         ['Penyuluh (PPL)', [['desa/', 'Desa'], ['desa/#rencana', 'Rencana kunjungan']], 'Tempat yang dicek dulu di satu desa, satu rencana kunjungan untuk beberapa desa, cek lapangan dan laporan mingguan'],
-        ['Perencana Dinas', [['./#districts', 'Kabupaten'], ['./#map', 'Pilih area']], 'Membandingkan kabupaten dan kecamatan, atau menggambar kotak di peta untuk laporan wilayah lengkap'],
+        ['Perencana Dinas', [['./#districts', 'Kabupaten'], ['./#map', 'Pilih area']], 'Melihat perkiraan kekurangan dan kekurangan teramati tiap kabupaten dan kecamatan, atau menggambar kotak di peta untuk laporan wilayah lengkap'],
         ['Petani, lewat PPL', [['./#field', 'Sawah saya']], 'Peluang, peringkat dan alasan untuk satu sawah, untuk dibicarakan dengan PPL'],
       ],
       limH: 'Batas', limSrc: 'Tab Bukti, Ulangi hasil kami',
@@ -235,7 +236,8 @@
         ['Yang bisa dibantu', 'Membuat hal itu lebih mudah dengan informasi, bukti dan perencanaan yang lebih baik'],
         ['Bukan keputusan resmi', 'Perkiraan satelit untuk sel 80 m. Bukan keputusan soal status puso, klaim asuransi atau status lahan'],
         ['Tempat model gagal', 'Jember. Pada 1 Juni nilainya {a}, di bawah 0,5 (setara menebak). Pada 30 Juni {b} lawan {c} untuk aturan sederhana terbaik'],
-        ['Tahun normal', 'Model menemukan sawah yang tidak ditanami saat kemarau secara umum, bukan kerusakan akibat kekeringan. Pada label tahun normal nilainya juga {p}'],
+        ['Tahun normal', 'Model menemukan sawah yang tidak terlihat ada tanaman saat kemarau secara umum, bukan kerusakan akibat kekeringan. Pada label tahun normal nilainya juga {p}'],
+        ['Pemeriksaan label dengan radar', 'Tidak mencapai batas lulus yang kami tetapkan lebih dulu'],
       ],
       contactH: 'Kontak', contactL: 'Hubungi tim',
       contactP: 'Pertanyaan dan koreksi lewat halaman issues di repositori publik. Membaca tidak perlu akun, menulis perlu akun GitHub gratis.',
@@ -370,26 +372,21 @@
     if (codes.indexOf(D.kab) < 0) { D.kab = sel.value; }
     sel.disabled = false;
   }
-  /* Chance and rank of one kabupaten in one version, season 2026. */
+  /* Chance of one kabupaten in one version, season 2026. */
   function standing(dist, code) {
-    const Y = dist && dist.years && dist.years[YEAR] ? dist.years[YEAR].kab : null;
-    if (!Y || !Y[code] || !Y[code][0]) return null;
-    const ch = (v) => (v[0] ? v[4] / v[0] : -1);
-    const order = Object.keys(Y).filter((k) => Y[k][0]).sort((a, b) => ch(Y[b]) - ch(Y[a]) || (a < b ? -1 : 1));
-    return { chance: ch(Y[code]), rank: order.indexOf(code) + 1, n: order.length, v: Y[code] };
+    const v = dist && dist.years && dist.years[YEAR] ? dist.years[YEAR].kab[code] : null;
+    return v && v[0] ? { chance: v[4] / v[0], v } : null;
   }
   function renderDemo() {
     const out = $('st-demo-out');
     if (!D.d30) { out.innerHTML = `<p class="pg-empty">${esc(T(D.failed ? 'loadFail' : 'loading'))}</p>`; return; }
     const k = D.kab, a = standing(D.d01, k), b = standing(D.d30, k);
-    const n = (b || a || {}).n || kabCodes().length;
     const cols = T('demoCols');
     const row = (c, s) => `<tr data-cut="${c}"><td>${esc(T('v' + c))}</td>${s
-      ? `<td class="num" data-v="chance">${esc(in100(s.chance))}</td><td class="num" data-v="rank">${esc(T('rankOf', { r: s.rank, n: s.n }))}</td>`
-      : `<td class="wide" colspan="2">${esc(T('noVer'))}</td>`}</tr>`;
+      ? `<td class="num" data-v="chance">${esc(in100(s.chance))}</td>`
+      : `<td class="wide">${esc(T('noVer'))}</td>`}</tr>`;
     const ha = D.d30.cell_ha || 0.64, v = b ? b.v : null;
-    out.innerHTML = `<table class="pg-t" id="st-demo-t"><thead><tr><th scope="col">${esc(cols[0])}</th><th scope="col" class="num">${esc(cols[1])}</th>
-        <th scope="col" class="num">${esc(fill(cols[2], { n }))}</th></tr></thead><tbody>${row('0601', a)}${row('0630', b)}</tbody></table>
+    out.innerHTML = `<table class="pg-t" id="st-demo-t"><thead><tr><th scope="col">${esc(cols[0])}</th><th scope="col" class="num">${esc(cols[1])}</th></tr></thead><tbody>${row('0601', a)}${row('0630', b)}</tbody></table>
       ${v ? `<table class="pg-kv"><tbody>${kv([[T('riceK'), esc(big(v[0] * ha)) + ' ha'], [T('seenK'), esc(in100(v[2] / v[0]))]])}</tbody></table>` : ''}
       <p class="quiet">${esc(T('demoNote'))}</p>
       <ul class="pg-links"><li><a id="st-demo-map" href="./#map">${esc(T('openMap'))}</a></li><li><a id="st-demo-dist" href="./#districts">${esc(T('openDist'))}</a></li></ul>`;
@@ -408,14 +405,16 @@
     }
     const cuts = ['0601', '0630'].filter((c) => (f.cutoffs || []).indexOf(c) >= 0);
     const cut = cuts[0];
-    const ch = (v) => (v.chance && typeof v.chance[cut] === 'number' ? v.chance[cut] : -1);
+    const ch = (v) => (v.chance && typeof v.chance[cut] === 'number' ? v.chance[cut] : -1), st = (v) => Math.round(ch(v) * 200);
     const tp = (v) => (v.top && typeof v.top[cut] === 'number' ? v.top[cut] : -1);
-    const list = cut ? (f.d || []).filter((v) => v.n && v.n[cut] > 0 && ch(v) >= 0)
-      .sort((a, b) => ch(b) - ch(a) || tp(b) - tp(a) || (b.rice || 0) - (a.rice || 0) || (a.kode < b.kode ? -1 : 1)).slice(0, 3) : [];
+    /* The order of the Desa ranking (desa/villages.js rankCmp), without villages under 20 ha. */
+    const list = cut ? (f.d || []).filter((v) => v.n && v.n[cut] > 0 && ch(v) >= 0 && (v.rice || 0) * (f.cell_ha || 0.64) >= 20)
+      .sort((a, b) => st(b) - st(a) || tp(b) - tp(a) || (b.rice || 0) - (a.rice || 0) || (a.kode < b.kode ? -1 : 1)).slice(0, 3) : [];
     if (!list.length) { box.innerHTML = `<p class="pg-empty">${esc(T('topNone'))}</p>`; return; }
     box.innerHTML = `<p class="quiet">${esc(T('topCut', { cut: T('cut' + cut) }))}</p>
       <ol class="st-top" id="st-top-list">${list.map((v) => `<li><a href="desa/#desa/${esc(v.kode)}" data-kode="${esc(v.kode)}">${esc(v.nama)}</a>
-        <span class="sub">${esc(T('kec', { k: v.kec }))}</span><span class="num">${esc(in100(ch(v)))}</span></li>`).join('')}</ol>`;
+        <span class="sub">${esc(T('kec', { k: v.kec }))}</span><span class="num">${esc(in100(ch(v)))}</span></li>`).join('')}</ol>
+      <p class="quiet">${esc(T('topRule'))}</p>`;
   }
   function loadVillages(k) {
     if (D.vfile[k] || D.vfile['p' + k]) return;
