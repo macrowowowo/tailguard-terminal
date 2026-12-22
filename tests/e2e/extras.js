@@ -92,6 +92,51 @@ const reachTests = [['reproduce', 'reproduce.html', 'rp-results'], ['groundtruth
   },
 }));
 
+/* GitHub Pages lists no folders, so a link to a folder needs an index.html. */
+const linkTest = {
+  name: 'extras.links', group: 'extras', row: 'Every own link on the start, data, reproduce and ground-truth pages opens a file',
+  async run(t) {
+    const bad = [], seen = new Map();
+    for (const p of ['start.html', ...PAGES.map((x) => x.path)]) {
+      await t.goto(p);
+      const pg = PAGES.find((x) => x.path === p);
+      if (pg) await t.waitFn(pg.ready, null, p + ' did not finish rendering', 15000); else await t.page.waitForTimeout(1500);
+      const hrefs = await t.page.evaluate(() => [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.href.split('#')[0]))].filter((u) => u.startsWith(location.origin)));
+      for (const u of hrefs) {
+        if (!seen.has(u)) seen.set(u, (await t.page.request.get(u.endsWith('/') ? u + 'index.html' : u)).status());
+        if (seen.get(u) !== 200) bad.push(p + ' ' + u.replace(t.base, '/') + ' ' + seen.get(u));
+      }
+    }
+    t.ok(seen.size > 5 && !bad.length, 'links that do not open: ' + bad.join(' | '));
+  },
+};
+
+/* The pilot's Export CSV: one season per file, never two. */
+const pilotCsv = {
+  name: 'extras.pilot-csv', group: 'extras', row: 'Pilot Export CSV holds only the season shown, and the bar names that season\'s model and cutoff',
+  async run(t) {
+    await S.openMain(t, '#pilot');
+    await t.waitFn(() => /2023-08-31/.test((document.getElementById('sb-cutoff') || {}).textContent || ''), null, 'the pilot did not load', 25000);
+    t.ok(/60/.test(await t.page.evaluate(() => document.getElementById('sb-cutoff').textContent)), 'the data cutoff does not say that radar planting dates use later images');
+    const get = async () => {
+      const [dl] = await Promise.all([t.page.waitForEvent('download', { timeout: 10000 }), t.page.evaluate(() => document.getElementById('export-csv').click())]);
+      const lines = fs.readFileSync(await dl.path(), 'utf8').trim().split('\n');
+      return { note: lines.filter((l) => l[0] === '#').join(' '), rows: lines.filter((l) => l[0] !== '#').map((l) => l.split(',')) };
+    };
+    const a = await get();
+    t.ok(a.rows.length === 1601 && a.rows[0].every((h) => !/2026/.test(h)), 'the 2023 file has ' + (a.rows.length - 1) + ' rows or 2026 columns ' + a.rows[0]);
+    await t.page.evaluate(() => document.getElementById('season-2026').click());
+    await t.waitFn(() => /2026-08-31/.test(document.getElementById('sb-cutoff').textContent) && /LightGBM/.test(document.getElementById('sb-modelv').textContent), null, 'the bar does not name the 2026 model and cutoff', 8000);
+    const b = await get(), src = (await (await t.page.request.get(t.url('data/fields.geojson'))).json()).features.map((f) => f.properties);
+    const want = new Map(src.filter((p) => p.risk_2026 != null).map((p) => [p.point_id, p]));
+    const H = b.rows[0], at = (r, h) => r[H.indexOf(h)];
+    t.ok(b.rows.length - 1 === want.size && H.every((h) => !/2023|2022/.test(h)), 'the 2026 file has ' + (b.rows.length - 1) + ' rows, ' + want.size + ' scored, columns ' + H);
+    const off = b.rows.slice(1).filter((r) => { const p = want.get(at(r, 'field id')); return !p || Number(at(r, 'predicted risk 2026 (LightGBM)')) !== p.risk_2026 || !at(r, 'risk rank') || (at(r, 'outcome 2026') === 'failed') !== (p.failed_2026 === 1); });
+    t.ok(!off.length, off.length + ' rows of the 2026 file do not match the 2026 data, first ' + (off[0] || []).join(','));
+    t.ok(/1 July 2026/.test(b.note) && !/2023; planting/.test(b.note), 'the 2026 file describes another season: ' + b.note);
+  },
+};
+
 /* The ground-truth page today: an empty table that says why. */
 const gtEmpty = {
   name: 'extras.gt-empty', group: 'extras', row: 'Ground-truth page shows 0 checks and the planned first field check, files are served',
@@ -250,4 +295,4 @@ const cutoffTest = {
   },
 };
 
-module.exports = [...pageTests, ...reachTests, gtEmpty, fieldsTest, cutoffTest];
+module.exports = [...pageTests, ...reachTests, linkTest, pilotCsv, gtEmpty, fieldsTest, cutoffTest];
