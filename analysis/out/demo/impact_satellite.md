@@ -1,5 +1,9 @@
 # Dampak dan biaya TailGuard / TailGuard impact and cost
 
+> **Ditarik pada 17 Desember 2026.** Angka gabah, rupiah, air, solar dan CO2 di berkas ini tidak lagi kami klaim. Hektare yang diperkirakan adalah lahan tanpa tanaman kemarau seperti biasanya, kebanyakan tidak terlihat ada tanaman, jadi bukan kehilangan panen. Disimpan sebagai catatan saja.
+>
+> **Withdrawn on 17 December 2026.** We no longer claim the rice, money, water, diesel and CO2 figures in this file. The expected hectares are land without its usual dry-season crop, mostly land where no crop was seen, so they are not harvest losses. Kept as a record only.
+
 Dibuat oleh / made by `analysis/impact.py`. Sumber angka tangkapan / catch numbers from: satellite out23 (all modelled fields), n = 925 fields, 33 failures. 
 
 > Memakai label satelit, belum bukti lapangan. / Uses satellite labels, not yet field evidence.

@@ -1,5 +1,7 @@
 # analysis/ - checking TailGuard against the real world
 
+> **Withdrawn on 17 December 2026.** We no longer claim the rice, money, water, diesel and CO2 figures that `impact.py` makes (the `impact.py` row, step 3 and the Impact line under Demo results below, and the two `impact_*.md` files). The expected hectares are land without its usual dry-season crop, mostly land where no crop was seen, so they are not harvest losses. Kept as a record only.
+
 Two scripts. Python 3 with numpy and pandas only. Every statistic is written out
 by hand in the code (no scipy or sklearn), so you can explain each line to a judge.
 

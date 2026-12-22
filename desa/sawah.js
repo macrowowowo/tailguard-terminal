@@ -79,7 +79,7 @@
       fImpFull: '{n} dilewati karena daftar penuh.', fImpNo: 'Tidak ada sawah di berkas ini.', fImpErr: 'Berkas ini bukan GeoJSON.',
       fImpBig: 'Berkas ini lebih dari 2 MB.',
       whyNone: 'Alasan per petak belum tersedia untuk wilayah ini.',
-      act: 'Langkah yang disarankan',
+      act: 'Langkah yang disarankan saat itu',
       actHi: 'Tanyakan PPL Anda soal giliran air dan jadwal tanam kemarau. Cek sawah langsung.',
       actWatch: 'Pantau air dan kapan sawah di sekitarnya mulai tanam. Tanyakan PPL bila ragu.',
       actLo: 'Tidak ada tanda khusus. Tetap ikuti jadwal tanam dari PPL atau P3A.',
@@ -102,7 +102,10 @@
       aSure1: '{x100}', aSure2: 'Di wilayah {r}, pada kemarau 2026 model mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}, dengan 1 berarti sempurna dan 0,5 berarti sama dengan menebak).',
       aSure2lo: 'Di wilayah {r}, pada kemarau 2026 model tidak mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}, dengan 1 berarti sempurna dan 0,5 berarti sama dengan menebak).',
       aSure2no: 'Wilayah {r} belum punya cukup sawah gagal di 2026 untuk diuji sendiri.',
-      aSure3: 'Di 10 wilayah uji, dengan data sampai 1 Juni, model menang dari aturan terbaik di 10 dari 10 wilayah. Belum ada cek lapangan langsung.',
+      aSure1m: 'Di wilayah {r}, dengan data sampai 1 Juni, model mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}, rata-rata musim yang diuji, dengan 1 berarti sempurna dan 0,5 berarti sama dengan menebak).',
+      aSure1mlo: 'Di wilayah {r}, dengan data sampai 1 Juni, model tidak mengurutkan sawah lebih baik daripada aturan sederhana terbaik (nilai {m} lawan {rr}, rata-rata musim yang diuji, dengan 1 berarti sempurna dan 0,5 berarti sama dengan menebak).',
+      aSure1mno: 'Wilayah {r} belum punya cukup sawah gagal untuk diuji sendiri.',
+      aSure3: 'Di {t} wilayah uji, dengan data sampai {d}, model menang dari aturan terbaik di {w} dari {t} wilayah.', aSure4: 'Belum ada cek lapangan langsung.',
       aDo: '{act} Bila air kurang, atur giliran air dengan P3A, pertimbangkan varietas tahan kering yang dianjurkan PPL, dan ikuti kalender tanam KATAM. Ini saran umum, bukan hasil model.',
       aOni: 'Indeks El Niño (ONI) terbaru adalah {a} ({s} {y}). {txt} Diambil {d}.', oniEl: 'Di atas +0,5 berarti El Niño. Kemarau biasanya lebih kering.', oniLa: 'Di bawah −0,5 berarti La Niña.', oniNeu: 'Antara −0,5 dan +0,5 berarti netral.',
       aCant: 'Curah hujan bukan masukan model. Angka ini untuk petak satelit 80 m, bukan satu petak sawah. Model memperkirakan kurang tanam musim kemarau, bukan musim hujan, hama atau harga. Di Jember model gagal (nilai 0,51). Belum ada cek lapangan.'
@@ -139,7 +142,7 @@
       fImpFull: '{n} skipped, the list is full.', fImpNo: 'No fields found in this file.', fImpErr: 'This file is not GeoJSON.',
       fImpBig: 'This file is over 2 MB.',
       whyNone: 'Per-cell reasons are not available for this region yet.',
-      act: 'Suggested next step',
+      act: 'Suggested step at the time',
       actHi: 'Ask your PPL about water turns and the dry-season planting date. Check the field yourself.',
       actWatch: 'Keep an eye on water and on when the fields around you plant. Ask your PPL if unsure.',
       actLo: 'No special sign. Keep to the planting schedule from your PPL or P3A.',
@@ -162,7 +165,10 @@
       aSure1: '{x100}', aSure2: 'In the {r} region in the 2026 dry season, the model ranked fields better than the best simple rule (AUC {m} vs {rr}, where 1 is perfect and 0.5 is guessing).',
       aSure2lo: 'In the {r} region in the 2026 dry season, the model did not rank fields better than the best simple rule (AUC {m} vs {rr}, where 1 is perfect and 0.5 is guessing).',
       aSure2no: 'The {r} region did not have enough shortfall fields in 2026 to be tested on its own.',
-      aSure3: 'Across the 10 test regions, with data to 1 June, the model beat the best rule in 10 of 10. There is no ground-level field check yet.',
+      aSure1m: 'In the {r} region, with data to 1 June, the model ranked fields better than the best simple rule (AUC {m} vs {rr}, average of the seasons tested, where 1 is perfect and 0.5 is guessing).',
+      aSure1mlo: 'In the {r} region, with data to 1 June, the model did not rank fields better than the best simple rule (AUC {m} vs {rr}, average of the seasons tested, where 1 is perfect and 0.5 is guessing).',
+      aSure1mno: 'The {r} region did not have enough shortfall fields to be tested on its own.',
+      aSure3: 'Across the {t} test regions, with data to {d}, the model beat the best rule in {w} of {t}.', aSure4: 'There is no ground-level field check yet.',
       aDo: '{act} If water is short, agree water turns with the P3A, consider a drought-tolerant variety your PPL recommends, and follow the KATAM planting calendar. This is general guidance, not a model output.',
       aOni: 'The latest El Niño index (ONI) is {a} ({s} {y}). {txt} Fetched {d}.', oniEl: 'Above +0.5 means El Niño. The dry season is usually drier.', oniLa: 'Below −0.5 means La Niña.', oniNeu: 'Between −0.5 and +0.5 means neutral.',
       aCant: 'Rainfall is not a model input. The number is for an 80 m satellite cell, not one paddy plot. The model estimates dry-season planting shortfall, not the wet season, pests or prices. It failed in Jember (AUC 0.51). There is no field check yet.'
@@ -265,6 +271,8 @@
   async function cellReason(c) {
     try {
       if (!D.why) D.why = await json('cells/why.json');
+      /* The 1 June reasons are listed in their own file. */
+      if (c.cut === '0601' && !D.why.files[c.key]) Object.assign(D.why.files, (await json('cells/why_0601.json')).files);
       if (!D.why.files[c.key]) return null;
       const n = D.index.files[c.key].n;
       if (!D.files[c.key].why) D.files[c.key].why = new Uint8Array(await bin('cells/' + c.key + '.why'), 0, 3 * n);
@@ -305,7 +313,7 @@
      disagree. */
   function describe(c) {
     const mean = chanceMean(c.cut);
-    if (window.TGLevel) return TGLevel.describe({ band: c.band, q: c.q, why: c.why }, L(), { mean });
+    if (window.TGLevel) return TGLevel.describe({ band: c.band, q: c.q, why: c.why }, L(), { mean, cutoff: c.cut });
     return { key: c.band >= 3 && c.band <= 4 ? 'high' : 'plain', level: '', chance: '', rank: '', chanceIn100: chanceText(c.band, c.cut),
       reasons: { has: false }, summary: chanceText(c.band, c.cut), fallback: true };
   }
@@ -1092,15 +1100,19 @@
       if (w.typ) {
         a += ' ' + T('aGreen', { v: n2(w.ndvi), t: n2(w.typ.ndvi) }) + ' ' + T('aWet', { v: n2(w.lswi), t: n2(w.typ.lswi) });
       }
-      return { a, src: 'java/data/cells/' + c.key + '.why, why.json (LightGBM, ' + cutName(c.cut) + ')' };
+      return { a, src: 'java/data/cells/' + c.key + (c.cut === '0601' ? '.why, why_0601.json' : '.why, why.json') + ' (LightGBM, ' + cutName(c.cut) + ')' };
     }
     if (q === 1) {
       const r = D.java && (D.java.regions || []).find((x) => x.tile === c.tile);
       const f = r && (r.folds || []).find((x) => x.year === YEAR);
       const name = r ? (r.short || r.name) : c.tile;
-      const part2 = f && f.ok && f.m != null
-        ? T(f.m > f.r ? 'aSure2' : 'aSure2lo', { r: name, m: n2(f.m), rr: n2(f.r) }) : T('aSure2no', { r: name });
-      return { a: [d.chanceIn100, part2, T('aSure3')].join(' '),
+      /* The score of the version shown. The files hold a score per season only
+         for 30 June, so 1 June gives the average over the seasons tested. */
+      const j1 = c.cut === '0601', v = j1 ? r && r.cut && r.cut['0601'] : f && f.ok ? f : null, k = j1 ? 'aSure1m' : 'aSure2';
+      const part2 = v && v.m != null
+        ? T(v.m > v.r ? k : k + 'lo', { r: name, m: n2(v.m), rr: n2(v.r) }) : T(k + 'no', { r: name });
+      const all = D.java && (D.java.lead || []).find((x) => x.cut === (j1 ? '0601' : '0630'));
+      return { a: [d.chanceIn100, part2, all ? T('aSure3', { t: all.T, w: all.won, d: cutName(c.cut) }) : '', T('aSure4')].filter(Boolean).join(' '),
         src: 'java/data/cells/index.json (chance), java/data/java.json (regions, lead)' };
     }
     if (q === 2) {

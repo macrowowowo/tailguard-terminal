@@ -3,6 +3,11 @@
 TailGuard Desa - impact and cost calculator (impact.py)
 =======================================================
 
+WITHDRAWN on 17 December 2026. We no longer claim these figures. The expected
+hectares are land without its usual dry-season crop, mostly land where no crop
+was seen, so they are not harvest losses. Kept as a record. Every report this
+script writes says so at the top.
+
 Question: if a PPL visits the top 20% of fields chosen by TailGuard instead of
 "tail first", how much extra rice, money, water and diesel does that touch?
 
@@ -168,8 +173,15 @@ def n0(x):
     return f"{x:,.0f}"
 
 
+WITHDRAWN = """> **Ditarik pada 17 Desember 2026.** Angka gabah, rupiah, air, solar dan CO2 di berkas ini tidak lagi kami klaim. Hektare yang diperkirakan adalah lahan tanpa tanaman kemarau seperti biasanya, kebanyakan tidak terlihat ada tanaman, jadi bukan kehilangan panen. Disimpan sebagai catatan saja.
+>
+> **Withdrawn on 17 December 2026.** We no longer claim the rice, money, water, diesel and CO2 figures in this file. The expected hectares are land without its usual dry-season crop, mostly land where no crop was seen, so they are not harvest losses. Kept as a record only.
+"""
+
+
 def report(args, shares, rate, note, demo_note):
     L = ["# Dampak dan biaya TailGuard / TailGuard impact and cost\n",
+         WITHDRAWN,
          f"Dibuat oleh / made by `analysis/impact.py`. Sumber angka tangkapan / catch numbers from: {note}\n"]
     if demo_note and args.source.startswith("field"):
         L.append(f"> **DEMO.** {demo_note}\n")

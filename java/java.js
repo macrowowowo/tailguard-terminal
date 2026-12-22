@@ -63,14 +63,19 @@ const T = {
     'sb.where': 'Java, dry-season planting shortfall', 'sb.cells': 'Cells on the map', 'sb.kab': 'Districts',
     'sb.tested': 'Tiles in the test', 'sb.later': 'Tiles checked afterwards', 'sb.scoredof': 'scored of', 'sb.frozen': 'Test rules fixed',
     'sb.cellsize': 'Cell size', 'sb.cut': 'Data cutoff', 'v.cut': '30 June',
-    'map.title': 'Shortfall map of Java', 'map.note': 'Chance means out of 100 cells given the same score, about how many had no proper dry-season crop from July to November. It is matched on other regions and the other season, never on the same place. Rank splits each region into fifths. Click a dot for its card, or drag a box with Select area.', 'map.src': 'Sentinel-2, data to {cut}',
+    'map.title': 'Shortfall map of Java', 'map.note': 'Rank splits each region into fifths. Chance means out of 100 cells given the same score, about how many had no proper dry-season crop from July to November. It is matched on other regions and the other season, never on the same place. Click a dot for its card, or drag a box with Select area.', 'map.src': 'Sentinel-2, data to {cut}',
+    'season.past': 'The {y} season is over. These are past results, scored as if on {c} {y}. Next forecast June 2027.',
+    'season.seen': 'The {y} season is over. This is what the satellite saw from July to November {y}. Next forecast June 2027.',
     'mode.chance': 'Chance', 'mode.rank': 'Rank', 'mode.outcome': 'Observed outcome', 'tool.area': 'Select area', 'tool.clear': 'Clear', 'map.all': 'All of Java',
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.dark': 'Dark', 'base.none': 'Plain',
-    'side.legend': 'Legend', 'side.sel': 'Selected', 'side.top': 'Largest expected shortfall', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
+    'side.legend': 'Legend', 'side.sel': 'Selected', 'side.top': 'Largest expected shortfall', 'top.note': 'Follows the size of the rice area. Not a list of the most affected districts.', 'side.cover': 'Coverage', 'side.hit': 'Ranking against outcome',
     'hit.all': 'Shortfall, all cells', 'hit.top': 'Shortfall, highest fifth', 'hit.rest': 'Shortfall, other cells', 'hit.rec': 'Shortfalls inside the highest fifth', 'side.sources': 'Sources',
     'side.regions': 'Ten tested regions', 'side.lead': 'Score by data cutoff', 'side.limits': 'Limits', 'side.method': 'Method',
     'leg.rank': 'Rank within its region (relative)', 'leg.chance': 'Chance of planting shortfall, July to November',
     'leg.p': ['Under 1 in 100', '1 to 3 in 100', '3 to 10 in 100', '10 to 25 in 100', 'Over 25 in 100'], 'leg.nop': 'No chance stated',
+    'leg.top': 'The highest 20% held {p} of the {y} shortfall cells. Random order would find about 20%.',
+    'leg.avg': 'Java average {x}.', 'leg.mid': '3 to 10 in 100 is about {x} on average, and most of that land had a normal crop.',
+    'leg.fit': 'Chances were fitted on two dry seasons, 2023 and 2026. In a normal year the real chance is lower.',
     'f.about': 'about', 'f.in100': 'in 100', 'f.under1': 'under 1 in 100', 'leg.q': ['Lowest 20%', '20 to 40%', '40 to 60%', '60 to 80%', 'Highest 20%'],
     'leg.outcome': 'Dry-season crop', 'leg.short': 'Shortfall', 'leg.normal': 'Normal',
     'leg.home': 'First study area', 'leg.kab': 'District boundary', 'home.open': 'Indramayu field study',
@@ -85,12 +90,13 @@ const T = {
     'why.src': 'Read from the model itself (LightGBM contributions, {cut} version). Rainfall is not an input.',
     'why.areaup': 'Main reason for higher scores', 'why.cells': 'of cells', 'why.wait': 'Reading', 'why.rel': 'Rank is relative. One fifth of each region is always in the top class, in good years too.',
     'cell.h': 'Cell (80 m)', 'cell.at': 'Location', 'cell.chance': 'Chance', 'cell.rank': 'Rank in its region', 'cell.out': 'Seen', 'cell.nochance': 'not stated', 'cell.why': 'What drives the score', 'cell.whyv': 'Wetness and greenness of the latest images, see Model tab',
-    'adv.h': 'Suggested next step', 'adv.src': 'General guidance, not a model output. Sources are IRRI (alternate wetting and drying), Balitbangtan and Kementan (Inpari Tadah Hujan varieties), and Kementan KATAM Terpadu (planting calendar).',
+    'adv.h': 'Suggested next step', 'adv.past': 'Suggested step at the time', 'lvl.past': 'Level on {c} {y}', 'adv.src': 'General guidance, not a model output. Sources are IRRI (alternate wetting and drying), Balitbangtan and Kementan (Inpari Tadah Hujan varieties), and Kementan KATAM Terpadu (planting calendar).',
     'adv': [['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Normal routine.', 'Keep to the planting calendar (KATAM Terpadu) and the usual water turns.'], ['Ask about the plan.', 'Ask whether a dry-season rice crop is planned here, or palawija or a rest. If water is the reason, ask the P3A whether water turns reach this area. AWD stretches the water that does arrive.'], ['Visit early.', 'Ask whether a dry-season rice crop is planned, or palawija or a rest. If water is the reason, check whether it reaches the land. A short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or palawija may fit better, with AWD.'], ['Visit first.', 'Ask whether a dry-season rice crop is planned, or palawija or a rest. If water is the reason, check whether it reaches the land. A short-duration or drought-tolerant variety (Inpari Tadah Hujan series) or palawija may fit better, with AWD.']],
     'share.wa': 'Share to WhatsApp', 'share.print': 'Print', 'share.avg': 'Java average', 'share.src': 'Sentinel-2, data to {cut}', 'lim.to': 'to', 'lim.tiles': 'tiles',
     'lim.l1': 'Later check, margin at 1 June', 'lim.l2': 'Later check, margin at 30 June', 'lim.inel': 'Later tiles too small to score', 'lim.spread': 'Shortfall seen where 3 to 10 in 100 was stated, by tile', 'lim.mid': 'middle 80% of tiles', 'lim.max': 'Highest chance the model states',
     'sel.nodata': 'No rice cells scored',
-    'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen', 'scout.h': 'Places to check first', 'scout.none': 'No cell in this box has a chance of 3 in 100 or more.', 'scout.where': 'Location (opens Google Maps)', 'scout.note': 'Chance 3 in 100 or more, highest first, at least 300 m apart. 80 m satellite cells, not single plots.', 'scout.wa': 'Send to WhatsApp', 'scout.print': 'Print', 'scout.done': 'Checked', 'scout.msg': 'TailGuard places to check, dry season', 'scout.honest': 'Satellite estimate (data to {cut}), not a certainty. Check on the ground.',
+    'sel.cells': 'Rice area scored', 'sel.chance': 'Chance of shortfall', 'sel.java': 'Java average', 'sel.exp': 'Expected shortfall', 'sel.seen': 'Shortfall seen', 'scout.h': 'Places to check first', 'scout.none': 'No cell in this box has a chance of 3 in 100 or more.', 'scout.where': 'Location (opens Google Maps)', 'scout.note': 'Chance 3 in 100 or more, highest rank fifth first, then highest chance, at least 300 m apart. Scores come in coarse steps, so many places tie. Ties are ordered by the average rank of the rice land within 500 m. 80 m satellite cells, not single plots.', 'scout.wa': 'Send to WhatsApp', 'scout.print': 'Print', 'scout.done': 'Checked', 'scout.msg': 'TailGuard places to check, dry season', 'scout.honest': 'Satellite estimate (data to {cut}), not a certainty. Check on the ground.',
+    'area.land': 'Land inside the highest fifth', 'area.hitall': 'Shortfalls inside the highest fifth, all of Java', 'area.few': 'Too few shortfall cells to say ({n})',
     'side.area': 'Selected area', 'area.none': 'Press Select area, then drag a box on the map', 'area.big': 'Box too large. Zoom in and draw a smaller one.', 'area.hint': 'Drag a box on the map to select an area', 'area.cancel': 'Cancel (Esc)', 'map.tilefail': 'Basemap images did not load, so the plain map is shown. The data dots are not affected.', 'area.empty': 'No scored rice land in this box', 'area.wait': 'Counting', 'area.done': 'Results are in the panel under Selected area',
     'side.check': 'Chance stated against shortfall seen', 'chk.band': 'Stated chance', 'chk.seen': 'Seen', 'chk.share': 'Share of land',
     'sel.open': 'Districts table', 'top.ha': 'Expected (ha)', 'top.share': 'In 100', 'find.kab': 'District', 'find.kec': 'Subdistrict', 'find.none': 'No match', 'find.desa': 'Village', 'find.places': 'Places and streets', 'find.busy': 'Searching streets', 'find.outside': 'No scored rice land here', 'unit.ha': 'ha', 'unit.cells': 'cells',
@@ -98,14 +104,15 @@ const T = {
     'dist.name': 'District', 'dist.cells': 'Rice area scored (ha)', 'dist.chance': 'Chance (in 100)', 'dist.exp': 'Expected shortfall (ha)', 'dist.seen': 'Seen (in 100)',
     'dist.short': 'Shortfall seen (ha)', 'dist.map': 'Map', 'dist.sub': 'subdistricts', 'dist.sub1': 'subdistrict', 'dist.sub0': 'too little rice to list by subdistrict',
     'prov.all': 'All of Java', 'prov.36': 'Banten', 'prov.31': 'Jakarta', 'prov.32': 'West Java', 'prov.33': 'Central Java', 'prov.34': 'Yogyakarta', 'prov.35': 'East Java',
-    'dist.note': 'Expected shortfall is the sum of the stated chances of the cells. It was matched to outcomes in other tiles and the other season, so one district can be off by a factor of two. One cell is 0.64 ha. Subdistricts with fewer than 50 scored cells (32 ha) are not listed.',
+    'dist.acc': '{v}, {y}. The expected shortfall was off by more than two times in {a} of {n} districts, and by more than five times in {b}. It mostly follows the size of the rice area, so it does not show which districts were hit hardest. Districts under 1,000 ha are not counted here.',
+    'dist.note': 'Expected shortfall is the sum of the stated chances of the cells. One cell is 0.64 ha. Subdistricts with fewer than 50 scored cells (32 ha) are not listed.',
     'model.title': 'Model', 'model.src': 'LightGBM, AUC by region',
     'tbl.region': 'Region', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Mean of 10', 'tbl.meanl': 'Mean', 'tbl.won': 'Ahead of rule',
     'tbl.note': 'AUC of the model, with the best single-feature rule in grey. The last column is the model at 30 June in the season shown on the map. Click a region to open it on the map.',
     'later.title': 'Rest of Java, checked afterwards', 'side.tested': 'Fixed test',
     'adds.title': 'What the model adds over simple rules', 'adds.when': 'Data up to', 'adds.set': 'Regions', 'adds.m': 'Model', 'adds.r': 'Best rule', 'adds.d': 'Lead (95% range)', 'adds.won': 'Ahead in',
     'adds.jun1': '1 June, a month before the season', 'adds.jun30': '30 June, season starting', 'adds.test': '10 tested', 'adds.later': '13 more, checked later',
-    'adds.yes': 'Adds', 'adds.yesv': 'A clear early warning on 1 June, one model for all of Java, a chance for every 80 m cell',
+    'adds.yes': 'Adds', 'adds.yesv': 'A clear early warning on 1 June, one method for all of Java, a chance for every 80 m cell',
     'adds.no': 'Does not add', 'adds.nov': 'At 30 June the lead is small and not clear in the later check. Jember scores 0.51 (no skill).',
     'head.cut': 'Data to', 'head.m': 'Model AUC', 'head.r': 'Best rule', 'head.w': 'Ahead', 'head.1': '1 June, early warning', 'head.2': '30 June, season starting', 'head.l': 'later', 'head.of': 'of',
     'later.note': 'These tiles were scored on 17 December 2026, after the test, with the same rules and no change to the model. No tile here was used for training.',
@@ -145,6 +152,7 @@ const T = {
       ['Field check, 60 spots near Tasikmalaya', 'Not done yet, planned January 2027'],
       ['User test with PPL officers or farmers', 'Not done yet'],
       ['Radar check of the label, rules set in advance', 'Failed. Tasikmalaya gap 14.7 points, 15 needed, AUC 0.62. Jember no agreement'],
+      ['Seasons the chances were fitted on', '2023 and 2026, both dry. The real chance is lower in a normal year'],
       ['Chance values against one flat average', 'Brier skill {brier}, small'],
       ['Sealed 2027 forecast', 'Rules and code hashed 17 Dec 2026 (SHA-256 775fa263), scored December 2027'],
       ['Margin over the rule, 30 June', '+0.033 (+0.001 to +0.066)'],
@@ -156,7 +164,7 @@ const T = {
     ],
     'envi.title': 'Environmental impact', 'cost.title': 'Cost and scale',
     'imp.n': 'Rice land scored', 'imp.exp': 'Expected shortfall', 'imp.seen': 'Shortfall seen',
-    'imp.visit': 'Shortfall found by checking the top fifth first', 'imp.time': 'Warning before the season', 'imp.timev': 'About 30 days, 1 June version',
+    'imp.visit': 'Shortfall found by checking the top fifth first', 'imp.visitv': 'Whole map {p}. Average of the ten test regions {t}', 'imp.time': 'Warning before the season', 'imp.timev': 'About 30 days, 1 June version',
     'imp.water': 'Water saving where planted and short of water', 'imp.waterv': 'Up to about 30% with alternate wetting and drying (IRRI)',
     'imp.t': 'Harvest-loss estimate', 'imp.tv': 'Not made. 84% of shortfall cells had no dry-season crop to lose',
     cost: [
@@ -172,7 +180,7 @@ const T = {
       ['Who would run it', 'District agriculture offices (Dinas Pertanian), extension staff (PPL), water user groups (P3A)'],
     ],
     method: [
-      ['What is predicted', 'Dry-season planting shortfall means no proper rice crop seen from July to November. Mostly land left unplanted (84%), some planted then lost (16%).'],
+      ['What is predicted', 'Dry-season planting shortfall means no proper rice crop seen from July to November. Mostly no crop seen (84%), some planted then lost (16%).'],
       ['Test rules fixed', '16 Dec 2026, before any result'],
       ['Model', 'LightGBM, 300 trees, depth 4'],
       ['Inputs', 'Sentinel-2 greenness and wetness, neighbourhood values, elevation, land cover'],
@@ -215,17 +223,22 @@ const T = {
     ],
   },
   id: {
-    'sb.where': 'Jawa, kekurangan tanam musim kemarau (tidak ditanami atau gagal)', 'sb.cells': 'Sel di peta', 'sb.kab': 'Kabupaten/kota',
+    'sb.where': 'Jawa, kekurangan tanam musim kemarau (tidak terlihat ada tanaman atau gagal)', 'sb.cells': 'Sel di peta', 'sb.kab': 'Kabupaten/kota',
     'sb.tested': 'Wilayah dalam uji', 'sb.later': 'Wilayah diperiksa kemudian', 'sb.scoredof': 'dinilai dari', 'sb.frozen': 'Aturan uji ditetapkan',
     'sb.cellsize': 'Ukuran sel', 'sb.cut': 'Batas data', 'v.cut': '30 Juni',
-    'map.title': 'Peta kekurangan Jawa', 'map.note': 'Peluang berarti dari 100 sel dengan skor yang sama, sekitar berapa yang tidak punya tanaman musim kemarau yang layak dari Juli sampai November. Dicocokkan dengan wilayah lain dan musim lain, tidak pernah dengan tempat yang sama. Peringkat membagi tiap wilayah menjadi lima. Klik titik untuk kartunya, atau seret kotak dengan Pilih area.', 'map.src': 'Sentinel-2, data sampai {cut}',
+    'map.title': 'Peta kekurangan Jawa', 'map.note': 'Peringkat membagi tiap wilayah menjadi lima. Peluang berarti dari 100 sel dengan skor yang sama, sekitar berapa yang tidak punya tanaman musim kemarau yang layak dari Juli sampai November. Dicocokkan dengan wilayah lain dan musim lain, tidak pernah dengan tempat yang sama. Klik titik untuk kartunya, atau seret kotak dengan Pilih area.', 'map.src': 'Sentinel-2, data sampai {cut}',
+    'season.past': 'Musim {y} sudah selesai. Ini hasil lampau, dihitung seolah-olah pada {c} {y}. Prakiraan berikutnya Juni 2027.',
+    'season.seen': 'Musim {y} sudah selesai. Ini yang terlihat satelit dari Juli sampai November {y}. Prakiraan berikutnya Juni 2027.',
     'mode.chance': 'Peluang', 'mode.rank': 'Peringkat', 'mode.outcome': 'Hasil teramati', 'tool.area': 'Pilih area', 'tool.clear': 'Hapus', 'map.all': 'Seluruh Jawa',
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.dark': 'Gelap', 'base.none': 'Polos',
-    'side.legend': 'Legenda', 'side.sel': 'Pilihan', 'side.top': 'Perkiraan kekurangan terbesar', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
+    'side.legend': 'Legenda', 'side.sel': 'Pilihan', 'side.top': 'Perkiraan kekurangan terbesar', 'top.note': 'Mengikuti luas sawah. Bukan daftar kabupaten yang paling terdampak.', 'side.cover': 'Cakupan', 'side.hit': 'Peringkat dibanding hasil',
     'hit.all': 'Kekurangan, semua sel', 'hit.top': 'Kekurangan, seperlima tertinggi', 'hit.rest': 'Kekurangan, sel lainnya', 'hit.rec': 'Kekurangan di dalam seperlima tertinggi', 'side.sources': 'Sumber',
     'side.regions': 'Sepuluh wilayah yang diuji', 'side.lead': 'Skor menurut batas data', 'side.limits': 'Keterbatasan', 'side.method': 'Metode',
     'leg.rank': 'Peringkat di dalam wilayahnya (relatif)', 'leg.chance': 'Peluang kekurangan tanam, Juli sampai November',
     'leg.p': ['Di bawah 1 dari 100', '1 sampai 3 dari 100', '3 sampai 10 dari 100', '10 sampai 25 dari 100', 'Di atas 25 dari 100'], 'leg.nop': 'Peluang tidak dinyatakan',
+    'leg.top': '20% tertinggi memuat {p} dari sel kekurangan {y}. Urutan acak menemukan sekitar 20%.',
+    'leg.avg': 'Rata-rata Jawa {x}.', 'leg.mid': '3 sampai 10 dari 100 rata-rata sekitar {x}, dan sebagian besar lahan itu punya tanaman normal.',
+    'leg.fit': 'Peluang dicocokkan pada dua musim kering, 2023 dan 2026. Pada tahun normal peluang sebenarnya lebih rendah.',
     'f.about': 'sekitar', 'f.in100': 'dari 100', 'f.under1': 'di bawah 1 dari 100', 'leg.q': ['20% terendah', '20 sampai 40%', '40 sampai 60%', '60 sampai 80%', '20% tertinggi'],
     'leg.outcome': 'Tanaman musim kemarau', 'leg.short': 'Kekurangan', 'leg.normal': 'Normal',
     'leg.home': 'Wilayah studi pertama', 'leg.kab': 'Batas kabupaten/kota', 'home.open': 'Studi petak Indramayu',
@@ -239,12 +252,13 @@ const T = {
     'why.src': 'Dibaca dari model itu sendiri (kontribusi LightGBM, versi {cut}). Curah hujan bukan masukan.',
     'why.areaup': 'Alasan utama skor lebih tinggi', 'why.cells': 'sel', 'why.wait': 'Membaca', 'why.rel': 'Peringkat bersifat relatif. Seperlima tiap wilayah selalu masuk kelas teratas, juga pada tahun yang baik.',
     'cell.h': 'Sel (80 m)', 'cell.at': 'Lokasi', 'cell.chance': 'Peluang', 'cell.rank': 'Peringkat di wilayahnya', 'cell.out': 'Teramati', 'cell.nochance': 'tidak dinyatakan', 'cell.why': 'Yang menentukan skor', 'cell.whyv': 'Kebasahan dan kehijauan citra terakhir, lihat tab Model',
-    'adv.h': 'Langkah yang disarankan', 'adv.src': 'Panduan umum, bukan keluaran model. Sumbernya IRRI (pengairan basah kering berselang), Balitbangtan dan Kementan (varietas Inpari Tadah Hujan), serta Kementan KATAM Terpadu (kalender tanam).',
+    'adv.h': 'Langkah yang disarankan', 'adv.past': 'Langkah yang disarankan saat itu', 'lvl.past': 'Tingkat per {c} {y}', 'adv.src': 'Panduan umum, bukan keluaran model. Sumbernya IRRI (pengairan basah kering berselang), Balitbangtan dan Kementan (varietas Inpari Tadah Hujan), serta Kementan KATAM Terpadu (kalender tanam).',
     'adv': [['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Rutin seperti biasa.', 'Ikuti kalender tanam (KATAM Terpadu) dan giliran air biasa.'], ['Tanyakan rencananya.', 'Tanyakan apakah padi musim kemarau direncanakan di sini, atau palawija atau bera. Jika air penyebabnya, tanyakan ke P3A apakah giliran air sampai ke area ini. AWD membuat air yang datang lebih awet.'], ['Kunjungi lebih awal.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya, cek apakah air sampai ke lahan. Varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dengan AWD.'], ['Kunjungi pertama.', 'Tanyakan apakah padi musim kemarau direncanakan, atau palawija atau bera. Jika air penyebabnya, cek apakah air sampai ke lahan. Varietas umur pendek atau tahan kering (seri Inpari Tadah Hujan) atau palawija mungkin lebih cocok, dengan AWD.']],
     'share.wa': 'Bagikan ke WhatsApp', 'share.print': 'Cetak', 'share.avg': 'Rata-rata Jawa', 'share.src': 'Sentinel-2, data sampai {cut}', 'lim.to': 'sampai', 'lim.tiles': 'wilayah',
     'lim.l1': 'Pemeriksaan kemudian, selisih pada 1 Juni', 'lim.l2': 'Pemeriksaan kemudian, selisih pada 30 Juni', 'lim.inel': 'Wilayah kemudian yang terlalu kecil untuk dinilai', 'lim.spread': 'Kekurangan teramati saat dinyatakan 3 sampai 10 dari 100, per wilayah', 'lim.mid': '80% wilayah di tengah', 'lim.max': 'Peluang tertinggi yang dinyatakan model',
     'sel.nodata': 'Tidak ada sel sawah dinilai',
-    'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati', 'scout.h': 'Tempat yang dicek dulu', 'scout.none': 'Tidak ada sel di kotak ini dengan peluang 3 dari 100 atau lebih.', 'scout.where': 'Lokasi (buka Google Maps)', 'scout.note': 'Peluang 3 dari 100 atau lebih, tertinggi dulu, berjarak minimal 300 m. Sel satelit 80 m, bukan satu petak.', 'scout.wa': 'Kirim ke WhatsApp', 'scout.print': 'Cetak', 'scout.done': 'Sudah dicek', 'scout.msg': 'Tempat yang dicek dulu menurut TailGuard, kemarau', 'scout.honest': 'Perkiraan satelit (data sampai {cut}), bukan kepastian. Cek langsung di lapangan.',
+    'sel.cells': 'Luas sawah dinilai', 'sel.chance': 'Peluang kekurangan', 'sel.java': 'Rata-rata Jawa', 'sel.exp': 'Perkiraan kekurangan', 'sel.seen': 'Kekurangan teramati', 'scout.h': 'Tempat yang dicek dulu', 'scout.none': 'Tidak ada sel di kotak ini dengan peluang 3 dari 100 atau lebih.', 'scout.where': 'Lokasi (buka Google Maps)', 'scout.note': 'Peluang 3 dari 100 atau lebih, seperlima peringkat tertinggi dulu, lalu peluang tertinggi, berjarak minimal 300 m. Skor dibagi dalam langkah kasar, jadi banyak tempat bernilai sama. Yang sama diurutkan menurut rata-rata peringkat sawah dalam jarak 500 m. Sel satelit 80 m, bukan satu petak.', 'scout.wa': 'Kirim ke WhatsApp', 'scout.print': 'Cetak', 'scout.done': 'Sudah dicek', 'scout.msg': 'Tempat yang dicek dulu menurut TailGuard, kemarau', 'scout.honest': 'Perkiraan satelit (data sampai {cut}), bukan kepastian. Cek langsung di lapangan.',
+    'area.land': 'Lahan di dalam seperlima tertinggi', 'area.hitall': 'Kekurangan di dalam seperlima tertinggi, seluruh Jawa', 'area.few': 'Sel kekurangan terlalu sedikit untuk dinilai ({n})',
     'side.area': 'Area terpilih', 'area.none': 'Tekan Pilih area, lalu seret kotak di peta', 'area.big': 'Kotak terlalu besar. Perbesar peta dan buat kotak yang lebih kecil.', 'area.hint': 'Seret kotak di peta untuk memilih wilayah', 'area.cancel': 'Batal (Esc)', 'map.tilefail': 'Gambar peta dasar tidak termuat, jadi peta polos ditampilkan. Titik data tidak terpengaruh.', 'area.empty': 'Tidak ada sawah yang dinilai di kotak ini', 'area.wait': 'Menghitung', 'area.done': 'Hasil ada di panel, bagian Area terpilih',
     'side.check': 'Peluang dinyatakan dibanding kekurangan teramati', 'chk.band': 'Peluang dinyatakan', 'chk.seen': 'Teramati', 'chk.share': 'Porsi lahan',
     'sel.open': 'Tabel kabupaten', 'top.ha': 'Perkiraan (ha)', 'top.share': 'Dari 100', 'find.kab': 'Kabupaten/kota', 'find.kec': 'Kecamatan', 'find.none': 'Tidak ditemukan', 'find.desa': 'Desa', 'find.places': 'Tempat dan jalan', 'find.busy': 'Mencari jalan', 'find.outside': 'Tidak ada sawah yang dinilai di sini', 'unit.ha': 'ha', 'unit.cells': 'sel',
@@ -252,14 +266,15 @@ const T = {
     'dist.name': 'Kabupaten/kota', 'dist.cells': 'Luas sawah dinilai (ha)', 'dist.chance': 'Peluang (dari 100)', 'dist.exp': 'Perkiraan kekurangan (ha)', 'dist.seen': 'Teramati (dari 100)',
     'dist.short': 'Kekurangan teramati (ha)', 'dist.map': 'Peta', 'dist.sub': 'kecamatan', 'dist.sub1': 'kecamatan', 'dist.sub0': 'sawah terlalu sedikit untuk dirinci per kecamatan',
     'prov.all': 'Seluruh Jawa', 'prov.36': 'Banten', 'prov.31': 'Jakarta', 'prov.32': 'Jawa Barat', 'prov.33': 'Jawa Tengah', 'prov.34': 'Yogyakarta', 'prov.35': 'Jawa Timur',
-    'dist.note': 'Perkiraan kekurangan adalah jumlah peluang yang dinyatakan untuk tiap sel. Peluang dicocokkan dengan hasil di wilayah lain dan musim lain, sehingga satu kabupaten bisa meleset sampai dua kali lipat. Satu sel seluas 0,64 ha. Kecamatan dengan kurang dari 50 sel dinilai (32 ha) tidak dicantumkan.',
+    'dist.acc': '{v}, {y}. Perkiraan kekurangan meleset lebih dari dua kali di {a} dari {n} kabupaten/kota, dan lebih dari lima kali di {b}. Angkanya terutama mengikuti luas sawah, jadi tidak menunjukkan kabupaten yang paling terdampak. Kabupaten di bawah 1.000 ha tidak dihitung di sini.',
+    'dist.note': 'Perkiraan kekurangan adalah jumlah peluang yang dinyatakan untuk tiap sel. Satu sel seluas 0,64 ha. Kecamatan dengan kurang dari 50 sel dinilai (32 ha) tidak dicantumkan.',
     'model.title': 'Model', 'model.src': 'LightGBM, AUC per wilayah',
     'tbl.region': 'Wilayah', 'tbl.c1': '1 Jun', 'tbl.c2': '30 Jun', 'tbl.mean': 'Rata-rata 10', 'tbl.meanl': 'Rata-rata', 'tbl.won': 'Unggul atas aturan',
     'tbl.note': 'AUC model, dengan aturan satu fitur terbaik berwarna abu-abu. Kolom terakhir adalah model pada 30 Juni untuk musim yang ditampilkan di peta. Klik wilayah untuk membukanya di peta.',
     'later.title': 'Bagian Jawa lainnya, diperiksa kemudian', 'side.tested': 'Uji tetap',
     'adds.title': 'Nilai tambah model dibanding aturan sederhana', 'adds.when': 'Data sampai', 'adds.set': 'Wilayah', 'adds.m': 'Model', 'adds.r': 'Aturan terbaik', 'adds.d': 'Selisih (rentang 95%)', 'adds.won': 'Unggul di',
     'adds.jun1': '1 Juni, sebulan sebelum musim', 'adds.jun30': '30 Juni, musim dimulai', 'adds.test': '10 diuji', 'adds.later': '13 lagi, diperiksa kemudian',
-    'adds.yes': 'Menambah', 'adds.yesv': 'Peringatan dini yang jelas pada 1 Juni, satu model untuk seluruh Jawa, peluang untuk setiap sel 80 m',
+    'adds.yes': 'Menambah', 'adds.yesv': 'Peringatan dini yang jelas pada 1 Juni, satu metode untuk seluruh Jawa, peluang untuk setiap sel 80 m',
     'adds.no': 'Tidak menambah', 'adds.nov': 'Pada 30 Juni selisihnya kecil dan tidak jelas di pemeriksaan kemudian. Jember bernilai 0,51 (tanpa kemampuan).',
     'head.cut': 'Data sampai', 'head.m': 'AUC model', 'head.r': 'Aturan terbaik', 'head.w': 'Unggul', 'head.1': '1 Juni, peringatan dini', 'head.2': '30 Juni, musim dimulai', 'head.l': 'lanjutan', 'head.of': 'dari',
     'later.note': 'Wilayah-wilayah ini dinilai pada 17 Desember 2026, sesudah uji, dengan aturan yang sama dan tanpa mengubah model. Tidak ada wilayah di sini yang dipakai untuk melatih.',
@@ -299,6 +314,7 @@ const T = {
       ['Cek lapangan, 60 titik dekat Tasikmalaya', 'Belum, direncanakan Januari 2027'],
       ['Uji pengguna dengan PPL atau petani', 'Belum'],
       ['Cek radar atas label, aturan ditetapkan lebih dulu', 'Gagal. Selisih Tasikmalaya 14,7 poin, perlu 15, AUC 0,62. Jember tidak cocok'],
+      ['Musim untuk mencocokkan peluang', '2023 dan 2026, keduanya kering. Peluang sebenarnya lebih rendah pada tahun normal'],
       ['Nilai peluang dibanding satu rata-rata datar', 'Brier skill {brier}, kecil'],
       ['Prakiraan 2027 yang disegel', 'Aturan dan kode di-hash 17 Des 2026 (SHA-256 775fa263), dinilai Desember 2027'],
       ['Selisih atas aturan, 30 Juni', '+0,033 (+0,001 sampai +0,066)'],
@@ -310,7 +326,7 @@ const T = {
     ],
     'envi.title': 'Dampak lingkungan', 'cost.title': 'Biaya dan skala',
     'imp.n': 'Sawah dinilai', 'imp.exp': 'Perkiraan kekurangan', 'imp.seen': 'Kekurangan teramati',
-    'imp.visit': 'Kekurangan yang ditemukan dengan mengecek seperlima teratas dulu', 'imp.time': 'Peringatan sebelum musim', 'imp.timev': 'Sekitar 30 hari, versi 1 Juni',
+    'imp.visit': 'Kekurangan yang ditemukan dengan mengecek seperlima teratas dulu', 'imp.visitv': 'Seluruh peta {p}. Rata-rata sepuluh wilayah uji {t}', 'imp.time': 'Peringatan sebelum musim', 'imp.timev': 'Sekitar 30 hari, versi 1 Juni',
     'imp.water': 'Hemat air bila sudah ditanam dan kurang air', 'imp.waterv': 'Sampai sekitar 30% dengan pengairan basah kering berselang (IRRI)',
     'imp.t': 'Perkiraan kehilangan panen', 'imp.tv': 'Tidak dibuat. 84% sel kekurangan tidak punya tanaman kemarau yang bisa hilang',
     cost: [
@@ -326,7 +342,7 @@ const T = {
       ['Siapa yang menjalankan', 'Dinas Pertanian kabupaten, penyuluh (PPL), kelompok pemakai air (P3A)'],
     ],
     method: [
-      ['Yang diprediksi', 'Kekurangan tanam musim kemarau berarti tidak ada tanaman padi yang layak dari Juli sampai November. Sebagian besar lahan tidak ditanami (84%), sebagian ditanami lalu gagal (16%).'],
+      ['Yang diprediksi', 'Kekurangan tanam musim kemarau berarti tidak ada tanaman padi yang layak dari Juli sampai November. Sebagian besar tidak terlihat ada tanaman (84%), sebagian ditanami lalu gagal (16%).'],
       ['Aturan uji ditetapkan', '16 Des 2026, sebelum ada hasil'],
       ['Model', 'LightGBM, 300 pohon, kedalaman 4'],
       ['Masukan', 'Kehijauan dan kebasahan Sentinel-2, nilai sekitar, ketinggian, tutupan lahan'],
@@ -373,7 +389,7 @@ const CUT_LABEL = { '0601': '1 Jun', '0615': '15 Jun', '0630': '30 Jun', '0715':
 const CUT_LABEL_ID = Object.assign({}, CUT_LABEL, { '0815': '15 Agu', '0831': '31 Agu' });
 
 const S = {
-  year: 2026, mode: 'chance', base: 'sat', fitted: false,
+  year: 2026, mode: 'rank', base: 'sat', fitted: false,
   raw: {}, why: {}, whyMeta: null, area: null, tool: false,   // cell files kept for area counts; the selected box; box tool on
   data: null, index: null, dist: null, map: null,
   sel: null,           // selected kecamatan {k: code, n: name}
@@ -437,6 +453,10 @@ const cutWord = (c) => t('cut.' + (c || cutShown()));
 const cutLong = (c) => t('cut.v.' + (c || cutShown()));
 /* A string with the version's date put in for {cut}. */
 const tc = (k, c) => { const v = t(k); return typeof v === 'string' ? v.replace('{cut}', cutWord(c)) : v; };
+/* The dry season runs to 30 November. After that the map shows past results,
+   and says so over the map, in shared text and on printed pages. */
+const seasonOver = (y) => Date.now() >= Date.UTC(y || S.year, 11, 1);
+const seasonLine = (cut, seen) => (seasonOver() ? t(seen ? 'season.seen' : 'season.past').replace(/\{y\}/g, S.year).replace('{c}', cutWord(cut)) : '');
 /* The cell file of one tile and season for the version shown. */
 function fileKey(tile, year, cut) {
   const want = cut || cutShown(), files = S.index.files, base = tile + '_' + year;
@@ -516,7 +536,13 @@ function drawCutUI() {
   });
   const df = $('dist-fb');
   if (df) { df.hidden = !distFb(); df.textContent = t('cut.fbdist'); }
+  drawSeason();
   cutNote();
+}
+function drawSeason() {
+  const el = $('season'); if (!el) return;
+  el.textContent = seasonLine(null, S.mode === 'outcome');
+  el.hidden = !el.textContent;
 }
 /* One short line over the map: the version shown, and where the 30 June
    version stands in for a missing 1 June file. */
@@ -558,9 +584,30 @@ function drawLegend() {
     rows.push('<div class="row">' + dot(RISK[1], 0.8) + t('leg.normal') + '</div>');
   }
   rows.push('<div class="row"><span class="line solid"></span>' + t('leg.kab') + '</div>');
+  legendLines().forEach((x) => rows.push('<p class="jv-cutwhy">' + esc(x) + '</p>'));
   $('legend').innerHTML = rows.join('');
   const detail = S.map && S.map.getZoom() >= DETAIL_ZOOM;
   $('legend-note').textContent = t(detail ? 'leg.note.detail' : S.phone ? 'leg.note.light' : 'leg.note.wide');
+}
+
+/* What the classes were worth, under the legend. Read from the district table
+   and the chance table of the version shown. */
+function legendLines() {
+  if (S.mode === 'outcome' || !S.dist || !S.index) return [];
+  const out = [], mean = (chanceOf() || {}).mean, h = topHeld(S.year);
+  if (S.mode === 'rank') { if (h && !distFb()) out.push(t('leg.top').replace('{p}', h).replace('{y}', S.year)); }
+  else {
+    out.push(t('leg.avg').replace('{x}', in100(javaRate())));
+    if (mean) out.push(t('leg.mid').replace('{x}', Math.round(100 * mean[2])));
+  }
+  return out.concat(t('leg.fit'));
+}
+/* Share of a season's shortfall cells that sit in the highest fifth, all of Java. */
+function topHeld(y) {
+  const Y = D().years[String(y)]; let sh = 0, both = 0;
+  if (!Y) return '';
+  Object.keys(Y.kab).forEach((k) => { sh += Y.kab[k][2]; both += Y.kab[k][3]; });
+  return sh ? pct(both, sh) : '';
 }
 
 const pair = (c) => (c ? num(c.m) + ' <span class="rule">' + num(c.r) + '</span>' : '\u2013');
@@ -631,11 +678,12 @@ function drawImportance() {
 
 function drawImpact() {
   if (!$('impact') || !S.dist) return;
-  const K = D().years[String(S.year)].kab; let n = 0, e = 0, sh = 0, both = 0;
-  Object.keys(K).forEach((k) => { n += K[k][0]; e += K[k][4]; sh += K[k][2]; both += K[k][3]; });
-  const f = (x) => big(x);
+  const K = D().years[String(S.year)].kab; let n = 0, e = 0, sh = 0;
+  Object.keys(K).forEach((k) => { n += K[k][0]; e += K[k][4]; sh += K[k][2]; });
+  const f = (x) => big(x), test = S.data.lead.find((p) => p.cut === (distFb() ? '0630' : cutShown()));
+  const held = Object.keys(D().years).sort().reverse().map((y) => y + ' ' + topHeld(y)).join(', ');
   const rows = [['imp.n', f(n * HA()) + ' ha'], ['imp.exp', f(e * HA()) + ' ha'], ['imp.seen', f(sh * HA()) + ' ha'],
-    ['imp.visit', (sh ? Math.round(100 * both / sh) : '\u2013') + '%'], ['imp.time', t('imp.timev')], ['imp.water', t('imp.waterv')], ['imp.t', t('imp.tv')]];
+    ['imp.visit', t('imp.visitv').replace('{p}', held).replace('{t}', pctOf(test.rec_m))], ['imp.time', t('imp.timev')], ['imp.water', t('imp.waterv')], ['imp.t', t('imp.tv')]];
   const vt = ', ' + lower1(t('cut.s.' + (distFb() ? '0630' : cutShown())));
   $('impact').innerHTML = rows.map((r) => '<tr><td>' + t(r[0]) + (r[0] === 'imp.exp' || r[0] === 'imp.visit' ? vt : '') + '</td><td>' + r[1] + '</td></tr>').join('');
   /* Paper Section 7. The figure lives in one place, TGLevel.COST (js/level.js).
@@ -676,7 +724,7 @@ function drawSel() {
     h += '<h4>' + t('cell.h') + '</h4><dl class="kv">'
       + '<dt>' + t('cell.at') + '</dt><dd>' + c.lat.toFixed(4) + ', ' + c.lon.toFixed(4) + '</dd>'
       + cellVer(c)
-      + '<dt>' + TGLevel.t('levelHead', lang()) + '</dt><dd class="lvl ' + d.key + '">' + d.level + '</dd>'
+      + '<dt>' + levelHead(c.cut) + '</dt><dd class="lvl ' + d.key + '">' + d.level + '</dd>'
       + '<dt>' + t('cell.chance') + ' ' + S.year + '</dt><dd>' + d.chance + '</dd>'
       + '<dt>' + t('cell.rank') + '</dt><dd>' + d.rank + '</dd>'
       + '<dt>' + t('cell.out') + ' ' + S.year + '</dt><dd>' + (c.s ? t('leg.short').split(' (')[0] : t('leg.normal')) + '</dd>'
@@ -707,7 +755,7 @@ function drawSel() {
   const band = advBand(c, v);
   if (band !== null) {
     const a = t('adv')[band];
-    h += '<div class="advice b' + band + '"><h4>' + t('adv.h') + '</h4><p>' + a[0] + ' ' + a[1] + '</p><p class="src">' + t('adv.src') + '</p></div>';
+    h += '<div class="advice b' + band + '"><h4>' + t(seasonOver() ? 'adv.past' : 'adv.h') + '</h4><p>' + a[0] + ' ' + a[1] + '</p><p class="src">' + t('adv.src') + '</p></div>';
   }
   h += '<div class="btnrow">' + (c && window.TGReport ? '<button class="btn" id="jv-sel-report">' + t('box.report') + '</button>' : '')
     + (v ? '<button class="btn" id="jv-sel-open">' + t('sel.open') + '</button>' : '')
@@ -721,6 +769,8 @@ function drawSel() {
   $('share-wa').addEventListener('click', () => window.open('https://wa.me/?text=' + encodeURIComponent(shareText(v, c)), '_blank', 'noopener'));
   $('share-print').addEventListener('click', () => printCard(el));
 }
+/* A finished season's level is named with its date, so it does not read as advice for today. */
+const levelHead = (cut) => (seasonOver() ? t('lvl.past').replace('{c}', cutWord(cut)).replace('{y}', S.year) : lt('levelHead', cut));
 /* Which advice to show. A cell follows its level from TGLevel, so a cell called
    "Worth watching" (low chance but in the highest fifth of its region) gets the
    "ask about the plan" advice, the same as My field, not "normal routine". */
@@ -748,6 +798,7 @@ function cellReportCtx(c) {
 function shareText(v, c) {
   const kab = S.dist.kab[kabOf(S.sel.k)];
   const L = ['TailGuard, ' + S.sel.n + (S.sel.k.length > 5 && kab ? ', ' + kab[0] : ''), (c && c.cut ? cutLong(c.cut) : cutLong())];
+  if (seasonOver()) L.push(seasonLine(c && c.cut));
   if (v) L.push(t('sel.chance') + ' ' + S.year + ', ' + t('f.about') + ' ' + in100(v[4] / v[0]) + ' (' + t('share.avg') + ' ' + in100(javaRate()) + ')',
     t('sel.exp') + ' ' + big(v[4] * HA()) + ' ' + t('unit.ha'));
   const d = c && cellLevel(c);
@@ -761,7 +812,7 @@ function printCard(el) {
   const w = window.open('', '_blank'); if (!w) return;
   w.document.write('<!doctype html><meta charset="utf-8"><title>TailGuard</title><style>body{font:14px/1.5 system-ui,sans-serif;max-width:640px;margin:24px auto;color:#111}'
     + 'dl{display:grid;grid-template-columns:45% 55%;gap:4px 12px}dt{color:#555}dd{margin:0}button{display:none}h4{margin:16px 0 6px}.src{color:#666;font-size:12px}</style>'
-    + '<h2>TailGuard</h2>' + el.innerHTML + '<p class="src">' + tc('share.src') + ' ' + S.year + '. ' + shareUrl() + '</p>');
+    + '<h2>TailGuard</h2><p>' + seasonLine(S.sel && S.sel.cell && S.sel.cell.cut) + '</p>' + el.innerHTML + '<p class="src">' + tc('share.src') + ' ' + S.year + '. ' + shareUrl() + '</p>');
   w.document.close(); w.focus(); w.print();
 }
 
@@ -1122,6 +1173,7 @@ function drawDistricts(scrollTo) {
   rows.push('<tr class="mean"><td>' + t('prov.' + S.prov) + '</td><td class="num">' + big(tot[0] * HA()) + '</td><td class="num">'
     + (tot[0] ? n100(tot[4] / tot[0]) : '\u2013') + '</td><td class="num">' + big(tot[4] * HA()) + '</td><td class="num">' + big(tot[2] * HA())
     + '</td><td class="num">' + (tot[0] ? n100(tot[2] / tot[0]) : '\u2013') + '</td><td></td></tr>');
+  $('dist-acc').textContent = distAccText();
   const table = $('dist-table');
   table.querySelector('tbody').innerHTML = rows.join('');
   table.querySelectorAll('th[data-sort]').forEach((th) => th.setAttribute('aria-sort', th.dataset.sort === S.sort ? 'descending' : 'none'));
@@ -1138,6 +1190,16 @@ function drawDistricts(scrollTo) {
     const tr = table.querySelector('tr.kab[data-k="' + scrollTo + '"]');
     if (tr) tr.scrollIntoView({ block: 'start' });
   }
+}
+
+/* How far the expected shortfall of a district was from the shortfall seen,
+   counted over all districts of Java with at least 1,000 ha scored. */
+function distAccText() {
+  const K = D().years[String(S.year)].kab;
+  const v = Object.keys(K).map((k) => K[k]).filter((x) => x[0] * HA() >= 1000);
+  const off = (x, f) => x[4] > f * x[2] || x[2] > f * x[4];
+  return t('dist.acc').replace('{v}', t('cut.s.' + (distFb() ? '0630' : cutShown()))).replace('{y}', S.year).replace('{n}', v.length)
+    .replace('{a}', v.filter((x) => off(x, 2)).length).replace('{b}', v.filter((x) => off(x, 5)).length);
 }
 
 function goDistrict(code) {
@@ -1619,25 +1681,29 @@ async function countArea() {
   if (fks.length > AREA_MAX_FILES) { a.state = 'big'; drawArea(); closeBoxPop(); mapHint(t('area.big'), false, 5000); return; }
   const tok = a.tok = (a.tok || 0) + 1;
   a.state = 'wait'; a.cut = cutShown(); drawArea();
-  const step = S.index.step, res = {}, cand = [];
+  const step = S.index.step, res = {}, cand = [], near = nearGrid();
   for (const fk of fks) {
     const key = fk.key, mean = chanceOf(fk.cut).mean;
     const c = await rawCells(key), m = c.meta, y = key.split('_')[1];
-    const r = res[y] || (res[y] = { n: 0, np: 0, exp: 0, short: 0, bands: [0, 0, 0, 0, 0], up: [0, 0, 0, 0, 0, 0, 0, 0], dn: [0, 0, 0, 0, 0, 0, 0, 0], nw: 0,
+    const r = res[y] || (res[y] = { n: 0, np: 0, exp: 0, short: 0, ntop: 0, stop: 0, bands: [0, 0, 0, 0, 0], up: [0, 0, 0, 0, 0, 0, 0, 0], dn: [0, 0, 0, 0, 0, 0, 0, 0], nw: 0,
       nd: 0, nn: 0, typ: 0, lw: 0, ln: 0, typl: 0, fb: 0, cuts: {} });
     let w = null;
     if (Number(y) === S.year) { try { w = await rawWhy(key); } catch (e) { w = null; } }
     let inBox = 0;
     const i0 = Math.ceil((a.s - m.lat0) / step), i1 = Math.floor((a.n - m.lat0) / step);
     const j0 = Math.ceil((a.w - m.lon0) / step), j1 = Math.floor((a.e - m.lon0) / step);
+    /* Cells up to 500 m outside the box count as neighbours of the places in it. */
+    const gi = Number(y) === S.year ? Math.ceil(NEAR_M / 111320 / step) : 0, gj = Math.ceil(gi / Math.cos(a.s * Math.PI / 180));
     for (let i = 0; i < m.n; i++) {
+      if (gi && c.la[i] >= i0 - gi && c.la[i] <= i1 + gi && c.lo[i] >= j0 - gj && c.lo[i] <= j1 + gj) near.add(m.lat0 + c.la[i] * step, m.lon0 + c.lo[i] * step, c.co[i] & 7);
       if (c.la[i] < i0 || c.la[i] > i1 || c.lo[i] < j0 || c.lo[i] > j1) continue;
       const code = c.co[i], band = (code >> 4) & 7;
       r.n++; r.short += (code >> 3) & 1; inBox++;
+      if ((code & 7) === 4) { r.ntop++; r.stop += (code >> 3) & 1; }
       if (band <= 4) { r.np++; r.exp += mean[band]; r.bands[band]++; }
-      /* Candidate scouting points: this season's cells, highest chance band
-         first, then highest rank fifth. */
-      if (Number(y) === S.year && band >= 2 && band <= 4) cand.push([band * 8 + (code & 7), m.lat0 + c.la[i] * step, m.lon0 + c.lo[i] * step, band, code & 7, key]);
+      /* Candidate scouting points: this season's cells, highest rank fifth
+         first, then highest chance band. */
+      if (Number(y) === S.year && band >= 2 && band <= 4) cand.push([(code & 7) * 8 + band, m.lat0 + c.la[i] * step, m.lon0 + c.lo[i] * step, band, code & 7, key]);
       /* Reasons, counted over the cells that have them (the .why file). */
       if (w && w.g[i] !== 63) {
         r.nw++; r.up[w.g[i] & 7]++; r.dn[(w.g[i] >> 3) & 7]++;
@@ -1648,7 +1714,7 @@ async function countArea() {
     if (inBox) { r.cuts[fk.cut] = (r.cuts[fk.cut] || 0) + inBox; if (fk.fb) r.fb += inBox; }
   }
   if (S.area !== a || a.tok !== tok) return;
-  a.res = res; a.pts = scoutPoints(cand); a.state = 'done'; drawArea(); drawBoxPop(); revealArea();
+  a.res = res; a.pts = scoutPoints(cand, near); a.state = 'done'; drawArea(); drawBoxPop(); revealArea();
 }
 
 /* The results sit in the side panel, which is easy to miss after drawing a
@@ -1661,12 +1727,44 @@ function revealArea() {
   el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   if (!(S.area && S.area.popOpen)) mapHint(t('area.done'), false, 4000);
 }
+/* Rank fifths of the cells around a place, kept in 500 m squares so only the
+   nine squares around it are read. mean() is their average within 500 m. */
+const NEAR_M = 500;
+function nearGrid() {
+  const g = new Map(), H = NEAR_M / 111320;
+  return {
+    add(lat, lon, q) { const k = Math.floor(lat / H) * 1e5 + Math.floor(lon / H), v = g.get(k); if (v) v.push(lat, lon, q); else g.set(k, [lat, lon, q]); },
+    mean(lat, lon) {
+      const cos = Math.cos(lat * Math.PI / 180), i = Math.floor(lat / H), j = Math.floor(lon / H); let n = 0, s = 0;
+      for (let di = -1; di <= 1; di++) for (let dj = -2; dj <= 2; dj++) {
+        const v = g.get((i + di) * 1e5 + j + dj); if (!v) continue;
+        for (let k = 0; k < v.length; k += 3) {
+          const dy = (v[k] - lat) * 111320, dx = (v[k + 1] - lon) * 111320 * cos;
+          if (dx * dx + dy * dy <= NEAR_M * NEAR_M) { n++; s += v[k + 2]; }
+        }
+      }
+      return n ? s / n : 0;
+    },
+  };
+}
 /* Up to 10 places to visit: the highest-scored cells in the box, at least
-   300 m apart so the list is not ten neighbours of one hot spot. */
+   300 m apart so the list is not ten neighbours of one hot spot. The scores
+   come in coarse steps, so cells of the same rank fifth and chance band are
+   ordered by the average rank of the rice land within 500 m. */
 const SCOUT_N = 10, SCOUT_GAP_M = 300;
-function scoutPoints(cand) {
-  cand.sort((x, y) => y[0] - x[0]);
-  const out = [];
+function scoutPoints(cand, near) {
+  const steps = new Map(), out = [];
+  cand.forEach((c) => { const v = steps.get(c[0]); if (v) v.push(c); else steps.set(c[0], [c]); });
+  for (const k of [...steps.keys()].sort((x, y) => y - x)) {
+    if (out.length >= SCOUT_N) break;
+    const tied = steps.get(k);
+    tied.forEach((c) => { c.near = near.mean(c[1], c[2]); });
+    tied.sort((x, y) => y.near - x.near);
+    pickApart(tied, out);
+  }
+  return out;
+}
+function pickApart(cand, out) {
   for (const c of cand) {
     if (out.length >= SCOUT_N) break;
     const far = out.every((o) => {
@@ -1675,7 +1773,6 @@ function scoutPoints(cand) {
     });
     if (far) out.push({ lat: c[1], lon: c[2], band: c[3], q: c[4], region: c[5].split('_')[0], cut: cutOfKey(c[5]) });
   }
-  return out;
 }
 
 function scoutHtml(pts) {
@@ -1706,7 +1803,7 @@ function exportArea(kind) {
   const model = (c) => 'Java-wide LightGBM, data to ' + (c === '0601' ? '1 June' : '30 June');
   if (kind === 'csv') {
     const lines = ['rank,lat,lon,chance_band,rank_fifth,region,season,model'].concat(pts.map((p, i) =>
-      [i + 1, p.lat.toFixed(5), p.lon.toFixed(5), '"' + label(p) + '"', p.q + 1, p.region, y, model(p.cut)].join(',')));
+      [i + 1, p.lat.toFixed(5), p.lon.toFixed(5), '"' + label(p) + '"', p.q + 1, p.region, y, '"' + model(p.cut) + '"'].join(',')));
     download(name + '.csv', lines.join('\n'), 'text/csv');
   } else if (kind === 'geojson') {
     const fc = { type: 'FeatureCollection', properties: { season: y, model: 'TailGuard ' + model(a.cut), cutoff: a.cut, box: [a.w, a.s, a.e, a.n] },
@@ -1721,12 +1818,12 @@ function exportArea(kind) {
     download(name + '.gpx', gpx, 'application/gpx+xml');
   } else if (kind === 'wa') {
     const msg = t('scout.msg') + ' ' + y + ', ' + cutLong(a.cut) + ':\n' + pts.map((p, i) => (i + 1) + '. ' + label(p) + ' https://maps.google.com/?q=' + p.lat.toFixed(5) + ',' + p.lon.toFixed(5)).join('\n')
-      + '\n' + tc('scout.honest', a.cut);
+      + '\n' + [seasonLine(a.cut), tc('scout.honest', a.cut)].filter(Boolean).join('\n');
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
   } else if (kind === 'print') {
     const w = window.open('', '_blank'); if (!w) return;
     w.document.write('<!DOCTYPE html><meta charset="utf-8"><title>TailGuard</title><style>body{font:14px sans-serif;margin:24px}td,th{border:1px solid #999;padding:4px 8px}table{border-collapse:collapse}</style>'
-      + '<h2>' + t('scout.h') + ', ' + y + ', ' + cutLong(a.cut) + '</h2><table><tr><th>#</th><th>' + t('leg.chance') + '</th><th>lat, lon</th><th>' + t('scout.done') + '</th></tr>'
+      + '<h2>' + t('scout.h') + ', ' + y + ', ' + cutLong(a.cut) + '</h2><p>' + seasonLine(a.cut) + '</p><table><tr><th>#</th><th>' + t('leg.chance') + '</th><th>lat, lon</th><th>' + t('scout.done') + '</th></tr>'
       + pts.map((p, i) => '<tr><td>' + (i + 1) + '</td><td>' + label(p) + '</td><td>' + p.lat.toFixed(5) + ', ' + p.lon.toFixed(5) + '</td><td></td></tr>').join('')
       + '</table><p>' + tc('scout.honest', a.cut) + '</p>');
     w.document.close(); w.print();
@@ -1793,7 +1890,7 @@ function boxPopHtml(a) {
   let lvl = null;
   if (x !== null && window.TGLevel) { const ch = chanceOf(cut); lvl = TGLevel.describe({ band: bandOf(x, cut), q: null, why: null }, lang(), { mean: ch && ch.mean, cutoff: cut }); }
   h += '<dl class="kv bp-kv"><dt>' + t('box.chance') + ' ' + S.year + '</dt><dd>' + (x !== null ? t('f.about') + ' ' + in100(x) : t('leg.nop')) + '</dd>'
-    + (lvl ? '<dt>' + lt('levelHead', cut) + '</dt><dd class="lvl ' + lvl.key + '">' + esc(lvl.level) + '</dd>' : '')
+    + (lvl ? '<dt>' + levelHead(cut) + '</dt><dd class="lvl ' + lvl.key + '">' + esc(lvl.level) + '</dd>' : '')
     + '<dt>' + t('sel.cells') + '</dt><dd>' + big(r.n * HA()) + ' ' + t('unit.ha') + '</dd></dl>';
   const R = areaReasons(r, cut, 2);
   if (R) {
@@ -1946,6 +2043,7 @@ document.addEventListener('keydown', (e) => {
   else if (boxPopOpen()) { closeBoxPop(); e.preventDefault(); }
 });
 
+const MIN_SHORT = 20;
 function drawArea() {
   const el = $('area'); if (!el) return;
   const a = S.area;
@@ -1960,13 +2058,20 @@ function drawArea() {
   else {
     const seen = Object.keys(a.res).sort().map((y) => (a.res[y].n ? '<dt>' + t('sel.seen') + ' ' + y + '</dt><dd>' + in100(a.res[y].short / a.res[y].n)
       + ' (' + big(a.res[y].short * HA()) + ' ' + t('unit.ha') + ')</dd>' : '')).join('');
+    /* Of the box's shortfall cells, how many sat in the highest fifth. Under
+       MIN_SHORT cells the share says nothing, so the count is given instead. */
+    const few = r.short < MIN_SHORT, all = topHeld(S.year);
+    const hit = '<dt>' + t('area.land') + '</dt><dd>' + pct(r.ntop, r.n) + '</dd>'
+      + '<dt>' + t('hit.rec') + ' ' + S.year + '</dt><dd>' + (few ? t('area.few').replace('{n}', big(r.short))
+        : pct(r.stop, r.short) + ' (' + big(r.stop) + ' ' + t('note.of') + ' ' + big(r.short) + ' ' + t('unit.cells') + ')') + '</dd>'
+      + (all && !distFb() ? '<dt>' + t('area.hitall') + ' ' + S.year + '</dt><dd>' + all + '</dd>' : '');
     const bands = r.np ? '<div class="bandbar" title="' + t('leg.chance') + '">' + r.bands.map((n, q) => (n ? '<i style="flex:' + n + ';background:' + RISK[q] + '" title="'
       + t('leg.p')[q] + ', ' + big(n * HA()) + ' ' + t('unit.ha') + '"></i>' : '')).join('') + '</div>' : '';
     el.innerHTML = '<dl class="kv"><dt>' + t('cut.label') + '</dt><dd>' + esc(cutLong(a.cut)) + '</dd>'
       + '<dt>' + t('sel.cells') + '</dt><dd>' + big(r.n * HA()) + ' ' + t('unit.ha') + '</dd>'
       + '<dt>' + t('sel.chance') + ' ' + S.year + '</dt><dd>' + (r.np ? t('f.about') + ' ' + in100(r.exp / r.np) : t('leg.nop')) + '</dd>'
       + '<dt>' + javaAvgLabel() + '</dt><dd>' + in100(javaRate()) + '</dd>'
-      + '<dt>' + t('sel.exp') + '</dt><dd>' + (r.np ? big(r.exp * HA()) + ' ' + t('unit.ha') : t('leg.nop')) + '</dd>' + seen + '</dl>'
+      + '<dt>' + t('sel.exp') + '</dt><dd>' + (r.np ? big(r.exp * HA()) + ' ' + t('unit.ha') : t('leg.nop')) + '</dd>' + seen + hit + '</dl>'
       + (r.fb ? '<p class="fbnote">' + t('cut.fbarea') + '</p>' : '')
       + bands + areaWhy(r, a.cut) + scoutHtml(a.pts) + btns;
   }
@@ -2191,7 +2296,7 @@ async function loadDist0601() {
 function setMode(mode) {
   S.mode = mode;
   ['chance', 'rank', 'outcome'].forEach((m) => $('mode-' + m).setAttribute('aria-pressed', String(m === mode)));
-  restyleDots(); drawLegend();
+  restyleDots(); drawLegend(); drawSeason();
 }
 
 function setBase(key) {
@@ -2296,8 +2401,8 @@ const HTML = {
       <span class="src" id="jv-map-src" data-t="map.src"></span>
       ${cutBtns('cut')}
       <span class="right">
-        <button class="btn" id="jv-mode-chance" aria-pressed="true" data-t="mode.chance"></button>
-        <button class="btn" id="jv-mode-rank" aria-pressed="false" data-t="mode.rank"></button>
+        <button class="btn" id="jv-mode-rank" aria-pressed="true" data-t="mode.rank"></button>
+        <button class="btn" id="jv-mode-chance" aria-pressed="false" data-t="mode.chance"></button>
         <button class="btn" id="jv-mode-outcome" aria-pressed="false" data-t="mode.outcome"></button>
         <span class="gap"></span>${yearBtns('year')}<span class="gap"></span>
         <button class="btn" id="jv-base-sat" aria-pressed="true" data-t="base.sat"></button>
@@ -2309,6 +2414,7 @@ const HTML = {
         <span class="gap"></span>
         <button class="btn" id="jv-tool-area" aria-pressed="false" data-t="tool.area"></button>
       </span>
+      <p class="jv-season" id="jv-season" hidden></p>
     </div>
     <div class="body nopad"><div id="jv-map"></div><div class="jv-mapnotes"><div id="jv-map-note" hidden></div><div id="jv-cut-note" role="status"></div></div></div>
   </div>
@@ -2331,6 +2437,7 @@ const HTML = {
       </table>
       <p class="jv-cutwhy" id="jv-hit-note" hidden></p>
       <h3><span data-t="side.top"></span>, <span class="jv-ver jv-lc" data-of="dist"></span></h3>
+      <p class="jv-cutwhy" data-t="top.note"></p>
       <table class="t pick" id="jv-top">
         <thead><tr><th data-t="dist.name"></th><th class="num" data-t="top.ha"></th><th class="num" data-t="top.share"></th></tr></thead>
         <tbody></tbody>
@@ -2351,6 +2458,7 @@ const HTML = {
     </div>
     <div class="body jv-body">
       <p class="fbnote" id="jv-dist-fb" hidden></p>
+      <p class="jv-cutwhy" id="jv-dist-acc"></p>
       <table class="t" id="jv-dist-table">
         <thead><tr>
           <th data-t="dist.name"></th>

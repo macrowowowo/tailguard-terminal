@@ -60,6 +60,10 @@ and failure screenshots are uploaded as the `test-results` artifact.
 | `menu.*`, `routes.*`, `desa.header` | Main menu order and labels from the shared contract, `#map #districts #pilot #pilot/<sub> #field #model #evidence`, legacy `#1`..`#5 #field #sawah`, keys 1-8, Desa header with the same 8 items and EN/ID |
 | `inv.*` | One test per row of the feature inventory (STEP0.md): reachable from the main menu in at most 2 clicks from a fresh start page, and visibly rendered. Typing in a search box, pinch-zoom (done with `jumpTo`), dragging a box and a saved field from an earlier visit do not count as clicks |
 | `bug.a-same-level` | A band-3 cell (read from the served cell files) gives the same chance, rank and main reason on the map cell card and in My field, never "Low" |
+| `bug.a-field-1june` | My field on the default 1 June version gives reasons and quotes the 1 June score of its region from `java.json` |
+| `map2.first-view`, `map2.area-panel` | The map opens on Rank with the season line. The Selected area rows match a new count of the cell file, a box with few shortfall cells says so, places are in order, CSV rows fit the header |
+| `extras.links`, `extras.pilot-csv` | Every own link on the four standalone pages opens a file. The pilot CSV holds one season only |
+| `desa2.import` | A wrong file adds nothing, damaged rows are skipped and counted, a semicolon file works, GeoJSON has no point at 0, 0 |
 | `bug.b-search-on-field` | Searching a kecamatan while on My field stays on My field and places the field |
 | `bug.c-sw` | `GET /sw.js` is 200 and a service worker registers on the main site (manifest checked as a warning) |
 | `bug.d-mobile-speed` | Phone only. CDP throttling 1.6 Mbps down, 150 ms latency, cache off. Cells must draw within 4 s after DOMContentLoaded, and a progress bar (`[role=progressbar]` or `<progress>`) must show before them. Times from navigation start are printed too |

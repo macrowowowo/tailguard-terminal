@@ -5,7 +5,7 @@ TailGuard ranks rice land on Java by the chance of a dry-season planting shortfa
 Live site: https://macrowowowo.github.io/tailguard-terminal/
 
 - `index.html`, `app.js`, `java/`: desktop site (Java risk map, districts, model, evidence, and the first Indramayu study).
-- `desa/`: phone app for extension workers (replay of the 2023 Indramayu study).
+- `desa/`: phone app for extension workers (Java-wide 2026 lists for any village, 2023 replay for the 32 pilot villages).
 - `tools/`: scripts that build the site data and refresh live BMKG and ONI data (GitHub Actions, every 6 hours).
 - `before/`: the first published version, kept for comparison.
 

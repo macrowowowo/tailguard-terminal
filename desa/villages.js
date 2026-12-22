@@ -140,13 +140,19 @@
     return Math.hypot((b[1] - a[1]) * 111.32 * k, (b[0] - a[0]) * 110.57);
   }
 
-  /* Rank villages: higher stated chance first, then a larger share of cells
-     in the highest fifth of their region, then more rice cells. Villages
-     without a number for the cutoff go last. */
+  /* Rank villages: higher stated chance first, in steps of 0.5 in 100 because
+     smaller differences say nothing, then a larger share of cells in the
+     highest fifth of their region, then more rice cells. Villages with less
+     than 20 ha of rice come after the others, and those without a number for
+     the cutoff go last. cut is a cutoff, or a function that gives it.
+     start.html orders its three villages the same way. */
+  const MIN_CELLS = 20 / 0.64;
   function rankCmp(cut) {
-    const c = (v) => (v.chance && typeof v.chance[cut] === 'number' ? v.chance[cut] : -1);
-    const tp = (v) => (v.top && typeof v.top[cut] === 'number' ? v.top[cut] : -1);
-    return (a, b) => c(b) - c(a) || tp(b) - tp(a) || (b.rice || 0) - (a.rice || 0) || (a.kode < b.kode ? -1 : 1);
+    const of = typeof cut === 'function' ? cut : () => cut;
+    const c = (v) => (v.chance && typeof v.chance[of(v)] === 'number' ? Math.round(v.chance[of(v)] * 200) : -1);
+    const tp = (v) => (v.top && typeof v.top[of(v)] === 'number' ? v.top[of(v)] : -1);
+    const tier = (v) => (c(v) < 0 ? 0 : (v.rice || 0) < MIN_CELLS ? 1 : 2);
+    return (a, b) => tier(b) - tier(a) || c(b) - c(a) || tp(b) - tp(a) || (b.rice || 0) - (a.rice || 0) || (a.kode < b.kode ? -1 : 1);
   }
 
   window.Villages = {

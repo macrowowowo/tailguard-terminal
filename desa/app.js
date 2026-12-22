@@ -624,7 +624,7 @@
     $('v-desa').classList.toggle('nodata', !pilot);
     $('d-empty').hidden = pilot;
     $('d-grid').hidden = !pilot;
-    $('d-replay').hidden = !pilot;
+    $('d-replay').hidden = $('d-replaynote').hidden = !pilot;
     if (!pilot) {
       // Outside the 32 pilot villages there is no field data, no BMKG file and no radar planting dates.
       $('d-empty').innerHTML = `<p>${esc(t('d.nopilot2'))}</p>`;
@@ -714,6 +714,7 @@
     const jm = f.java_mean && f.java_mean[cut];
     const L = [t('c.msg.h', { desa: v.nama, kec: v.kec, kab: Villages.shortKab(v.kab) }), ''];
     L.push(t('c.msg.c', { cut: cutLabel(cut, true), x: x100(v.chance[cut]) }) + (jm ? ' ' + t('se.java', { x: x100(jm) }) : '') + (lv ? ' ' + t('c.msg.lvl', { l: lv.level }) : ''));
+    L.push(t('wa.a.over', { y: f.year || 2026 }));
     const P = placesOf(v, cut);
     if (P.length) {
       L.push('', t('scout.h'));
@@ -1054,7 +1055,7 @@
     if (!waLoad) {
       waLoad = new Promise((res, rej) => {
         const sc = document.createElement('script');
-        sc.src = 'wa.js?v=1218l1';
+        sc.src = 'wa.js?v=1222a';
         sc.onload = () => (window.DesaWA ? res() : rej(new Error('wa.js')));
         sc.onerror = () => { waLoad = null; rej(new Error('wa.js')); };
         document.head.appendChild(sc);
@@ -1697,21 +1698,24 @@
     download('cek_lapangan_' + new Date().toISOString().slice(0, 10) + '.csv', text, 'text/csv');
   }
   function exportGeo() {
+    /* A record without a position has no geometry, never the point 0, 0. */
+    const at = (c) => [c.gps_lon || c.lon, c.gps_lat || c.lat].map((x) => (x === '' || x == null ? NaN : Number(x)));
     const fc = { type: 'FeatureCollection', features: S.checks.map((c) => ({
       type: 'Feature',
-      geometry: { type: 'Point', coordinates: [Number(c.gps_lon || c.lon), Number(c.gps_lat || c.lat)] },
+      geometry: at(c).every(isFinite) ? { type: 'Point', coordinates: at(c) } : null,
       properties: Object.fromEntries(COLS.map((k) => [k, colVal(c, k)]))
     })) };
     download('cek_lapangan_' + new Date().toISOString().slice(0, 10) + '.geojson', JSON.stringify(fc, null, 1), 'application/geo+json');
   }
 
+  /* Excel on an Indonesian computer saves a CSV with semicolons. */
   function parseCsv(text) {
-    const rows = []; let row = [], cell = '', q = false;
+    const sep = text.split(/[\r\n]/, 1)[0].indexOf(',') >= 0 ? ',' : ';', rows = []; let row = [], cell = '', q = false;
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
       if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
       else if (ch === '"') q = true;
-      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === sep) { row.push(cell); cell = ''; }
       else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
       else cell += ch;
     }
@@ -1719,20 +1723,27 @@
     return rows.filter((r) => r.some((c) => c !== ''));
   }
   async function importCsv(file) {
-    const rows = parseCsv(await file.text());
-    const head = rows.shift() || [];
+    const rows = parseCsv((await file.text()).replace(/^\uFEFF/, ''));
+    const head = (rows.shift() || []).map((h) => String(h).trim()), has = (k) => head.indexOf(k) >= 0;
+    const say = (s) => { const m = $('c-msg'); m.hidden = false; m.textContent = s; };
+    if (!has('record_id') || !has('waktu_iso') || !(has('gadu_2023') || has('gadu_2026'))) { say(t('chk.impbad')); return; }
+    const known = new Set(S.checks.map((c) => c.record_id));
+    let n = 0, m = 0, k = 0;
     for (const r of rows) {
       /* Only the known columns are kept, as text. A photo is kept only as an
          inline JPEG or PNG picture, so an imported file cannot carry a link
          or script into the page. */
-      const rec = {}; head.forEach((h, i) => { const k = String(h).trim(); if (COLS.indexOf(k) >= 0 && r[i] != null) rec[k] = String(r[i]); });
-      const ph = head.findIndex((h) => String(h).trim() === 'photo');
+      const rec = {}; head.forEach((h, i) => { if (COLS.indexOf(h) >= 0 && r[i] != null) rec[h] = /^(gps_)?(lat|lon)$/.test(h) ? String(r[i]).replace(',', '.') : String(r[i]); });
+      /* A cut or joined row does not fit the header. It is skipped, not guessed. */
+      if (r.length !== head.length || !rec.record_id || !/^\d{4}-\d\d-\d\dT/.test(rec.waktu_iso) || isNaN(new Date(rec.waktu_iso))) { k++; continue; }
+      const ph = head.indexOf('photo');
       if (ph >= 0 && SAFE_PHOTO.test(String(r[ph] || ''))) rec.photo = String(r[ph]);
-      if (!rec.record_id) rec.record_id = 'R' + Math.random().toString(36).slice(2, 10);
+      if (known.has(rec.record_id)) m++; else { n++; known.add(rec.record_id); }
       await Checks.put(rec);
     }
     S.checks = await Checks.all();
     renderChecks();
+    say(t('chk.impok', { n, m, k }));
   }
 
   /* ================================================================ ABOUT */
@@ -1877,7 +1888,7 @@
     $('c-new').onclick = () => { openForm(null); setTimeout(() => $('c-gps') && $('c-gps').click(), 50); };
     $('c-csv').onclick = exportCsv;
     $('c-geo').onclick = exportGeo;
-    $('c-imp').onchange = (e) => { if (e.target.files[0]) importCsv(e.target.files[0]); };
+    $('c-imp').onchange = (e) => { if (e.target.files[0]) importCsv(e.target.files[0]); e.target.value = ''; };
     window.addEventListener('hashchange', route);
     const net = () => { $('net').hidden = navigator.onLine; $('net').textContent = t('net.off'); };
     window.addEventListener('online', net); window.addEventListener('offline', net); net();

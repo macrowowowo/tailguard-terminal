@@ -95,6 +95,15 @@ test('EN and ID differ, and every band 0..4 and none (7) works', { skip: SKIP },
   }
 });
 
+test('the 1 June version names 1 June and May in its reason, not June', { skip: SKIP }, () => {
+  const L = load(); if (!L.describe) return;
+  for (const [lang, may, june] of [['en', /in May/, /in June/], ['id', /bulan Mei/, /bulan Juni/]]) {
+    const up = (cutoff) => L.describe({ band: 2, q: 4, why: { up: 0, dn: 3 } }, lang, { cutoff }).reasons.up;
+    assert.match(up('0601').hint, may); assert.doesNotMatch(up('0601').hint, june);
+    assert.match(up('0630').hint, june);
+  }
+});
+
 test('text rule: no colon, semicolon or em dash; grammar "Fields around it look"', { skip: SKIP }, () => {
   const a = api(load()); if (!a) return;
   const bad = [];

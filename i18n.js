@@ -18,7 +18,7 @@ const I18N = {
     'ui.themeToggle': 'Switch between the dark and light palette',
     'ui.toLight': 'Light', 'ui.toDark': 'Dark', 'pl.loadfail': 'The Indramayu pilot files could not be loaded. Check the connection and try again.', 'pl.retry': 'Try again', 'pl.axDoyWeek': 'Day of year, week start', 'pl.axPlanted': 'Fields planted',
     'sb.auc': 'Model AUC', 'sb.fields': 'fields', 'sb.labelled': 'labelled', 'sb.mod': 'in model', 'sb.modtip': 'Fields on the mapped canal network that have a radar planting date. Only these can be scored by the model.',
-    'sb.failed': 'failed', 'sb.cutoff': 'Data cutoff', 'sb.dataage': 'Latest scene',
+    'sb.failed': 'failed', 'sb.cutoff': 'Data cutoff', 'sb.cutoffnote': 'radar planting dates use images up to 60 days later', 'sb.dataage': 'Latest scene',
     'sb.built': 'built',
 
     'tab.java': 'Shortfall map', 'tab.jdist': 'Districts', 'tab.jmodel': 'Model', 'tab.jevid': 'Evidence',
@@ -98,7 +98,7 @@ const I18N = {
     'season.label': 'season shown',
     'season.note2026': '2026 dry season, outcome window not complete when scored. Scores from the '
       + 'LightGBM version trained on 2023. Only 7 of 82 failures could be tested, so this view is a demonstration.',
-    'season.note2023': 'The El Nino drought season the model was trained and tested on.',
+    'season.note2023': 'The 2023 dry season (El Niño) the model was trained and tested on.',
     'base.sat': 'Satellite', 'base.street': 'Street', 'base.topo': 'Terrain',
     'base.dark': 'Dark', 'base.none': 'Plain',
 
@@ -115,7 +115,7 @@ const I18N = {
     'leg.risk': 'Predicted risk', 'leg.quintile': 'quintile',
     'leg.lowest': 'lowest 20%', 'leg.fifths': 'fifths of the fields',
     'sb.studyarea': 'Indramayu, {y} dry season',
-    'sb.model': 'model', 'sb.modelv': '2023 pilot, logistic', 'sb.modeltip': 'This study uses the 2023 pilot model (logistic regression, 6 inputs, this 11 km area). The Java map uses the Java-wide LightGBM model from the paper.',
+    'sb.model': 'model', 'sb.modelv': '2023 pilot, logistic', 'sb.modelv2026': 'LightGBM trained on 2023, demonstration', 'sb.modeltip': 'This study uses the 2023 pilot model (logistic regression, 6 inputs, this 11 km area). The Java map uses the Java-wide LightGBM model from the paper.',
     'area.hint': 'Drag a box on the map to select an area', 'area.cancel': 'Cancel (Esc)',
     'map.tilefail': 'Basemap images did not load, so the plain map is shown. The field dots are not affected.',
     'src.areamean': 'Mean of the selected fields', 'src.oof': 'Out-of-fold predictions',
@@ -202,7 +202,7 @@ const I18N = {
     'ui.themeToggle': 'Ganti antara tampilan gelap dan terang',
     'ui.toLight': 'Terang', 'ui.toDark': 'Gelap', 'pl.loadfail': 'Berkas uji coba Indramayu tidak termuat. Periksa sambungan lalu coba lagi.', 'pl.retry': 'Coba lagi', 'pl.axDoyWeek': 'Hari ke dalam tahun, awal minggu', 'pl.axPlanted': 'Petak ditanam',
     'sb.auc': 'AUC model', 'sb.fields': 'petak', 'sb.labelled': 'berlabel', 'sb.mod': 'dalam model', 'sb.modtip': 'Petak di jaringan saluran yang terpetakan dan punya tanggal tanam dari radar. Hanya petak ini yang bisa dinilai model.',
-    'sb.failed': 'puso', 'sb.cutoff': 'Batas data', 'sb.dataage': 'Citra terbaru',
+    'sb.failed': 'puso', 'sb.cutoff': 'Batas data', 'sb.cutoffnote': 'tanggal tanam radar memakai citra sampai 60 hari sesudahnya', 'sb.dataage': 'Citra terbaru',
     'sb.built': 'dibuat',
 
     'tab.java': 'Peta kekurangan', 'tab.jdist': 'Kabupaten', 'tab.jmodel': 'Model', 'tab.jevid': 'Bukti',
@@ -282,7 +282,7 @@ const I18N = {
     'season.label': 'musim ditampilkan',
     'season.note2026': 'Musim kemarau 2026, jendela hasil belum lengkap saat dinilai. Skor dari versi '
       + 'LightGBM yang dilatih pada 2023. Hanya 7 dari 82 kegagalan bisa diuji, jadi tampilan ini hanya peragaan.',
-    'season.note2023': 'Musim kekeringan El Nino tempat model dilatih dan diuji.',
+    'season.note2023': 'Musim kemarau 2023 (El Niño) tempat model dilatih dan diuji.',
     'base.sat': 'Satelit', 'base.street': 'Jalan', 'base.topo': 'Topografi',
     'base.dark': 'Gelap', 'base.none': 'Polos',
 
@@ -299,11 +299,11 @@ const I18N = {
     'leg.risk': 'Prediksi risiko', 'leg.quintile': 'kuintil',
     'leg.lowest': '20% terendah', 'leg.fifths': 'per seperlima petak',
     'sb.studyarea': 'Indramayu, musim kemarau {y}',
-    'sb.model': 'model', 'sb.modelv': 'uji coba 2023, logistik', 'sb.modeltip': 'Kajian ini memakai model uji coba 2023 (regresi logistik, 6 masukan, area 11 km ini). Peta Jawa memakai model LightGBM seluruh Jawa dari makalah.',
+    'sb.model': 'model', 'sb.modelv': 'uji coba 2023, logistik', 'sb.modelv2026': 'LightGBM dilatih pada 2023, peragaan', 'sb.modeltip': 'Kajian ini memakai model uji coba 2023 (regresi logistik, 6 masukan, area 11 km ini). Peta Jawa memakai model LightGBM seluruh Jawa dari makalah.',
     'area.hint': 'Seret kotak di peta untuk memilih wilayah', 'area.cancel': 'Batal (Esc)',
     'map.tilefail': 'Gambar peta dasar tidak termuat, jadi peta polos ditampilkan. Titik petak tidak terpengaruh.',
     'src.areamean': 'Rata-rata petak yang dipilih', 'src.oof': 'Prediksi di luar lipatan (out-of-fold)',
-    'model.valnote': 'Prediksi di luar lipatan dari 33 blok ruang berukuran 2000 m yang dikelompokkan menjadi 5 lipatan. Semua fitur dibekukan per 31 Agustus 2023. Jendela hasil (mulai 1 Juli) tumpang tindih dengan batas data selama 61 hari, dan 74% petak gagal sudah mencapai puncak NDVI pada 31 Agustus, jadi ini sebagian adalah konfirmasi, bukan hanya peringatan dini. Selang kepercayaan memakai bootstrap persentil 1000 sampel atas petak. Ada dua uji permutasi. Nilai p per model mengacak label terhadap prediksi uji yang tetap (1000 acakan), untuk menguji urutan. Untuk model terbaik ada uji yang lebih ketat, yaitu seluruh validasi silang dilatih ulang pada setiap label yang diacak, sehingga nilai p memperhitungkan seluruh prosedur pelatihan, termasuk kemampuan model mencocokkan derau.',
+    'model.valnote': 'Prediksi di luar lipatan dari 33 blok ruang berukuran 2000 m yang dikelompokkan menjadi 5 lipatan. Fitur bertanggal sampai 31 Agustus 2023, kecuali tanggal tanam radar yang dipastikan dengan citra sampai 60 hari sesudahnya. Jendela hasil (mulai 1 Juli) tumpang tindih dengan batas data selama 61 hari, dan 74% petak gagal sudah mencapai puncak NDVI pada 31 Agustus, jadi ini sebagian adalah konfirmasi, bukan hanya peringatan dini. Selang kepercayaan memakai bootstrap persentil 1000 sampel atas petak. Ada dua uji permutasi. Nilai p per model mengacak label terhadap prediksi uji yang tetap (1000 acakan), untuk menguji urutan. Untuk model terbaik ada uji yang lebih ketat, yaitu seluruh validasi silang dilatih ulang pada setiap label yang diacak, sehingga nilai p memperhitungkan seluruh prosedur pelatihan, termasuk kemampuan model mencocokkan derau.',
     'leg.highest': '20% tertinggi', 'leg.norisk': 'tanpa prediksi',
     'leg.outcome': 'Hasil sebenarnya', 'leg.healthy': 'sehat', 'leg.failed': 'puso',
     'leg.never': 'tidak pernah ditanam', 'leg.nolabel': 'tanpa label',

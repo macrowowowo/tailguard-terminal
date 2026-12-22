@@ -317,12 +317,12 @@ body[data-notes="off"] .note, body[data-notes="off"] .ar-note:not(.keep), body[d
 /* Map hint: shown while a box tool is on, and for map messages such as
    "box too large" or a basemap that failed to load. */
 .maphint { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6;
-  display: flex; align-items: center; gap: 10px; max-width: calc(100% - 64px);
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: calc(100% - 64px); pointer-events: none;
   padding: 6px 10px; background: var(--panel, #111418); color: var(--text, #e6e9ee);
   border: 1px solid var(--line-ctl, #3a424d); border-radius: var(--radius);
   font-family: var(--sans); font-size: 13px; line-height: 1.35; }
 .maphint[hidden] { display: none; }
-.maphint .btn { flex: none; }
+.maphint .btn { flex: none; pointer-events: auto; }
 #map, #jv-map { position: relative; }
 
 /* Motion and press feedback (from the apple-design reference): respond on

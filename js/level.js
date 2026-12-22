@@ -77,6 +77,7 @@
         src0601: 'Read from the model itself (LightGBM contributions, 1 June version). Rainfall is not an input.',
       },
       group0601: 'Greenness just before 1 June', hintDn0601: 'Greenness just before 1 June looks normal.',
+      hintUp0601: 'Often means less green than nearby land in May, or greenness falling, so little sign of a new crop.',
       cut: { '0601': '1 June', '0630': '30 June' },
       cutLong: { '0601': '1 June version, early warning', '0630': '30 June version' },
     },
@@ -102,6 +103,7 @@
         src0601: 'Dibaca dari model itu sendiri (kontribusi LightGBM, versi 1 Juni). Curah hujan bukan masukan.',
       },
       group0601: 'Kehijauan menjelang 1 Juni', hintDn0601: 'Kehijauan menjelang 1 Juni terlihat normal.',
+      hintUp0601: 'Biasanya berarti kurang hijau dibanding lahan sekitar pada bulan Mei, atau kehijauan menurun, jadi tanda tanaman baru sedikit.',
       cut: { '0601': '1 Juni', '0630': '30 Juni' },
       cutLong: { '0601': 'Versi 1 Juni, peringatan dini', '0630': 'Versi 30 Juni' },
     },
@@ -163,7 +165,7 @@
       /* Group codes 0 to 5 name a reason. 6 and 7 mean none (raw .why codes). */
       const ok = (g) => typeof g === 'number' && g >= 0 && g < 6 && !!s.group[g];
       const early = o.cutoff === '0601';
-      if (ok(w.up)) reasons.up = { group: w.up, label: groupLabel(w.up, lang, o.cutoff), hint: s.hintUp[w.up] };
+      if (ok(w.up)) reasons.up = { group: w.up, label: groupLabel(w.up, lang, o.cutoff), hint: early && w.up === 0 ? s.hintUp0601 : s.hintUp[w.up] };
       if (ok(w.dn)) reasons.dn = { group: w.dn, label: groupLabel(w.dn, lang, o.cutoff), hint: early && w.dn === 0 ? s.hintDn0601 : s.hintDn[w.dn] };
       reasons.ndvi = w.ndvi; reasons.lswi = w.lswi;
       if (w.typ) { reasons.typNdvi = w.typ.ndvi; reasons.typLswi = w.typ.lswi; }

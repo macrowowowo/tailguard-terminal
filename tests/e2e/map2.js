@@ -2,6 +2,8 @@
 /* Batch 2 map features (java/java.js, js/level.js):
  *   map2.cutoff.*     the 1 June / 30 June switch (shared contract A)
  *   map2.box-popup    the "why" popup on a Select area box
+ *   map2.first-view   Rank first, season line, legend and Districts limits
+ *   map2.area-panel   highest-fifth rows, order of places and CSV of a box
  *   map2.report.*     "Full report" from the box and the cell card (contract C, TGReport)
  *   map2.village.*    any Java village in the header search (contract D)
  *
@@ -261,6 +263,78 @@ module.exports = [
       await t.click('#jv-boxpop [data-bp="close"]', 'close');
       await t.waitFn(() => !document.querySelector('#jv-boxpop') || !document.querySelector('#jv-boxpop').offsetParent, null, 'close button did not close the popup', 3000);
       t.ok(await t.page.locator('#jv-area dl.kv').count() > 0, 'the side card under Selected area is gone');
+    },
+  },
+  {
+    name: 'map2.first-view', group: 'map2', row: 'Map opens on Rank, says the season is over and gives the share the highest fifth held; Chance and Districts carry their limits',
+    async run(t) {
+      await instrument(t);
+      await openMap(t);
+      const id = t.lang === 'id';
+      t.ok((await t.page.getAttribute('#jv-mode-rank', 'aria-pressed')) === 'true' && (await t.page.getAttribute('#jv-mode-chance', 'aria-pressed')) === 'false', 'the map does not open on Rank');
+      const over = Date.now() >= Date.UTC(2026, 11, 1);
+      const line = async () => t.page.evaluate(() => { const e = document.getElementById('jv-season'); return e && !e.hidden && e.offsetParent ? e.innerText : ''; });
+      if (over) {
+        t.ok((id ? /Musim 2026 sudah selesai.*hasil lampau.*1 Juni 2026/ : /2026 season is over.*past results.*1 June 2026/).test(await line()), 'no season line over the map: ' + await line());
+        await t.click('#jv-cut-0630', '30 June');
+        await t.waitFn((w) => document.getElementById('jv-season').innerText.includes(w), word(t.lang, '0630') + ' 2026', 'the season line does not follow the version', 10000);
+        await t.click('#jv-mode-outcome', 'Observed outcome');
+        t.ok((id ? /terlihat satelit/ : /satellite saw/).test(await line()), 'the season line does not follow Observed outcome: ' + await line());
+        await t.click('#jv-cut-0601', '1 June'); await t.click('#jv-mode-rank', 'Rank');
+      } else t.ok(!(await line()), 'the season line shows before the season is over');
+      /* The share is read again from the district table, not from the page. */
+      const K = (await (await t.page.request.get(t.url('java/data/districts_0601.json'))).json()).years['2026'].kab, v = Object.values(K);
+      const sum = (i) => v.reduce((x, r) => x + r[i], 0), held = Math.round(100 * sum(3) / sum(2)) + '%';
+      await t.waitFn((h) => document.getElementById('jv-legend').innerText.includes(h), held, 'the legend does not give ' + held + ' in the highest 20%', 10000);
+      const leg = await visible(t, '#jv-legend'), normal = id ? /tahun normal/ : /normal year/;
+      t.ok(normal.test(leg), 'the legend does not say the chance is lower in a normal year');
+      await t.click('#jv-mode-chance', 'Chance');
+      const leg2 = await visible(t, '#jv-legend');
+      t.ok(normal.test(leg2) && (id ? /Rata-rata Jawa/ : /Java average/).test(leg2), 'the chance legend lacks the Java average or the normal-year line: ' + leg2);
+      t.ok(!BAD_TEXT.test(leg + leg2), 'colon, semicolon or em dash in the legend');
+      /* Districts: how far the expected shortfall was off, counted here again. */
+      const big = v.filter((r) => r[0] * 0.64 >= 1000), off = (f) => big.filter((r) => r[4] > f * r[2] || r[2] > f * r[4]).length;
+      const acc = await t.page.evaluate(() => document.getElementById('jv-dist-acc').textContent);
+      for (const n of [off(2), big.length, off(5)]) t.ok(new RegExp('\\b' + n + '\\b').test(acc), 'the Districts line does not give ' + n + ': ' + acc);
+      t.ok(!BAD_TEXT.test(acc), 'colon, semicolon or em dash in the Districts line');
+    },
+  },
+  {
+    name: 'map2.area-panel', group: 'map2', row: 'Selected area: highest-fifth rows match the cell file, too-few state, order of places, CSV columns',
+    async run(t) {
+      const id = t.lang === 'id';
+      await instrument(t);
+      await openMap(t);
+      await jump(t, [110.92, -7.08], 11.5);
+      await dragBox(t);
+      const r = await t.page.evaluate(() => { const a = JavaMap.state.area; return { box: [a.w, a.s, a.e, a.n], res: a.res['2026'], pts: a.pts, cut: a.cut }; });
+      /* Count the box again from the published files. */
+      const idx = await (await t.page.request.get(t.url('java/data/cells/index.json'))).json();
+      const c = { n: 0, short: 0, ntop: 0, stop: 0 };
+      for (const k of Object.keys(idx.files).filter((x) => /_2026_0601$/.test(x))) {
+        const m = idx.files[k], b = m.bbox;
+        if (b[0] > r.box[2] || b[2] < r.box[0] || b[1] > r.box[3] || b[3] < r.box[1]) continue;
+        const buf = await (await t.page.request.get(t.url('java/data/cells/' + k + '.bin'))).body();
+        for (let i = 0; i < m.n; i++) {
+          const lat = m.lat0 + buf.readUInt16LE(2 * i) * idx.step, lon = m.lon0 + buf.readUInt16LE(2 * (m.n + i)) * idx.step;
+          if (lat < r.box[1] || lat > r.box[3] || lon < r.box[0] || lon > r.box[2]) continue;
+          const code = buf[4 * m.n + i], s = (code >> 3) & 1, q4 = (code & 7) === 4;
+          c.n++; c.short += s; if (q4) { c.ntop++; c.stop += s; }
+        }
+      }
+      t.ok(c.n > 0 && ['n', 'short', 'ntop', 'stop'].every((k) => c[k] === r.res[k]), 'the box counts differ from the cell file ' + JSON.stringify([c, { n: r.res.n, short: r.res.short, ntop: r.res.ntop, stop: r.res.stop }]));
+      const label = id ? 'Kekurangan di dalam seperlima tertinggi 2026' : 'Shortfalls inside the highest fifth 2026';
+      const row = () => t.page.evaluate((l) => { const d = [...document.querySelectorAll('#jv-area dt')].find((x) => x.textContent === l); return d ? d.nextElementSibling.textContent : null; }, label);
+      t.ok(c.short >= 20 && (await row() || '').startsWith(Math.round(100 * c.stop / c.short) + '%'), 'the highest-fifth row says ' + await row() + ' for ' + c.stop + ' of ' + c.short);
+      /* Highest rank fifth first, then highest chance. */
+      const ok = r.pts.every((p, i) => !i || r.pts[i - 1].q > p.q || (r.pts[i - 1].q === p.q && r.pts[i - 1].band >= p.band));
+      t.ok(r.pts.length > 1 && ok, 'the places are not in order ' + JSON.stringify(r.pts.map((p) => [p.q, p.band])));
+      const [dl] = await Promise.all([t.page.waitForEvent('download', { timeout: 10000 }), t.click('#jv-area [data-exp="csv"]', 'CSV')]);
+      const csv = require('fs').readFileSync(await dl.path(), 'utf8').trim().split('\n').map((x) => x.match(/("([^"]|"")*"|[^,]*)(,|$)/g).slice(0, x.endsWith(',') ? undefined : -1).length);
+      t.ok(csv.length === r.pts.length + 1 && csv.every((n) => n === csv[0]), 'the CSV rows do not have as many values as the header ' + csv);
+      /* A box with few shortfall cells gives the count, not a share. */
+      await t.page.evaluate(() => { JavaMap.state.area.res['2026'].short = 3; JavaMap.refresh(); });
+      t.ok((id ? /terlalu sedikit.*\(3\)/ : /Too few.*\(3\)/).test(await row() || ''), 'no too-few text for a box with 3 shortfall cells: ' + await row());
     },
   },
   {
