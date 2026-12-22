@@ -364,7 +364,7 @@
     const y = yearOf(recs[0]);
     const cuts = recs.map((v) => D.curCut(v)).filter(Boolean);
     const one = cuts.length && cuts.every((c) => c === cuts[0]) ? cuts[0] : null;
-    const L = [t('wa.p.h'), t('wa.p.sub', { n: recs.length, y }) + (one ? ' ' + t('wa.a.ver.' + one, { y }) : '')];
+    const L = [t('wa.p.h'), t('wa.p.sub', { n: recs.length, y }) + (one ? ' ' + t('wa.a.ver.' + one, { y }) : ''), t('wa.a.over', { y })];
     let status = '';
     if (st.parts.a) {
       L.push('');

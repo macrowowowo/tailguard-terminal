@@ -137,8 +137,7 @@
     const cutOf = (v) => Villages.pickCut(v, cur);
     const scored = ok.filter((v) => cutOf(v) && v.n[cutOf(v)]);
     const unscored = ok.filter((v) => scored.indexOf(v) < 0);
-    const chance = (v) => v.chance[cutOf(v)], top = (v) => v.top[cutOf(v)] || 0;
-    const prio = scored.slice().sort((a, b) => chance(b) - chance(a) || top(b) - top(a) || (b.rice || 0) - (a.rice || 0));
+    const prio = scored.slice().sort(Villages.rankCmp(cutOf));
     prio.forEach((v, i) => { v._prio = i + 1; });
     /* Route: nearest village next (straight line), from the user's location
        if they asked, else from the first village by priority. Villages with no
@@ -158,7 +157,7 @@
     const list = P.order === 'prio' ? prio.concat(unscored) : route;
     last = { list, route, prio, cutOf, failed, dist, cur, n: P.n };
     const nPlaces = list.reduce((a, v) => a + places(v, cutOf).length, 0);
-    out.innerHTML = `<p class="psum">${esc(t('pl.sum', { v: num(list.length), p: num(nPlaces), k: num(dist, 1) }))} ${esc(t(me ? 'pl.from.me' : 'pl.from.first'))}</p>
+    out.innerHTML = `<p class="note" id="p-over">${esc(overText())}</p><p class="psum">${esc(t('pl.sum', { v: num(list.length), p: num(nPlaces), k: num(dist, 1) }))} ${esc(t(me ? 'pl.from.me' : 'pl.from.first'))}</p>
       ${routeLink(route) ? `<p class="row"><a class="btn" id="p-route" href="${routeLink(route)}" target="_blank" rel="noopener">${esc(t('pl.route'))}</a>${route.length > 10 ? ` <span class="small muted">${esc(t('pl.route10'))}</span>` : ''}</p>` : ''}
       <ol class="plan">${list.map((v) => villageHtml(v, cutOf)).join('')}</ol>
       ${failed.length ? `<p class="small muted">${esc(t('pl.failed', { n: failed.length }))}</p>` : ''}
@@ -170,6 +169,8 @@
       <p class="note">${esc(t('pl.note'))}</p>`;
   }
 
+  /* The lists are for a season that has ended, so the plan says so first. */
+  const overText = () => t('wa.a.over', { y: (last && last.list[0] && last.list[0].kabFile && last.list[0].kabFile.year) || 2026 });
   const places = (v, cutOf) => ((v.pts && cutOf(v) && v.pts[cutOf(v)]) || []).slice(0, P.n);
 
   function villageHtml(v, cutOf) {
@@ -202,7 +203,7 @@
   function planText() {
     if (!last) return '';
     const D = A(), L = D.lvlLang();
-    const lines = [t('pl.msg.h', { c: D.cutLabel(last.cur, true) }), t(P.order === 'prio' ? 'pl.msg.prio' : (me ? 'pl.msg.me' : 'pl.msg.route')), ''];
+    const lines = [t('pl.msg.h', { c: D.cutLabel(last.cur, true) }), overText(), t(P.order === 'prio' ? 'pl.msg.prio' : (me ? 'pl.msg.me' : 'pl.msg.route')), ''];
     last.list.forEach((v, i) => {
       const c = last.cutOf(v);
       lines.push(`${P.order === 'prio' ? i + 1 : v._stop}. ${v.nama}, Kec. ${v.kec}, ${Villages.shortKab(v.kab)}. ${c && v.n[c] ? D.x100(v.chance[c]) : t('home.norice')}`);
@@ -241,6 +242,7 @@
     const D = A(), L = D.lvlLang();
     $('print').innerHTML = `<h1>${esc(t('pl.h'))}</h1>
       <p>TailGuard Desa · ${esc(D.fmtDate(new Date()))} · ${esc(t('d.model.java').replace(/\.$/, ''))} · ${esc(D.cutLabel(last.cur, true))}</p>
+      <p>${esc(overText())}</p>
       <p>${esc(t('pl.sum', { v: num(last.list.length), p: num(last.list.reduce((a, v) => a + places(v, last.cutOf).length, 0)), k: num(last.dist, 1) }))} ${esc(t(me ? 'pl.from.me' : 'pl.from.first'))}</p>
       <table><thead><tr><th>${esc(t('pl.stop'))}</th><th>${esc(t('pl.prioh'))}</th><th>${esc(t('nav.desa'))}</th><th>${esc(TGLevel.t('chanceHead', L))}</th><th>#</th><th>${esc(TGLevel.t('chanceHead', L))}</th><th>Lat, Lon</th><th>${esc(t('pr.c3'))}</th><th>${esc(t('pr.c4'))}</th></tr></thead>
       <tbody>${last.list.map((v) => {
@@ -268,7 +270,7 @@
     const we = new Date(ws.getTime() + 6 * DAY + 3600000);
     return t('wr.range', { a: dmy(ws), b: dmy(we) });
   }
-  const when = (c) => { const d = new Date(c.waktu_iso || 0); return isNaN(d) ? null : d; };
+  const when = (c) => { const d = new Date(c.waktu_iso); return !c.waktu_iso || isNaN(d) ? null : d; };
 
   let rbox = null, rweek = null, rchecks = [];
 

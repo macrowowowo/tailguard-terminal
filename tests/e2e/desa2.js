@@ -7,6 +7,7 @@
  *       pilot-only line, share and print
  *   desa2.pilot      a pilot village keeps its 2023 replay list next to the new block
  *   desa2.ranking    ranking inside a chosen kabupaten and kecamatan opens a village
+ *   desa2.import     field-check import, wrong files, damaged rows, semicolons, GeoJSON
  *   desa2.menu       Visit plan and Weekly report are 2 clicks from the main menu
  *   desa2.plan       3 villages in the visit plan, route order, CSV export, kept after reload
  *   desa2.report     2 field checks saved (one from a village place, one new)
@@ -101,19 +102,51 @@ module.exports = [
     await t.waitFn(() => { const e = document.querySelector('#d-season .chance .cv .v'); return e && /\d/.test(e.textContent); }, null, 'pilot village has no latest estimate', 15000);
     t.ok(await t.page.locator('#d-empty').isHidden(), 'pilot village shows the non-pilot line');
     t.ok(/Uji coba|Pilot/.test(await t.text('#d-model')), 'pilot village is not marked as the pilot model');
+    t.ok(/1[.,]600/.test(await t.text('#d-replaynote')), 'the 2023 replay does not say that its counts come from another study');
   }),
   T('ranking', 'Village ranking inside a kabupaten and kecamatan', async (t) => {
     await openDesa(t);
     await t.waitVisible('#rk-kab', 'no kabupaten picker in the village ranking');
     await t.page.selectOption('#rk-kab', '33.15');
     await t.waitFn(() => document.querySelectorAll('#rk-body [data-kode^="33.15."]').length >= 10, null, 'ranking for Grobogan lists fewer than 10 villages', 10000);
-    const vals = await t.page.$$eval('#rk-body button[data-kode] .c b', (els) => els.map((e) => Number(e.textContent.replace(',', '.').replace('<', ''))));
-    t.ok(vals.every((v, i) => i === 0 || v <= vals[i - 1] + 1e-9), 'ranking is not ordered by chance: ' + vals.slice(0, 8).join(' '));
+    /* Chance in steps of 0.5 in 100, then the share in the highest fifth.
+       Villages under 20 ha of rice come after the others. */
+    const kf = await (await t.page.request.get(t.url('desa/data/villages/33.15.json'))).json();
+    const cut = ['0601', '0630'].find((c) => kf.cutoffs.includes(c)), by = new Map(kf.d.map((v) => [v.kode, v]));
+    await t.click('#rk-all', 'all villages');
+    const all = (await t.page.$$eval('#rk-body button[data-kode]', (els) => els.map((e) => e.dataset.kode))).map((k) => by.get(k));
+    const key = (v) => [v.rice * kf.cell_ha >= 20 ? 1 : 0, Math.round(v.chance[cut] * 200), v.top[cut], v.rice];
+    const bad = all.findIndex((v, i) => { if (!i) return false; const a = key(all[i - 1]), b = key(v), d = a.findIndex((x, j) => x !== b[j]); return d >= 0 && a[d] < b[d]; });
+    t.ok(all.length > 50 && bad < 0, 'the ranking of ' + all.length + ' villages breaks its order at ' + bad);
     await t.page.selectOption('#rk-kec', '33.15.16');
     await t.waitFn(() => { const b = document.querySelectorAll('#rk-body [data-kode]'); return b.length >= 3 && [...b].every((x) => x.dataset.kode.indexOf('33.15.16.') === 0); }, null, 'kecamatan Godong filter does not work', 10000);
     await t.click(t.page.locator('#rk-body [data-kode]').first(), 'first ranked village');
     await t.waitVisible('#v-desa', 'ranked village does not open');
     await t.waitVisible('#cmap canvas', 'ranked village has no cell map', 15000);
+  }),
+  T('import', 'Field-check import refuses other files, skips damaged rows and says what it did, GeoJSON has no point at 0, 0', async (t) => {
+    const id = t.lang === 'id';
+    await openDesa(t, '#cek');
+    await t.waitVisible('#v-cek', 'field check view not visible');
+    const put = async (text) => {
+      await t.page.evaluate(() => { document.getElementById('c-msg').textContent = ''; });
+      await t.page.setInputFiles('#c-imp', { name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from(text) });
+      await t.waitFn(() => document.getElementById('c-msg').textContent.length > 0, null, 'the import gave no message', 5000);
+      return { msg: await t.text('#c-msg'), n: await t.page.locator('#c-list .rec').count() };
+    };
+    for (const bad of ['', 'just some text\nand more', 'name,lat,lon\nx,-7,110\n']) {
+      const r = await put(bad);
+      t.ok(r.n === 0 && (id ? /bukan berkas/ : /not a TailGuard/).test(r.msg), 'a wrong file gave ' + r.n + ' records and "' + r.msg + '"');
+    }
+    const head = 'record_id,lat,lon,catatan,waktu_iso,musim,gadu_2026', w = '2026-12-20T03:00:00.000Z';
+    const good = await put([head, 'QA1,-7.1,110.9,ok,' + w + ',2026,puso', 'QA2,,,no position,' + w + ',2026,puso', ',-7.1,110.9,no id,' + w + ',2026,puso', 'QA3,-7.1,110.9,no date,,2026,puso', 'QA4,-7.1,110'].join('\n'));
+    t.ok(good.n === 2 && /^2 .*\b0 .*\b3 /.test(good.msg), 'expected 2 added, 0 updated, 3 skipped, got ' + good.n + ' records and "' + good.msg + '"');
+    /* The same file as Excel saves it on an Indonesian computer. */
+    const semi = await put('\ufeff' + [head.replace(/,/g, ';'), 'QA1;-7,1;110,9;again;' + w + ';2026;puso', 'QA5;-7,2;110,8;new;' + w + ';2026;puso'].join('\r\n'));
+    t.ok(semi.n === 3 && /^1 .*\b1 .*\b0 /.test(semi.msg), 'a semicolon file gave ' + semi.n + ' records and "' + semi.msg + '"');
+    await t.click('#c-geo', 'GeoJSON');
+    const fc = JSON.parse(await t.page.inputValue('#c-out')), of = (k) => fc.features.find((f) => f.properties.record_id === k).geometry;
+    t.ok(of('QA2') === null && of('QA5').coordinates.join() === '110.8,-7.2', 'GeoJSON positions are wrong ' + JSON.stringify([of('QA2'), of('QA5')]));
   }),
   T('menu', 'Visit plan and Weekly report two clicks from the main menu', async (t) => {
     for (const [hash, view] of [['#rencana', '#v-rencana'], ['#laporan', '#v-laporan']]) {
@@ -147,6 +180,8 @@ module.exports = [
     t.ok(/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&origin=/.test(route || ''), 'no Google Maps route link');
     const wa = await t.page.locator('#p-wa').getAttribute('href');
     t.ok(/^https:\/\/wa\.me\/\?text=/.test(wa || '') && decodeURIComponent(wa).includes('Godong'), 'WhatsApp export missing or incomplete');
+    const over = t.lang === 'id' ? 'Musim kemarau 2026 sudah lewat' : 'The 2026 dry season is over';
+    t.ok((await t.text('#p-over')).includes(over) && decodeURIComponent(wa).includes(over), 'the plan and its message do not say that the season is over');
     const csv = await csvFrom(t, '#p-csv', '#p-text');
     const lines = csv.trim().split('\n');
     t.ok(/^stop,priority,kode,desa/.test(lines[0]), 'CSV header is ' + lines[0]);

@@ -114,6 +114,7 @@ try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light
     </section>
     <div id="d-empty" class="nopilot" hidden></div>
     <h2 class="replay" id="d-replay" data-i="d.replay">Kemarau 2023, diputar ulang</h2>
+    <p class="small muted" id="d-replaynote" data-i="d.replaynote"></p>
     <div class="dgrid" id="d-grid"><div class="dmap">
     <div id="map" class="map" role="region" aria-label="Peta desa"></div>
     <p id="map-note" class="small muted" hidden></p>
@@ -154,6 +155,7 @@ try { var m = localStorage.getItem('tg-theme'); if (m === 'dark' || m === 'light
       <li><label><span data-i="chk.imp">Impor CSV</span><input id="c-imp" type="file" accept=".csv,text/csv"></label></li>
     </ul>
     <form id="c-form" class="card form" hidden></form>
+    <p class="small" id="c-msg" role="status" hidden></p>
     <div id="c-list"></div>
     <textarea id="c-out" class="out" readonly hidden aria-label="Hasil ekspor"></textarea>
   </section>
