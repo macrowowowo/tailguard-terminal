@@ -1055,7 +1055,7 @@
     if (!waLoad) {
       waLoad = new Promise((res, rej) => {
         const sc = document.createElement('script');
-        sc.src = 'wa.js?v=1218l1';
+        sc.src = 'wa.js?v=1222a';
         sc.onload = () => (window.DesaWA ? res() : rej(new Error('wa.js')));
         sc.onerror = () => { waLoad = null; rej(new Error('wa.js')); };
         document.head.appendChild(sc);

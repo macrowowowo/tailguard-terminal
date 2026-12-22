@@ -1,6 +1,6 @@
 /* Offline cache for TailGuard Desa. App files: cache first, updated in the
  * background. Data files: network first, cached copy when offline. */
-const V = 'tgd-v16-1218q1';
+const V = 'tgd-v16-1222a';
 /* Everything the restored views need offline: home, village page, field
    page, field check, method, Java test and the offline My field. The
    ../js/level.js file sits outside this folder, but a controlled page's
