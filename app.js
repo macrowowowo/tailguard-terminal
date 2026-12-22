@@ -173,10 +173,15 @@ function renderStatus() {
   $('sb-area').textContent = t('sb.studyarea').replace('{y}', S.season);
   $('sb-area').title = t(S.season === '2026' ? 'season.note2026' : 'season.note2023');
   $('sb-n').textContent = m.n_points;
-  $('sb-cutoff').textContent = m.feature_cutoff;
+  const x26 = S.season === '2026' ? S.transfer || {} : null;
+  $('sb-cutoff').textContent = (x26 ? '2026-08-31' : m.feature_cutoff) + ', ' + t('sb.cutoffnote');
+  const mv = $('sb-modelv');
+  mv.dataset.i18n = x26 ? 'sb.modelv2026' : 'sb.modelv';
+  mv.textContent = t(mv.dataset.i18n);
 
-  if (S.model && isNum(S.model.n_modelling_set)) $('sb-mod').textContent = S.model.n_modelling_set + ' (' + S.model.n_failed_in_modelling_set + ' ' + t('sb.failed').toLowerCase() + ')';
-  const best = S.model && S.model.best ? S.model.best : null;
+  const inModel = x26 ? [x26.n_test, x26.n_test_failed] : S.model ? [S.model.n_modelling_set, S.model.n_failed_in_modelling_set] : [];
+  $('sb-mod').textContent = isNum(inModel[0]) ? inModel[0] + ' (' + inModel[1] + ' ' + t('sb.failed').toLowerCase() + ')' : '\u2013';
+  const best = x26 ? (x26.scores || []).find((r) => r.model === 'lightgbm') : S.model && S.model.best ? S.model.best : null;
   const el = $('sb-auc');
   if (best && isNum(best.auc)) {
     el.classList.remove('missing');
@@ -193,8 +198,8 @@ function renderStatus() {
     if (isNum(v)) { e.classList.remove('missing'); e.textContent = v; }
     else { e.innerHTML = cell(null, why(key)); }
   };
-  setv('sb-lab', m.n_labelled, 'labels');
-  setv('sb-fail', m.n_failed, 'labels');
+  setv('sb-lab', x26 ? x26.n_labelled_2026 : m.n_labelled, 'labels');
+  setv('sb-fail', x26 ? x26.n_failed_2026 : m.n_failed, 'labels');
 
   // Report how stale the imagery is, not just its date. Free Sentinel data
   // arrives with a lag, and an operator needs to see that plainly.
@@ -242,8 +247,9 @@ function rankOf(p) {
   return { r: v.indexOf(x) + 1, n: v.length };
 }
 
+/* A field without a 2026 score has none in the 2026 view, never the 2023 one. */
 function riskOf(p) {
-  return S.season === '2026' && isNum(p.risk_2026) ? p.risk_2026 : p.risk;
+  return S.season === '2026' ? p.risk_2026 : p.risk;
 }
 
 function outcomeOf(p) {
@@ -526,6 +532,8 @@ function setSeason(y) {
     const b = $('season-' + k);
     if (b) b.setAttribute('aria-pressed', String(k === y));
   });
+  /* The 2026 scores come from another model with its own test. */
+  if (y === '2026' && !S.transfer) getJSON('data/transfer_2026.json').then((d) => { S.transfer = d; renderStatus(); });
   refreshMap();
   renderSide();
   renderStatus();
@@ -1695,24 +1703,34 @@ const CSV_COLUMNS = [
   ['ndvi_ratio', 'NDVI ratio'],
   ['outcome_2023', 'outcome 2023'],
 ];
+/* The same four measured columns for the 2026 view. */
+const CSV_2026 = {
+  planting_doy_2023: ['planting_doy_2026', 'transplanted day of year 2026'],
+  peak_ndvi_2023: ['peak_ndvi_2026', 'peak NDVI 2026'],
+  peak_ndvi_2022: ['peak_ndvi_2025', 'peak NDVI 2025'],
+  ndvi_ratio: ['ndvi_ratio_2026', 'NDVI ratio 2026'],
+  outcome_2023: ['outcome_2026', 'outcome 2026'],
+};
 
 /** Download the fields currently shown, highest risk first. */
 function exportCsv() {
-  const rows = (S.props || []).filter((p) => (S.filter ? S.filter(p) : true));
+  const season = S.season || '2023', now = season === '2026';
+  /* The fields the map shows. In 2026 only the fields scored for 2026. */
+  const rows = (S.props || []).filter((p) => visible(p) && (!now || isNum(p.risk_2026)));
   if (!rows.length) { alert('No fields are currently shown.'); return; }
   const score = (p) => { const v = riskOf(p); return v === null || v === undefined ? -1 : v; };
   const ranked = rows.slice().sort((a, b) => score(b) - score(a));
-  const season = S.season || '2023';
-  const cols = CSV_COLUMNS.map((c) => (c[0] === 'risk' ? ['risk', season === '2026' ? 'predicted risk 2026 (LightGBM)' : 'predicted risk 2023 (logistic regression)'] : c))
-;
+  const cols = CSV_COLUMNS.map((c) => (c[0] === 'risk' ? ['risk', now ? 'predicted risk 2026 (LightGBM)' : 'predicted risk 2023 (logistic regression)'] : (now && CSV_2026[c[0]]) || c));
   const head = cols.map((c) => csvCell(c[1])).join(',');
-  const body = ranked.map((p, i) =>
-    cols.map((c) => csvCell(c[0] === 'risk' ? riskOf(p) : c[0] === 'risk_rank' ? (rankOf(p) || {}).r : p[c[0]])).join(',')).join('\n');
+  const body = ranked.map((p) =>
+    cols.map((c) => csvCell(c[0] === 'risk' ? riskOf(p) : c[0] === 'risk_rank' ? (rankOf(p) || {}).r : c[0] === 'outcome_2026' ? outcomeOf(p) : p[c[0]])).join(',')).join('\n');
   // A short provenance header, so the file still explains itself once it has
   // been mailed on and separated from the interface that produced it.
   const note = [
     '# TailGuard risk ranking, ' + ranked.length + ' fields',
-    '# Indramayu, West Java. Features dated up to 31 August 2023; planting dates are confirmed with radar up to 60 days later. The outcome window opens 1 July 2023.',
+    '# Indramayu, West Java. Features dated up to 31 August ' + season + '; planting dates are confirmed with radar up to 60 days later. The outcome window opens 1 July ' + season + '.',
+    now ? '# LightGBM model trained on the 2023 season. Only the fields scored for 2026 are listed, and only 7 of them failed, so this list is a demonstration.'
+      : '# Logistic regression, the 2023 pilot model. Fields without a score have no rank.',
     '# Higher risk means more likely to fail. Generated ' + new Date().toISOString(),
   ].join('\n');
   const blob = new Blob([note + '\n' + head + '\n' + body + '\n'],
