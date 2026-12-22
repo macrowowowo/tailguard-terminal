@@ -100,6 +100,28 @@ module.exports = [
       t.ok(!miss.length, 'My field differs from the map card: ' + miss.join(', ') + '. My field says "' + field.slice(0, 160) + '"');
     },
   },
+  {
+    name: 'bug.a-field-1june', group: 'bugs', row: 'My field on the 1 June version gives reasons and quotes the 1 June score of its region',
+    async run(t) {
+      /* A scored cell in the Demak region, read from the published 1 June files. */
+      await t.page.addInitScript(() => { try { localStorage.setItem('tgd-sawah', JSON.stringify({ lat: -7.0975, lon: 110.9635, saved: new Date().toISOString() })); } catch (e) { /* private mode */ } });
+      await S.openMain(t, '#field');
+      await S.expectPanel(t, 'panel-jfield');
+      await t.waitVisible('#sw-card .sw-card', 'My field card did not render for the saved point', 20000);
+      const id = t.lang === 'id', card = await t.text('#sw-card');
+      t.ok((id ? /1 Juni 2026/ : /1 June 2026/).test(card), 'My field does not open on the 1 June version: ' + card.slice(0, 200));
+      t.ok((id ? /menaikkan skor/i : /raised the score/i).test(card), 'no reasons on the 1 June version: ' + card.slice(0, 300));
+      const java = await (await t.page.request.get(t.url('java/data/java.json'))).json();
+      const c = java.regions.find((r) => r.tile === '49MDN').cut['0601'], all = java.lead.find((x) => x.cut === '0601');
+      const f = (v) => { const x = v.toFixed(2); return id ? x.replace('.', ',') : x; };
+      await t.page.evaluate(() => { document.querySelector('.sw-ask').open = true; });
+      await t.click('.sw-ask [data-q="1"]', 'How sure is this');
+      await t.waitFn(() => document.getElementById('sw-ans').innerText.length > 40, null, 'no answer', 5000);
+      const a = await t.text('#sw-ans');
+      t.ok(a.includes(f(c.m) + (id ? ' lawan ' : ' vs ') + f(c.r)), 'the answer does not quote ' + f(c.m) + ' and ' + f(c.r) + ': ' + a);
+      t.ok(a.includes(all.won + (id ? ' dari ' : ' of ') + all.T), 'the answer does not give the regions won at 1 June: ' + a);
+    },
+  },
   /* ---------------------------------------- 1.3 (b) search on My field */
   {
     name: 'bug.b-search-on-field', group: 'bugs', row: 'Searching on My field stays on My field and places the field',
